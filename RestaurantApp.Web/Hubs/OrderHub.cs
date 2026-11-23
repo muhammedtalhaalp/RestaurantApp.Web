@@ -54,13 +54,7 @@ namespace RestaurantApp.Web.Hubs
             }
         }
 
-        public void SendNewOrderCreatedNotification()
-        {
-            int? companyId = GetCallerCompanyId();
-            if (!companyId.HasValue) return;
-
-            Clients.Group(CompanyGroup(companyId.Value)).onNewOrderCreated();
-        }
+        // Yeni sipariş bildirimi (onNewOrderCreated) sunucudan, OrderController.CreateOrder içinden gönderilir.
 
         public void SendOrderReadyNotification(int orderId, string tableName, string orderType, string address, string readyItemsSummary)
         {

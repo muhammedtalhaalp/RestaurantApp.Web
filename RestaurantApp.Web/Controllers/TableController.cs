@@ -12,12 +12,6 @@ namespace RestaurantApp.Web.Controllers
     {
         private RestaurantAppDBEntities db = new RestaurantAppDBEntities();
 
-        public ActionResult Index()
-        {
-            var tables = db.AppTables.Where(t => t.IsActive && t.CompanyId == CurrentCompanyId).ToList();
-            return View(tables);
-        }
-
         #region MASA KONTROLÜ, PARÇALI ÖDEME VE MASA BOŞALTMA İŞLEMLERİ
 
         [HttpGet]

@@ -146,41 +146,8 @@ namespace RestaurantApp.Web.Controllers
             }
         }
 
-        // SİPARİŞİ ACİL / VIP YAPMA VEYA ACİLİYETİ KALDIRMA API METODU
-        [HttpPost]
-        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
-        public JsonResult ToggleOrderPriority(int orderId)
-        {
-            try
-            {
-                var order = db.AppOrders.FirstOrDefault(x => x.OrderId == orderId && x.CompanyId == CurrentCompanyId);
-                if (order == null)
-                    return Json(new { success = false, message = "Sipariş bulunamadı." });
-
-                order.IsPriority = !order.IsPriority;
-                db.SaveChanges();
-
-                // Mutfak ekranına acil sipariş güncellemesini anlık bildir
-                try
-                {
-                    var hubContext = GlobalHost.ConnectionManager.GetHubContext<OrderHub>();
-                    hubContext.Clients.Group(OrderHub.CompanyGroup(CurrentCompanyId)).onNewOrderCreated();
-                }
-                catch (Exception signalrEx)
-                {
-                    System.Diagnostics.Debug.WriteLine("SignalR bildirim hatası: " + signalrEx.Message);
-                }
-
-                string msg = order.IsPriority ? "Sipariş ACİL/VIP olarak işaretlendi ve mutfakta en üste alındı!" : "Siparişin acil durumu kaldırıldı.";
-
-                return Json(new { success = true, isPriority = order.IsPriority, message = msg });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = "Öncelik değiştirilirken hata: " + ex.Message });
-            }
-        }
-
+        // Acil / VIP: POS'ta not alanının altındaki "Acil Sipariş" kutucuğu, sipariş oluşturulurken
+        // CreateOrderViewModel.IsPriority ile gelir; mutfak, kurye ve paket panosu bu siparişleri en üste alır.
         [HttpPost]
         public JsonResult CreateOrder(CreateOrderViewModel model)
         {

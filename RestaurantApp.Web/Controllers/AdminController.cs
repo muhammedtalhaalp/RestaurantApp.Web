@@ -489,51 +489,6 @@ namespace RestaurantApp.Web.Controllers
 
         #region MASA VE KROKİ İŞLEMLERİ
 
-        [HttpPost]
-        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
-        public JsonResult CloseTableOrder(int tableId)
-        {
-            try
-            {
-                var activeOrders = db.AppOrders
-                    .Where(o => o.TableId == tableId && o.CompanyId == CurrentCompanyId && o.Status != "Tamamlandı" && o.Status != "İptal")
-                    .ToList();
-
-                if (!activeOrders.Any())
-                {
-                    return Json(new { success = false, message = "Kapatılacak aktif sipariş bulunamadı." });
-                }
-
-                decimal remainingTotal = activeOrders.Sum(o => o.TotalAmount);
-                if (remainingTotal > 0)
-                {
-                    return Json(new { success = false, message = $"Masanın {remainingTotal:N2} ₺ ödenmemiş hesabı var. Önce ödemeyi alınız." });
-                }
-
-                DateTime now = DateTime.Now;
-
-                foreach (var order in activeOrders)
-                {
-                    order.Status = "Tamamlandı";
-                    order.CompletedDate = now; // MASA BOŞALMA SAATİ KAYDEDİLİYOR
-                }
-
-                var table = db.AppTables.FirstOrDefault(t => t.TableId == tableId && t.CompanyId == CurrentCompanyId);
-                if (table != null)
-                {
-                    table.Status = "Bos";
-                }
-
-                db.SaveChanges();
-
-                return Json(new { success = true, message = "Hesap kapatıldı ve masa boşaltıldı." });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = "Masa kapatılırken hata: " + ex.Message });
-            }
-        }
-
         [HttpGet]
         [JwtAuthorize(Roles = "Admin")]
         public ActionResult TableManagement()
@@ -672,59 +627,6 @@ namespace RestaurantApp.Web.Controllers
 
         [HttpPost]
         [JwtAuthorize(Roles = "Admin")]
-        public JsonResult SaveTableLayout(int? tableId, string tableNumber, string section, string shape, int posX, int posY, int? width, int? height)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(tableNumber))
-                {
-                    return Json(new { success = false, message = "Masa adı boş olamaz." });
-                }
-
-                AppTables table;
-
-                if (tableId.HasValue && tableId.Value > 0)
-                {
-                    table = db.AppTables.FirstOrDefault(t => t.TableId == tableId.Value && t.CompanyId == CurrentCompanyId);
-                    if (table == null)
-                    {
-                        return Json(new { success = false, message = "Masa bulunamadı." });
-                    }
-                }
-                else
-                {
-                    table = new AppTables
-                    {
-                        CompanyId = CurrentCompanyId,
-                        Status = "Bos",
-                        IsActive = true
-                    };
-                    db.AppTables.Add(table);
-                }
-
-                table.TableNumber = tableNumber;
-                if (!string.IsNullOrWhiteSpace(section))
-                {
-                    table.Section = section;
-                }
-                table.Shape = shape;
-                table.PosX = posX;
-                table.PosY = posY;
-                table.Width = width ?? 75;
-                table.Height = height ?? 75;
-
-                db.SaveChanges();
-
-                return Json(new { success = true, message = "Masa düzeni kaydedildi.", tableId = table.TableId });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = "Hata: " + ex.Message });
-            }
-        }
-
-        [HttpPost]
-        [JwtAuthorize(Roles = "Admin")]
         public JsonResult DeleteTable(int id)
         {
             try
@@ -812,48 +714,7 @@ namespace RestaurantApp.Web.Controllers
 
         #endregion
 
-        #region KATEGORİ İŞLEMLERİ
-
-        [HttpGet]
-        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
-        public JsonResult GetCategories()
-        {
-            int companyId = CurrentCompanyId;
-            var categories = db.AppCategories
-                .Where(c => c.CompanyId == companyId)
-                .Select(c => new
-                {
-                    c.CategoryId,
-                    c.CategoryName,
-                    c.IsActive
-                }).ToList();
-
-            return Json(new { success = true, data = categories }, JsonRequestBehavior.AllowGet);
-        }
-
-        [HttpPost]
-        [JwtAuthorize(Roles = "Admin")]
-        public JsonResult AddCategory(string categoryName)
-        {
-            if (string.IsNullOrWhiteSpace(categoryName))
-            {
-                return Json(new { success = false, message = "Kategori adı boş olamaz." });
-            }
-
-            var category = new AppCategories
-            {
-                CategoryName = categoryName,
-                CompanyId = CurrentCompanyId,
-                IsActive = true
-            };
-
-            db.AppCategories.Add(category);
-            db.SaveChanges();
-
-            CacheHelper.Remove("AllCategories");
-
-            return Json(new { success = true, message = "Kategori başarıyla eklendi.", categoryId = category.CategoryId });
-        }
+        #region SİPARİŞ TAKİP İŞLEMLERİ
 
         [HttpGet]
         [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
@@ -936,29 +797,6 @@ namespace RestaurantApp.Web.Controllers
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Sipariş detayı çekilemedi: " + ex.Message }, JsonRequestBehavior.AllowGet);
-            }
-        }
-
-        [HttpPost]
-        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
-        public JsonResult DeliverOrder(int orderId)
-        {
-            try
-            {
-                var order = db.AppOrders.FirstOrDefault(o => o.OrderId == orderId && o.CompanyId == CurrentCompanyId);
-                if (order == null)
-                {
-                    return Json(new { success = false, message = "Sipariş bulunamadı." });
-                }
-
-                order.Status = "Servis Edildi";
-                db.SaveChanges();
-
-                return Json(new { success = true, message = "Sipariş başarıyla teslim edildi olarak güncellendi." });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = "Sipariş teslim edilirken hata: " + ex.Message });
             }
         }
 
