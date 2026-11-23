@@ -49,6 +49,12 @@ The real project lives in `RestaurantApp.Web/`.
   - `AppOrderDetails.PaidQuantity` records how many units of a line have been paid by item-based payment. Paid lines are no longer deleted. A line with `PaidQuantity > 0` cannot be returned or reduced.
   - `AppOrderDetails.CreatedDate` is when the item was added. The kitchen waiting time is measured from it. `AppOrders.CreatedDate` is when the order was first opened and must not be reset when items are appended.
   - `CreateOrder` takes unit prices from the database (`AppProducts.Price`). It ignores any price sent by the client.
+  - Urgent/VIP orders: the POS "Acil Sipariş" checkbox under the order note sends `IsPriority` with `CreateOrder`. The kitchen, courier and delivery board sort these first. There is no way to toggle priority after the order is created.
+  - Categories are managed in Menü Yönetimi's "Kategoriler" dialog: add, deactivate and delete.
+    - `Category/Delete` deletes only a category with **no products at all**, counting inactive products too.
+    - The reason is that `FK_AppProducts_AppCategories` is NO ACTION and products are referenced by past orders.
+    - Otherwise the user is told to move the products away or to deactivate the category.
+    - `GetCategories.productCount` counts all products.
   - **Recipes are stored as JSON inside `AppProducts.Description`**, as `{hasRecipe, productDesc, cookTime, station, ingredients, instructions, chefTip}`; see `KitchenController.SaveRecipe`. Any code that shows a product description must handle both plain text and this JSON. On the server use `Helpers/ProductDescription`: `Text` returns the readable text, `HasRecipe` tells whether a recipe exists, and `WithText` changes only `productDesc` and keeps the recipe. `UpdateProduct` and `SaveRecipe` use it. Never assign a form value to `Description` directly.
   - A table is meant to have one open order. "Open" means status is not `Tamamlandı` and not `İptal`, and `CreateOrder` appends items to the oldest open order. Existing data does contain tables with several open orders, so table-level code must sum and loop over all of them rather than taking `FirstOrDefault`.
 - Schema changes are hand-written, idempotent SQL scripts in `Database/` (numbered, e.g. `001_...sql`), run against `.\SQLEXPRESS` with `sqlcmd -S .\SQLEXPRESS -E -I -i <file>`.
@@ -93,7 +99,10 @@ The real project lives in `RestaurantApp.Web/`.
 - A page that needs SignalR includes `~/Scripts/jquery.signalR-2.4.3.min.js` and `~/signalr/hubs` in its `scripts` section.
 
 ### Front-end
-- Each page is a Razor view plus its own JS/CSS pair: `Library/scripts/<page>.js` and `Library/styles/<page>.css`. The views load these through `@section styles` / `@section scripts` with a `?v=@DateTime.Now.Ticks` cache-buster, not through `BundleConfig`.
+- Each page is a Razor view plus its own JS/CSS pair: `Library/scripts/<page>.js` and `Library/styles/<page>.css`. The views load these through `@section styles` / `@section scripts` with a `?v=@DateTime.Now.Ticks` cache-buster.
+- jQuery, Bootstrap, Font Awesome, SweetAlert2 and Chart.js come from CDNs in `_Layout` (and in the views without a layout). The only local vendor script is `Scripts/jquery.signalR-2.4.3*.js`.
+  - There is no bundling: `BundleConfig` and the Web.Optimization/WebGrease/Antlr packages were removed together with the unused template copies of Bootstrap, jQuery, jQuery Validation and Modernizr. Don't bring them back.
+  - The `jQuery` NuGet package stays in `packages.config` only because SignalR.JS depends on it.
 - **New pages must use `_Layout.cshtml`** and follow the existing look: an `h4` title with a purple icon plus a muted subtitle, white rounded cards, and the brand color `#4a154b`. Users expect the same sidebar, profile menu and logout on every role's screen.
 - **Design system: `Library/styles/lezzet-ui.css`** (light theme, font Plus Jakarta Sans).
   - `_Layout` loads it **after** the page's `@section styles`, so Bootstrap components (card, btn, form, table, modal, badge, dropdown, nav) and the shared purple classes (`btn-purple`, `btn-purple-main`, `btn-brand`, `btn-outline-purple`/`-brand`, `text-purple-main`, `text-brand`, `card-clean`) look the same on every page. SweetAlert2 and jQuery UI are themed there too.

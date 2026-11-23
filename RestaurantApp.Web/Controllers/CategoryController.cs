@@ -28,7 +28,8 @@ namespace RestaurantApp.Web.Controllers
                         c.CategoryName,
                         c.CompanyId,
                         c.IsActive,
-                        productCount = c.AppProducts.Count(p => p.IsActive)
+                        // Kategoriye bağlı bütün ürünler (satışa kapalı olanlar dahil); ürünü olan kategori silinemez
+                        productCount = c.AppProducts.Count()
                     }).ToList();
 
                 return Json(new { success = true, data = categories }, JsonRequestBehavior.AllowGet);
@@ -93,47 +94,42 @@ namespace RestaurantApp.Web.Controllers
             return Json(new { success = true, message = "Kategori başarıyla eklendi.", categoryId = category.CategoryId });
         }
 
-       
-        [HttpPost]
-        [JwtAuthorize(Roles = "Admin")]
-        public JsonResult Update(int categoryId, string categoryName)
-        {
-            if (string.IsNullOrWhiteSpace(categoryName))
-            {
-                return Json(new { success = false, message = "Kategori adı boş olamaz." });
-            }
-
-            var category = db.AppCategories.FirstOrDefault(c => c.CategoryId == categoryId && c.CompanyId == CurrentCompanyId);
-            if (category == null)
-            {
-                return Json(new { success = false, message = "Kategori bulunamadı." });
-            }
-
-            category.CategoryName = categoryName;
-            db.SaveChanges();
-
-            CacheHelper.Remove("AllCategories");
-
-            return Json(new { success = true, message = "Kategori güncellendi." });
-        }
-
-        
+        // Yalnızca boş kategori silinir. Ürünler kategoriye bağlıdır (FK, silinince işlem yok) ve geçmiş
+        // siparişlerde kullanılır; ürünü olan kategori önce boşaltılmalı ya da pasife alınmalıdır.
         [HttpPost]
         [JwtAuthorize(Roles = "Admin")]
         public JsonResult Delete(int id)
         {
-            var category = db.AppCategories.FirstOrDefault(c => c.CategoryId == id && c.CompanyId == CurrentCompanyId);
-            if (category != null)
+            try
             {
+                int companyId = CurrentCompanyId;
+                var category = db.AppCategories.FirstOrDefault(c => c.CategoryId == id && c.CompanyId == companyId);
+                if (category == null)
+                {
+                    return Json(new { success = false, message = "Kategori bulunamadı." });
+                }
+
+                int productCount = db.AppProducts.Count(p => p.CategoryId == id);
+                if (productCount > 0)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = $"“{category.CategoryName}” kategorisinde {productCount} ürün var. Önce ürünleri başka kategoriye taşıyın ya da silin. Menüden kaldırmak için kategoriyi pasife alabilirsiniz."
+                    });
+                }
+
                 db.AppCategories.Remove(category);
                 db.SaveChanges();
 
                 CacheHelper.Remove("AllCategories");
 
-                return Json(new { success = true, message = "Kategori başarıyla silindi." });
+                return Json(new { success = true, message = $"“{category.CategoryName}” kategorisi silindi." });
             }
-
-            return Json(new { success = false, message = "Kategori bulunamadı." });
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Kategori silinirken hata: " + ex.Message });
+            }
         }
 
         protected override void Dispose(bool disposing)

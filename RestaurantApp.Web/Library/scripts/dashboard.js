@@ -141,7 +141,7 @@ function openCategoryModal() {
             tbody.empty();
 
             if (!res.data || res.data.length === 0) {
-                tbody.append('<tr><td colspan="3" class="text-center text-muted py-3">Kategori bulunamadı.</td></tr>');
+                tbody.append('<tr><td colspan="4" class="text-center text-muted py-3">Kategori bulunamadı.</td></tr>');
             } else {
                 $.each(res.data, function (i, cat) {
                     let statusBadge = cat.IsActive
@@ -152,13 +152,23 @@ function openCategoryModal() {
                     let btnClass = cat.IsActive ? 'btn-outline-warning' : 'btn-outline-success';
                     let btnIcon = cat.IsActive ? 'fa-snowflake' : 'fa-check';
 
+                    // Ürünü olan kategori silinemez (sunucu da reddeder); düğme soluk görünür, tıklanınca nedenini söyler
+                    let count = cat.productCount || 0;
+                    let deleteTitle = count > 0 ? `İçinde ${count} ürün var; önce ürünleri taşıyın ya da silin` : 'Kategoriyi sil';
+                    let safeName = escapeHtml(cat.CategoryName);
+
                     let row = `
                         <tr>
-                            <td class="fw-bold text-dark">${cat.CategoryName}</td>
+                            <td class="fw-bold text-dark">${safeName}</td>
+                            <td class="text-muted">${count}</td>
                             <td>${statusBadge}</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <button class="btn btn-sm ${btnClass} rounded-2 fw-semibold" onclick="toggleCategoryStatus(${cat.CategoryId})">
                                     <i class="fa-solid ${btnIcon} me-1"></i>${btnText}
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger rounded-2 ms-1 btn-delete-category ${count > 0 ? 'opacity-50' : ''}"
+                                        data-id="${cat.CategoryId}" data-name="${safeName}" data-count="${count}" title="${deleteTitle}">
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </td>
                         </tr>
@@ -194,6 +204,51 @@ function toggleCategoryStatus(categoryId) {
         }
     });
 }
+
+function escapeHtml(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// Kategori silme: yalnızca boş kategori silinir (CategoryController.Delete)
+$(document).on("click", ".btn-delete-category", function () {
+    let id = $(this).data("id");
+    let name = escapeHtml($(this).attr("data-name"));   // attr() kaçışı çözer; pencereye HTML olarak yazılacağı için yeniden kaçışlanır
+    let count = parseInt($(this).data("count"), 10) || 0;
+
+    if (count > 0) {
+        Swal.fire({
+            icon: 'info',
+            title: 'Kategori silinemez',
+            html: `<b>${name}</b> kategorisinde ${count} ürün var.<br>Önce ürünleri başka kategoriye taşıyın ya da silin. Menüden kaldırmak için kategoriyi <b>pasife alabilirsiniz</b>.`
+        });
+        return;
+    }
+
+    Swal.fire({
+        icon: 'warning',
+        title: 'Kategori silinsin mi?',
+        html: `<b>${name}</b> kategorisi kalıcı olarak silinecek.`,
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Evet, sil',
+        cancelButtonText: 'Vazgeç'
+    }).then(function (result) {
+        if (!result.isConfirmed) return;
+        $.post('/Category/Delete', { id: id }, function (res) {
+            if (res && res.success) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 1800 });
+                openCategoryModal();
+                loadCategories();
+            } else {
+                Swal.fire('Silinemedi', res ? res.message : 'İşlem başarısız.', 'error');
+            }
+        }).fail(function () {
+            Swal.fire('Hata', 'Kategori silinemedi.', 'error');
+        });
+    });
+});
 
 function addCategoryFromModal() {
     let catName = ($('#txtCategoryNameModal').val() || '').trim();
