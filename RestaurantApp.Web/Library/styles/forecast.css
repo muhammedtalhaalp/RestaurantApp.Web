@@ -3,16 +3,6 @@
 .fc-title { display: flex; align-items: center; font-weight: 700; font-size: 1rem; color: var(--lz-text); margin-bottom: 8px; }
     .fc-title i { color: var(--lz-brand-400); }
 
-.fc-stat { border: none; }
-.fc-stat-label { display: block; font-size: .8rem; font-weight: 600; color: var(--lz-muted); margin-bottom: 4px; }
-.fc-stat-value { font-size: 1.3rem; font-weight: 700; line-height: 1.25; color: var(--lz-text); }
-.fc-stat-note { font-size: .76rem; color: var(--lz-muted); margin-top: 6px; }
-
-.fc-level { display: inline-block; font-size: .95rem; padding: 2px 12px; border-radius: 999px; font-weight: 700; }
-    .fc-level.is-full { background: var(--lz-brand-soft); color: var(--lz-brand-400); }
-    .fc-level.is-basic { background: #fff4e0; color: #a5630a; }
-    .fc-level.is-none { background: #f1eef3; color: var(--lz-muted); }
-
 .fc-alert {
     display: flex; gap: 12px; align-items: flex-start;
     padding: 12px 16px; margin-bottom: 16px;
@@ -22,33 +12,62 @@
 }
     .fc-alert i { margin-top: 3px; }
 
-/* Tablo */
-.fc-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; color: var(--lz-muted); font-weight: 700; white-space: nowrap; line-height: 1.2; }
-    .fc-table th small { text-transform: none; letter-spacing: 0; font-weight: 600; opacity: .8; }
-.fc-table td { font-size: .9rem; }
-.fc-main { font-size: 1.15rem; font-weight: 800; color: var(--lz-brand-400); }
-.fc-unit { margin-left: 4px; font-size: .72rem; color: var(--lz-muted); }
-.fc-method { color: var(--lz-muted); font-variant-numeric: tabular-nums; }
-    .fc-table .is-rec { color: var(--lz-brand-400); font-weight: 700; }
-.fc-flag { margin-left: 6px; font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fde8ea; color: #b42332; vertical-align: middle; }
+/* Üst özet: yarın kaç porsiyon */
+.fc-hero {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px;
+    padding: 20px 24px; margin-bottom: 16px;
+    border-radius: var(--lz-radius);
+    background: var(--lz-surface); border: 1px solid var(--lz-border); box-shadow: var(--lz-shadow-sm);
+}
+.fc-hero-label { font-size: .8rem; font-weight: 700; color: var(--lz-brand-400); text-transform: uppercase; letter-spacing: .04em; }
+.fc-hero-title { font-size: 1.45rem; font-weight: 700; color: var(--lz-text); margin: 4px 0; }
+    .fc-hero-title b { color: var(--lz-brand-400); }
+.fc-hero-sub { margin: 0; font-size: .84rem; color: var(--lz-muted); max-width: 560px; }
+.fc-hero-nums { display: flex; gap: 12px; flex-wrap: wrap; }
+    .fc-hero-nums > div { padding: 10px 16px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); min-width: 150px; }
+    .fc-hero-nums span { display: block; font-size: .76rem; color: var(--lz-muted); font-weight: 600; }
+    .fc-hero-nums b { font-size: 1.25rem; color: var(--lz-brand); }
 
-/* Yöntem karşılaştırması: tek seri, en düşük hata vurgulu, diğerleri soluk */
-.fc-bar { margin-bottom: 12px; }
-.fc-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; margin-bottom: 4px; }
-    .fc-bar-head i { color: var(--lz-brand-400); font-size: .7rem; }
-    .fc-bar-head b { font-variant-numeric: tabular-nums; }
-.fc-bar-track { height: 8px; border-radius: 999px; background: var(--lz-border); overflow: hidden; }
-    .fc-bar-track span { display: block; height: 100%; border-radius: 999px; background: #c4a6c7; }
-.fc-bar.is-best .fc-bar-track span { background: #7b2d7e; }
-.fc-bar.is-best .fc-bar-head b { color: #7b2d7e; }
+/* Ürün satırları */
+.fc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) 90px 130px;
+    align-items: center; gap: 14px;
+    padding: 10px 0; border-bottom: 1px dashed var(--lz-border);
+}
+    .fc-row:last-child { border-bottom: none; }
+.fc-row-name b { display: block; font-size: .92rem; }
+.fc-row-name small { color: var(--lz-muted); font-size: .76rem; }
+.fc-row-bar { height: 8px; border-radius: 999px; background: var(--lz-brand-soft); overflow: hidden; }
+    .fc-row-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lz-brand-gradient); }
+.fc-row-num { text-align: right; }
+    .fc-row-num b { font-size: 1.2rem; color: var(--lz-brand-400); }
+    .fc-row-num small { margin-left: 4px; font-size: .72rem; color: var(--lz-muted); }
+.fc-row-last { text-align: right; font-size: .88rem; color: var(--lz-muted); white-space: nowrap; }
+    .fc-row-last small { display: block; font-size: .7rem; }
+.fc-trend { margin-left: 6px; font-size: .74rem; font-weight: 700; color: var(--lz-muted); }
+    .fc-trend i { font-size: .65rem; margin-right: 2px; }
+    .fc-trend.is-up { color: #1f7a45; }
+    .fc-trend.is-down { color: #b42332; }
+.fc-flag { margin-left: 6px; font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fde8ea; color: #b42332; }
 
-.fc-target { margin-top: 14px; padding: 12px 14px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); }
-    .fc-target span { display: block; font-size: .78rem; color: var(--lz-muted); }
-    .fc-target b { display: block; font-size: 1.35rem; color: var(--lz-brand-400); }
-    .fc-target small { display: block; font-size: .74rem; color: var(--lz-muted); }
+@media (max-width: 575.98px) {
+    .fc-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "bar last"; row-gap: 6px; }
+    .fc-row-name { grid-area: name; }
+    .fc-row-num { grid-area: num; }
+    .fc-row-bar { grid-area: bar; }
+    .fc-row-last { grid-area: last; }
+}
 
-.fc-note { display: flex; gap: 8px; margin-top: 8px; font-size: .78rem; color: var(--lz-muted); }
-    .fc-note i { margin-top: 3px; color: var(--lz-brand-400); }
+.fc-zero { margin-top: 10px; font-size: .84rem; color: var(--lz-muted); }
+    .fc-zero summary { cursor: pointer; font-weight: 600; color: var(--lz-brand-400); }
+    .fc-zero p { margin: 6px 0 0; line-height: 1.6; }
+
+/* Güvenilirlik */
+.fc-trust { display: inline-block; font-weight: 700; font-size: .85rem; padding: 3px 14px; border-radius: 999px; }
+    .fc-trust.is-high { background: #e8f6ee; color: #1f7a45; }
+    .fc-trust.is-mid { background: #fff4e0; color: #a5630a; }
+    .fc-trust.is-low { background: #fde8ea; color: #b42332; }
 
 /* Malzeme ihtiyacı */
 .fc-needs { list-style: none; padding: 0; margin: 0; }
@@ -58,6 +77,24 @@
 .fc-needs-total { display: flex; justify-content: space-between; padding-top: 10px; font-weight: 700; }
     .fc-needs-total b { color: var(--lz-brand); }
 
+/* Teknik ayrıntılar (kapalı başlar) */
+.fc-tech { padding: 0; }
+    .fc-tech summary { cursor: pointer; padding: 14px 20px; font-weight: 700; font-size: .92rem; color: var(--lz-muted); list-style: none; }
+        .fc-tech summary::-webkit-details-marker { display: none; }
+        .fc-tech summary small { font-weight: 500; margin-left: 6px; }
+        .fc-tech summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; float: right; font-size: .75rem; transition: transform .2s; }
+    .fc-tech[open] summary::after { transform: rotate(180deg); }
+.fc-tech-body { padding: 0 20px 18px; }
+.fc-tech-notes { margin: 10px 0 0; padding-left: 18px; font-size: .78rem; color: var(--lz-muted); }
+
+.fc-bar { margin-bottom: 10px; max-width: 560px; }
+.fc-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; margin-bottom: 4px; }
+    .fc-bar-head em { font-style: normal; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--lz-brand-soft); color: var(--lz-brand-400); margin-left: 4px; }
+    .fc-bar-head b { font-variant-numeric: tabular-nums; }
+.fc-bar-track { height: 8px; border-radius: 999px; background: var(--lz-border); overflow: hidden; }
+    .fc-bar-track span { display: block; height: 100%; border-radius: 999px; background: #c4a6c7; }
+.fc-bar.is-best .fc-bar-track span { background: #7b2d7e; }
+
 /* Boş durum */
 .fc-empty { text-align: center; max-width: 620px; margin: 0 auto; padding: 16px 0; }
 .fc-empty-icon {
@@ -65,5 +102,3 @@
     display: flex; align-items: center; justify-content: center;
     background: var(--lz-brand-soft); color: var(--lz-brand-400); font-size: 1.6rem;
 }
-.fc-steps { text-align: left; font-size: .86rem; color: var(--lz-muted); padding-left: 20px; margin: 0; }
-    .fc-steps li { margin-bottom: 6px; }

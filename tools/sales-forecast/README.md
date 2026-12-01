@@ -14,6 +14,8 @@ Yöntem TÜBİTAK 2209-A araştırma önerisindeki M4 tanımına göre kuruldu:
 | Ölçüt | Birincil MAE. MAPE yalnız test döneminde sıfır satışı olmayan serilerde. Göreli iyileşme = 100 × (MAE_temel − MAE_model) / MAE_temel (temel MAE sıfırsa mutlak fark). Hedef: geçen haftaya göre en az %20 |
 | Karşılaştırma | Bütün yöntemler aynı ürün ve günlerde ölçülür |
 | İşaretli günler | İşletmenin kapalı olduğu günler (hiç satış yok) ve ürünün satışta olmadığı / tükendiği günler (stok kaydı, `ProductStockEvents`) eğitimde ve değerlendirmede kullanılmaz |
+| GBDT kaybı | Yalnız ortalamayı tahmin eden kayıplar (poisson, kare hata). Medyan kaybı (absolute_error) ürün bazında MAE'yi düşürse de az satılan ürünlerde günlük toplamı sürekli eksik tahmin ettiği için aday değildir |
+| Günlük toplam | Raporda ayrıca günlük toplam satışın sapması (`dailyTotal`) verilir; sayfadaki "Tahmin ne kadar güvenilir?" bunu gösterir |
 | Yetersiz geçmiş | 21 açık günden az: başarım raporlanmaz. 21–83 gün: yalnız temel yöntemler. 84 gün ve üstü: GBDT de |
 
 Sonuçlar yalnızca o işletmenin verisiyle sınırlıdır; kısa geçmişte mevsimsel etkilerin öğrenildiği söylenemez.

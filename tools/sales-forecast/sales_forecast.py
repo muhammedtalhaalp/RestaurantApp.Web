@@ -198,10 +198,13 @@ def make_gbdt(params, n_products, seed):
     return HistGradientBoostingRegressor(categorical_features=cat, random_state=seed, **params)
 
 
+# Yalnız ortalamayı tahmin eden kayıplar (poisson, kare hata). "absolute_error" medyanı tahmin eder: az satılan ürünlerde
+# medyan ortalamanın altında kaldığı için ürün bazında MAE'yi düşürür ama günlük toplamı her gün eksik tahmin eder
+# (yapay veride toplam sapma temel yöntemlerin iki katı çıktı). Hazırlık için toplam önemli olduğundan aday değildir.
 GBDT_GRID = [
     {"loss": "poisson", "learning_rate": 0.05, "max_leaf_nodes": 15, "max_iter": 300, "min_samples_leaf": 20},
     {"loss": "poisson", "learning_rate": 0.1, "max_leaf_nodes": 31, "max_iter": 200, "min_samples_leaf": 20},
-    {"loss": "absolute_error", "learning_rate": 0.05, "max_leaf_nodes": 15, "max_iter": 300, "min_samples_leaf": 20},
+    {"loss": "poisson", "learning_rate": 0.05, "max_leaf_nodes": 7, "max_iter": 400, "min_samples_leaf": 40},
     {"loss": "squared_error", "learning_rate": 0.05, "max_leaf_nodes": 15, "max_iter": 300, "min_samples_leaf": 20},
 ]
 
@@ -249,6 +252,17 @@ def evaluate(h, pts, preds_by_method):
     result["mapeSeries"] = len({p for p, _ in mape_pts})
     for m, preds in preds_by_method.items():
         result["mape"][m] = round(float(np.mean([abs(preds[pt] - h.Y[pt]) / h.Y[pt] * 100 for pt in mape_pts])), 2) if mape_pts else None
+    # Günlük toplam: o gün bütün ürünlerin toplam satışı ile toplam tahmin (sayfadaki "tahmin ne kadar güvenilir" için)
+    by_day = defaultdict(list)
+    for p, i in pts:
+        by_day[i].append((p, i))
+    if by_day:
+        result["dailyTotal"] = {
+            "days": len(by_day),
+            "meanActual": round(float(np.mean([sum(h.Y[x] for x in lst) for lst in by_day.values()])), 2),
+            "mae": {m: round(float(np.mean([abs(sum(preds[x] for x in lst) - sum(h.Y[x] for x in lst)) for lst in by_day.values()])), 3)
+                    for m, preds in preds_by_method.items()},
+        }
     for p, lst in sorted(by_p.items(), key=lambda kv: -sum(h.Y[x] for x in kv[1])):
         pid = h.product_ids[p]
         result["perProduct"].append({

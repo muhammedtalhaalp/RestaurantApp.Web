@@ -189,7 +189,7 @@ namespace RestaurantApp.Web.Controllers
                 var productIds = rows.Select(r => r.ProductId).Distinct().ToList();
                 var products = db.AppProducts
                     .Where(p => p.CompanyId == companyId && productIds.Contains(p.ProductId))
-                    .Select(p => new { p.ProductId, p.ProductName, p.IsActive, p.IsAvailable, Category = p.AppCategories.CategoryName })
+                    .Select(p => new { p.ProductId, p.ProductName, p.Price, p.IsActive, p.IsAvailable, Category = p.AppCategories.CategoryName })
                     .ToList()
                     .ToDictionary(p => p.ProductId);
 
@@ -219,6 +219,7 @@ namespace RestaurantApp.Web.Controllers
                             productId = p.ProductId,
                             name = p.ProductName,
                             category = p.Category,
+                            price = p.Price,
                             isActive = p.IsActive,
                             isAvailable = p.IsAvailable,
                             methods = byMethod,

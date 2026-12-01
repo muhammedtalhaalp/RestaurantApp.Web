@@ -1,32 +1,37 @@
 // SATIŞ TAHMİNİ (Views/Forecast/Index.cshtml, ForecastController.GetLatest)
 // Tahminleri tools/sales-forecast aracı üretir; bu sayfa yalnız son çalışmayı gösterir. Hiçbir kaydı değiştirmez.
+// Sayfa restoran sahibi için sade dille yazılır: yarın ne kadar satılır, ne hazırlanmalı, tahmin ne kadar güvenilir.
+// Yöntem adları ve hata ölçüleri yalnız kapalı "Teknik ayrıntılar" bölümündedir.
 
 var FC_METHODS = ["gecen_hafta", "hareketli_ort", "gbdt"];   // ForecastController.Methods ile aynı
-var FC_LABELS = { gecen_hafta: "Geçen haftanın aynı günü", hareketli_ort: "Hareketli ortalama", gbdt: "Gradyan artırmalı ağaç" };
-var FC_SHORT = { gecen_hafta: "Geçen hafta", hareketli_ort: "Hareketli ort.", gbdt: "GBDT" };
-var FC_LEVELS = {
-    yok: { label: "Yetersiz", cls: "is-none", text: "Yöntemleri karşılaştırmaya yetecek satış geçmişi yok; başarım raporlanmadı." },
-    basit: { label: "Sınırlı", cls: "is-basic", text: "Geçmiş kısa; yalnız temel yöntemler karşılaştırıldı." },
-    tam: { label: "Yeterli", cls: "is-full", text: "Üç yöntem de karşılaştırıldı." }
-};
-var fcData = null;
+var FC_LABELS = { gecen_hafta: "Geçen haftanın aynı günü", hareketli_ort: "Hareketli ortalama", gbdt: "Gradyan artırmalı ağaç (GBDT)" };
+var FC_MIN_DAYS = 21;
+var FC_TOP = 12;
+var fcData = null, fcShowAll = false;
 
 function fcEsc(s) { return $("<div>").text(s === null || s === undefined ? "" : String(s)).html(); }
 function fcNum(v, d) { return (Number(v) || 0).toLocaleString("tr-TR", { maximumFractionDigits: d === undefined ? 1 : d }); }
-function fcMoney(v) { return (Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺"; }
+function fcMoney(v) { return (Number(v) || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " ₺"; }
 function fcDate(iso, withDay) {
     var d = new Date(iso + (iso.length === 10 ? "T00:00:00" : ""));
     return d.toLocaleDateString("tr-TR", withDay ? { day: "numeric", month: "long", weekday: "long" } : { day: "numeric", month: "long", year: "numeric" });
 }
+function fcDayWord(iso) {
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var d = new Date(iso + "T00:00:00");
+    var diff = Math.round((d - t) / 86400000);
+    return diff === 0 ? "Bugün" : diff === 1 ? "Yarın" : fcDate(iso, true);
+}
 function fcUnitQty(q, unit) {
     if (unit === "kg" && q < 1) return fcNum(q * 1000, 0) + " g";
     if (unit === "lt" && q < 1) return fcNum(q * 1000, 0) + " ml";
-    return fcNum(q, unit === "adet" ? 0 : 2) + " " + unit;
+    return fcNum(q, unit === "adet" ? 0 : 1) + " " + unit;
 }
 
 $(function () {
     $("#btnRefresh").on("click", fcLoad);
     $(document).on("input", "#fcSearch", fcRenderTable);
+    $(document).on("click", "#fcShowAll", function () { fcShowAll = true; fcRenderTable(); });
     fcLoad();
 });
 
@@ -43,131 +48,201 @@ function fcLoad() {
     }).fail(function () { $("#fcBody").html('<div class="alert alert-warning">Sunucuya ulaşılamadı.</div>'); });
 }
 
+// Ürün için gösterilecek tahmin (önerilen yöntem; yoksa olan ilk yöntem), tam sayı porsiyon
+function fcPortions(f) {
+    var v = f.recommended;
+    if (v === null || v === undefined) {
+        for (var i = 0; i < FC_METHODS.length && (v === null || v === undefined); i++) v = f.methods[FC_METHODS[i]];
+    }
+    return v === null || v === undefined ? null : Math.round(v);
+}
+
 function fcRender() {
     if (!fcData) { $("#fcBody").html(fcEmpty()); return; }
-    var d = fcData, r = d.reportObj, lvl = FC_LEVELS[d.dataLevel] || FC_LEVELS.yok;
-    var total = d.forecasts.reduce(function (s, f) { return s + (f.recommended ? Math.round(f.recommended) : 0); }, 0);
+    var d = fcData, r = d.reportObj;
+    var dayWord = fcDayWord(d.forecastDate);
+    var items = d.forecasts.map(function (f) { return { f: f, p: fcPortions(f) }; }).filter(function (x) { return x.p !== null; });
+    var totalPortions = items.reduce(function (s, x) { return s + x.p; }, 0);
+    var totalRevenue = items.reduce(function (s, x) { return s + x.p * (x.f.price || 0); }, 0);
+    var needCost = d.ingredientNeeds.reduce(function (s, n) { return s + n.cost; }, 0);
 
     var html = "";
     if (d.isStale) {
-        html += '<div class="fc-alert"><i class="fa-solid fa-clock-rotate-left"></i><div><b>Bu tahmin güncel değil.</b> Son tahmin ' + fcDate(d.forecastDate, true) +
-            ' günü içindi. Tahmin aracı her gün kapanıştan sonra çalıştırılmalı.</div></div>';
+        html += '<div class="fc-alert"><i class="fa-solid fa-clock-rotate-left"></i><div><b>Bu tahmin eski.</b> En son ' +
+            fcDate(d.forecastDate, true) + ' için hesaplandı. Güncel tahmin için tahmin programının bugün çalışması gerekiyor.</div></div>';
     }
 
-    html += '<div class="row g-3 mb-3">' +
-        fcStat("Tahmin edilen gün", fcDate(d.forecastDate, true), "Hesaplandı: " + new Date(d.createdDate).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) +
-        fcStat("Beklenen toplam", total ? fcNum(total, 0) + " porsiyon" : "–", d.forecasts.length + " ürün") +
-        fcStat("Veri durumu", '<span class="fc-level ' + lvl.cls + '">' + lvl.label + '</span>', fcNum(r.activeDays || 0, 0) + " açık gün, " + fcNum(r.totalPortions || 0, 0) + " porsiyon") +
-        fcStat("Önerilen yöntem", d.recommendedMethod ? FC_SHORT[d.recommendedMethod] : "–",
-            d.dataLevel === "yok" ? "Karşılaştırma yapılamadı" : "Doğrulama döneminde en düşük hata") +
-        '</div>';
+    if (!items.length) {
+        html += fcNotEnough(d, r);
+    } else {
+        html += '<div class="fc-hero"><div><span class="fc-hero-label">' + dayWord + ' · ' + fcDate(d.forecastDate, true) + '</span>' +
+            '<div class="fc-hero-title">Yaklaşık <b>' + fcNum(totalPortions, 0) + ' porsiyon</b> satış bekleniyor</div>' +
+            '<p class="fc-hero-sub">Geçmiş satışlarınıza bakılarak hesaplandı. Kesin değildir; hazırlık yaparken yol gösterici olarak kullanın.</p></div>' +
+            '<div class="fc-hero-nums">' +
+            '<div><span>Tahmini ciro</span><b>' + fcMoney(totalRevenue) + '</b></div>' +
+            (needCost > 0 ? '<div><span>Malzeme tutarı</span><b>' + fcMoney(needCost) + '</b></div>' : '') +
+            '</div></div>';
 
-    html += '<div class="row g-3">' +
-        '<div class="col-xl-8"><div class="card p-3 p-md-4 h-100">' +
-        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">' +
-        '<div class="fc-title mb-0"><i class="fa-solid fa-utensils me-2"></i>Ürün bazında tahmin</div>' +
-        '<input type="search" class="form-control form-control-sm" id="fcSearch" placeholder="Ürün ara…" style="max-width:220px" /></div>' +
-        '<div id="fcTable"></div>' +
-        '<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>Tahmin, ürünün o gün kaç porsiyon satılabileceğine dair bir öneridir; sistemdeki stok, üretim ya da fiyat kayıtlarını değiştirmez.</p>' +
-        '</div></div>' +
-        '<div class="col-xl-4 d-flex flex-column gap-3">' + fcMethodsCard(d, r, lvl) + fcNeedsCard(d) + '</div>' +
-        '</div>';
+        // Telefonda güvenilirlik ve malzeme kartları listenin üstünde (order-*), geniş ekranda sağda
+        html += '<div class="row g-3">' +
+            '<div class="col-xl-8 order-2 order-xl-1"><div class="card p-3 p-md-4 h-100">' +
+            '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">' +
+            '<div class="fc-title mb-0"><i class="fa-solid fa-utensils me-2"></i>' + dayWord + ' hangi üründen ne kadar satılır?</div>' +
+            '<input type="search" class="form-control form-control-sm" id="fcSearch" placeholder="Ürün ara…" style="max-width:220px" /></div>' +
+            '<p class="small text-muted mb-3">Yanındaki sayı, geçen hafta aynı gün o üründen kaç porsiyon sattığınızı gösterir.</p>' +
+            '<div id="fcTable"></div></div></div>' +
+            '<div class="col-xl-4 order-1 order-xl-2 d-flex flex-column gap-3">' + fcTrustCard(d, r) + fcNeedsCard(d, dayWord) + '</div>' +
+            '</div>';
+    }
 
+    html += fcTechCard(d, r);
     $("#fcBody").html(html);
     fcRenderTable();
 }
 
-function fcStat(label, value, note) {
-    return '<div class="col-6 col-xl-3"><div class="card fc-stat p-3 h-100"><span class="fc-stat-label">' + label + '</span>' +
-        '<div class="fc-stat-value">' + value + '</div><div class="fc-stat-note">' + fcEsc(note) + '</div></div></div>';
-}
-
 function fcRenderTable() {
-    if (!fcData) return;
+    if (!fcData || !$("#fcTable").length) return;
     var q = ($("#fcSearch").val() || "").toLocaleLowerCase("tr-TR").trim();
-    var rec = fcData.recommendedMethod;
-    var list = fcData.forecasts.filter(function (f) { return !q || f.name.toLocaleLowerCase("tr-TR").indexOf(q) >= 0; });
-    var methods = FC_METHODS.filter(function (m) { return fcData.forecasts.some(function (f) { return f.methods[m] !== undefined; }); });
+    var all = fcData.forecasts
+        .map(function (f) { return { f: f, p: fcPortions(f) }; })
+        .filter(function (x) { return x.p !== null && (!q || x.f.name.toLocaleLowerCase("tr-TR").indexOf(q) >= 0); });
+    // Satış beklenmeyen (0 porsiyon) ürünler aramada gösterilir, yoksa altta tek satırda toplanır
+    var list = q ? all : all.filter(function (x) { return x.p > 0; });
+    var zero = q ? [] : all.filter(function (x) { return x.p === 0; });
+    // Varsayılan olarak en çok satılacak ürünler; "Tümünü göster" ile hepsi
+    var hidden = !q && !fcShowAll && list.length > FC_TOP ? list.length - FC_TOP : 0;
+    if (hidden) list = list.slice(0, FC_TOP);
+    var max = Math.max.apply(null, list.map(function (x) { return x.p; }).concat([1]));
 
-    if (!fcData.forecasts.length) {
-        $("#fcTable").html('<div class="text-center text-muted small py-4">Bu çalışmada tahmin üretilebilen ürün yok. En az bir haftalık satış geçmişi gerekir.</div>');
-        return;
-    }
-
-    var rows = list.map(function (f) {
-        var main = f.recommended !== null && f.recommended !== undefined ? Math.round(f.recommended) : null;
-        var flags = (!f.isAvailable ? '<span class="fc-flag">şu an satışta değil</span>' : "");
-        return '<tr>' +
-            '<td><div class="fw-semibold">' + fcEsc(f.name) + flags + '</div><div class="small text-muted">' + fcEsc(f.category || "") + '</div></td>' +
-            '<td class="text-end"><span class="fc-main">' + (main === null ? "–" : main) + '</span><span class="fc-unit">porsiyon</span></td>' +
-            '<td class="text-end text-muted">' + fcNum(f.lastWeekActual, 0) + '</td>' +
-            methods.map(function (m) {
-                var v = f.methods[m];
-                return '<td class="text-end fc-method' + (m === rec ? " is-rec" : "") + '">' + (v === undefined || v === null ? "–" : fcNum(v)) + '</td>';
-            }).join("") +
-            '</tr>';
+    var rows = list.map(function (x) {
+        var f = x.f, last = f.lastWeekActual || 0, diff = x.p - last;
+        var trend = diff > 0 ? '<span class="fc-trend is-up" title="Geçen haftadan fazla"><i class="fa-solid fa-arrow-up"></i>' + diff + '</span>'
+            : diff < 0 ? '<span class="fc-trend is-down" title="Geçen haftadan az"><i class="fa-solid fa-arrow-down"></i>' + Math.abs(diff) + '</span>'
+            : '<span class="fc-trend">aynı</span>';
+        return '<div class="fc-row">' +
+            '<div class="fc-row-name"><b>' + fcEsc(f.name) + '</b>' +
+            (!f.isAvailable ? '<span class="fc-flag">şu an satışta değil</span>' : '') +
+            '<small>' + fcEsc(f.category || "") + '</small></div>' +
+            '<div class="fc-row-bar"><span style="width:' + (x.p / max * 100) + '%"></span></div>' +
+            '<div class="fc-row-num"><b>' + x.p + '</b><small>porsiyon</small></div>' +
+            '<div class="fc-row-last"><small>geçen hafta</small>' + last + ' ' + trend + '</div>' +
+            '</div>';
     }).join("");
 
-    $("#fcTable").html('<div class="table-responsive"><table class="table align-middle fc-table mb-0"><thead><tr>' +
-        '<th>Ürün</th><th class="text-end">Öneri</th><th class="text-end" title="Geçen haftanın aynı günü gerçekleşen satış">Geçen hafta<br><small>gerçekleşen</small></th>' +
-        methods.map(function (m) { return '<th class="text-end' + (m === rec ? " is-rec" : "") + '">' + FC_SHORT[m] + (m === rec ? '<br><small>önerilen</small>' : '<br><small>tahmin</small>') + '</th>'; }).join("") +
-        '</tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="text-center text-muted small py-3">Aramaya uyan ürün yok.</td></tr>') + '</tbody></table></div>');
+    if (hidden) {
+        rows += '<button type="button" class="btn btn-outline-purple btn-sm w-100 mt-3" id="fcShowAll"><i class="fa-solid fa-chevron-down me-1"></i>Tümünü göster (' + hidden + ' ürün daha)</button>';
+    }
+    if (zero.length && !hidden) {
+        rows += '<details class="fc-zero"><summary>Satış beklenmeyen ' + zero.length + ' ürün</summary><p>' +
+            zero.map(function (x) { return fcEsc(x.f.name); }).join(", ") + '</p></details>';
+    }
+    $("#fcTable").html(rows || '<div class="text-center text-muted small py-3">Aramaya uyan ürün yok.</div>');
 }
 
-function fcMethodsCard(d, r, lvl) {
-    var html = '<div class="card p-3 p-md-4"><div class="fc-title"><i class="fa-solid fa-scale-balanced me-2"></i>Yöntem karşılaştırması</div>';
-    if (!r.test) {
-        html += '<p class="small text-muted mb-2">' + lvl.text + '</p>';
-        (r.notes || []).forEach(function (n) { html += '<div class="fc-note"><i class="fa-solid fa-circle-info"></i>' + fcEsc(n) + '</div>'; });
-        return html + '</div>';
+// Güvenilirlik: test döneminde önerilen yöntemin günlük toplam satıştaki ortalama sapması, günlük ortalama satışa oranla.
+// Ürün bazında sapma (çoğu ürün günde 1-2 porsiyon satıldığı için oransal olarak büyük görünür) ek bilgi olarak verilir.
+function fcTrust(d, r) {
+    var t = r.test, m = d.recommendedMethod;
+    if (!t || !m || t.mae[m] === undefined || t.mae[m] === null) return null;
+    var pts = 0, actual = 0;
+    (t.perProduct || []).forEach(function (p) { pts += p.points; actual += p.actualTotal; });
+    var res = { productErr: t.mae[m], productAvg: pts ? actual / pts : 0, days: null };
+    if (t.dailyTotal && t.dailyTotal.mae[m] !== undefined && t.dailyTotal.meanActual > 0) {
+        res.days = t.dailyTotal.days;
+        res.dayErr = t.dailyTotal.mae[m];
+        res.dayAvg = t.dailyTotal.meanActual;
+        res.ratio = res.dayErr / res.dayAvg;
+    } else {
+        res.ratio = res.productAvg > 0 ? res.productErr / res.productAvg / 3 : 1;   // eski raporlar: kabaca
     }
-
-    var t = r.test, maes = t.mae, best = null;
-    Object.keys(maes).forEach(function (m) { if (maes[m] !== null && (best === null || maes[m] < maes[best])) best = m; });
-    var max = Math.max.apply(null, Object.keys(maes).map(function (m) { return maes[m] || 0; })) || 1;
-
-    html += '<p class="small text-muted mb-3">Test dönemi ' + fcDate(r.split.testStart) + ' – ' + fcDate(r.split.testEnd) + ', ' + fcNum(t.points, 0) +
-        ' ürün-gün. Ortalama mutlak hata (MAE): bir ürünün günlük tahmini ortalama kaç porsiyon şaştı; düşük olan iyidir.</p>';
-    FC_METHODS.forEach(function (m) {
-        if (maes[m] === undefined || maes[m] === null) return;
-        html += '<div class="fc-bar' + (m === best ? " is-best" : "") + '"><div class="fc-bar-head"><span>' + FC_LABELS[m] + (m === d.recommendedMethod ? ' <i class="fa-solid fa-star" title="Önerilen"></i>' : "") +
-            '</span><b>' + fcNum(maes[m], 2) + '</b></div><div class="fc-bar-track"><span style="width:' + (maes[m] / max * 100) + '%"></span></div></div>';
-    });
-
-    var imp = r.improvement && r.improvement.gbdt;
-    if (imp) {
-        var txt = imp.pct !== undefined ? "%" + fcNum(imp.pct, 1) : fcNum(imp.absDiff, 2) + " porsiyon (mutlak)";
-        html += '<div class="fc-target ' + (r.targetMet ? "is-met" : "is-not") + '"><span>GBDT, geçen haftaya göre</span><b>' + txt + '</b>' +
-            '<small>Hedef: en az %' + r.targetPct + ' daha az hata · ' + (r.targetMet === null ? "hesaplanamadı" : r.targetMet ? "sağlandı" : "sağlanmadı") + '</small></div>';
-    }
-    (r.notes || []).forEach(function (n) { html += '<div class="fc-note"><i class="fa-solid fa-circle-info"></i>' + fcEsc(n) + '</div>'; });
-    html += '<p class="small text-muted mt-2 mb-0">Yöntem ve ayar seçimi yalnız test döneminden önceki doğrulama döneminde yapıldı; test dönemi bir kez ölçüldü. Sonuçlar bu işletmenin verisiyle sınırlıdır.</p>';
-    return html + '</div>';
+    res.level = res.ratio <= 0.1 ? { key: "high", label: "Yüksek" } : res.ratio <= 0.2 ? { key: "mid", label: "Orta" } : { key: "low", label: "Düşük" };
+    return res;
 }
 
-function fcNeedsCard(d) {
-    var html = '<div class="card p-3 p-md-4"><div class="fc-title"><i class="fa-solid fa-basket-shopping me-2"></i>Tahmini malzeme ihtiyacı</div>';
+function fcTrustCard(d, r) {
+    var tr = fcTrust(d, r);
+    var html = '<div class="card p-3 p-md-4"><div class="fc-title"><i class="fa-solid fa-circle-check me-2"></i>Tahmin ne kadar güvenilir?</div>';
+    if (!tr) {
+        return html + '<p class="small text-muted mb-0">Henüz ölçülemedi. Tahminin ne kadar tuttuğunu görmek için en az ' + FC_MIN_DAYS +
+            ' günlük satış gerekiyor; şu an ' + fcNum(r.activeDays || 0, 0) + ' gün var. O zamana kadar sayıları kabaca bir fikir olarak kullanın.</p></div>';
+    }
+    var testDays = Math.round((new Date(r.split.testEnd) - new Date(r.split.testStart)) / 86400000) + 1;
+    html += '<span class="fc-trust is-' + tr.level.key + '">' + tr.level.label + '</span>';
+    if (tr.days) {
+        html += '<p class="small mb-2 mt-2">Son ' + testDays + ' günde denendiğinde, günün toplam satışı için yapılan tahmin ortalama <b>±' + fcNum(tr.dayErr, 0) +
+            ' porsiyon</b> şaştı. Bu dönemde günde ortalama ' + fcNum(tr.dayAvg, 0) + ' porsiyon satıldı, yani yaklaşık <b>%' + fcNum(tr.ratio * 100, 0) + '</b> sapma.</p>';
+    }
+    var pErr = tr.productErr < 1 ? "1 porsiyondan az" : "±" + fcNum(tr.productErr, 0) + " porsiyon";
+    return html + '<p class="small text-muted mb-0">Tek tek ürünlerde tahmin ortalama ' + pErr + ' şaşıyor. Az satan ürünlerde bu doğal; ' +
+        'satış geçmişi uzadıkça tahminler iyileşir.</p></div>';
+}
+
+function fcNeedsCard(d, dayWord) {
+    var html = '<div class="card p-3 p-md-4"><div class="fc-title"><i class="fa-solid fa-basket-shopping me-2"></i>' + dayWord + ' için gereken malzeme</div>';
     if (!d.ingredientNeeds.length) {
-        return html + '<p class="small text-muted mb-0">Maliyet kartı olan ürünler için önerilen tahmine göre gereken malzeme burada listelenir. ' +
-            '<a href="/Cost/Index" class="text-brand fw-semibold">Maliyet Hesaplama</a>\'dan ürünlerinize kart ekleyebilirsiniz.</p></div>';
+        return html + '<p class="small text-muted mb-0">Ürünlerinizin malzemelerini <a href="/Cost/Index" class="text-brand fw-semibold">Maliyet Hesaplama</a> ' +
+            'sayfasında girerseniz, burada ' + dayWord.toLocaleLowerCase("tr-TR") + ' için ne kadar malzeme gerektiği de görünür.</p></div>';
     }
     var total = d.ingredientNeeds.reduce(function (s, n) { return s + n.cost; }, 0);
-    html += '<p class="small text-muted mb-2">Maliyet kartı olan ' + d.recipeProductCount + ' ürünün önerilen tahminine göre, fire dahil.</p><ul class="fc-needs">' +
+    html += '<p class="small text-muted mb-2">Malzemesi girilmiş ' + d.recipeProductCount + ' ürünün tahminine göre (fire dahil).</p><ul class="fc-needs">' +
         d.ingredientNeeds.map(function (n) {
             return '<li><div><b>' + fcEsc(n.name) + '</b><small>' + fcEsc(n.products.join(", ")) + '</small></div><div class="text-end"><b>' +
                 fcUnitQty(n.quantity, n.unit) + '</b><small>' + fcMoney(n.cost) + '</small></div></li>';
-        }).join("") + '</ul><div class="fc-needs-total"><span>Tahmini malzeme tutarı</span><b>' + fcMoney(total) + '</b></div>';
+        }).join("") + '</ul><div class="fc-needs-total"><span>Toplam</span><b>' + fcMoney(total) + '</b></div>';
     return html + '</div>';
+}
+
+function fcNotEnough(d, r) {
+    var days = r.activeDays || 0;
+    return '<div class="card p-4 mb-3"><div class="fc-empty">' +
+        '<div class="fc-empty-icon"><i class="fa-solid fa-hourglass-half"></i></div>' +
+        '<h6 class="fw-bold">Tahmin için biraz daha satış gerekiyor</h6>' +
+        '<p class="text-muted small mb-2">Tahmin, geçmiş satışlarınıza bakarak hesaplanır. Şu an sistemde <b>' + fcNum(days, 0) + ' günlük</b> satış var' +
+        (days < 7 ? '; en az bir haftalık satış girildiğinde ilk tahminler görünmeye başlar.' : ', ama son günlerde satış olmadığı için ' + fcDayWord(d.forecastDate).toLocaleLowerCase("tr-TR") + ' için tahmin çıkarılamadı.') + '</p>' +
+        '<p class="text-muted small mb-0">Siparişleri sistemden almaya devam ettikçe bu sayfa kendiliğinden dolacak.</p>' +
+        '</div></div>';
+}
+
+// Teknik ayrıntılar (yöntem karşılaştırması): kapalı başlar; sunum ve raporlama içindir
+function fcTechCard(d, r) {
+    var html = '<details class="card fc-tech mt-3"><summary><i class="fa-solid fa-flask me-2"></i>Teknik ayrıntılar <small>yöntem karşılaştırması</small></summary><div class="fc-tech-body">';
+    html += '<p class="small text-muted">Tahmin programı üç yöntemi aynı ürün ve günlerde dener ve geçmişte en az şaşanı seçer. ' +
+        'Seçim, en son dönemden önceki günlerde yapılır; en son dönem yalnızca sonucu ölçmek için ayrılır. ' +
+        'Hata, bir ürünün günlük tahmininin ortalama kaç porsiyon şaştığıdır (MAE); küçük olan daha iyidir.</p>';
+
+    var t = r.test;
+    if (t) {
+        var best = null;
+        Object.keys(t.mae).forEach(function (m) { if (t.mae[m] !== null && (best === null || t.mae[m] < t.mae[best])) best = m; });
+        var max = Math.max.apply(null, Object.keys(t.mae).map(function (m) { return t.mae[m] || 0; })) || 1;
+        html += '<div class="small text-muted mb-2">Ölçüm dönemi: ' + fcDate(r.split.testStart) + ' – ' + fcDate(r.split.testEnd) + ' (' + fcNum(t.points, 0) + ' ürün-gün)</div>';
+        FC_METHODS.forEach(function (m) {
+            if (t.mae[m] === undefined || t.mae[m] === null) return;
+            html += '<div class="fc-bar' + (m === best ? " is-best" : "") + '"><div class="fc-bar-head"><span>' + FC_LABELS[m] +
+                (m === d.recommendedMethod ? ' <em>kullanılan</em>' : '') + '</span><b>' + fcNum(t.mae[m], 2) + ' porsiyon</b></div>' +
+                '<div class="fc-bar-track"><span style="width:' + (t.mae[m] / max * 100) + '%"></span></div></div>';
+        });
+        var imp = r.improvement && r.improvement.gbdt;
+        if (imp) {
+            var txt = imp.pct !== undefined ? "%" + fcNum(imp.pct, 1) : fcNum(imp.absDiff, 2) + " porsiyon";
+            html += '<p class="small mb-0 mt-2">GBDT, "geçen haftanın aynı günü" yöntemine göre <b>' + txt + '</b> daha az hata yaptı ' +
+                '(hedef en az %' + r.targetPct + ': ' + (r.targetMet ? "sağlandı" : "sağlanmadı") + ').</p>';
+        }
+    } else {
+        html += '<p class="small mb-0">Karşılaştırma için yeterli satış geçmişi yok (' + fcNum(r.activeDays || 0, 0) + ' gün; en az ' + FC_MIN_DAYS + ' gün gerekir).</p>';
+    }
+    var notes = (r.notes || []);
+    if (notes.length) html += '<ul class="fc-tech-notes">' + notes.map(function (n) { return '<li>' + fcEsc(n) + '</li>'; }).join("") + '</ul>';
+    html += '<div class="small text-muted mt-2">Hesaplandı: ' + new Date(d.createdDate).toLocaleString("tr-TR") + ' · Sonuçlar yalnızca bu işletmenin verisiyle sınırlıdır.</div>';
+    return html + '</div></details>';
 }
 
 function fcEmpty() {
     return '<div class="card p-4"><div class="fc-empty">' +
         '<div class="fc-empty-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>' +
         '<h6 class="fw-bold">Henüz tahmin yok</h6>' +
-        '<p class="text-muted small">Tahminleri restoran bilgisayarında çalışan satış tahmini aracı üretir. Araç geçmiş satışları alır, ' +
-        'yöntemleri karşılaştırır ve bir sonraki günün tahminini buraya gönderir.</p>' +
-        '<ol class="fc-steps"><li>Bilgisayarda <code>tools/sales-forecast</code> klasöründeki kurulumu yapın (README).</li>' +
-        '<li><code>config.json</code> dosyasına bir Admin hesabı yazın.</li>' +
-        '<li>Her gün kapanıştan sonra <code>python sales_forecast.py</code> çalıştırın (Görev Zamanlayıcı ile otomatik yapılabilir).</li></ol>' +
+        '<p class="text-muted small">Tahminler, restoran bilgisayarında çalışan satış tahmini programı tarafından hazırlanır. ' +
+        'Program her gün geçmiş satışlarınıza bakıp ertesi günün tahminini buraya gönderir.</p>' +
+        '<p class="text-muted small mb-0">Kurulum için <code>tools/sales-forecast</code> klasöründeki talimatlara bakın.</p>' +
         '</div></div>';
 }
