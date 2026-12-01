@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/Content/images/brand/lezzet-mark.svg" />
     <title>LezzetPOS – Restoran adisyon ve yönetim sistemi</title>
-    <meta name="description" content="LezzetPOS ile siparişten mutfağa, paket servisten raporlara restoranınızı tek ekrandan yönetin. @trialDays gün ücretsiz deneyin." />
+    <meta name="description" content="LezzetPOS ile siparişten mutfağa, paket servisten ürün maliyetine kadar restoranınızı tek ekrandan yönetin. @trialDays gün ücretsiz deneyin." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
@@ -31,6 +31,7 @@
             </a>
             <nav class="lp-links" id="lpLinks" aria-label="Sayfa bölümleri">
                 <a href="#ozellikler">Özellikler</a>
+                <a href="#maliyet">Maliyet</a>
                 <a href="#yapay-zeka">Yapay Zekâ</a>
                 <a href="#nasil">Nasıl Çalışır</a>
                 <a href="#paketler">Paketler</a>
@@ -124,7 +125,7 @@
             <!-- Rakam bandı: yalnızca gerçek, doğrulanabilir sayılar -->
             <div class="lp-container">
                 <ul class="lp-stats lp-reveal">
-                    <li><b data-count="8">8</b><span>modül tek sistemde</span></li>
+                    <li><b data-count="9">9</b><span>modül tek sistemde</span></li>
                     <li><b data-count="6">6</b><span>personel rolü</span></li>
                     <li><b data-count="2">2</b><span>yapay zekâ modülü (pilot)</span></li>
                     <li><b data-count="@trialDays">@trialDays</b><span>gün ücretsiz deneme</span></li>
@@ -149,6 +150,50 @@
                     <article class="lp-feature lp-reveal"><span class="ic"><i class="fa-solid fa-mobile-screen-button"></i></span><h3>Garson ve kurye uygulaması</h3><p>Garson masadan sipariş girer, kurye teslimatlarını görür; ikisine de anlık bildirim.</p></article>
                     <article class="lp-feature lp-reveal"><span class="ic"><i class="fa-solid fa-chart-line"></i></span><h3>Raporlar</h3><p>Ciro, saatlik yoğunluk, en çok satanlar, platform komisyonu ve kanal bazında net kazanç.</p></article>
                     <article class="lp-feature lp-reveal"><span class="ic"><i class="fa-solid fa-user-shield"></i></span><h3>Personel ve yetkiler</h3><p>Garson, kasiyer, mutfak ve kurye rolleri; herkes yalnızca kendi ekranını görür.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <!-- MALİYET HESAPLAMA -->
+        <section class="lp-section lp-costsec" id="maliyet">
+            <div class="lp-container lp-ai-grid">
+                <div class="lp-cost-visual lp-reveal" aria-hidden="true">
+                    <div class="lp-cost" id="lpCost">
+                        <div class="lp-cost-head">
+                            <span><i class="fa-solid fa-layer-group"></i> Maliyet kartı</span>
+                            <b>Sucuklu Pizza</b>
+                        </div>
+                        <ul class="lp-cost-lines">
+                            <li data-line="kasar"><span>Kaşar <small data-qty>100 g · <em data-unit>450</em> ₺/kg</small></span><b data-cost>45 ₺</b></li>
+                            <li data-line="sucuk"><span>Sucuk <small data-qty>110 g · 600 ₺/kg</small></span><b data-cost>66 ₺</b></li>
+                            <li><span>Pizza hamuru <small>1 adet</small></span><b>15 ₺</b></li>
+                            <li><span>Domates sosu <small>60 g</small></span><b>12 ₺</b></li>
+                            <li class="is-overhead"><span>Gider payı <small>kira, elektrik, su, personel</small></span><b>40 ₺</b></li>
+                        </ul>
+                        <div class="lp-cost-total"><span>Her şey dahil maliyet</span><b id="lpCostFull">178 ₺</b></div>
+                        <div class="lp-cost-price">
+                            <div><span>Önerilen fiyat</span><small>%25 kâr + KDV</small></div>
+                            <b id="lpCostPrice">245 ₺</b>
+                        </div>
+                        <div class="lp-cost-menu">
+                            <span>Menüdeki fiyatınız <b>250 ₺</b></span>
+                            <span class="lp-cost-profit" id="lpCostProfit">porsiyon kârı +49 ₺</span>
+                        </div>
+                        <div class="lp-cost-note is-hidden" id="lpCostNote"><i class="fa-solid fa-bolt"></i><span>Kaşar zamlandı, maliyet yeniden hesaplandı</span></div>
+                    </div>
+                </div>
+                <div class="lp-reveal">
+                    <span class="lp-kicker">Maliyet ve fiyat</span>
+                    <h2>Her ürünün gerçek maliyetini bilin, fiyatınızı ona göre koyun</h2>
+                    <p class="lp-lead-sm">
+                        Malzemelerin kilo fiyatını bir kez girin, ürünün gramajını yazın; LezzetPOS porsiyon
+                        maliyetini hesaplar. Kira, fatura ve personel giderleriniz de hesaba katılır.
+                    </p>
+                    <ul class="lp-ai-list lp-cost-list">
+                        <li><span class="ic"><i class="fa-solid fa-scale-balanced"></i></span><div><b>Gramajdan maliyet</b><small>100 g kaşar, 110 g sucuk… Fire oranı ve tek tencereden çıkan porsiyon sayısı da hesaba girer.</small></div></li>
+                        <li><span class="ic"><i class="fa-solid fa-file-invoice"></i></span><div><b>Giderler dahil</b><small>Aylık giderler, kasadaki gerçek satış adetlerinize göre her porsiyona paylaştırılır.</small></div></li>
+                        <li><span class="ic"><i class="fa-solid fa-tags"></i></span><div><b>Fiyat önerisi ve kâr kontrolü</b><small>Hedef kârınıza göre KDV dahil fiyat önerir; zararına satılan ürünü gösterir, menüye tek tıkla ekler.</small></div></li>
+                    </ul>
                 </div>
             </div>
         </section>
@@ -247,6 +292,7 @@
                     <details class="lp-reveal"><summary>Deneme bitince verilerime ne olur?</summary><p>Hiçbir veri silinmez. Süre dolunca sisteme giriş yaptığınızda paket seçimi için bilgilendirme sayfası açılır; paketiniz başladığında kaldığınız yerden devam edersiniz.</p></details>
                     <details class="lp-reveal"><summary>Bir şey kurmam gerekiyor mu?</summary><p>Hayır. LezzetPOS tarayıcıdan çalışır; kasada bilgisayar ya da tablet, mutfakta bir ekran yeterli. Garson ve kurye uygulaması Android telefonlarda çalışır.</p></details>
                     <details class="lp-reveal"><summary>Platform siparişleri (Yemeksepeti, Getir, Trendyol) ne olacak?</summary><p>Platform siparişlerini paket servis panosuna kanalıyla birlikte girersiniz; komisyon oranlarınızı tanımlarsanız raporlarda brüt, komisyon ve net cironuzu ayrı görürsünüz.</p></details>
+                    <details class="lp-reveal"><summary>Ürün maliyetini nasıl hesaplıyorsunuz?</summary><p>Malzemelerin alış fiyatını (kaşar 450 ₺/kg gibi) bir kez girer, ürünün gramajını yazarsınız. Malzeme maliyetine kira, elektrik, su ve personel gibi aylık giderlerinizden porsiyon başına düşen pay eklenir. Bu pay son 30 günde sattığınız porsiyon sayısına göre bulunur, isterseniz sayıyı kendiniz girersiniz. Sonuçta her şey dahil maliyeti ve hedef kârınıza göre KDV dahil önerilen fiyatı görürsünüz. Bir malzemenin fiyatı değişince onu kullanan bütün ürünler kendiliğinden yeniden hesaplanır.</p></details>
                     <details class="lp-reveal"><summary>Yapay zekâ modülleri nasıl çalışıyor?</summary><p>Masa doluluk ve hijyen modülleri işletmenizdeki kamerayla, işletmenizdeki bilgisayarda çalışır. Görüntü kaydedilmez ve sunucuya gönderilmez; yalnızca masa durumu ya da uyarı iletilir. Şu an pilot kullanımdadır.</p></details>
                     <details class="lp-reveal"><summary>Kaç personel ekleyebilirim?</summary><p>Garson, kasiyer, mutfak ve kurye hesaplarını ihtiyacınız kadar ekleyebilir, her birine kendi rolünü verebilirsiniz.</p></details>
                 </div>
@@ -276,6 +322,7 @@
             <div>
                 <h4>Ürün</h4>
                 <a href="#ozellikler">Özellikler</a>
+                <a href="#maliyet">Maliyet</a>
                 <a href="#yapay-zeka">Yapay Zekâ</a>
                 <a href="#paketler">Paketler</a>
                 <a href="#sss">SSS</a>

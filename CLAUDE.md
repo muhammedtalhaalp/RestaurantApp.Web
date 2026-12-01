@@ -22,7 +22,7 @@ The real project lives in `RestaurantApp.Web/`.
 ## Architecture
 
 ### Data layer (database-first)
-- `Data/Model1.edmx` is the source of truth. `Model1.Context.cs`, `Model1.cs` and the entity classes (`AppUsers`, `AppOrders`, `AppOrderDetails`, `AppProducts`, `AppCategories`, `AppTables`, `Companies`, `HygieneViolations`, `ChannelSettings`, `UserDevices`, `FloorPlanElements`) are **T4-generated**. Don't hand-edit them: change the DB, then use "Update Model from Database" in the EDMX designer.
+- `Data/Model1.edmx` is the source of truth. `Model1.Context.cs`, `Model1.cs` and the entity classes (`AppUsers`, `AppOrders`, `AppOrderDetails`, `AppProducts`, `AppCategories`, `AppTables`, `Companies`, `HygieneViolations`, `ChannelSettings`, `UserDevices`, `FloorPlanElements`, `FloorPlanSections`, `Cost*`) are **T4-generated**. Don't hand-edit them: change the DB, then use "Update Model from Database" in the EDMX designer.
 - Controllers create the context directly (`private RestaurantAppDBEntities db = new RestaurantAppDBEntities();`). There is no repository or service layer, and the business logic lives in the controller actions.
 - **Multi-tenant by `CompanyId`.** `AppUsers`, `AppProducts`, `AppCategories`, `AppTables`, `AppOrders` and `HygieneViolations` all carry a `CompanyId`.
   - The current company comes **only** from the JWT `CompanyId` claim (`JwtHelper.CompanyIdClaim`). Never read it from a request parameter, and never fall back to "first admin" or `1`.
@@ -68,7 +68,8 @@ The real project lives in `RestaurantApp.Web/`.
   - The app mock is live: tables change state, the bill for Masa 1 fills line by line and gets paid, and the floats ping. The rows box has a reserved `min-height`.
   - The mock tilts toward the mouse and a glare follows it (fine pointer only, above 900px).
   - The background has an aurora drift.
-  - A stats band shows real numbers only (8 modules, 6 roles, 2 AI modules, trial days).
+  - A stats band shows real numbers only (9 modules, 6 roles, 2 AI modules, trial days).
+  - The "Maliyet" section (`#maliyet`, `lpCost`) shows a sample cost card whose scenes (heavier portion, ingredient price rise) recompute cost and suggested price with the same formula as the app.
   - Feature cards have a cursor spotlight and a border glow.
   - The camera box has a scan line, scripted table states and the alert appearing and disappearing.
   - The "Nasıl çalışır" line fills on scroll. It is horizontal only; when the steps stack on phones there is no line, but the numbers still light up.
@@ -152,6 +153,14 @@ The real project lives in `RestaurantApp.Web/`.
   - `AddSection` adds an area.
   - `DeleteSection` refuses while active tables are in the area, and otherwise deletes the area's elements and its publish row as well.
   - The old browser-only list (`localStorage.custom_restaurant_sections`) is migrated once on page load (only names outside the old default list) and then removed.
+
+### Cost calculation (Maliyet Hesaplama)
+- `CostController` (Admin only) + `Views/Cost/Index.cshtml` + `cost-calculation.js`/`.css`, sidebar "Maliyet Hesaplama". Tables from `Database/013`, all per company (`CostRecipeItems` through its company-checked recipe):
+  - `CostIngredients`: purchase price per `kg`/`lt`/`adet` and `WastePercent`. Recipes use g / ml / adet. An ingredient used by a recipe cannot be deleted or change unit.
+  - `CostRecipes` (+ `CostRecipeItems`): a cost card with `Yield` (portions per batch), optional `ProfitPercent` and optional `ProductId` (one card per product).
+  - `CostExpenses` (monthly fixed costs) and `CostSettings` (VAT, default profit, optional manual `MonthlyPortions`; defaults 10 % / 25 % when no row).
+- **All arithmetic lives in `CostCalc` in `cost-calculation.js`**; the server only stores data. Per portion: ingredients (fire: price ÷ (1 − waste)) ÷ yield, plus overhead = monthly expenses ÷ monthly portions (manual value, else the real non-returned, non-cancelled portions sold in the last 30 days, from `GetData`). Suggested price = full cost × (1 + profit) × (1 + VAT), rounded up (multiples of 5 ₺ from 50 ₺). Menu prices are treated as VAT-inclusive.
+- Menu prices change only through `AddToMenu` (creates the product from a card and links it) and `UpdateMenuPrice`; both invalidate the product cache. Not linked to the kitchen recipe JSON in `AppProducts.Description`.
 
 ### Delivery orders (Paket Servis)
 - A delivery order is an `AppOrders` row with `OrderType = "PaketServis"`.

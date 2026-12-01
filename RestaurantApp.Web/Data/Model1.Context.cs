@@ -37,5 +37,10 @@ namespace RestaurantApp.Web.Data
         public virtual DbSet<UserDevices> UserDevices { get; set; }
         public virtual DbSet<FloorPlanElements> FloorPlanElements { get; set; }
         public virtual DbSet<FloorPlanSections> FloorPlanSections { get; set; }
+        public virtual DbSet<CostIngredients> CostIngredients { get; set; }
+        public virtual DbSet<CostRecipes> CostRecipes { get; set; }
+        public virtual DbSet<CostRecipeItems> CostRecipeItems { get; set; }
+        public virtual DbSet<CostExpenses> CostExpenses { get; set; }
+        public virtual DbSet<CostSettings> CostSettings { get; set; }
     }
 }

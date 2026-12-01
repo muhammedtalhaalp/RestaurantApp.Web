@@ -1,0 +1,177 @@
+/* MALİYET HESAPLAMA (Views/Cost/Index.cshtml) — ortak görünüm lezzet-ui.css'ten gelir */
+
+.cost-page .panel-title,
+#recipeModal .panel-title {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--lz-text);
+    margin-bottom: 6px;
+}
+
+    .cost-page .panel-title i { color: var(--lz-brand-400); }
+
+.cost-page .count-pill {
+    margin-left: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--lz-brand-soft);
+    color: var(--lz-brand-400);
+}
+
+.btn-xs { padding: 2px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+/* Özet */
+.cost-stat { border: none; }
+.cost-stat-label { display: block; font-size: .8rem; font-weight: 600; color: var(--lz-muted); margin-bottom: 4px; }
+.cost-stat-value { font-size: 1.45rem; font-weight: 700; line-height: 1.2; color: var(--lz-text); }
+.cost-stat-note { font-size: .76rem; color: var(--lz-muted); margin-top: 6px; }
+
+/* Sekmeler */
+.cost-tabs .nav-link {
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: .88rem;
+    color: var(--lz-muted);
+    background: var(--lz-surface);
+    border: 1px solid var(--lz-border);
+    padding: 6px 16px;
+}
+
+    .cost-tabs .nav-link.active { background: var(--lz-brand-gradient); color: #fff; border-color: transparent; }
+    .cost-tabs .nav-link.active .count-pill { background: rgba(255,255,255,.22); color: #fff; }
+
+/* Tablolar */
+.cost-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; color: var(--lz-muted); font-weight: 700; white-space: nowrap; }
+.cost-table td { font-size: .9rem; }
+.cost-table .suggest { font-weight: 700; color: var(--lz-brand-400); }
+
+.profit-pill, .food-pill {
+    display: inline-block;
+    font-weight: 700;
+    font-size: .8rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+    .profit-pill.is-ok, .food-pill.is-ok { background: #e8f6ee; color: #1f7a45; }
+    .profit-pill.is-low, .food-pill.is-low { background: #fff4e0; color: #a5630a; }
+    .profit-pill.is-loss, .food-pill.is-loss { background: #fde8ea; color: #b42332; }
+
+/* Boş durum */
+.cost-empty { text-align: center; padding: 24px 8px; }
+.cost-empty-icon {
+    width: 64px; height: 64px; margin: 0 auto 12px;
+    border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    background: var(--lz-brand-soft); color: var(--lz-brand-400); font-size: 1.6rem;
+}
+.cost-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 820px; margin: 0 auto; text-align: left; }
+.cost-step { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); background: var(--lz-surface-2); }
+    .cost-step b { font-size: .86rem; }
+    .cost-step p { margin: 2px 0 0; font-size: .78rem; color: var(--lz-muted); }
+.cost-step-no {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--lz-brand-gradient); color: #fff; font-size: .78rem; font-weight: 700;
+}
+.cost-step.is-done .cost-step-no { background: #1f7a45; }
+
+@media (max-width: 767.98px) {
+    .cost-steps { grid-template-columns: 1fr; }
+}
+
+/* Giderler */
+.expense-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.expense-quick .btn { border: 1px dashed var(--lz-border); }
+.expense-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; padding: 4px; border-radius: 10px; transition: background .4s; }
+    .expense-row .js-exp-name { flex: 1 1 auto; min-width: 0; }
+    .expense-row .expense-amount { flex: 0 0 190px; width: 190px; }
+    .expense-row.is-saved { background: #e8f6ee; }
+.expense-total {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--lz-border);
+    font-weight: 600;
+}
+    .expense-total b { font-size: 1.15rem; color: var(--lz-brand); }
+
+@media (max-width: 575.98px) {
+    .expense-row .expense-amount { flex-basis: 140px; width: 140px; }
+}
+
+.how-list { padding-left: 18px; font-size: .84rem; color: var(--lz-muted); }
+    .how-list li { margin-bottom: 6px; }
+    .how-list b { color: var(--lz-text); }
+
+/* Kart düzenleyici */
+.quick-ingredient { padding: 10px 12px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); }
+
+.recipe-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px 92px auto;
+    grid-template-areas: "ing qty cost del";
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+    .recipe-line .js-line-ing { grid-area: ing; min-width: 0; }
+    .recipe-line .line-qty { grid-area: qty; }
+    .recipe-line .line-cost { grid-area: cost; text-align: right; font-weight: 600; font-size: .86rem; white-space: nowrap; }
+    .recipe-line .js-line-delete { grid-area: del; }
+
+/* Telefonda: üstte malzeme + sil, altta miktar + tutar */
+@media (max-width: 575.98px) {
+    .recipe-line {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "ing del" "qty cost";
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--lz-border);
+    }
+}
+
+.cost-result {
+    position: sticky;
+    top: 0;
+    padding: 18px;
+    border-radius: var(--lz-radius);
+    background: var(--lz-surface-2);
+    border: 1px solid var(--lz-border);
+}
+
+.result-head { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--lz-muted); margin-bottom: 8px; }
+.result-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: .88rem; border-bottom: 1px dashed var(--lz-border); }
+    .result-row small { display: block; font-size: .72rem; color: var(--lz-muted); }
+    .result-row b { white-space: nowrap; }
+    .result-row.is-strong { font-weight: 700; border-bottom-style: solid; }
+
+.result-price {
+    margin: 14px 0 10px;
+    padding: 14px;
+    border-radius: var(--lz-radius-sm);
+    background: var(--lz-brand-gradient);
+    color: #fff;
+}
+
+    .result-price span { display: block; font-size: .8rem; opacity: .85; }
+    .result-price b { display: block; font-size: 1.9rem; line-height: 1.15; letter-spacing: -.01em; }
+    .result-price small { display: block; font-size: .72rem; opacity: .8; }
+
+/* Fiyatın içindeki paylar */
+.price-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--lz-border); }
+    .price-bar span { display: block; height: 100%; transition: width .3s ease; }
+.price-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: .74rem; color: var(--lz-muted); }
+    .price-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+.seg-ing { background: #7b2d7e; }
+.seg-ovh { background: #c4a6c7; }
+.seg-pro { background: #2f9e62; }
+.seg-vat { background: #b9b3c0; }
+
+.result-food { margin-top: 12px; font-size: .84rem; }
+.result-note { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: #fff4e0; color: #8a5208; font-size: .78rem; }
+.result-menu { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--lz-border); font-size: .86rem; display: grid; gap: 6px; }
+
+.ing-preview { padding: 8px 12px; border-radius: 10px; background: var(--lz-brand-soft); color: var(--lz-brand); font-size: .84rem; }
+    .ing-preview:empty { display: none; }

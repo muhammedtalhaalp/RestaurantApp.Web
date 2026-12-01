@@ -288,6 +288,65 @@ main, .lp-nav, .lp-footer { position: relative; z-index: 1; }
         .lp-cam-grid .z.is-clear { border-color: rgba(217, 138, 6, 0.8); background: rgba(217, 138, 6, 0.1); color: #fef3c7; }
 .lp-cam-alert { margin-top: 14px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; font-size: .82rem; font-weight: 600; color: #fde68a; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); }
 
+/* Maliyet hesaplama: örnek maliyet kartı */
+.lp-costsec { background: linear-gradient(180deg, transparent, rgba(245, 177, 76, 0.035) 45%, transparent); }
+.lp-cost-list .ic { color: var(--lp-amber); background: rgba(245, 177, 76, 0.1); border-color: rgba(245, 177, 76, 0.22); }
+
+.lp-cost {
+    border-radius: 24px;
+    padding: 20px;
+    background: linear-gradient(180deg, #1b1220, #130d17);
+    border: 1px solid rgba(217, 166, 227, 0.16);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+}
+.lp-cost-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .lp-cost-head span { font-size: .8rem; font-weight: 600; color: var(--lp-muted); }
+    .lp-cost-head span i { color: var(--lp-accent); margin-right: 4px; }
+    .lp-cost-head b { font-size: 1.05rem; }
+
+.lp-cost-lines { list-style: none; margin: 0; padding: 0; }
+    .lp-cost-lines li {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        padding: 9px 10px; margin: 0 -10px;
+        border-radius: 10px;
+        border-bottom: 1px dashed var(--lp-line);
+        font-size: .9rem;
+        transition: background .4s ease;
+    }
+    .lp-cost-lines small { display: block; color: var(--lp-subtle); font-size: .76rem; }
+        .lp-cost-lines small em { font-style: normal; }
+    .lp-cost-lines b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .lp-cost-lines li.is-overhead span { color: var(--lp-muted); }
+    .lp-cost-lines li.is-changed { background: rgba(245, 177, 76, 0.12); }
+        .lp-cost-lines li.is-changed b, .lp-cost-lines li.is-changed em { color: var(--lp-amber); }
+
+.lp-cost-total { display: flex; justify-content: space-between; padding: 12px 0 14px; font-weight: 700; }
+    .lp-cost-total b { font-variant-numeric: tabular-nums; }
+
+.lp-cost-price {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-radius: 16px;
+    background: var(--lp-grad);
+    box-shadow: 0 14px 34px rgba(123, 45, 126, 0.35);
+}
+    .lp-cost-price span { display: block; font-size: .8rem; opacity: .9; }
+    .lp-cost-price small { font-size: .72rem; opacity: .75; }
+    .lp-cost-price b { font-size: 1.8rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+.lp-cost-menu { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: .84rem; color: var(--lp-muted); }
+    .lp-cost-menu b { color: var(--lp-text); }
+.lp-cost-profit { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: .78rem; color: #a7f3d0; background: rgba(47, 158, 100, 0.16); transition: color .3s, background .3s; }
+    .lp-cost-profit.is-low { color: #fde68a; background: rgba(245, 158, 11, 0.14); }
+
+/* Yeri hep ayrılı; yalnızca görünürlüğü değişir (sayfa kaymaz) */
+.lp-cost-note {
+    margin-top: 12px; display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border-radius: 12px; font-size: .8rem; font-weight: 600;
+    color: #fde68a; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25);
+    transition: opacity .35s ease;
+}
+    .lp-cost-note.is-hidden { opacity: 0; }
+
 /* Nasıl çalışır */
 .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: none; }
     .lp-steps li { position: relative; padding: 26px 22px; border-radius: var(--lp-radius); background: var(--lp-surface); border: 1px solid var(--lp-line); }
@@ -569,6 +628,7 @@ main, .lp-nav, .lp-footer { position: relative; z-index: 1; }
 
 @media (max-width: 900px) {
     .lp-hero-grid, .lp-ai-grid { grid-template-columns: 1fr; gap: 40px; }
+    .lp-cost-visual { order: 2; }   /* telefonda önce metin, sonra örnek kart */
     .lp-hero { padding-top: 32px; }
     .lp-mock { transform: none; }
     .lp-plans, .lp-steps { grid-template-columns: 1fr; }

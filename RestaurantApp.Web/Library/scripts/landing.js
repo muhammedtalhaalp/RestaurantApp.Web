@@ -308,6 +308,62 @@
         });
     }
 
+    // ---------- Maliyet kartı: gramaj ya da fiyat değişince maliyet ve önerilen fiyat yeniden hesaplanır ----------
+    // Hesap uygulamadaki ile aynı: malzeme + gider payı, %25 kâr, %10 KDV, 5 ₺'ye yukarı yuvarlama.
+    var costCard = document.getElementById("lpCost");
+    if (costCard) {
+        var kasarLine = costCard.querySelector('[data-line="kasar"]');
+        var sucukLine = costCard.querySelector('[data-line="sucuk"]');
+        var fullEl = document.getElementById("lpCostFull");
+        var priceEl = document.getElementById("lpCostPrice");
+        var profitEl = document.getElementById("lpCostProfit");
+        var noteEl = document.getElementById("lpCostNote");
+        var noteText = noteEl.querySelector("span");
+        var MENU_PRICE = 250, FIXED = 15 + 12, OVERHEAD = 40;
+
+        var costScenes = [
+            { kasarPrice: 450, sucukGr: 110, note: null },
+            { kasarPrice: 450, sucukGr: 150, changed: sucukLine, note: "Sucuk 150 g oldu, fiyat yeniden hesaplandı" },
+            { kasarPrice: 450, sucukGr: 110, note: null },
+            { kasarPrice: 520, sucukGr: 110, changed: kasarLine, note: "Kaşar zamlandı, maliyet yeniden hesaplandı" }
+        ];
+        var costState = { full: 178, price: 245 };
+        var costIndex = 0;
+
+        function costOf(s) {
+            var full = 100 / 1000 * s.kasarPrice + s.sucukGr / 1000 * 600 + FIXED + OVERHEAD;
+            var gross = full * 1.25 * 1.10;
+            return { full: full, price: Math.ceil(gross / 5) * 5, kasar: 100 / 1000 * s.kasarPrice, sucuk: s.sucukGr / 1000 * 600 };
+        }
+
+        visibleLoop(costCard, 3200, function () {
+            costIndex = (costIndex + 1) % costScenes.length;
+            var s = costScenes[costIndex];
+            var c = costOf(s);
+
+            [kasarLine, sucukLine].forEach(function (li) { li.classList.toggle("is-changed", li === s.changed); });
+            kasarLine.querySelector("[data-unit]").textContent = s.kasarPrice;
+            kasarLine.querySelector("[data-cost]").textContent = fmt(c.kasar);
+            sucukLine.querySelector("[data-qty]").textContent = s.sucukGr + " g · 600 ₺/kg";
+            sucukLine.querySelector("[data-cost]").textContent = fmt(c.sucuk);
+
+            tween(costState.full, c.full, 700, function (v) { fullEl.textContent = fmt(v); });
+            tween(costState.price, c.price, 700, function (v) { priceEl.textContent = fmt(v); });
+            costState = { full: c.full, price: c.price };
+
+            var profit = MENU_PRICE / 1.10 - c.full;
+            profitEl.textContent = "porsiyon kârı +" + fmt(profit);
+            profitEl.classList.toggle("is-low", profit < 35);
+
+            if (s.note) {
+                noteText.textContent = s.note;
+                noteEl.classList.remove("is-hidden");
+            } else {
+                noteEl.classList.add("is-hidden");
+            }
+        });
+    }
+
     // ---------- Kaydırdıkça dolan adım çizgisi ----------
     if (steps) {
         var track = steps.querySelector(".lp-steps-track");

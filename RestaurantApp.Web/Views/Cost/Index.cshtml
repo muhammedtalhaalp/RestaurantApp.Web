@@ -1,0 +1,312 @@
+﻿@{
+    ViewBag.Title = "Maliyet Hesaplama";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/cost-calculation.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="cost-page">
+    <!-- ÜST BAŞLIK -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-0">
+                <i class="fa-solid fa-calculator me-2 text-brand"></i>Maliyet Hesaplama
+            </h4>
+            <p class="text-muted small mb-0">Malzeme gramajlarından ve aylık giderlerinizden her ürünün gerçek maliyetini hesaplayın, satış fiyatınızı buna göre belirleyin.</p>
+        </div>
+        <button type="button" class="btn btn-purple btn-sm px-3" id="btnNewRecipe">
+            <i class="fa-solid fa-plus me-1"></i>Yeni Maliyet Kartı
+        </button>
+    </div>
+
+    <!-- ÖZET -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-xl-3">
+            <div class="card cost-stat p-3 h-100">
+                <span class="cost-stat-label">Aylık giderler</span>
+                <div class="cost-stat-value" id="statExpenses">–</div>
+                <div class="cost-stat-note" id="statExpensesNote">&nbsp;</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card cost-stat p-3 h-100">
+                <span class="cost-stat-label">Aylık porsiyon</span>
+                <div class="cost-stat-value" id="statPortions">–</div>
+                <div class="cost-stat-note" id="statPortionsNote">&nbsp;</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card cost-stat p-3 h-100">
+                <span class="cost-stat-label">Porsiyon başı gider payı</span>
+                <div class="cost-stat-value" id="statOverhead">–</div>
+                <div class="cost-stat-note">Her ürünün maliyetine eklenir</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card cost-stat p-3 h-100">
+                <span class="cost-stat-label">Maliyet kartı</span>
+                <div class="cost-stat-value" id="statRecipes">–</div>
+                <div class="cost-stat-note" id="statRecipesNote">&nbsp;</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEKMELER -->
+    <ul class="nav nav-pills cost-tabs gap-2 mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabRecipes" type="button"><i class="fa-solid fa-layer-group me-1"></i>Maliyet Kartları</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabIngredients" type="button"><i class="fa-solid fa-basket-shopping me-1"></i>Malzemeler <span class="count-pill" id="ingredientCount">0</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabExpenses" type="button"><i class="fa-solid fa-file-invoice me-1"></i>Aylık Giderler ve Ayarlar</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- MALİYET KARTLARI -->
+        <div class="tab-pane fade show active" id="tabRecipes" role="tabpanel">
+            <div class="card p-3 p-md-4">
+                <div id="recipesBody"></div>
+            </div>
+        </div>
+
+        <!-- MALZEMELER -->
+        <div class="tab-pane fade" id="tabIngredients" role="tabpanel">
+            <div class="card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <div class="panel-title mb-0"><i class="fa-solid fa-basket-shopping me-2"></i>Malzemeler ve alış fiyatları</div>
+                        <p class="text-muted small mb-0">Fiyatı bir kez girin. Güncellediğinizde o malzemeyi kullanan bütün kartlar yeniden hesaplanır.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <input type="search" class="form-control form-control-sm" id="txtIngredientSearch" placeholder="Malzeme ara…" style="max-width:200px" />
+                        <button type="button" class="btn btn-purple btn-sm px-3 text-nowrap" id="btnNewIngredient"><i class="fa-solid fa-plus me-1"></i>Malzeme Ekle</button>
+                    </div>
+                </div>
+                <div id="ingredientsBody"></div>
+            </div>
+        </div>
+
+        <!-- GİDERLER VE AYARLAR -->
+        <div class="tab-pane fade" id="tabExpenses" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card p-3 p-md-4 h-100">
+                        <div class="panel-title"><i class="fa-solid fa-file-invoice me-2"></i>Aylık sabit giderler</div>
+                        <p class="text-muted small">Kira, faturalar ve personel gibi her ay ödediğiniz tutarlar. Değişiklikler yazdıkça kaydedilir.</p>
+                        <div class="expense-quick mb-3" id="expenseQuick"></div>
+                        <div id="expenseList"></div>
+                        <button type="button" class="btn btn-outline-purple btn-sm mt-2" id="btnAddExpense"><i class="fa-solid fa-plus me-1"></i>Gider satırı ekle</button>
+                        <div class="expense-total">
+                            <span>Toplam aylık gider</span>
+                            <b id="expenseTotal">0,00 ₺</b>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card p-3 p-md-4 mb-3">
+                        <div class="panel-title"><i class="fa-solid fa-sliders me-2"></i>Hesap ayarları</div>
+                        <label class="form-label small fw-semibold mt-2">Giderler kaç porsiyona bölünsün?</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="portionMode" id="portionModeSales" value="sales" />
+                            <label class="form-check-label small" for="portionModeSales">Son <span class="js-sales-days">30</span> günün gerçek satışı: <b id="lblSalesPortions">0</b> porsiyon</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="portionMode" id="portionModeManual" value="manual" />
+                            <label class="form-check-label small" for="portionModeManual">Elle gireceğim</label>
+                        </div>
+                        <div class="input-group input-group-sm mb-3" id="manualPortionsWrap">
+                            <input type="number" min="1" step="1" class="form-control" id="txtMonthlyPortions" placeholder="Örn. 3000" />
+                            <span class="input-group-text">porsiyon / ay</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">KDV oranı</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">%</span>
+                                    <input type="number" min="0" max="50" step="1" class="form-control" id="txtVat" />
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Varsayılan kâr</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">%</span>
+                                    <input type="number" min="0" max="500" step="1" class="form-control" id="txtDefaultProfit" />
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-purple btn-sm w-100 mt-3" id="btnSaveSettings"><i class="fa-solid fa-check me-1"></i>Ayarları Kaydet</button>
+                    </div>
+                    <div class="card p-3 p-md-4 how-card">
+                        <div class="panel-title"><i class="fa-solid fa-circle-info me-2"></i>Nasıl hesaplanıyor?</div>
+                        <ol class="how-list mb-0">
+                            <li><b>Malzeme maliyeti:</b> gramaj × kilo fiyatı. Fire varsa fire kadar fazla alınmış sayılır.</li>
+                            <li><b>Gider payı:</b> aylık giderler ÷ aylık porsiyon sayısı. Her porsiyona aynı pay düşer.</li>
+                            <li><b>Her şey dahil maliyet:</b> malzeme + gider payı.</li>
+                            <li><b>Önerilen fiyat:</b> maliyet + kâr oranı, üstüne KDV.</li>
+                            <li><b>Gıda maliyeti oranı:</b> malzemenin KDV'siz fiyata oranı. Sektörde genelde %25-35 aralığı hedeflenir.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MALİYET KARTI DÜZENLEYİCİ -->
+<div class="modal fade" id="recipeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-layer-group me-2 text-brand"></i><span id="recipeModalTitle">Yeni Maliyet Kartı</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-semibold">Ürün / kart adı</label>
+                                <input type="text" class="form-control" id="txtRecipeName" maxlength="150" placeholder="Örn. Sucuklu Pizza" />
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold">Menüdeki ürün</label>
+                                <select class="form-select" id="ddlRecipeProduct"></select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Tarif kaç porsiyon çıkarır?</label>
+                                <input type="number" class="form-control" id="txtRecipeYield" min="1" step="1" value="1" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Kâr oranı</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">%</span>
+                                    <input type="number" class="form-control" id="txtRecipeProfit" min="0" max="500" step="1" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small">Malzemeler</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-brand" id="btnToggleQuickIngredient"><i class="fa-solid fa-plus me-1"></i>Listede yok mu? Yeni malzeme</button>
+                        </div>
+
+                        <div class="quick-ingredient mb-2 d-none" id="quickIngredient">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-sm-4">
+                                    <label class="form-label small mb-1">Malzeme</label>
+                                    <input type="text" class="form-control form-control-sm" id="qiName" maxlength="100" placeholder="Örn. Kaşar" />
+                                </div>
+                                <div class="col-4 col-sm-2">
+                                    <label class="form-label small mb-1">Birim</label>
+                                    <select class="form-select form-select-sm" id="qiUnit"><option value="kg">kg</option><option value="lt">lt</option><option value="adet">adet</option></select>
+                                </div>
+                                <div class="col-8 col-sm-3">
+                                    <label class="form-label small mb-1">Alış fiyatı (₺)</label>
+                                    <input type="number" class="form-control form-control-sm" id="qiPrice" min="0" step="0.01" />
+                                </div>
+                                <div class="col-sm-3">
+                                    <button type="button" class="btn btn-purple btn-sm w-100" id="btnQuickIngredientSave">Ekle</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recipe-lines" id="recipeLines"></div>
+                        <button type="button" class="btn btn-outline-purple btn-sm mt-2" id="btnAddLine"><i class="fa-solid fa-plus me-1"></i>Malzeme satırı ekle</button>
+                    </div>
+
+                    <!-- CANLI SONUÇ -->
+                    <div class="col-lg-5">
+                        <div class="cost-result" id="recipeResult"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-purple px-4" id="btnSaveRecipe"><i class="fa-solid fa-check me-1"></i>Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MALZEME -->
+<div class="modal fade" id="ingredientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-basket-shopping me-2 text-brand"></i><span id="ingredientModalTitle">Malzeme Ekle</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ingId" value="0" />
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Malzeme adı</label>
+                    <input type="text" class="form-control" id="ingName" maxlength="100" placeholder="Örn. Kaşar peyniri" />
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-5">
+                        <label class="form-label small fw-semibold">Alış birimi</label>
+                        <select class="form-select" id="ingUnit">
+                            <option value="kg">kg (kartta gram)</option>
+                            <option value="lt">lt (kartta ml)</option>
+                            <option value="adet">adet</option>
+                        </select>
+                    </div>
+                    <div class="col-7">
+                        <label class="form-label small fw-semibold">Alış fiyatı</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="ingPrice" min="0" step="0.01" />
+                            <span class="input-group-text" id="ingPriceUnit">₺ / kg</span>
+                        </div>
+                    </div>
+                </div>
+                <label class="form-label small fw-semibold">Fire oranı</label>
+                <div class="input-group mb-1">
+                    <span class="input-group-text">%</span>
+                    <input type="number" class="form-control" id="ingWaste" min="0" max="90" step="1" value="0" />
+                </div>
+                <div class="form-text">Ayıklama, kemik, kabuk gibi kullanılamayan kısım. Örneğin 1 kg soğanın 100 g'ı çöpe gidiyorsa %10 yazın.</div>
+                <div class="ing-preview mt-3" id="ingPreview"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-purple px-4" id="btnSaveIngredient"><i class="fa-solid fa-check me-1"></i>Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MENÜYE EKLE -->
+<div class="modal fade" id="addToMenuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-utensils me-2 text-brand"></i>Menüye Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="atmRecipeId" value="0" />
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Ürün adı</label>
+                    <input type="text" class="form-control" id="atmName" maxlength="150" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Kategori</label>
+                    <select class="form-select" id="atmCategory"></select>
+                </div>
+                <label class="form-label small fw-semibold">Satış fiyatı (KDV dahil)</label>
+                <div class="input-group mb-1">
+                    <input type="number" class="form-control" id="atmPrice" min="0" step="0.5" />
+                    <span class="input-group-text">₺</span>
+                </div>
+                <div class="form-text" id="atmHint"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-purple px-4" id="btnAddToMenu"><i class="fa-solid fa-check me-1"></i>Menüye Ekle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/cost-calculation.js?v=@DateTime.Now.Ticks"></script>
+}

@@ -30,7 +30,8 @@ namespace RestaurantApp.Web.Helpers
                     "Masa yönetimi ve salon krokisi",
                     "Mutfak ekranı ve anlık sipariş bildirimi",
                     "QR menü",
-                    "Ciro raporları ve personel rolleri"
+                    "Ciro raporları ve personel rolleri",
+                    "Ürün maliyeti ve fiyat önerisi"
                 }
             },
             new Plan
