@@ -64,6 +64,7 @@
           <Property Name="CourierAssignedDate" Type="datetime" />
           <Property Name="CourierSettledDate" Type="datetime" />
           <Property Name="CommissionRate" Type="decimal" Precision="5" Scale="2" />
+          <Property Name="ReadyDate" Type="datetime" />
         </EntityType>
         <EntityType Name="AppProducts">
           <Key>
@@ -170,6 +171,39 @@
           <Property Name="PublishedJson" Type="nvarchar(max)" />
           <Property Name="PublishedDate" Type="datetime" />
           <Property Name="UpdatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ProductStockEvents">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="ProductId" Type="int" Nullable="false" />
+          <Property Name="IsAvailable" Type="bit" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ForecastRuns">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+          <Property Name="ForecastDate" Type="date" Nullable="false" />
+          <Property Name="HistoryDays" Type="int" Nullable="false" />
+          <Property Name="DataLevel" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="RecommendedMethod" Type="nvarchar" MaxLength="30" />
+          <Property Name="ReportJson" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="SalesForecasts">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RunId" Type="int" Nullable="false" />
+          <Property Name="ProductId" Type="int" Nullable="false" />
+          <Property Name="Method" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="Predicted" Type="decimal" Precision="9" Scale="2" Nullable="false" />
         </EntityType>
         <EntityType Name="CostIngredients">
           <Key>
@@ -332,6 +366,9 @@
           <EntitySet Name="UserDevices" EntityType="Self.UserDevices" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FloorPlanElements" EntityType="Self.FloorPlanElements" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FloorPlanSections" EntityType="Self.FloorPlanSections" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ProductStockEvents" EntityType="Self.ProductStockEvents" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ForecastRuns" EntityType="Self.ForecastRuns" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SalesForecasts" EntityType="Self.SalesForecasts" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CostIngredients" EntityType="Self.CostIngredients" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CostRecipes" EntityType="Self.CostRecipes" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CostRecipeItems" EntityType="Self.CostRecipeItems" Schema="dbo" store:Type="Tables" />
@@ -415,6 +452,9 @@
           <EntitySet Name="UserDevices" EntityType="RestaurantAppDBModel.UserDevices" />
           <EntitySet Name="FloorPlanElements" EntityType="RestaurantAppDBModel.FloorPlanElements" />
           <EntitySet Name="FloorPlanSections" EntityType="RestaurantAppDBModel.FloorPlanSections" />
+          <EntitySet Name="ProductStockEvents" EntityType="RestaurantAppDBModel.ProductStockEvents" />
+          <EntitySet Name="ForecastRuns" EntityType="RestaurantAppDBModel.ForecastRuns" />
+          <EntitySet Name="SalesForecasts" EntityType="RestaurantAppDBModel.SalesForecasts" />
           <EntitySet Name="CostIngredients" EntityType="RestaurantAppDBModel.CostIngredients" />
           <EntitySet Name="CostRecipes" EntityType="RestaurantAppDBModel.CostRecipes" />
           <EntitySet Name="CostRecipeItems" EntityType="RestaurantAppDBModel.CostRecipeItems" />
@@ -487,6 +527,7 @@
           <Property Name="CourierAssignedDate" Type="DateTime" Precision="3" />
           <Property Name="CourierSettledDate" Type="DateTime" Precision="3" />
           <Property Name="CommissionRate" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="ReadyDate" Type="DateTime" Precision="3" />
         </EntityType>
         <EntityType Name="AppProducts">
           <Key>
@@ -699,6 +740,39 @@
           <Property Name="PublishedDate" Type="DateTime" Precision="3" />
           <Property Name="UpdatedDate" Type="DateTime" Precision="3" Nullable="false" />
         </EntityType>
+        <EntityType Name="ProductStockEvents">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="ProductId" Type="Int32" Nullable="false" />
+          <Property Name="IsAvailable" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ForecastRuns">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="ForecastDate" Type="DateTime" Precision="0" Nullable="false" />
+          <Property Name="HistoryDays" Type="Int32" Nullable="false" />
+          <Property Name="DataLevel" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RecommendedMethod" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="ReportJson" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="SalesForecasts">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RunId" Type="Int32" Nullable="false" />
+          <Property Name="ProductId" Type="Int32" Nullable="false" />
+          <Property Name="Method" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Predicted" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+        </EntityType>
         <EntityType Name="CostIngredients">
           <Key>
             <PropertyRef Name="Id" />
@@ -812,6 +886,7 @@
                 <ScalarProperty Name="CourierAssignedDate" ColumnName="CourierAssignedDate" />
                 <ScalarProperty Name="CourierSettledDate" ColumnName="CourierSettledDate" />
                 <ScalarProperty Name="CommissionRate" ColumnName="CommissionRate" />
+                <ScalarProperty Name="ReadyDate" ColumnName="ReadyDate" />
                 <ScalarProperty Name="PaymentType" ColumnName="PaymentType" />
                 <ScalarProperty Name="MealCardAmount" ColumnName="MealCardAmount" />
                 <ScalarProperty Name="CreditCardAmount" ColumnName="CreditCardAmount" />
@@ -943,6 +1018,42 @@
                 <ScalarProperty Name="PublishedJson" ColumnName="PublishedJson" />
                 <ScalarProperty Name="PublishedDate" ColumnName="PublishedDate" />
                 <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProductStockEvents">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.ProductStockEvents">
+              <MappingFragment StoreEntitySet="ProductStockEvents">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
+                <ScalarProperty Name="IsAvailable" ColumnName="IsAvailable" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ForecastRuns">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.ForecastRuns">
+              <MappingFragment StoreEntitySet="ForecastRuns">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="ForecastDate" ColumnName="ForecastDate" />
+                <ScalarProperty Name="HistoryDays" ColumnName="HistoryDays" />
+                <ScalarProperty Name="DataLevel" ColumnName="DataLevel" />
+                <ScalarProperty Name="RecommendedMethod" ColumnName="RecommendedMethod" />
+                <ScalarProperty Name="ReportJson" ColumnName="ReportJson" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SalesForecasts">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.SalesForecasts">
+              <MappingFragment StoreEntitySet="SalesForecasts">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="RunId" ColumnName="RunId" />
+                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
+                <ScalarProperty Name="Method" ColumnName="Method" />
+                <ScalarProperty Name="Predicted" ColumnName="Predicted" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

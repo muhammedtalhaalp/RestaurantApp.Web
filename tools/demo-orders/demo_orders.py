@@ -1,0 +1,394 @@
+"""LezzetPOS demo sipariş üreticisi.
+
+Bir restoran için her güne rastgele 25-30 civarı masa ve paket siparişi yazar. Her sipariş uygulamadaki tam döngüyü
+tamamlamış hâlde kaydedilir; böylece ciro, mutfak performansı, paket servis, kurye ve satış tahmini ekranları dolar:
+
+- Masa: sipariş (POS) -> mutfakta hazırlanır -> servis edilir -> ödenir (nakit / kart / yemek kartı / parçalı) -> masa boşaltılır.
+  Ara sıra aynı masaya ikinci tur ürün eklenir, ürün iadesi olur, acil sipariş ya da sipariş notu girilir.
+- Paket: Telefon, Gel-Al, Yemeksepeti, Getir, Trendyol. Platform siparişleri çoğunlukla online ödenir (OnlineAmount,
+  o anki komisyon oranı), telefon siparişleri kapıda nakit/kart, gel-al gişede. Kurye atanır, yola çıkar, teslim eder,
+  gün sonunda kurye kasası kapatılır. Ara sıra iptal edilir.
+
+Alanlar uygulamanın kendi akışının yazdığı değerlerle aynıdır (OrderController, KitchenController, TableController,
+DeliveryWorkflow). Her demo sipariş DemoOrderMarks tablosuna da yazılır (Database/015); `--sil` hepsini geri alır.
+
+Kullanım:
+  python demo_orders.py                   # son 90 günü ve bugünün saati gelmiş siparişlerini doldur (eksik olanları)
+  python demo_orders.py --gun 2026-12-01  # yalnız bir günü üret (o gün zaten üretildiyse atlar)
+  python demo_orders.py --sil             # bu restoranın bütün demo siparişlerini sil
+  python demo_orders.py --durum           # kaç gün / sipariş üretildiğini göster
+
+Gün başına üretim tohumlu rastgeledir (aynı gün hep aynı planı üretir). Yalnız döngüsü tamamlanmış (kapanış saati geçmiş)
+siparişler yazılır; gün içinde tekrar çalıştırıldıkça bugünün siparişleri saat ilerledikçe eklenir. Her çalışma tek işlemde yazılır.
+"""
+
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+DEFAULTS = {
+    "sql_server": ".\\SQLEXPRESS",
+    "database": "RestaurantAppDB",
+    "company_id": 1,
+    "backfill_days": 90,
+    "orders_per_day": [25, 30],
+    "weekend_factor": 1.2,
+    "open_hour": 11,
+    "last_order_hour": 22,
+    "delivery_share": 0.35,
+}
+
+CHANNELS = [("Telefon", 0.25), ("GelAl", 0.15), ("Yemeksepeti", 0.25), ("Getir", 0.2), ("Trendyol", 0.15)]
+CHANNEL_LABEL = {"Telefon": "Telefon", "GelAl": "Gel-Al", "Yemeksepeti": "Yemeksepeti", "Getir": "Getir", "Trendyol": "Trendyol Yemek"}
+PLATFORMS = {"Yemeksepeti": "YS", "Getir": "GT", "Trendyol": "TY"}
+FIRST = ["Ahmet", "Mehmet", "Ayşe", "Fatma", "Emre", "Zeynep", "Can", "Elif", "Burak", "Selin", "Murat", "Deniz", "Ece", "Kerem", "Merve", "Onur"]
+LAST = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Arslan", "Doğan", "Koç", "Aydın", "Öztürk", "Kurt", "Polat"]
+STREETS = ["Atatürk Cad.", "Cumhuriyet Mah. Gül Sok.", "Yeni Mah. Lale Sok.", "İstasyon Cad.", "Bahçelievler Mah. Çınar Sok.", "Merkez Mah. Okul Sok."]
+NOTES = ["Az acılı olsun", "Soğansız", "Yanına ekstra ekmek", "Çocuk için küçük porsiyon", "Sos ayrı gelsin", "Buzsuz içecek"]
+RETURN_REASONS = ["Müşteri vazgeçti", "Yanlış ürün girildi", "Ürün soğuk geldi"]
+CANCEL_REASONS = ["Müşteri iptal etti", "Adres bulunamadı", "Platform iptali"]
+
+
+# ---------------------------------------------------------------- sqlcmd
+
+def sql(cfg, text, fetch=False):
+    with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False, encoding="utf-8") as f:
+        f.write("SET NOCOUNT ON; SET XACT_ABORT ON;\n" + text)
+        path = f.name
+    try:
+        args = ["sqlcmd", "-S", cfg["sql_server"], "-E", "-I", "-d", cfg["database"], "-b", "-f", "65001", "-i", path]
+        if fetch:
+            args += ["-h", "-1", "-W", "-s", "\t"]
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            raise RuntimeError("SQL hatası:\n" + (r.stdout + r.stderr)[-2000:])
+        if not fetch:
+            return None
+        return [line.split("\t") for line in r.stdout.splitlines() if line.strip()]
+    finally:
+        os.remove(path)
+
+
+def q(s):
+    """SQL metin sabiti."""
+    return "NULL" if s is None else "N'" + str(s).replace("'", "''") + "'"
+
+
+def ts(t):
+    return "NULL" if t is None else "'" + t.strftime("%Y-%m-%dT%H:%M:%S") + "'"
+
+
+def money(v):
+    return "NULL" if v is None else f"{v:.2f}"
+
+
+# ---------------------------------------------------------------- restoran bilgileri
+
+def load_company(cfg):
+    cid = int(cfg["company_id"])
+    if not sql(cfg, f"SELECT Id FROM dbo.Companies WHERE Id = {cid}", fetch=True):
+        raise SystemExit(f"Şirket {cid} bulunamadı.")
+    if sql(cfg, "SELECT CASE WHEN OBJECT_ID(N'dbo.DemoOrderMarks') IS NULL THEN 0 ELSE 1 END", fetch=True)[0][0].strip() != "1":
+        raise SystemExit("DemoOrderMarks tablosu yok. Önce Database/015_DemoOrderMarks.sql betiğini çalıştırın.")
+    products = [(int(r[0]), float(r[1])) for r in sql(cfg,
+        f"SELECT p.ProductId, p.Price FROM dbo.AppProducts p JOIN dbo.AppCategories c ON c.CategoryId = p.CategoryId "
+        f"WHERE p.CompanyId = {cid} AND p.IsActive = 1 AND c.IsActive = 1 AND p.Price > 0 ORDER BY p.ProductId", fetch=True)]
+    tables = [int(r[0]) for r in sql(cfg, f"SELECT TableId FROM dbo.AppTables WHERE CompanyId = {cid} AND IsActive = 1 ORDER BY TableId", fetch=True)]
+    users = {}
+    for r in sql(cfg, f"SELECT UserId, Role FROM dbo.AppUsers WHERE CompanyId = {cid} AND IsActive = 1", fetch=True):
+        users.setdefault(r[1].strip(), []).append(int(r[0]))
+    rates = {r[0].strip(): float(r[1]) for r in sql(cfg, f"SELECT Channel, CommissionRate FROM dbo.ChannelSettings WHERE CompanyId = {cid}", fetch=True)}
+    if not products:
+        raise SystemExit("Aktif kategoride fiyatı olan aktif ürün yok; önce menüyü doldurun.")
+    servers = users.get("Garson", []) + users.get("Kasiyer", []) or users.get("Admin", [])
+    cashiers = users.get("Kasiyer", []) + users.get("Admin", []) or servers
+    return {"id": cid, "products": products, "tables": tables, "servers": servers, "cashiers": cashiers,
+            "couriers": users.get("Kurye", []), "rates": rates}
+
+
+def product_weights(company):
+    """Her ürüne sabit bir popülerlik (şirket ve ürün koduna bağlı, her gün aynı)."""
+    w = {}
+    for pid, price in company["products"]:
+        r = random.Random(f"pop-{company['id']}-{pid}")
+        w[pid] = r.lognormvariate(0, 0.8) / (1 + price / 400)
+    return w
+
+
+# ---------------------------------------------------------------- gün üretimi
+
+def order_times(rng, day, n, cfg):
+    """Öğle (12-14) ve akşam (19-21) yoğunluklu sipariş saatleri."""
+    out = []
+    start, last = cfg["open_hour"], cfg["last_order_hour"]
+    while len(out) < n:
+        peak = rng.random()
+        if peak < 0.38:
+            h = rng.gauss(13.0, 0.9)
+        elif peak < 0.85:
+            h = rng.gauss(20.0, 1.1)
+        else:
+            h = rng.uniform(start, last + 0.9)
+        if start <= h < last + 1:
+            out.append(dt.datetime.combine(day, dt.time()) + dt.timedelta(hours=h))
+    return sorted(t.replace(second=rng.randint(0, 59), microsecond=0) for t in out)
+
+
+def pick_items(rng, company, weights, k_max=5):
+    pids = [p for p, _ in company["products"]]
+    price = dict(company["products"])
+    n = min(len(pids), max(1, min(k_max, int(rng.expovariate(0.55)) + 1)))
+    chosen = set()
+    while len(chosen) < n:
+        chosen.add(rng.choices(pids, weights=[weights[p] for p in pids])[0])
+    return [(pid, rng.choices([1, 2, 3], weights=[70, 24, 6])[0], price[pid]) for pid in chosen]
+
+
+def prep_minutes(rng, t):
+    busy = 1.2 if (12 <= t.hour < 14 or 19 <= t.hour < 21) else 1.0
+    return max(4.0, min(40.0, rng.lognormvariate(math.log(7 * busy), 0.3)))
+
+
+def build_day(cfg, company, weights, day):
+    rng = random.Random(f"demo-{company['id']}-{day.isoformat()}")
+    lo, hi = cfg["orders_per_day"]
+    n = rng.randint(lo, hi)
+    if day.weekday() >= 5:
+        n = int(round(n * cfg["weekend_factor"]))
+    times = order_times(rng, day, n, cfg)
+    table_free = {t: dt.datetime.min for t in company["tables"]}
+    orders = []
+    closing = dt.datetime.combine(day, dt.time()) + dt.timedelta(hours=cfg["last_order_hour"] + 1)
+    for t0 in times:
+        delivery = rng.random() < cfg["delivery_share"] or not company["tables"]
+        table = None
+        if not delivery:
+            free = [tb for tb, until in table_free.items() if until <= t0]
+            if free:
+                table = rng.choice(free)
+            else:
+                # Bütün masalar doluysa müşteri ilk boşalan masaya oturur; kapanışa kalırsa paket sipariş olur
+                table = min(table_free, key=table_free.get)
+                t0 = table_free[table] + dt.timedelta(minutes=rng.uniform(1, 6))
+                if t0 >= closing:
+                    delivery = True
+        orders.append(make_delivery(rng, cfg, company, weights, t0) if delivery else make_table(rng, company, weights, t0.replace(microsecond=0), table, table_free))
+    return orders
+
+
+def make_table(rng, company, weights, t0, table, table_free):
+    rounds = [(t0, pick_items(rng, company, weights))]
+    # İkinci tur (CreateOrder açık siparişe ekler). Mutfak performansı siparişin açılışından son servise kadar ölçtüğü
+    # için seyrek ve kısa aralıklı tutulur.
+    if rng.random() < 0.1:
+        rounds.append((t0 + dt.timedelta(minutes=rng.uniform(10, 20)), pick_items(rng, company, weights, 2)))
+    lines, served, ready_all = [], t0, t0
+    for t, items in rounds:
+        ready = t + dt.timedelta(minutes=prep_minutes(rng, t))
+        ready_all = max(ready_all, ready)
+        served = max(served, ready + dt.timedelta(minutes=rng.uniform(0.5, 2.5)))
+        for pid, qty, price in items:
+            returned = rng.random() < 0.02
+            lines.append({"pid": pid, "qty": qty, "price": price, "created": t, "returned": returned,
+                          "reason": rng.choice(RETURN_REASONS) if returned else "Servis Edildi"})
+    value = sum(l["qty"] * l["price"] for l in lines if not l["returned"])
+    pay_t = served + dt.timedelta(minutes=rng.uniform(20, 65))
+    done_t = pay_t + dt.timedelta(minutes=rng.uniform(1, 6))
+    table_free[table] = done_t + dt.timedelta(minutes=rng.uniform(2, 8))
+
+    r = rng.random()
+    cash = card = meal = 0.0
+    if r < 0.33:
+        cash, ptype = value, "Nakit"
+    elif r < 0.83:
+        card, ptype = value, "Kredi Kartı"
+    elif r < 0.93:
+        meal, ptype = value, "Yemek Kartı"
+    else:
+        cash = round(value * rng.uniform(0.3, 0.7), 0)
+        card, ptype = value - cash, "Parçalı Ödeme"
+    for l in lines:
+        l["paid"] = 0 if l["returned"] else l["qty"]
+    return {
+        "user": rng.choice(company["servers"]), "table": table, "type": "Masa", "status": "Tamamlandı", "created": t0,
+        "ready": ready_all, "delivered": served, "completed": done_t, "total": 0.0, "cash": cash, "card": card, "meal": meal, "online": None,
+        "ptype": ptype, "priority": rng.random() < 0.05, "note": rng.choice(NOTES) if rng.random() < 0.1 else None, "lines": lines,
+    }
+
+
+def make_delivery(rng, cfg, company, weights, t0):
+    channel = rng.choices([c for c, _ in CHANNELS], weights=[w for _, w in CHANNELS])[0]
+    platform = channel in PLATFORMS
+    pickup = channel == "GelAl"
+    items = pick_items(rng, company, weights, 4)
+    ready = t0 + dt.timedelta(minutes=prep_minutes(rng, t0))
+    lines = [{"pid": pid, "qty": qty, "price": price, "created": t0, "returned": False, "reason": "Servis Edildi"} for pid, qty, price in items]
+    value = sum(l["qty"] * l["price"] for l in lines)
+
+    if platform:
+        plan = "Online" if rng.random() < 0.8 else "KapidaKart"
+    elif pickup:
+        plan = rng.choice(["KapidaNakit", "KapidaKart"])
+    else:
+        plan = rng.choices(["KapidaNakit", "KapidaKart"], weights=[55, 45])[0]
+
+    o = {
+        "user": rng.choice(company["cashiers"]), "table": None, "type": "PaketServis", "created": t0, "channel": channel,
+        "plan": plan, "rate": company["rates"].get(channel, 0.0) if platform else None,
+        "external": f"{PLATFORMS[channel]}-{rng.randint(1000000, 9999999)}" if platform else None,
+        "customer": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "phone": f"0500 000 {rng.randint(10, 99)} {rng.randint(10, 99)}",
+        "address": None if pickup else f"{rng.choice(STREETS)} No:{rng.randint(1, 60)} D:{rng.randint(1, 12)}",
+        "priority": rng.random() < 0.03, "note": rng.choice(NOTES) if rng.random() < 0.15 else None,
+        "courier": None, "assigned": None, "out": None, "settled": None, "change": None,
+        "cash": None, "card": None, "meal": None, "online": None, "lines": lines,
+    }
+    for l in lines:
+        l["paid"] = 0
+
+    if rng.random() < 0.03:   # iptal
+        o.update(status="İptal", cancel=rng.choice(CANCEL_REASONS), ready=None, delivered=None, completed=t0 + dt.timedelta(minutes=rng.uniform(3, 15)),
+                 total=value, ptype=None)
+        for l in lines:
+            l["reason"] = None
+        return o
+
+    o["cancel"] = None
+    o["ready"] = ready
+    if plan == "Online":
+        o.update(online=value, total=0.0, ptype="Online - " + CHANNEL_LABEL[channel])
+    if pickup:
+        done = ready + dt.timedelta(minutes=rng.uniform(3, 20))
+    else:
+        if company["couriers"]:
+            o["courier"] = rng.choice(company["couriers"])
+            o["assigned"] = ready - dt.timedelta(minutes=rng.uniform(1, 6))
+        o["out"] = ready + dt.timedelta(minutes=rng.uniform(1, 4))
+        done = o["out"] + dt.timedelta(minutes=rng.uniform(10, 30))
+    if plan != "Online":
+        method = "Nakit" if plan == "KapidaNakit" else "Kart"
+        if method == "Nakit":
+            o["cash"] = value
+            if rng.random() < 0.3:
+                o["change"] = float(math.ceil(value / 100.0) * 100)
+        else:
+            o["card"] = value
+        o.update(total=0.0, ptype=("Gişede " if pickup else "Kapıda ") + method)
+    for l in lines:
+        l["paid"] = l["qty"] if plan != "Online" else 0
+    o.update(status="Tamamlandı", delivered=done, completed=done)
+    if o["courier"]:
+        o["settled"] = dt.datetime.combine(done.date(), dt.time(23, 40))
+    return o
+
+
+def day_sql(company, day, slotted):
+    cid = company["id"]
+    parts = ["BEGIN TRANSACTION;", "DECLARE @o INT;"]
+    for slot, o in slotted:
+        cols = {
+            "UserId": str(o["user"]), "TableId": "NULL" if o["table"] is None else str(o["table"]),
+            "OrderType": q(o["type"]), "Status": q(o["status"]), "TotalAmount": money(o["total"]),
+            "DeliveryAddress": q(o.get("address")), "CreatedDate": ts(o["created"]), "OrderNote": q(o["note"]),
+            "DeliveredDate": ts(o["delivered"]), "CompletedDate": ts(o["completed"]),
+            "CashAmount": money(o["cash"] or None) if o["cash"] else "NULL",
+            "CreditCardAmount": money(o["card"]) if o["card"] else "NULL",
+            "MealCardAmount": money(o["meal"]) if o["meal"] else "NULL",
+            "PaymentType": q(o["ptype"]), "IsPriority": "1" if o["priority"] else "0", "CompanyId": str(cid),
+            "OrderChannel": q(o.get("channel")), "CustomerName": q(o.get("customer")), "CustomerPhone": q(o.get("phone")),
+            "ExternalOrderNo": q(o.get("external")), "DeliveryPaymentPlan": q(o.get("plan")),
+            "OnlineAmount": money(o["online"]) if o.get("online") else "NULL", "ChangeFor": money(o.get("change")),
+            "OutForDeliveryDate": ts(o.get("out")), "CancelReason": q(o.get("cancel")),
+            "CourierId": "NULL" if not o.get("courier") else str(o["courier"]), "CourierAssignedDate": ts(o.get("assigned")),
+            "CourierSettledDate": ts(o.get("settled")), "CommissionRate": money(o.get("rate")), "ReadyDate": ts(o.get("ready")),
+        }
+        parts.append(f"INSERT INTO dbo.AppOrders ({', '.join(cols)}) VALUES ({', '.join(cols.values())}); SET @o = SCOPE_IDENTITY();")
+        for l in o["lines"]:
+            parts.append(
+                "INSERT INTO dbo.AppOrderDetails (OrderId, ProductId, Quantity, UnitPrice, IsReturned, ReturnReason, PaidQuantity, CreatedDate) "
+                f"VALUES (@o, {l['pid']}, {l['qty']}, {l['price']:.2f}, {1 if l['returned'] else 0}, {q(l['reason'])}, {l['paid']}, {ts(l['created'])});")
+        parts.append(f"INSERT INTO dbo.DemoOrderMarks (OrderId, CompanyId, OrderDay, Slot) VALUES (@o, {cid}, '{day.isoformat()}', {slot});")
+    parts.append("COMMIT;")
+    return "\n".join(parts)
+
+
+# ---------------------------------------------------------------- komutlar
+
+def existing_slots(cfg, cid, first_day):
+    out = {}
+    rows = sql(cfg, f"SELECT OrderDay, Slot FROM dbo.DemoOrderMarks WHERE CompanyId = {cid} AND OrderDay >= '{first_day.isoformat()}'", fetch=True)
+    for r in rows:
+        out.setdefault(dt.date.fromisoformat(r[0].strip()), set()).add(int(r[1]))
+    return out
+
+
+def generate(cfg, days, now):
+    """Her günün planı tohumlu üretilir; yalnız döngüsü `now` anına kadar tamamlanmış ve henüz yazılmamış siparişler eklenir.
+    Böylece gün içinde tekrar tekrar çalıştırıldığında bugünün siparişleri saat ilerledikçe birer birer gelir."""
+    company = load_company(cfg)
+    weights = product_weights(company)
+    have = existing_slots(cfg, company["id"], min(days))
+    total = 0
+    for day in days:
+        plan = build_day(cfg, company, weights, day)
+        done = have.get(day, set())
+        new = [(k, o) for k, o in enumerate(plan) if k not in done and o["completed"] <= now]
+        if not new:
+            continue
+        sql(cfg, day_sql(company, day, new))
+        total += len(new)
+        masa = sum(1 for _, o in new if o["type"] == "Masa")
+        pending = len(plan) - len(done) - len(new)
+        print(f"{day.isoformat()}: {len(new)} sipariş ({masa} masa, {len(new) - masa} paket)"
+              + (f", {pending} sipariş saati gelince eklenecek" if pending else ""))
+    print(f"Toplam {total} demo sipariş yazıldı." if total else "Eklenecek yeni sipariş yok.")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="LezzetPOS demo sipariş üreticisi")
+    ap.add_argument("--config", default=os.path.join(HERE, "config.json"))
+    ap.add_argument("--gun", help="yalnız bu günü üret (YYYY-MM-DD)")
+    ap.add_argument("--sil", action="store_true", help="bu restoranın bütün demo siparişlerini sil")
+    ap.add_argument("--durum", action="store_true", help="üretilen gün ve sipariş sayısını göster")
+    args = ap.parse_args()
+
+    cfg = dict(DEFAULTS)
+    if os.path.exists(args.config):
+        with open(args.config, encoding="utf-8") as f:
+            cfg.update(json.load(f))
+    cid = int(cfg["company_id"])
+
+    if args.sil:
+        n = sql(cfg, f"SELECT COUNT(*) FROM dbo.DemoOrderMarks WHERE CompanyId = {cid}", fetch=True)[0][0]
+        sql(cfg, f"""BEGIN TRANSACTION;
+DECLARE @ids TABLE (OrderId INT PRIMARY KEY);
+INSERT INTO @ids SELECT m.OrderId FROM dbo.DemoOrderMarks m JOIN dbo.AppOrders o ON o.OrderId = m.OrderId WHERE m.CompanyId = {cid} AND o.CompanyId = {cid};
+DELETE FROM dbo.AppOrderDetails WHERE OrderId IN (SELECT OrderId FROM @ids);
+DELETE FROM dbo.AppOrders WHERE OrderId IN (SELECT OrderId FROM @ids);
+COMMIT;""")
+        print(f"{n.strip()} demo sipariş silindi.")
+        return
+    if args.durum:
+        r = sql(cfg, f"SELECT COUNT(DISTINCT OrderDay), COUNT(*), MIN(OrderDay), MAX(OrderDay) FROM dbo.DemoOrderMarks WHERE CompanyId = {cid}", fetch=True)[0]
+        print(f"Şirket {cid}: {r[0]} gün, {r[1]} demo sipariş ({r[2]} – {r[3]})")
+        return
+
+    now = dt.datetime.now()
+    if args.gun:
+        days = [dt.date.fromisoformat(args.gun)]
+    else:
+        end = now.date()
+        start = end - dt.timedelta(days=int(cfg["backfill_days"]))
+        days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
+    generate(cfg, days, now)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -139,6 +139,7 @@ namespace RestaurantApp.Web.Controllers
                 if (isAllOrderReady)
                 {
                     order.Status = "Hazır";
+                    order.ReadyDate = DateTime.Now;   // Mutfak Performansı bu anı ölçer
                 }
 
                 db.SaveChanges();
@@ -193,6 +194,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 order.Status = "Hazır";
+                order.ReadyDate = DateTime.Now;   // Mutfak Performansı bu anı ölçer
                 db.SaveChanges();
 
                 if (!wasReady && order.OrderType == "PaketServis")
@@ -233,10 +235,13 @@ namespace RestaurantApp.Web.Controllers
                 if (filter == "week") startDate = DateTime.Today.AddDays(-7);
                 else if (filter == "month") startDate = DateTime.Today.AddMonths(-1);
 
+                // Hazırlık süresi = sipariş açılışı -> mutfakta tamamen hazır (ReadyDate). Garsonun servisi ve kuryenin yolu dahil değil.
+                // ReadyDate'ten önceki eski siparişlerde masa siparişi servis anıyla (DeliveredDate) ölçülür; paket siparişte
+                // DeliveredDate teslimat anı olduğu için mutfak süresi bilinemez ve sayılmaz.
                 var completedOrders = db.AppOrders
-                    .Where(o => o.CompanyId == companyId && o.CreatedDate >= startDate && o.CreatedDate <= endDate &&
-                                (o.Status == "Hazır" || o.Status == "Servis Edildi" || o.Status == "Tamamlandı") &&
-                                o.DeliveredDate.HasValue)
+                    .Where(o => o.CompanyId == companyId && o.CreatedDate >= startDate && o.CreatedDate <= endDate && o.Status != "İptal" &&
+                                (o.ReadyDate.HasValue || (o.OrderType != "PaketServis" && o.DeliveredDate.HasValue &&
+                                    (o.Status == "Hazır" || o.Status == "Servis Edildi" || o.Status == "Tamamlandı"))))
                     .ToList();
 
                 int totalOrders = completedOrders.Count;
@@ -249,7 +254,7 @@ namespace RestaurantApp.Web.Controllers
 
                 foreach (var o in completedOrders)
                 {
-                    var duration = (o.DeliveredDate.Value - o.CreatedDate).TotalMinutes;
+                    var duration = ((o.ReadyDate ?? o.DeliveredDate).Value - o.CreatedDate).TotalMinutes;
                     if (duration < 0) duration = 1;
                     if (duration > 120) duration = 120;
 
@@ -443,7 +448,11 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = "Ürün bulunamadı." });
 
                 product.IsAvailable = !product.IsAvailable;
+                StockLog.RecordIfChanged(db, product, !product.IsAvailable);
                 db.SaveChanges();
+
+                // POS ve QR menü ürünleri önbellekten okur; değişiklik hemen görünsün
+                CacheHelper.Remove($"Company_Products_{CurrentCompanyId}");
 
                 string statusText = product.IsAvailable ? "Satışa Açıldı (Mevcut)" : "Tükendi (Satışa Kapatıldı)";
 

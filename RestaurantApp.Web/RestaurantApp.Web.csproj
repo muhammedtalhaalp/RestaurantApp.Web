@@ -154,6 +154,7 @@
     <Compile Include="Controllers\AuthController.cs" />
     <Compile Include="Controllers\CategoryController.cs" />
     <Compile Include="Controllers\CostController.cs" />
+    <Compile Include="Controllers\ForecastController.cs" />
     <Compile Include="Controllers\DeliveryController.cs" />
     <Compile Include="Controllers\CourierController.cs" />
     <Compile Include="Controllers\DeviceController.cs" />
@@ -163,6 +164,7 @@
     <Compile Include="Helpers\TrialStatus.cs" />
     <Compile Include="Helpers\ProductInfo.cs" />
     <Compile Include="Helpers\HomeMenu.cs" />
+    <Compile Include="Helpers\StockLog.cs" />
     <Compile Include="Controllers\ErrorController.cs" />
     <Compile Include="Controllers\KitchenController.cs" />
     <Compile Include="Controllers\MenuController.cs" />
@@ -195,6 +197,15 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Data\CostSettings.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\ProductStockEvents.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\ForecastRuns.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\SalesForecasts.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Data\FloorPlanElements.cs">
@@ -317,6 +328,9 @@
     <Content Include="Library\scripts\cost-calculation.js" />
     <Content Include="Library\styles\cost-calculation.css" />
     <Content Include="Views\Cost\Index.cshtml" />
+    <Content Include="Library\scripts\forecast.js" />
+    <Content Include="Library\styles\forecast.css" />
+    <Content Include="Views\Forecast\Index.cshtml" />
     <Content Include="Library\styles\qr-menu-admin.css" />
     <Content Include="Views\Admin\QrMenu.cshtml" />
     <Content Include="Library\styles\order-tracking.css" />

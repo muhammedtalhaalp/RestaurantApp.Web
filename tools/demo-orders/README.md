@@ -1,0 +1,47 @@
+# Demo sipariş üreticisi
+
+Bir restorana her gün rastgele 25-30 civarı (hafta sonu %20 fazla) masa ve paket siparişi yazar. Her sipariş
+uygulamadaki tam döngüyü tamamlamış hâlde kaydedilir:
+
+- **Masa:** sipariş → mutfakta hazırlanır (ortalama ~11 dk, öğle/akşam yoğunluğunda daha uzun) → servis → ödeme
+  (nakit / kredi kartı / yemek kartı / parçalı) → masa boşaltılır. Ara sıra ikinci tur ürün, iade, acil sipariş ya da not.
+  Bütün masalar doluysa müşteri ilk boşalan masaya oturur.
+- **Paket:** Telefon, Gel-Al, Yemeksepeti, Getir, Trendyol. Platform siparişleri çoğunlukla online ödenir (komisyon oranı
+  Paket Servis ayarlarından), telefon siparişleri kapıda nakit/kart, gel-al gişede. Kurye atanır, yola çıkar, teslim eder;
+  gün sonunda kurye kasası kapatılır. Ara sıra iptal.
+
+Ciro ve Grafikler, Kontrol Paneli, Mutfak Raporu/Performansı, Paket Servis, kanal raporu ve Satış Tahmini bu verilerle dolar.
+Siparişler gerçek sipariş gibi görünür; ayrıca `DemoOrderMarks` tablosuna yazılır (`Database/015`), böylece ayırt edilebilir
+ve tek komutla silinebilir. Ek kütüphane gerekmez; `sqlcmd` ile yazar.
+
+## Kullanım
+
+```
+python demo_orders.py                   # son 90 günün ve bugünün eksik siparişlerini yazar
+python demo_orders.py --gun 2026-12-01  # tek bir gün
+python demo_orders.py --durum           # kaç gün / sipariş üretildi
+python demo_orders.py --sil             # bütün demo siparişlerini siler
+```
+
+Her günün planı tohumlu rastgele çıkarılır (aynı gün hep aynı plan). Yalnız döngüsü tamamlanmış siparişler yazılır, bu yüzden
+gün içinde tekrar çalıştıkça bugünün siparişleri saat ilerledikçe eklenir. Daha önce yazılmış sipariş tekrar yazılmaz.
+
+## Otomatik çalışma
+
+```
+powershell -ExecutionPolicy Bypass -File gorev-kur.ps1
+```
+
+Görev Zamanlayıcı'ya "LezzetPOS Demo Siparisleri" görevini ekler: oturum açıkken 30 dakikada bir ve oturum açılışında çalışır.
+Bilgisayarın kapalı kaldığı günler bir sonraki çalışmada doldurulur. Çıktı `logs/gunluk.log` dosyasına yazılır. Kaldırmak için:
+
+```
+Unregister-ScheduledTask -TaskName 'LezzetPOS Demo Siparisleri' -Confirm:$false
+```
+
+## Ayarlar (isteğe bağlı `config.json`)
+
+`company_id` (varsayılan 1), `backfill_days` (90), `orders_per_day` ([25, 30]), `weekend_factor` (1.2),
+`open_hour` / `last_order_hour` (11 / 22), `delivery_share` (0.35), `sql_server`, `database`.
+
+Gerçek veriyle ölçüm (ör. TÜBİTAK M4 satış tahmini) yapılacaksa demo siparişler `DemoOrderMarks` ile ayrılmalı ya da silinmelidir.

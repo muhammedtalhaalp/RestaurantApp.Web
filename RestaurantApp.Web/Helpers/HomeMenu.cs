@@ -59,6 +59,8 @@ namespace RestaurantApp.Web.Helpers
                                 Description = "Günlük, haftalık ve aylık ciro, ödeme türleri, en çok satanlar ve kanal bazında net kazanç." },
                             new Card { Title = "Maliyet Hesaplama", Url = "/Cost/Index", Icon = "fa-calculator", Badge = "Yeni",
                                 Description = "Gramaj ve aylık giderlerden ürünlerin gerçek maliyetini çıkarın, satış fiyatınızı buna göre belirleyin." },
+                            new Card { Title = "Satış Tahmini", Url = "/Forecast/Index", Icon = "fa-arrow-trend-up", Badge = "Yeni",
+                                Description = "Geçmiş satışlara göre ertesi gün hangi üründen kaç porsiyon satılabileceğini ve gereken malzemeyi görün." },
                             new Card { Title = "Personel Yönetimi", Url = "/Admin/StaffManagement", Icon = "fa-users-gear",
                                 Description = "Garson, kasiyer, mutfak ve kurye hesaplarını ekleyin; rollerini ve aktiflik durumlarını yönetin." }
                         }

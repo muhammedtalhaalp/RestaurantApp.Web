@@ -1,0 +1,26 @@
+﻿@{
+    ViewBag.Title = "Satış Tahmini";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/forecast.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="fc-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-0">
+                <i class="fa-solid fa-arrow-trend-up me-2 text-brand"></i>Satış Tahmini
+            </h4>
+            <p class="text-muted small mb-0">Geçmiş satışlarınıza göre bir sonraki gün hangi üründen kaç porsiyon satılabileceğini gösterir. Öneridir; üretim miktarını siz belirlersiniz.</p>
+        </div>
+        <button type="button" class="btn btn-outline-purple btn-sm px-3" id="btnRefresh"><i class="fa-solid fa-rotate me-1"></i>Yenile</button>
+    </div>
+
+    <div id="fcBody"></div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/forecast.js?v=@DateTime.Now.Ticks"></script>
+}

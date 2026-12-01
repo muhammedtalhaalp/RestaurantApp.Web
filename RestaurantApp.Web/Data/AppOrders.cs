@@ -52,6 +52,7 @@ namespace RestaurantApp.Web.Data
         public Nullable<System.DateTime> CourierAssignedDate { get; set; }
         public Nullable<System.DateTime> CourierSettledDate { get; set; }
         public Nullable<decimal> CommissionRate { get; set; }
+        public Nullable<System.DateTime> ReadyDate { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<AppOrderDetails> AppOrderDetails { get; set; }

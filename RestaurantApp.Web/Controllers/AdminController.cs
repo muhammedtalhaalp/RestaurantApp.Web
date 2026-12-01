@@ -1011,7 +1011,9 @@ namespace RestaurantApp.Web.Controllers
                     product.ImageUrl = updatedProduct.ImageUrl;
                 }
 
+                bool wasAvailable = product.IsAvailable;
                 product.IsAvailable = updatedProduct.IsAvailable;
+                StockLog.RecordIfChanged(db, product, wasAvailable);
 
                 db.SaveChanges();
 
@@ -1100,6 +1102,7 @@ namespace RestaurantApp.Web.Controllers
             }
 
             product.IsAvailable = !product.IsAvailable;
+            StockLog.RecordIfChanged(db, product, !product.IsAvailable);
             db.SaveChanges();
 
             if (product.CompanyId.HasValue)

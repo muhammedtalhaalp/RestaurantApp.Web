@@ -1,0 +1,69 @@
+/* SATIŞ TAHMİNİ (Views/Forecast/Index.cshtml) — ortak görünüm lezzet-ui.css'ten gelir, renkler marka moru */
+
+.fc-title { display: flex; align-items: center; font-weight: 700; font-size: 1rem; color: var(--lz-text); margin-bottom: 8px; }
+    .fc-title i { color: var(--lz-brand-400); }
+
+.fc-stat { border: none; }
+.fc-stat-label { display: block; font-size: .8rem; font-weight: 600; color: var(--lz-muted); margin-bottom: 4px; }
+.fc-stat-value { font-size: 1.3rem; font-weight: 700; line-height: 1.25; color: var(--lz-text); }
+.fc-stat-note { font-size: .76rem; color: var(--lz-muted); margin-top: 6px; }
+
+.fc-level { display: inline-block; font-size: .95rem; padding: 2px 12px; border-radius: 999px; font-weight: 700; }
+    .fc-level.is-full { background: var(--lz-brand-soft); color: var(--lz-brand-400); }
+    .fc-level.is-basic { background: #fff4e0; color: #a5630a; }
+    .fc-level.is-none { background: #f1eef3; color: var(--lz-muted); }
+
+.fc-alert {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 16px; margin-bottom: 16px;
+    border-radius: var(--lz-radius-sm);
+    background: #fff4e0; color: #7a4a07; font-size: .88rem;
+    border: 1px solid #f6dfb3;
+}
+    .fc-alert i { margin-top: 3px; }
+
+/* Tablo */
+.fc-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; color: var(--lz-muted); font-weight: 700; white-space: nowrap; line-height: 1.2; }
+    .fc-table th small { text-transform: none; letter-spacing: 0; font-weight: 600; opacity: .8; }
+.fc-table td { font-size: .9rem; }
+.fc-main { font-size: 1.15rem; font-weight: 800; color: var(--lz-brand-400); }
+.fc-unit { margin-left: 4px; font-size: .72rem; color: var(--lz-muted); }
+.fc-method { color: var(--lz-muted); font-variant-numeric: tabular-nums; }
+    .fc-table .is-rec { color: var(--lz-brand-400); font-weight: 700; }
+.fc-flag { margin-left: 6px; font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fde8ea; color: #b42332; vertical-align: middle; }
+
+/* Yöntem karşılaştırması: tek seri, en düşük hata vurgulu, diğerleri soluk */
+.fc-bar { margin-bottom: 12px; }
+.fc-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; margin-bottom: 4px; }
+    .fc-bar-head i { color: var(--lz-brand-400); font-size: .7rem; }
+    .fc-bar-head b { font-variant-numeric: tabular-nums; }
+.fc-bar-track { height: 8px; border-radius: 999px; background: var(--lz-border); overflow: hidden; }
+    .fc-bar-track span { display: block; height: 100%; border-radius: 999px; background: #c4a6c7; }
+.fc-bar.is-best .fc-bar-track span { background: #7b2d7e; }
+.fc-bar.is-best .fc-bar-head b { color: #7b2d7e; }
+
+.fc-target { margin-top: 14px; padding: 12px 14px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); }
+    .fc-target span { display: block; font-size: .78rem; color: var(--lz-muted); }
+    .fc-target b { display: block; font-size: 1.35rem; color: var(--lz-brand-400); }
+    .fc-target small { display: block; font-size: .74rem; color: var(--lz-muted); }
+
+.fc-note { display: flex; gap: 8px; margin-top: 8px; font-size: .78rem; color: var(--lz-muted); }
+    .fc-note i { margin-top: 3px; color: var(--lz-brand-400); }
+
+/* Malzeme ihtiyacı */
+.fc-needs { list-style: none; padding: 0; margin: 0; }
+    .fc-needs li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--lz-border); font-size: .86rem; }
+    .fc-needs small { display: block; font-size: .72rem; color: var(--lz-muted); }
+    .fc-needs b { white-space: nowrap; }
+.fc-needs-total { display: flex; justify-content: space-between; padding-top: 10px; font-weight: 700; }
+    .fc-needs-total b { color: var(--lz-brand); }
+
+/* Boş durum */
+.fc-empty { text-align: center; max-width: 620px; margin: 0 auto; padding: 16px 0; }
+.fc-empty-icon {
+    width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--lz-brand-soft); color: var(--lz-brand-400); font-size: 1.6rem;
+}
+.fc-steps { text-align: left; font-size: .86rem; color: var(--lz-muted); padding-left: 20px; margin: 0; }
+    .fc-steps li { margin-bottom: 6px; }

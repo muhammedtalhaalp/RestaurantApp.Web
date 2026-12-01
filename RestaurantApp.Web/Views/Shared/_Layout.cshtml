@@ -389,6 +389,9 @@
                         <li class="@(currentController == "Cost" ? "active" : "")">
                             <a href="/Cost/Index"><i class="fa-solid fa-calculator"></i><span class="link-text">Maliyet Hesaplama</span></a>
                         </li>
+                        <li class="@(currentController == "Forecast" ? "active" : "")">
+                            <a href="/Forecast/Index"><i class="fa-solid fa-arrow-trend-up"></i><span class="link-text">Satış Tahmini</span></a>
+                        </li>
                         <li class="@(currentController == "Admin" && currentAction == "StaffManagement" ? "active" : "")">
                             <a href="/Admin/StaffManagement"><i class="fa-solid fa-users-gear"></i><span class="link-text">Personel Yönetimi</span></a>
                         </li>

@@ -392,3 +392,11 @@ tools/hygiene-camera/*.zip
 # Kendi kamera karelerimiz (kişi görüntüsü); yalnızca yerelde kalır
 tools/hygiene-camera/kendi-veri/
 tools/hygiene-camera/training/*.pt
+tools/sales-forecast/config.json
+tools/sales-forecast/.venv/
+tools/sales-forecast/__pycache__/
+tools/sales-forecast/logs/
+tools/sales-forecast/*.csv
+tools/demo-orders/config.json
+tools/demo-orders/logs/
+tools/demo-orders/__pycache__/

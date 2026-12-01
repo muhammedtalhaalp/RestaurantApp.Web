@@ -31,7 +31,8 @@ namespace RestaurantApp.Web.Helpers
                     "Mutfak ekranı ve anlık sipariş bildirimi",
                     "QR menü",
                     "Ciro raporları ve personel rolleri",
-                    "Ürün maliyeti ve fiyat önerisi"
+                    "Ürün maliyeti ve fiyat önerisi",
+                    "Ertesi gün satış tahmini ve malzeme ihtiyacı"
                 }
             },
             new Plan

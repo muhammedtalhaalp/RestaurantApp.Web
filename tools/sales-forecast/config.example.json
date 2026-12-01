@@ -1,0 +1,17 @@
+{
+  "server_url": "https://localhost:44309",
+  "verify_ssl": false,
+  "username": "admin@restoraniniz.com",
+  "password": "",
+
+  "history_days": 730,
+  "day_closed_hour": 22,
+  "min_days_simple": 21,
+  "min_days_model": 84,
+  "test_days": 28,
+  "validation_days": 28,
+  "moving_average_windows": [7, 14, 28],
+  "improvement_target_pct": 20,
+  "log_dir": "logs",
+  "random_seed": 42
+}

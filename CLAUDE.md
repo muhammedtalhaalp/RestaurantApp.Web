@@ -22,7 +22,7 @@ The real project lives in `RestaurantApp.Web/`.
 ## Architecture
 
 ### Data layer (database-first)
-- `Data/Model1.edmx` is the source of truth. `Model1.Context.cs`, `Model1.cs` and the entity classes (`AppUsers`, `AppOrders`, `AppOrderDetails`, `AppProducts`, `AppCategories`, `AppTables`, `Companies`, `HygieneViolations`, `ChannelSettings`, `UserDevices`, `FloorPlanElements`, `FloorPlanSections`, `Cost*`) are **T4-generated**. Don't hand-edit them: change the DB, then use "Update Model from Database" in the EDMX designer.
+- `Data/Model1.edmx` is the source of truth. `Model1.Context.cs`, `Model1.cs` and the entity classes (`AppUsers`, `AppOrders`, `AppOrderDetails`, `AppProducts`, `AppCategories`, `AppTables`, `Companies`, `HygieneViolations`, `ChannelSettings`, `UserDevices`, `FloorPlanElements`, `FloorPlanSections`, `Cost*`, `ProductStockEvents`, `ForecastRuns`, `SalesForecasts`) are **T4-generated**. Don't hand-edit them: change the DB, then use "Update Model from Database" in the EDMX designer.
 - Controllers create the context directly (`private RestaurantAppDBEntities db = new RestaurantAppDBEntities();`). There is no repository or service layer, and the business logic lives in the controller actions.
 - **Multi-tenant by `CompanyId`.** `AppUsers`, `AppProducts`, `AppCategories`, `AppTables`, `AppOrders` and `HygieneViolations` all carry a `CompanyId`.
   - The current company comes **only** from the JWT `CompanyId` claim (`JwtHelper.CompanyIdClaim`). Never read it from a request parameter, and never fall back to "first admin" or `1`.
@@ -47,6 +47,7 @@ The real project lives in `RestaurantApp.Web/`.
     - Always update `TotalAmount` **incrementally**: add the value of added items, and subtract returns, deletions and payments (`TableController.ApplyPayment`).
     - Never recompute it from `AppOrderDetails`. Doing so silently wipes out payments already taken, and older orders also have detail rows that were deleted by the previous item-payment code.
   - `AppOrderDetails.PaidQuantity` records how many units of a line have been paid by item-based payment. Paid lines are no longer deleted. A line with `PaidQuantity > 0` cannot be returned or reduced.
+  - `AppOrders.ReadyDate` (`Database/016`) is set by `KitchenController` when the whole order becomes ready. Kitchen Performance measures `CreatedDate` → `ReadyDate`; older orders without it fall back to `DeliveredDate` for dine-in only, because a delivery order's `DeliveredDate` is the hand-over to the customer (courier time included).
   - `AppOrderDetails.CreatedDate` is when the item was added. The kitchen waiting time is measured from it. `AppOrders.CreatedDate` is when the order was first opened and must not be reset when items are appended.
   - `CreateOrder` takes unit prices from the database (`AppProducts.Price`). It ignores any price sent by the client.
   - Urgent/VIP orders: the POS "Acil Sipariş" checkbox under the order note sends `IsPriority` with `CreateOrder`. The kitchen, courier and delivery board sort these first. There is no way to toggle priority after the order is created.
@@ -68,7 +69,7 @@ The real project lives in `RestaurantApp.Web/`.
   - The app mock is live: tables change state, the bill for Masa 1 fills line by line and gets paid, and the floats ping. The rows box has a reserved `min-height`.
   - The mock tilts toward the mouse and a glare follows it (fine pointer only, above 900px).
   - The background has an aurora drift.
-  - A stats band shows real numbers only (9 modules, 6 roles, 2 AI modules, trial days).
+  - A stats band shows real numbers only (10 modules, 6 roles, 2 AI modules, trial days).
   - The "Maliyet" section (`#maliyet`, `lpCost`) shows a sample cost card whose scenes (heavier portion, ingredient price rise) recompute cost and suggested price with the same formula as the app.
   - Feature cards have a cursor spotlight and a border glow.
   - The camera box has a scan line, scripted table states and the alert appearing and disappearing.
@@ -162,6 +163,16 @@ The real project lives in `RestaurantApp.Web/`.
   - `CostExpenses` (monthly fixed costs) and `CostSettings` (VAT, default profit, optional manual `MonthlyPortions`; defaults 10 % / 25 % when no row).
 - **All arithmetic lives in `CostCalc` in `cost-calculation.js`**; the server only stores data. Per portion: ingredients (fire: price ÷ (1 − waste)) ÷ yield, plus overhead = monthly expenses ÷ monthly portions (manual value, else the real non-returned, non-cancelled portions sold in the last 30 days, from `GetData`). Suggested price = full cost × (1 + profit) × (1 + VAT), rounded up (multiples of 5 ₺ from 50 ₺). Menu prices are treated as VAT-inclusive.
 - Menu prices change only through `AddToMenu` (creates the product from a card and links it) and `UpdateMenuPrice`; both invalidate the product cache. Not linked to the kitchen recipe JSON in `AppProducts.Description`.
+
+### Sales forecast (Satış Tahmini, M4)
+- The computation runs in `tools/sales-forecast/sales_forecast.py` (numpy + scikit-learn, own `.venv`, gitignored `config.json` with an Admin account; see its README). It follows the TÜBİTAK proposal's M4 section: next-day portions per product; baselines "same day last week" and moving average vs gradient-boosted trees; only features known at forecast time; chronological train → validation → test, with window, GBDT settings and the recommended method chosen **only on validation**; MAE primary, MAPE only on series without zero sales, relative improvement vs last week (target 20 %); closed days and stock-out days excluded. Under 21 open days no performance is reported, under 84 only the baselines.
+- `ForecastController` (Admin): `GetSalesHistory` (daily non-cancelled, non-returned portions per product by `AppOrderDetails.CreatedDate`, products, stock events), `ReportForecasts` (raw JSON body read with Newtonsoft because MVC's JSON binder stops at 1000 members; products company-checked; method keys must match `Methods` and the tool's `METHODS`), `GetLatest` (latest run, last week's actual, ingredient needs from cost cards). Runs older than 90 days are deleted. Page: `Views/Forecast/Index.cshtml` + `forecast.js`/`.css`. The forecast is advisory and never changes stock, production or prices.
+- **`ProductStockEvents`** (`Database/014`) logs every `IsAvailable` change through `Helpers/StockLog.RecordIfChanged` (Admin update/toggle, kitchen toggle). Any new code that changes `IsAvailable` must call it.
+
+### Demo orders (`tools/demo-orders/`)
+- `demo_orders.py` writes random, fully completed table and delivery orders (25-30 a day, more at weekends) straight into the DB with `sqlcmd`, using the same field values as the real flows (POS, kitchen, `TableController` payments, `DeliveryWorkflow`, courier settlement). The user asked for this for company 1 so the reports have data; they are not real sales.
+- Each day's plan is seeded; only orders whose whole cycle has finished by now are written, so repeated runs add today's orders as the day goes on. Every demo order is recorded in `DemoOrderMarks` (`Database/015`, not in the EDMX, not used by the app) with its day and slot; `--sil` deletes them all. Any real measurement (e.g. TÜBİTAK M4) must exclude or delete them.
+- `gorev-kur.ps1` registers a Task Scheduler job (every 30 min + at logon); the user runs it, Claude may not create scheduled tasks.
 
 ### Delivery orders (Paket Servis)
 - A delivery order is an `AppOrders` row with `OrderType = "PaketServis"`.
