@@ -162,6 +162,7 @@
     <Compile Include="Helpers\TableCameraStatus.cs" />
     <Compile Include="Helpers\TrialStatus.cs" />
     <Compile Include="Helpers\ProductInfo.cs" />
+    <Compile Include="Helpers\HomeMenu.cs" />
     <Compile Include="Controllers\ErrorController.cs" />
     <Compile Include="Controllers\KitchenController.cs" />
     <Compile Include="Controllers\MenuController.cs" />
@@ -282,7 +283,6 @@
     <Content Include="Library\scripts\lz-otp.js" />
     <Content Include="Library\scripts\landing.js" />
     <Content Include="Library\scripts\kitchen-recipes.js" />
-    <Content Include="Library\scripts\order-index.js" />
     <Content Include="Library\scripts\kitchen-report.js" />
     <Content Include="Library\scripts\kitchen.js" />
     <Content Include="Library\scripts\order-tracking.js" />
@@ -293,7 +293,7 @@
     <Content Include="Library\scripts\table-control.js" />
     <Content Include="Library\scripts\table-management.js" />
     <Content Include="Library\scripts\waiterOrderTracking.js" />
-    <Content Include="Library\styles\admin-index.css" />
+    <Content Include="Library\styles\home-cards.css" />
     <Content Include="Library\styles\dashboard.css" />
     <Content Include="Library\styles\delivery.css" />
     <Content Include="Library\styles\courier.css" />
@@ -303,7 +303,6 @@
     <Content Include="Library\styles\floor-plan-management.css" />
     <Content Include="Library\styles\kitchen-performance.css" />
     <Content Include="Library\styles\kitchen-recipes.css" />
-    <Content Include="Library\styles\order-index.css" />
     <Content Include="Library\styles\kitchen-report.css" />
     <Content Include="Library\styles\kitchen.css" />
     <Content Include="Library\styles\my-site.css" />
@@ -348,6 +347,7 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Shared\_HomeCards.cshtml" />
     <Content Include="Views\Order\Pos.cshtml" />
     <Content Include="Views\Auth\Login.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />

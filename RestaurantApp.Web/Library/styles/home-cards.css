@@ -1,0 +1,164 @@
+/* ANA SAYFA KARTLARI (Views/Shared/_HomeCards.cshtml): Admin/Index ve Order/Index aynı bileşeni kullanır.
+   Bütün kartlar marka morunda; ikon kutusu açık mor, üzerine gelince dolu mor. */
+
+.home-page {
+    --tone: var(--lz-brand-400);
+    --tone-soft: var(--lz-brand-soft);
+    --tone-ring: var(--lz-brand-ring);
+    padding: 4px 2px 12px;
+}
+
+/* Karşılama: sade beyaz şerit */
+.home-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 16px;
+    padding: 16px 20px;
+    margin-bottom: 26px;
+    border-radius: var(--lz-radius);
+    background: var(--lz-surface);
+    border: 1px solid var(--lz-border);
+    box-shadow: var(--lz-shadow-sm);
+}
+
+.home-hero-mark {
+    flex-shrink: 0;
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--lz-brand-gradient);
+    box-shadow: 0 6px 14px var(--lz-brand-ring);
+}
+    .home-hero-mark .lz-logo { width: 26px; height: 26px; }
+
+.home-hero-text { flex: 1 1 240px; min-width: 0; }
+    .home-hero-text h4 { font-weight: 700; font-size: 1.12rem; margin: 0 0 2px; color: var(--lz-text); }
+    .home-hero-text p { margin: 0; font-size: .82rem; color: var(--lz-muted); }
+    .home-hero-text .dot { margin: 0 6px; opacity: .6; }
+
+.home-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-action {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 12px;
+    font-weight: 600; font-size: .85rem; text-decoration: none;
+    color: #fff !important;
+    background: var(--lz-brand-gradient);
+    box-shadow: 0 6px 14px var(--lz-brand-ring);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+    /* Üzerine gelince mor kalır; hafif parlayıp yukarı kalkar */
+    .home-action:hover,
+    .home-action:focus-visible {
+        color: #fff !important;
+        background: var(--lz-brand-gradient);
+        filter: brightness(1.12);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px var(--lz-brand-ring);
+    }
+
+@media (max-width: 575.98px) {
+    .home-actions { width: 100%; }
+    .home-action { flex: 1 1 0; justify-content: center; }
+}
+
+/* Gruplar */
+.home-group { margin-bottom: 26px; }
+.home-group-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--lz-muted); margin: 0 0 12px 2px;
+}
+    .home-group-title i { color: var(--tone); }
+    .home-group-title span {
+        font-size: .7rem; padding: 1px 8px; border-radius: 999px;
+        background: var(--tone-soft); color: var(--tone); letter-spacing: 0;
+    }
+
+/* Kart */
+.home-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 20px 18px;
+    border-radius: var(--lz-radius);
+    background: var(--lz-surface);
+    border: 1px solid var(--lz-border);
+    box-shadow: var(--lz-shadow-sm);
+    text-decoration: none !important;
+    color: var(--lz-text);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease;
+}
+
+    .home-card::before {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; top: 0;
+        height: 3px;
+        background: var(--lz-brand-gradient);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .3s ease;
+    }
+
+    .home-card:hover,
+    .home-card:focus-visible {
+        transform: translateY(-4px);
+        border-color: var(--tone-ring);
+        box-shadow: 0 18px 38px var(--tone-ring);
+        outline: none;
+    }
+
+        .home-card:hover::before,
+        .home-card:focus-visible::before { transform: scaleX(1); }
+
+/* Köşedeki büyük soluk ikon */
+.home-card-bg {
+    position: absolute;
+    right: -14px;
+    bottom: -22px;
+    font-size: 6.2rem;
+    line-height: 1;
+    color: var(--tone);
+    opacity: .05;
+    transform: rotate(-12deg);
+    transition: opacity .3s ease, transform .4s ease;
+    pointer-events: none;
+}
+.home-card:hover .home-card-bg { opacity: .1; transform: rotate(-4deg) scale(1.06); }
+
+.home-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.home-card-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    color: var(--tone);
+    background: var(--tone-soft);
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+}
+.home-card:hover .home-card-icon { color: #fff; background: var(--lz-brand-gradient); box-shadow: 0 8px 18px var(--tone-ring); }
+
+.home-card-badge {
+    font-size: .68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    color: #fff; background: var(--lz-brand-gradient);
+}
+
+.home-card-title { position: relative; font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+.home-card-desc { position: relative; flex: 1; font-size: .84rem; line-height: 1.5; color: var(--lz-muted); }
+.home-card-go {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 14px;
+    font-size: .82rem; font-weight: 700;
+    color: var(--tone);
+    transition: gap .2s ease;
+}
+.home-card:hover .home-card-go { gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .home-card, .home-card::before, .home-card-bg, .home-action { transition: none; }
+    .home-card:hover { transform: none; }
+}

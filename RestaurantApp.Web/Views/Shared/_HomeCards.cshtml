@@ -1,0 +1,52 @@
+﻿@model RestaurantApp.Web.Helpers.HomeMenu.Page
+@using RestaurantApp.Web.Helpers
+@{
+    var now = DateTime.Now;
+    string fullName = Session["FullName"] as string;
+    string firstName = string.IsNullOrWhiteSpace(fullName) ? null : fullName.Trim().Split(' ')[0];
+    string today = now.ToString("d MMMM yyyy, dddd", new System.Globalization.CultureInfo("tr-TR"));
+}
+
+<div class="home-page">
+    <!-- KARŞILAMA -->
+    <section class="home-hero">
+        <span class="home-hero-mark" aria-hidden="true"><span class="lz-logo"></span></span>
+        <div class="home-hero-text">
+            <h4>@HomeMenu.Greeting(now)@(firstName != null ? ", " + firstName : "")</h4>
+            <p><span>@today</span><span class="dot">·</span><span>@Model.RoleLabel</span></p>
+        </div>
+        <div class="home-actions">
+            @foreach (var a in Model.Actions)
+            {
+                <a href="@a.Url" class="home-action"><i class="fa-solid @a.Icon"></i>@a.Label</a>
+            }
+        </div>
+    </section>
+
+    @foreach (var g in Model.Groups)
+    {
+        <section class="home-group">
+            <h6 class="home-group-title"><i class="fa-solid @g.Icon"></i>@g.Title<span>@g.Cards.Count</span></h6>
+            <div class="row g-3">
+                @foreach (var c in g.Cards)
+                {
+                    <div class="col-sm-6 col-xl-4 col-xxl-3">
+                        <a href="@c.Url" class="home-card">
+                            <span class="home-card-bg" aria-hidden="true"><i class="fa-solid @c.Icon"></i></span>
+                            <span class="home-card-top">
+                                <span class="home-card-icon"><i class="fa-solid @c.Icon"></i></span>
+                                @if (c.Badge != null)
+                                {
+                                    <span class="home-card-badge">@c.Badge</span>
+                                }
+                            </span>
+                            <span class="home-card-title">@c.Title</span>
+                            <span class="home-card-desc">@c.Description</span>
+                            <span class="home-card-go">Aç <i class="fa-solid fa-arrow-right"></i></span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>
