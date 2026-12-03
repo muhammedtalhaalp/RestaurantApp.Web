@@ -156,32 +156,42 @@ namespace RestaurantApp.Web.Controllers
                 return Json(new { success = false, message = "Bu e-posta adresi zaten kullanımda!" });
             }
 
-            // Yeni işletme 14 gün ücretsiz dener (Helpers/TrialStatus); süre dolunca Subscription/Expired
-            var newCompany = new Companies
+            try
             {
-                Name = pending.CompanyName,
-                CreatedDate = DateTime.Now,
-                TrialEndsAt = DateTime.Now.AddDays(TrialStatus.TrialDays)
-            };
-            db.Companies.Add(newCompany);
-            db.SaveChanges();
+                // Yeni işletme 14 gün ücretsiz dener (Helpers/TrialStatus); süre dolunca Subscription/Expired
+                var newCompany = new Companies
+                {
+                    Name = pending.CompanyName,
+                    CreatedDate = DateTime.Now,
+                    TrialEndsAt = DateTime.Now.AddDays(TrialStatus.TrialDays),
+                    // Gün sonu: kasa kapatılınca biter (Gün Sonu sayfasından değiştirilebilir, Database/019)
+                    DayEndMode = DailyReportController.ModeManual,
+                    DayEndMinutes = 0
+                };
+                db.Companies.Add(newCompany);
+                db.SaveChanges();
 
-            db.AppUsers.Add(new AppUsers
+                db.AppUsers.Add(new AppUsers
+                {
+                    CompanyId = newCompany.Id,
+                    CompanyName = pending.CompanyName,
+                    FullName = pending.FullName,
+                    Username = pending.Email,
+                    Email = pending.Email,
+                    PasswordHash = pending.PasswordHash,
+                    Role = "Admin",
+                    IsActive = true,
+                    CreatedDate = DateTime.Now
+                });
+                db.SaveChanges();
+                Session[RegisterSessionKey] = null;
+
+                return Json(new { success = true, email = pending.Email, message = $"Kayıt tamamlandı! {TrialStatus.TrialDays} günlük ücretsiz denemeniz başladı; şimdi giriş yapabilirsiniz." });
+            }
+            catch (Exception ex)
             {
-                CompanyId = newCompany.Id,
-                CompanyName = pending.CompanyName,
-                FullName = pending.FullName,
-                Username = pending.Email,
-                Email = pending.Email,
-                PasswordHash = pending.PasswordHash,
-                Role = "Admin",
-                IsActive = true,
-                CreatedDate = DateTime.Now
-            });
-            db.SaveChanges();
-            Session[RegisterSessionKey] = null;
-
-            return Json(new { success = true, email = pending.Email, message = $"Kayıt tamamlandı! {TrialStatus.TrialDays} günlük ücretsiz denemeniz başladı; şimdi giriş yapabilirsiniz." });
+                return Json(new { success = false, message = "Hesap açılamadı: " + ErrorLog.Hide(ex) });
+            }
         }
 
         #endregion

@@ -1,0 +1,119 @@
+/* GÜN SONU (Views/DailyReport/Index.cshtml) — ortak görünüm lezzet-ui.css'ten gelir, renkler marka moru */
+
+.dr-date { width: 150px; }
+.dr-month { width: 150px; }
+
+.dr-card { border-radius: var(--lz-radius); }
+.dr-title { display: flex; align-items: center; font-weight: 700; font-size: 1rem; color: var(--lz-text); margin-bottom: 12px; }
+    .dr-title i { color: var(--lz-brand-400); }
+.dr-subtitle { font-size: .8rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; margin: 6px 0 4px; }
+.dr-empty-icon { color: var(--lz-brand-400); opacity: .6; }
+
+/* Durum şeridi */
+.dr-status-date { font-weight: 700; font-size: 1.05rem; color: var(--lz-text); margin-bottom: 4px; }
+.dr-range { font-size: .82rem; color: var(--lz-muted); margin-bottom: 6px; }
+    .dr-range i { color: var(--lz-brand-400); }
+.dr-option { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); cursor: pointer; }
+    .dr-option:has(input[type=radio]:checked) { border-color: var(--lz-brand-400); background: var(--lz-brand-soft); }
+    .dr-option .form-check-input { margin-top: 4px; flex-shrink: 0; }
+    .dr-option b { display: block; font-size: .92rem; color: var(--lz-text); }
+    .dr-option small { display: block; font-size: .8rem; color: var(--lz-muted); line-height: 1.45; }
+.dr-time { width: 110px; }
+.dr-badge { display: inline-flex; align-items: center; font-size: .8rem; font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+    .dr-badge.is-ok { background: #e8f6ee; color: #1f7a45; }
+    .dr-badge.is-short { background: #fde8ea; color: #b42332; }
+    .dr-badge.is-over { background: #fff4e0; color: #a5630a; }
+    .dr-badge.is-open { background: var(--lz-brand-soft); color: var(--lz-brand-400); }
+.dr-warn { font-size: .82rem; padding: 8px 12px; border-radius: var(--lz-radius-sm); background: #fff4e0; color: #7a4a07; border: 1px solid #f6dfb3; }
+
+/* Özet kutuları */
+.dr-tile {
+    height: 100%; padding: 14px 16px; border-radius: var(--lz-radius);
+    background: var(--lz-surface); border: 1px solid var(--lz-border); box-shadow: var(--lz-shadow-sm);
+}
+    .dr-tile span { display: block; font-size: .76rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; }
+    .dr-tile b { display: block; font-size: 1.35rem; color: var(--lz-text); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .dr-tile small { color: var(--lz-muted); font-size: .76rem; }
+    .dr-tile.is-warn { border-color: #f6dfb3; background: #fffaf0; }
+        .dr-tile.is-warn b { color: #a5630a; }
+
+/* Tahsilat */
+.dr-pay { margin-bottom: 12px; }
+.dr-pay-head { display: flex; justify-content: space-between; gap: 8px; font-size: .88rem; margin-bottom: 4px; }
+    .dr-pay-head i { color: var(--lz-brand-400); width: 16px; }
+    .dr-pay-head b { font-variant-numeric: tabular-nums; }
+.dr-pay-bar { height: 8px; border-radius: 999px; background: var(--lz-brand-soft); overflow: hidden; }
+    .dr-pay-bar span { display: block; height: 100%; border-radius: 999px; background: #7b2d7e; }
+    .dr-pay-bar span.is-card { background: #a45ba8; }
+    .dr-pay-bar span.is-meal { background: #c4a6c7; }
+    .dr-pay-bar span.is-online { background: #d9c3db; }
+    .dr-pay-bar span.is-unpaid { background: #e0a43c; }
+
+.dr-mini td { font-size: .86rem; padding: 6px 4px; border-color: var(--lz-border); }
+
+/* Kasa */
+.dr-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--lz-border); font-size: .9rem; }
+    .dr-line b { font-variant-numeric: tabular-nums; text-align: right; }
+    .dr-line.is-total { border-bottom: 2px solid var(--lz-border); font-weight: 700; }
+        .dr-line.is-total b { color: var(--lz-brand); font-size: 1.05rem; }
+    .dr-line.is-diff { border-bottom: none; font-weight: 700; }
+    .dr-line.is-ok b { color: #1f7a45; }
+    .dr-line.is-short b { color: #b42332; }
+    .dr-line.is-over b { color: #a5630a; }
+.dr-note { margin-top: 8px; font-size: .84rem; color: var(--lz-muted); }
+.dr-close-preview { padding: 6px 12px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); }
+
+/* Sipariş listesi */
+.dr-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 575.98px) {
+    .dr-filters { grid-template-columns: 1fr 1fr; }
+        .dr-filters input { grid-column: 1 / -1; }
+    .dr-col-staff, .dr-col-pay { display: none; }
+    .dr-pay-inline { display: block !important; }
+    .dr-st { font-size: .64rem; padding: 2px 6px; }
+    .dr-table td { font-size: .8rem; }
+    .dr-table tfoot td { white-space: nowrap; }
+    .dr-table td, .dr-table th { padding-left: 4px; padding-right: 4px; }
+}
+.dr-table th { font-size: .76rem; color: var(--lz-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.dr-table td { font-size: .86rem; }
+.dr-amount { white-space: nowrap; }
+.dr-pay-inline { display: none; font-weight: 400; font-size: .74rem; color: var(--lz-muted); white-space: normal; }
+.dr-table tr.is-cancel td { color: var(--lz-muted); text-decoration: line-through; }
+    .dr-table tr.is-cancel td .dr-st { text-decoration: none; }
+.dr-table tfoot td { border-bottom: none; }
+.dr-st { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+    .dr-st.is-done { background: #e8f6ee; color: #1f7a45; }
+    .dr-st.is-open { background: #fff4e0; color: #a5630a; }
+    .dr-st.is-cancel { background: #fde8ea; color: #b42332; }
+
+/* Geçmiş günler */
+.dr-month-sum { display: flex; justify-content: space-between; align-items: baseline; font-size: .84rem; color: var(--lz-muted); margin-bottom: 6px; }
+    .dr-month-sum b { color: var(--lz-brand); font-size: 1rem; }
+.dr-days { max-height: 520px; overflow-y: auto; margin: 0 -6px; }
+.dr-day {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "date sum" "st sum";
+    width: 100%; text-align: left; gap: 0 10px; padding: 8px 10px; border: 0; border-radius: var(--lz-radius-sm); background: transparent;
+}
+    .dr-day:hover { background: var(--lz-brand-soft); }
+    .dr-day.is-active { background: var(--lz-brand-soft); box-shadow: inset 3px 0 0 var(--lz-brand-400); }
+.dr-day-date { grid-area: date; font-weight: 600; font-size: .88rem; color: var(--lz-text); }
+.dr-day-st { grid-area: st; display: flex; align-items: center; gap: 6px; font-size: .76rem; }
+.dr-day-sum { grid-area: sum; align-self: center; text-align: right; font-weight: 700; font-size: .88rem; font-variant-numeric: tabular-nums; }
+    .dr-day-sum small { display: block; font-weight: 500; color: var(--lz-muted); font-size: .72rem; }
+.dr-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dr-dot.is-ok { background: #1f7a45; }
+    .dr-dot.is-short { background: #b42332; }
+    .dr-dot.is-over { background: #e0a43c; }
+    .dr-dot.is-open { background: #c4bccb; }
+    .dr-dot.is-live { background: var(--lz-brand-400); }
+
+/* Yazdırma: yalnızca raporun kendisi */
+@media print {
+    #sidebar, .sidebar, .top-navbar, .sidebar-backdrop, .dr-datebar, .dr-no-print, .dr-history, .lz-trial-bar { display: none !important; }
+    #content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    .dr-page .col-xl-8, .dr-page .col-xl-4 { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; }
+    .dr-card, .dr-tile { box-shadow: none !important; break-inside: avoid; }
+    .dr-days { max-height: none; }
+    body { background: #fff !important; }
+}

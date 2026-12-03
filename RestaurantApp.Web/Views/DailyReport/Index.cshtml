@@ -1,0 +1,123 @@
+﻿@{
+    ViewBag.Title = "Gün Sonu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/daily-report.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="dr-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 dr-head">
+        <div>
+            <h4 class="fw-bold text-dark mb-0">
+                <i class="fa-solid fa-cash-register me-2 text-brand"></i>Gün Sonu
+            </h4>
+            <p class="text-muted small mb-0">Seçtiğiniz günün satışları, tahsilatları ve kasa sayımı. Geçmiş günleri sağdaki listeden ya da tarihten açabilirsiniz.</p>
+        </div>
+        <div class="dr-datebar d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-purple btn-sm" id="btnPrevDay" title="Önceki gün" aria-label="Önceki gün"><i class="fa-solid fa-chevron-left"></i></button>
+            <input type="date" class="form-control form-control-sm dr-date" id="txtDate" aria-label="Rapor tarihi" />
+            <button type="button" class="btn btn-outline-purple btn-sm" id="btnNextDay" title="Sonraki gün" aria-label="Sonraki gün"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="btn btn-outline-purple btn-sm px-3" id="btnToday">Bugün</button>
+            <button type="button" class="btn btn-outline-purple btn-sm px-3" id="btnPrint"><i class="fa-solid fa-print me-1"></i>Yazdır</button>
+            <button type="button" class="btn btn-outline-purple btn-sm px-3 d-none" id="btnSettings"><i class="fa-solid fa-gear me-1"></i>Gün sonu ayarı</button>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div id="drMain"></div>
+        </div>
+        <div class="col-xl-4">
+            <div id="drCash" class="d-none d-xl-block"></div>
+            <div class="card card-clean dr-card dr-history mt-xl-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <div class="dr-title mb-0"><i class="fa-solid fa-calendar-days me-2"></i>Geçmiş günler</div>
+                        <input type="month" class="form-control form-control-sm dr-month" id="txtMonth" aria-label="Ay" />
+                    </div>
+                    <div id="drMonth"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalClose" tabindex="-1" aria-labelledby="modalCloseTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modalCloseTitle"><i class="fa-solid fa-lock me-2 text-brand"></i>Günü kapat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small" id="lblCloseDate"></p>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small" for="txtOpening">Açılış parası</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="txtOpening" min="0" step="0.01" inputmode="decimal" />
+                        <span class="input-group-text">₺</span>
+                    </div>
+                    <div class="form-text">Gün başında kasaya bozuk para olarak konan tutar. Yoksa 0 bırakın.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small" for="txtCounted">Kasada sayılan nakit</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="txtCounted" min="0" step="0.01" inputmode="decimal" />
+                        <span class="input-group-text">₺</span>
+                    </div>
+                </div>
+                <div class="dr-close-preview mb-3" id="closePreview"></div>
+                <div class="mb-1">
+                    <label class="form-label fw-semibold small" for="txtNote">Not <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+                    <textarea class="form-control" id="txtNote" rows="2" maxlength="500" placeholder="Örn. 50 ₺ eksik: bir masaya para üstü fazla verildi"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-purple-main px-4 fw-bold" id="btnCloseSave"><i class="fa-solid fa-check me-1"></i>Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalSettings" tabindex="-1" aria-labelledby="modalSettingsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modalSettingsTitle"><i class="fa-solid fa-gear me-2 text-brand"></i>Gün ne zaman bitsin?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <label class="dr-option" for="optManual">
+                    <input class="form-check-input" type="radio" name="dayMode" id="optManual" value="elle" />
+                    <span>
+                        <b>Kasayı kapattığımda</b>
+                        <small>Gün, "Günü kapat"a bastığınız anda biter; rapor bir önceki kapanıştan o ana kadardır. Kapanış saati her gün farklı olabilir. Küçük işletmeler için uygundur.</small>
+                    </span>
+                </label>
+                <label class="dr-option" for="optFixed">
+                    <input class="form-check-input" type="radio" name="dayMode" id="optFixed" value="sabit" />
+                    <span>
+                        <b>Her gün sabit saatte</b>
+                        <small>Gün her gün aynı saatte biter; kasa daha önce ya da sonra sayılsa da rapor bu saate göre hazırlanır.</small>
+                        <span class="d-flex align-items-center gap-2 mt-2">
+                            <input type="time" class="form-control form-control-sm dr-time" id="txtDayEnd" step="900" aria-label="Gün bitiş saati" />
+                            <small class="text-muted mb-0" id="lblDayEndHint"></small>
+                        </span>
+                    </span>
+                </label>
+                <p class="small text-muted mb-0 mt-2">Değişiklik bundan sonraki günler için geçerlidir; kapatılmış günlerin aralığı değişmez.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-purple-main px-4 fw-bold" id="btnSettingsSave"><i class="fa-solid fa-check me-1"></i>Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/daily-report.js?v=@DateTime.Now.Ticks"></script>
+}

@@ -57,6 +57,8 @@ namespace RestaurantApp.Web.Helpers
                                 Description = "Menüdeki kategori ve ürünleri yönetin; fiyat, görsel ve stok durumunu tek ekrandan güncelleyin." },
                             new Card { Title = "Ciro ve Grafikler", Url = "/Admin/FinancialReports", Icon = "fa-chart-line",
                                 Description = "Günlük, haftalık ve aylık ciro, ödeme türleri, en çok satanlar ve kanal bazında net kazanç." },
+                            new Card { Title = "Gün Sonu", Url = "/DailyReport/Index", Icon = "fa-cash-register", Badge = "Yeni",
+                                Description = "Günün satışları, nakit / kart / online tahsilat, iade ve iptaller; kasayı sayıp günü kapatın, geçmiş günlere bakın." },
                             new Card { Title = "Maliyet Hesaplama", Url = "/Cost/Index", Icon = "fa-calculator", Badge = "Yeni",
                                 Description = "Gramaj ve aylık giderlerden ürünlerin gerçek maliyetini çıkarın, satış fiyatınızı buna göre belirleyin." },
                             new Card { Title = "Satış Tahmini", Url = "/Forecast/Index", Icon = "fa-arrow-trend-up", Badge = "Yeni",
@@ -109,7 +111,7 @@ namespace RestaurantApp.Web.Helpers
         // Garson ve Kasiyer (Order/Index)
         public static Page ForStaff(string role)
         {
-            return new Page
+            var page = new Page
             {
                 RoleLabel = string.IsNullOrWhiteSpace(role) ? "Personel" : role,
                 Actions = new List<QuickAction>
@@ -142,6 +144,21 @@ namespace RestaurantApp.Web.Helpers
                     }
                 }
             };
+
+            // Kasiyer gün sonunu da görür ve kasayı kapatır (sol menüdeki gibi)
+            if (role == "Kasiyer")
+            {
+                page.Groups.Add(new Group
+                {
+                    Title = "Kasa", Icon = "fa-cash-register",
+                    Cards = new List<Card>
+                    {
+                        new Card { Title = "Gün Sonu", Url = "/DailyReport/Index", Icon = "fa-cash-register",
+                            Description = "Günün satış ve tahsilatlarını görün, kasayı sayıp günü kapatın." }
+                    }
+                });
+            }
+            return page;
         }
 
         public static string Greeting(DateTime now)

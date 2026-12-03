@@ -122,6 +122,8 @@
           <Property Name="Name" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="CreatedDate" Type="datetime" />
           <Property Name="TrialEndsAt" Type="datetime" />
+          <Property Name="DayEndMode" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="DayEndMinutes" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="ChannelSettings">
           <Key>
@@ -172,6 +174,31 @@
           <Property Name="PublishedJson" Type="nvarchar(max)" />
           <Property Name="PublishedDate" Type="datetime" />
           <Property Name="UpdatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="DailyClosings">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="BusinessDate" Type="date" Nullable="false" />
+          <Property Name="OpeningCash" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="ExpectedCash" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="CountedCash" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Difference" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="GrossSales" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="CashTotal" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="CardTotal" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="MealCardTotal" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="OnlineTotal" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="OrderCount" Type="int" Nullable="false" />
+          <Property Name="Note" Type="nvarchar" MaxLength="500" />
+          <Property Name="ClosedByUserId" Type="int" Nullable="false" />
+          <Property Name="ClosedByName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ClosedAt" Type="datetime" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime" />
+          <Property Name="PeriodStart" Type="datetime" />
+          <Property Name="PeriodEnd" Type="datetime" />
         </EntityType>
         <EntityType Name="ProductStockEvents">
           <Key>
@@ -367,6 +394,7 @@
           <EntitySet Name="UserDevices" EntityType="Self.UserDevices" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FloorPlanElements" EntityType="Self.FloorPlanElements" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FloorPlanSections" EntityType="Self.FloorPlanSections" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="DailyClosings" EntityType="Self.DailyClosings" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductStockEvents" EntityType="Self.ProductStockEvents" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ForecastRuns" EntityType="Self.ForecastRuns" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SalesForecasts" EntityType="Self.SalesForecasts" Schema="dbo" store:Type="Tables" />
@@ -453,6 +481,7 @@
           <EntitySet Name="UserDevices" EntityType="RestaurantAppDBModel.UserDevices" />
           <EntitySet Name="FloorPlanElements" EntityType="RestaurantAppDBModel.FloorPlanElements" />
           <EntitySet Name="FloorPlanSections" EntityType="RestaurantAppDBModel.FloorPlanSections" />
+          <EntitySet Name="DailyClosings" EntityType="RestaurantAppDBModel.DailyClosings" />
           <EntitySet Name="ProductStockEvents" EntityType="RestaurantAppDBModel.ProductStockEvents" />
           <EntitySet Name="ForecastRuns" EntityType="RestaurantAppDBModel.ForecastRuns" />
           <EntitySet Name="SalesForecasts" EntityType="RestaurantAppDBModel.SalesForecasts" />
@@ -655,6 +684,8 @@
           <NavigationProperty Name="AppUsers" Relationship="RestaurantAppDBModel.FK_AppUsers_Companies" FromRole="Companies" ToRole="AppUsers" />
           <NavigationProperty Name="AppCategories" Relationship="RestaurantAppDBModel.FK_AppCategories_Companies" FromRole="Companies" ToRole="AppCategories" />
           <NavigationProperty Name="AppProducts" Relationship="RestaurantAppDBModel.FK_AppProducts_Companies" FromRole="Companies" ToRole="AppProducts" />
+          <Property Name="DayEndMode" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="DayEndMinutes" Type="Int32" Nullable="false" />
         </EntityType>
         <Association Name="FK_AppUsers_Companies">
           <End Type="RestaurantAppDBModel.Companies" Role="Companies" Multiplicity="1" />
@@ -741,6 +772,31 @@
           <Property Name="PublishedJson" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <Property Name="PublishedDate" Type="DateTime" Precision="3" />
           <Property Name="UpdatedDate" Type="DateTime" Precision="3" Nullable="false" />
+        </EntityType>
+        <EntityType Name="DailyClosings">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="BusinessDate" Type="DateTime" Precision="0" Nullable="false" />
+          <Property Name="OpeningCash" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="ExpectedCash" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="CountedCash" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="Difference" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="GrossSales" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="CashTotal" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="CardTotal" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="MealCardTotal" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="OnlineTotal" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="OrderCount" Type="Int32" Nullable="false" />
+          <Property Name="Note" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="ClosedByUserId" Type="Int32" Nullable="false" />
+          <Property Name="ClosedByName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ClosedAt" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
+          <Property Name="PeriodStart" Type="DateTime" Precision="3" />
+          <Property Name="PeriodEnd" Type="DateTime" Precision="3" />
         </EntityType>
         <EntityType Name="ProductStockEvents">
           <Key>
@@ -963,6 +1019,8 @@
           <EntitySetMapping Name="Companies">
             <EntityTypeMapping TypeName="RestaurantAppDBModel.Companies">
               <MappingFragment StoreEntitySet="Companies">
+                <ScalarProperty Name="DayEndMinutes" ColumnName="DayEndMinutes" />
+                <ScalarProperty Name="DayEndMode" ColumnName="DayEndMode" />
                 <ScalarProperty Name="TrialEndsAt" ColumnName="TrialEndsAt" />
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
@@ -1021,6 +1079,32 @@
                 <ScalarProperty Name="PublishedJson" ColumnName="PublishedJson" />
                 <ScalarProperty Name="PublishedDate" ColumnName="PublishedDate" />
                 <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DailyClosings">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.DailyClosings">
+              <MappingFragment StoreEntitySet="DailyClosings">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="BusinessDate" ColumnName="BusinessDate" />
+                <ScalarProperty Name="OpeningCash" ColumnName="OpeningCash" />
+                <ScalarProperty Name="ExpectedCash" ColumnName="ExpectedCash" />
+                <ScalarProperty Name="CountedCash" ColumnName="CountedCash" />
+                <ScalarProperty Name="Difference" ColumnName="Difference" />
+                <ScalarProperty Name="GrossSales" ColumnName="GrossSales" />
+                <ScalarProperty Name="CashTotal" ColumnName="CashTotal" />
+                <ScalarProperty Name="CardTotal" ColumnName="CardTotal" />
+                <ScalarProperty Name="MealCardTotal" ColumnName="MealCardTotal" />
+                <ScalarProperty Name="OnlineTotal" ColumnName="OnlineTotal" />
+                <ScalarProperty Name="OrderCount" ColumnName="OrderCount" />
+                <ScalarProperty Name="Note" ColumnName="Note" />
+                <ScalarProperty Name="ClosedByUserId" ColumnName="ClosedByUserId" />
+                <ScalarProperty Name="ClosedByName" ColumnName="ClosedByName" />
+                <ScalarProperty Name="ClosedAt" ColumnName="ClosedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="PeriodStart" ColumnName="PeriodStart" />
+                <ScalarProperty Name="PeriodEnd" ColumnName="PeriodEnd" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
