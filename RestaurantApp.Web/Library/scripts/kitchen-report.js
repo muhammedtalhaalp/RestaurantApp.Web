@@ -269,7 +269,7 @@ function showOrderDetailsModal(orderId) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="fw-bold mb-0" style="${titleStyle}">
-                                ${item.productName}
+                                ${escapeHtml(item.productName)}
                                 ${returnedBadge}
                             </h6>
                             <span class="text-muted extra-small">${item.quantity} Adet x ${parseFloat(item.unitPrice || 0).toFixed(2)} ₺</span>

@@ -338,12 +338,12 @@
 
             var cardHtml = `
                 <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                    <div class="table-card ${cardClass} p-3" data-id="${t.tableId}" data-number="${t.tableNumber}" data-occupied="${isOccupied}" data-ispaid="${isPaid}">
+                    <div class="table-card ${cardClass} p-3" data-id="${t.tableId}" data-number="${escapeHtml(t.tableNumber)}" data-occupied="${isOccupied}" data-ispaid="${isPaid}">
                         <button class="btn btn-sm btn-danger btn-delete-card-table rounded-circle" data-id="${t.tableId}" title="Masayı Sil">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                         <div class="table-card-header">
-                            <span class="table-card-number">${t.tableNumber}</span>
+                            <span class="table-card-number">${escapeHtml(t.tableNumber)}</span>
                             ${badgeHtml}
                         </div>
                         <div class="table-card-body">
@@ -366,12 +366,12 @@
         var isPaid = $(this).data("ispaid");
 
         if (!isOccupied) {
-            Swal.fire("Bilgi", `"${tableNumber}" numaralı masa boştur. Sipariş eklemek için POS ekranını kullanabilirsiniz.`, "info");
+            Swal.fire("Bilgi", `"${escapeHtml(tableNumber)}" numaralı masa boştur. Sipariş eklemek için POS ekranını kullanabilirsiniz.`, "info");
             return;
         }
 
         $("#checkoutTableId").val(tableId);
-        $("#checkoutModalTitle").html(`<i class="fa-solid fa-receipt me-2" style="color: #4a154b;"></i>${tableNumber} - Adisyon & İade Detayı`);
+        $("#checkoutModalTitle").html(`<i class="fa-solid fa-receipt me-2" style="color: #4a154b;"></i>${escapeHtml(tableNumber)} - Adisyon & İade Detayı`);
 
         if (isPaid) {
             $("#btnOpenAdminPaymentModal").addClass("d-none");
@@ -442,7 +442,7 @@
             } else if (isPaid || paidQty > 0) {
                 returnBtnHtml = `<span class="badge bg-light text-muted border">Ödeme Alındı</span>`;
             } else {
-                returnBtnHtml = `<button class="btn btn-sm btn-outline-danger fw-bold rounded-3 px-2 py-1 btn-return-product" data-detailid="${item.orderDetailId}" data-name="${item.productName}"><i class="fa-solid fa-rotate-left me-1"></i>İade Et</button>`;
+                returnBtnHtml = `<button class="btn btn-sm btn-outline-danger fw-bold rounded-3 px-2 py-1 btn-return-product" data-detailid="${item.orderDetailId}" data-name="${escapeHtml(item.productName)}"><i class="fa-solid fa-rotate-left me-1"></i>İade Et</button>`;
             }
 
             var rowStyle = isReturned ? 'style="opacity:0.5; text-decoration: line-through; background-color:#f8fafc;"' : '';
@@ -450,7 +450,7 @@
             var row = `
                 <tr ${rowStyle}>
                     <td class="fw-semibold text-dark">
-                        ${item.productName}
+                        ${escapeHtml(item.productName)}
                         ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none !important;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}
                         ${(!isReturned && paidQty > 0) ? `<br><small class="text-success fw-normal"><i class="fa-solid fa-check me-1"></i>${paidQty >= item.quantity ? 'Ödendi' : `${paidQty} adet ödendi`}</small>` : ''}
                     </td>
@@ -483,7 +483,7 @@
             var unpaidQty = item.quantity - (item.paidQuantity || 0);
             var row = `
                 <tr>
-                    <td class="fw-bold text-dark">${item.productName}</td>
+                    <td class="fw-bold text-dark">${escapeHtml(item.productName)}</td>
                     <td class="text-center fw-semibold">${unpaidQty}</td>
                     <td class="text-end">${parseFloat(item.unitPrice).toFixed(2)} ₺</td>
                     <td class="text-center">

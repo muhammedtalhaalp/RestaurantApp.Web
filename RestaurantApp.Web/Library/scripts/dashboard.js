@@ -120,11 +120,11 @@ function loadCategories() {
                 let isPassive = !cat.IsActive;
                 let statusTag = isPassive ? ' (Pasif)' : '';
 
-                let opt = `<option value="${cat.CategoryId}">${cat.CategoryName}${statusTag}</option>`;
+                let opt = `<option value="${cat.CategoryId}">${escapeHtml(cat.CategoryName)}${statusTag}</option>`;
 
                 ddlAdd.append(opt);
                 ddlEdit.append(opt);
-                ddlFilter.append(`<option value="${cat.CategoryId}">${cat.CategoryName}${statusTag}</option>`);
+                ddlFilter.append(`<option value="${cat.CategoryId}">${escapeHtml(cat.CategoryName)}${statusTag}</option>`);
             });
 
             if (savedCat) {
@@ -221,7 +221,7 @@ $(document).on("click", ".btn-delete-category", function () {
         Swal.fire({
             icon: 'info',
             title: 'Kategori silinemez',
-            html: `<b>${name}</b> kategorisinde ${count} ürün var.<br>Önce ürünleri başka kategoriye taşıyın ya da silin. Menüden kaldırmak için kategoriyi <b>pasife alabilirsiniz</b>.`
+            html: `<b>${escapeHtml(name)}</b> kategorisinde ${count} ürün var.<br>Önce ürünleri başka kategoriye taşıyın ya da silin. Menüden kaldırmak için kategoriyi <b>pasife alabilirsiniz</b>.`
         });
         return;
     }
@@ -229,7 +229,7 @@ $(document).on("click", ".btn-delete-category", function () {
     Swal.fire({
         icon: 'warning',
         title: 'Kategori silinsin mi?',
-        html: `<b>${name}</b> kategorisi kalıcı olarak silinecek.`,
+        html: `<b>${escapeHtml(name)}</b> kategorisi kalıcı olarak silinecek.`,
         showCancelButton: true,
         confirmButtonColor: '#d33',
         confirmButtonText: 'Evet, sil',
@@ -357,8 +357,8 @@ function renderProductsTable() {
             : '<span class="badge bg-danger px-2 py-1">Tükendi</span>';
 
         let categoryBadge = isCategoryPassive
-            ? `<span class="badge bg-secondary text-white border px-2 py-1"><i class="fa-solid fa-snowflake me-1"></i>${p.CategoryName || 'Kategorisiz'} (Pasif)</span>`
-            : `<span class="badge bg-light text-dark border px-2 py-1">${p.CategoryName || 'Kategorisiz'}</span>`;
+            ? `<span class="badge bg-secondary text-white border px-2 py-1"><i class="fa-solid fa-snowflake me-1"></i>${escapeHtml(p.CategoryName || 'Kategorisiz')} (Pasif)</span>`
+            : `<span class="badge bg-light text-dark border px-2 py-1">${escapeHtml(p.CategoryName || 'Kategorisiz')}</span>`;
 
         // Pasif veya Tükenmiş ürün satırına silikleşme sınıfı atanır
         let rowClass = isRowPassive ? 'table-passive-row' : '';
@@ -371,7 +371,7 @@ function renderProductsTable() {
                     <img src="${p.ImageUrl || '/Content/images/default-food.png'}" style="width: 46px; height: 46px; object-fit: cover;" class="rounded-3 border shadow-sm">
                 </td>
                 <td style="max-width: 280px;">
-                    <strong class="text-dark d-block mb-1">${p.ProductName || ''}</strong>
+                    <strong class="text-dark d-block mb-1">${escapeHtml(p.ProductName || '')}</strong>
                     <small class="text-muted text-truncate-2" style="font-size: 0.8rem;" title="${productDescriptionText(p.Description)}">${productDescriptionText(p.Description)}</small>
                 </td>
                 <td>${categoryBadge}</td>

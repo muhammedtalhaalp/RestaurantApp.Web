@@ -389,7 +389,7 @@ function renderExistingOrders() {
 
         var row = `
             <tr>
-                <td class="text-dark fw-semibold">${item.name}</td>
+                <td class="text-dark fw-semibold">${escapeHtml(item.name)}</td>
                 <td class="text-center text-muted fw-bold">${item.quantity} Adet</td>
                 <td class="text-end text-secondary fw-bold">${lineTotal.toFixed(2)} ₺</td>
             </tr>`;
@@ -564,7 +564,7 @@ function printOrderReceipt(orderType, tableId, address, generalNote, isPriority,
         itemsHtml += `
             <tr style="border-bottom: 1px dashed #ccc;">
                 <td style="text-align:center; padding: 4px 0; font-weight:bold;">${item.quantity}</td>
-                <td style="text-align:left; padding: 4px 5px; word-break: break-word;">${item.name}</td>
+                <td style="text-align:left; padding: 4px 5px; word-break: break-word;">${escapeHtml(item.name)}</td>
                 <td style="text-align:right; padding: 4px 0;">${lineTotal} ₺</td>
             </tr>`;
     });
@@ -667,7 +667,7 @@ function loadTables() {
                     var isOccupied = (t.status && t.status.toLowerCase() === "dolu") || currentAmt > 0;
                     var amountVal = currentAmt.toFixed(2);
                     var statusBadge = isOccupied ? ` (Dolu - ${amountVal} ₺)` : " (Boş)";
-                    html += `<option value="${t.tableId}">${t.tableName}${statusBadge}</option>`;
+                    html += `<option value="${t.tableId}">${escapeHtml(t.tableName)}${statusBadge}</option>`;
                 });
                 $("#tableId").html(html);
             } else {
@@ -710,12 +710,12 @@ function renderPosTableCards(sectionFilter) {
 
         var cardHtml = `
             <div class="col-md-3 col-sm-6">
-                <div class="pos-table-card ${cardClass}" data-id="${t.tableId}" data-name="${t.tableNumber}" data-status="${isOccupied ? 'Dolu' : 'Bos'}">
+                <div class="pos-table-card ${cardClass}" data-id="${t.tableId}" data-name="${escapeHtml(t.tableNumber)}" data-status="${isOccupied ? 'Dolu' : 'Bos'}">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold fs-6">${t.tableNumber}</span>
+                        <span class="fw-bold fs-6">${escapeHtml(t.tableNumber)}</span>
                         <span class="badge ${badgeClass} rounded-pill">${statusText}</span>
                     </div>
-                    <div class="small text-muted mb-2"><i class="fa-solid fa-location-dot me-1"></i>${t.section || 'Salon'}</div>
+                    <div class="small text-muted mb-2"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(t.section || 'Salon')}</div>
                     <div class="text-end">
                         <i class="fa-solid fa-chair fs-4 opacity-50"></i>
                     </div>
@@ -747,13 +747,13 @@ function loadCategories() {
                                 disabled 
                                 style="cursor: not-allowed;" 
                                 title="Bu kategori dondurulmuştur.">
-                            ${item.CategoryName} (Pasif)
+                            ${escapeHtml(item.CategoryName)} (Pasif)
                         </button>`;
                 } else {
                     html += `
                         <button class="btn btn-outline-primary category-btn" 
                                 onclick="filterCategory(${item.CategoryId}, this)">
-                            ${item.CategoryName}
+                            ${escapeHtml(item.CategoryName)}
                         </button>`;
                 }
             });
@@ -822,7 +822,7 @@ function renderProductsView() {
                         
                         <div class="card-body p-1 d-flex flex-column justify-content-between">
                             <div class="text-center mb-2">
-                                <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.88rem;">${p.ProductName}</h6>
+                                <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.88rem;">${escapeHtml(p.ProductName)}</h6>
                                 <span class="fw-bold fs-6" style="color: #4a154b;">${parseFloat(p.Price).toFixed(2)} ₺</span>
                             </div>
                             
@@ -860,11 +860,11 @@ function renderProductsView() {
             tableHtml += `
                 <tr ${rowOpacityStyle}>
                     <td class="ps-3 fw-semibold text-dark">
-                        ${p.ProductName}
+                        ${escapeHtml(p.ProductName)}
                         ${!isAvailable ? '<span class="badge bg-danger ms-1 extra-small">Tükendi</span>' : ''}
                         <i class="fa-solid fa-circle-info ms-1 text-muted cursor-pointer" style="font-size: 0.8rem;" onclick="openProductDetailModal(${p.ProductId})" title="Detay"></i>
                     </td>
-                    <td><span class="badge bg-light text-dark border">${p.CategoryName || 'Genel'}</span></td>
+                    <td><span class="badge bg-light text-dark border">${escapeHtml(p.CategoryName || 'Genel')}</span></td>
                     <td class="text-end fw-bold" style="color: #4a154b;">${parseFloat(p.Price).toFixed(2)} ₺</td>
                     <td class="text-end pe-3">
                         ${actionBtn}
@@ -996,7 +996,7 @@ function renderCart() {
     $.each(cart, function (i, item) {
         html += `
             <tr>
-                <td class="fw-semibold text-dark small">${item.name}</td>
+                <td class="fw-semibold text-dark small">${escapeHtml(item.name)}</td>
                 <td>
                     <div class="d-flex align-items-center gap-1">
                         <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="updateQuantity(${item.id}, -1)">-</button>

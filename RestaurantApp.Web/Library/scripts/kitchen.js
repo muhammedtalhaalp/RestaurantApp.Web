@@ -358,7 +358,7 @@ function loadKitchenOrders() {
                     var isPriority = order.isPriority === true;
                     var rawTableName = order.tableName || '';
                     var tableNameFormatted = rawTableName.toLowerCase().startsWith('masa') ? rawTableName : `Masa ${rawTableName}`;
-                    var headerTitle = isMasa ? tableNameFormatted : kitchenDeliveryTitle(order);
+                    var headerTitle = isMasa ? escapeHtml(tableNameFormatted) : kitchenDeliveryTitle(order);
                     var subInfo = isMasa ? "" : (order.channel === "GelAl"
                         ? `<div class="small text-muted mb-1 text-ellipsis-1"><i class="fa-solid fa-bag-shopping me-1"></i>Gel-Al (restorandan teslim)</div>`
                         : `<div class="small text-muted mb-1 text-ellipsis-1"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(order.deliveryAddress || 'Adres Girilmedi')}</div>`);
@@ -444,7 +444,7 @@ function openKitchenOrderDetailModal(orderId) {
     var isPriority = order.isPriority === true;
     var rawTableName = order.tableName || '';
     var tableNameFormatted = rawTableName.toLowerCase().startsWith('masa') ? rawTableName : `Masa ${rawTableName}`;
-    var headerTitle = isMasa ? tableNameFormatted : kitchenDeliveryTitle(order);
+    var headerTitle = isMasa ? escapeHtml(tableNameFormatted) : kitchenDeliveryTitle(order);
 
     if (isPriority) {
         $("#modalKitchenHeader").addClass("kitchen-modal-header-priority");
@@ -487,7 +487,7 @@ function openKitchenOrderDetailModal(orderId) {
         itemsHtml += `
             <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3 rounded-3 mb-2 kitchen-modal-item ${itemDelayedClass}">
                 <div class="d-flex align-items-center">
-                    <span class="fw-bold text-dark fs-6">${item.productName}</span>
+                    <span class="fw-bold text-dark fs-6">${escapeHtml(item.productName)}</span>
                     <span class="badge rounded-pill item-qty-badge-purple ms-2">x${item.quantity}</span>
                     ${delayBadgeHtml}
                 </div>
@@ -655,12 +655,12 @@ function renderKitchenStockTable(products) {
         var checkedAttr = isAvail ? 'checked' : '';
 
         var row = `
-            <tr class="stock-row-item" data-name="${p.productName.toLowerCase()}">
+            <tr class="stock-row-item" data-name="${escapeHtml(p.productName.toLowerCase())}">
                 <td>
                     <img src="${p.imageUrl || '/Content/images/default-food.png'}" class="stock-product-img" onerror="this.src='/Content/images/default-food.png'" />
                 </td>
-                <td class="fw-bold text-dark">${p.productName}</td>
-                <td><span class="badge bg-light text-dark border">${p.categoryName}</span></td>
+                <td class="fw-bold text-dark">${escapeHtml(p.productName)}</td>
+                <td><span class="badge bg-light text-dark border">${escapeHtml(p.categoryName)}</span></td>
                 <td class="text-center">${statusBadge}</td>
                 <td class="text-center">
                     <div class="form-check form-switch d-inline-block m-0">

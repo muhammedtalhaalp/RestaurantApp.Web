@@ -65,7 +65,7 @@ function renderCategoriesBar(categories) {
         var isActive = currentActive === cat.categoryId ? "active" : "";
         html += `
             <button class="btn btn-category-recipe ${isActive} shadow-sm" data-id="${cat.categoryId}" onclick="selectRecipeCategory(${cat.categoryId}, this)">
-                ${cat.categoryName}
+                ${escapeHtml(cat.categoryName)}
             </button>
         `;
     });
@@ -91,7 +91,7 @@ function renderRecipeCards(recipes) {
             : `<span class="badge bg-secondary bg-opacity-75 position-absolute bottom-0 start-0 m-2 extra-small rounded-pill"><i class="fa-solid fa-circle-question me-1"></i>Reçete Yok</span>`;
 
         var cardHtml = `
-            <div class="col-6 col-md-4 col-lg-3 col-xl-2.4 recipe-item-col mb-3" data-name="${r.productName.toLowerCase()}">
+            <div class="col-6 col-md-4 col-lg-3 col-xl-2.4 recipe-item-col mb-3" data-name="${escapeHtml(r.productName.toLowerCase())}">
                 <div class="card recipe-card h-100 shadow-sm" onclick="openRecipeDetailModal(${r.productId})">
                     <div class="position-relative">
                         <img src="${imgUrl}" class="recipe-card-img" onerror="this.src='/Content/images/default-food.png'">
@@ -99,8 +99,8 @@ function renderRecipeCards(recipes) {
                     </div>
                     <div class="card-body p-2.5 d-flex flex-column justify-content-between">
                         <div>
-                            <span class="badge bg-purple-light text-purple-main extra-small mb-1">${r.categoryName}</span>
-                            <h6 class="fw-bold text-dark mb-1 text-ellipsis-1" title="${r.productName}">${r.productName}</h6>
+                            <span class="badge bg-purple-light text-purple-main extra-small mb-1">${escapeHtml(r.categoryName)}</span>
+                            <h6 class="fw-bold text-dark mb-1 text-ellipsis-1" title="${escapeHtml(r.productName)}">${escapeHtml(r.productName)}</h6>
                         </div>
                         <div class="pt-2 border-top d-flex justify-content-between align-items-center mt-2">
                             <span class="text-purple-main fw-bold extra-small"><i class="fa-solid fa-book-bookmark me-1"></i>${hasRecipe ? 'Reçete İncele' : 'Reçete Ekle'}</span>
@@ -122,7 +122,7 @@ function openRecipeDetailModal(productId) {
     var parsed = tryParseRecipeJson(recipe.description);
     var hasRecipe = parsed && parsed.hasRecipe === true;
 
-    $("#modalRecipeTitle").html(`<i class="fa-solid fa-utensils me-2"></i>${recipe.productName} Standart Hazırlık `);
+    $("#modalRecipeTitle").html(`<i class="fa-solid fa-utensils me-2"></i>${escapeHtml(recipe.productName)} Standart Hazırlık `);
 
     var $body = $("#modalRecipeBodyContent").empty();
 
@@ -168,7 +168,7 @@ function openRecipeDetailModal(productId) {
                     <div class="p-3 bg-light rounded-3 border text-start">
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted small fw-bold"><i class="fa-solid fa-tags me-1 text-purple-main"></i>Kategori:</span>
-                            <span class="badge bg-purple-light text-purple-main fw-bold">${recipe.categoryName}</span>
+                            <span class="badge bg-purple-light text-purple-main fw-bold">${escapeHtml(recipe.categoryName)}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted small fw-bold"><i class="fa-solid fa-clock me-1 text-warning"></i>Pişirme Süresi:</span>
@@ -225,7 +225,7 @@ function openEditRecipeModal(recipe) {
     var parsed = tryParseRecipeJson(recipe.description) || {};
 
     $("#editRecipeProductId").val(recipe.productId);
-    $("#modalEditRecipeTitle").html(`<i class="fa-solid fa-pen-to-square me-2"></i>${recipe.productName} - Reçete Düzenle`);
+    $("#modalEditRecipeTitle").html(`<i class="fa-solid fa-pen-to-square me-2"></i>${escapeHtml(recipe.productName)} - Reçete Düzenle`);
     $("#txtEditCookTime").val(parsed.cookTime || "");
     $("#txtEditStation").val(parsed.station || "");
     $("#txtEditIngredients").val(parsed.ingredients || "");

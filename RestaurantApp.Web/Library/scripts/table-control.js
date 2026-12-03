@@ -77,11 +77,11 @@ function loadOccupiedTables() {
                                 
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <h6 class="fw-bold mb-0 text-dark">
-                                        <i class="fa-solid fa-chair me-2 text-danger"></i>${tableNameFormatted}
+                                        <i class="fa-solid fa-chair me-2 text-danger"></i>${escapeHtml(tableNameFormatted)}
                                     </h6>
                                     <span class="badge bg-danger text-white px-2 py-1 rounded-2">Dolu</span>
                                 </div>
-                                <p class="text-muted small mb-3"><i class="fa-solid fa-layer-group me-1"></i>Bölüm: ${table.section || 'Salon'}</p>
+                                <p class="text-muted small mb-3"><i class="fa-solid fa-layer-group me-1"></i>Bölüm: ${escapeHtml(table.section || 'Salon')}</p>
                                 
                                 <div class="fs-5 fw-bold mb-3 style-purple-text d-flex align-items-center flex-wrap">
                                     Adisyon Tutarı: ${totalAmountFormatted} ₺ ${paidTagHtml}
@@ -90,19 +90,19 @@ function loadOccupiedTables() {
                                 <div class="mt-auto">
                                     <div class="row g-2 mb-2">
                                         <div class="col-6">
-                                            <button class="btn btn-outline-purple w-100" onclick="openTransferModal(${table.tableId}, '${tableNameFormatted}')">
+                                            <button class="btn btn-outline-purple w-100" onclick="openTransferModal(${table.tableId}, ${escapeHtml(JSON.stringify(tableNameFormatted))})">
                                                 <i class="fa-solid fa-arrow-right-long me-1"></i>Taşı
                                             </button>
                                         </div>
                                         <div class="col-6">
-                                            <button class="btn btn-outline-purple w-100" onclick="openMergeModal(${table.tableId}, '${tableNameFormatted}')">
+                                            <button class="btn btn-outline-purple w-100" onclick="openMergeModal(${table.tableId}, ${escapeHtml(JSON.stringify(tableNameFormatted))})">
                                                 <i class="fa-solid fa-code-merge me-1"></i>Birleştir
                                             </button>
                                         </div>
                                     </div>
 
                                     <div class="pt-2 border-top">
-                                        <button class="btn btn-success w-100 py-2 fw-bold" onclick="openWaiterCheckoutModal(${table.tableId}, '${tableNameFormatted}', ${isPaid})">
+                                        <button class="btn btn-success w-100 py-2 fw-bold" onclick="openWaiterCheckoutModal(${table.tableId}, ${escapeHtml(JSON.stringify(tableNameFormatted))}, ${isPaid})">
                                             <i class="fa-solid fa-receipt me-2"></i>Adisyon & İade Detayı
                                         </button>
                                     </div>
@@ -132,7 +132,7 @@ function loadOccupiedTables() {
 function openWaiterCheckoutModal(tableId, tableName, isPaid) {
     $("#waiterCheckoutTableId").val(tableId);
     $("#waiterIsPaidState").val(isPaid ? "true" : "false");
-    $("#waiterCheckoutModalTitle").html(`<i class="fa-solid fa-receipt me-2" style="color: #4a154b;"></i>${tableName} - Adisyon & İade Detayı`);
+    $("#waiterCheckoutModalTitle").html(`<i class="fa-solid fa-receipt me-2" style="color: #4a154b;"></i>${escapeHtml(tableName)} - Adisyon & İade Detayı`);
     cancelWaiterReturnInput();
 
     if (isPaid) {
@@ -198,7 +198,7 @@ function renderWaiterCheckoutItems(items, isPaid, remainingTotal) {
         } else if (isPaid || paidQty > 0) {
             returnBtnHtml = `<span class="badge bg-light text-muted border">Ödeme Alındı</span>`;
         } else {
-            returnBtnHtml = `<button class="btn btn-sm btn-outline-danger fw-bold rounded-3 px-2 py-1 btn-waiter-return-product" data-detailid="${item.orderDetailId}" data-name="${item.productName}"><i class="fa-solid fa-rotate-left me-1"></i>İade Et</button>`;
+            returnBtnHtml = `<button class="btn btn-sm btn-outline-danger fw-bold rounded-3 px-2 py-1 btn-waiter-return-product" data-detailid="${item.orderDetailId}" data-name="${escapeHtml(item.productName)}"><i class="fa-solid fa-rotate-left me-1"></i>İade Et</button>`;
         }
 
         var paidInfoHtml = (!isReturned && paidQty > 0)
@@ -209,7 +209,7 @@ function renderWaiterCheckoutItems(items, isPaid, remainingTotal) {
 
         var row = `
             <tr ${rowStyle}>
-                <td class="fw-semibold text-dark">${item.productName} ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}${paidInfoHtml}</td>
+                <td class="fw-semibold text-dark">${escapeHtml(item.productName)} ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}${paidInfoHtml}</td>
                 <td class="text-center fw-bold">${item.quantity}</td>
                 <td class="text-end">${parseFloat(item.unitPrice).toFixed(2)} ₺</td>
                 <td class="text-end fw-bold text-dark">${lineTotal.toFixed(2)} ₺</td>
@@ -237,7 +237,7 @@ $(document).on("click", "#btnOpenPaymentModal", function () {
         var unpaidQty = item.quantity - (item.paidQuantity || 0);
         var row = `
             <tr>
-                <td class="fw-bold text-dark">${item.productName}</td>
+                <td class="fw-bold text-dark">${escapeHtml(item.productName)}</td>
                 <td class="text-center fw-semibold">${unpaidQty}</td>
                 <td class="text-end">${parseFloat(item.unitPrice).toFixed(2)} ₺</td>
                 <td class="text-center">
@@ -504,7 +504,7 @@ function openTransferModal(sourceTableId, sourceTableName) {
     $("#tmActionType").val("transfer");
     $("#btnConfirmTransferMerge").prop("disabled", true);
 
-    $("#transferMergeModalTitle").html(`<i class="fa-solid fa-arrow-right-long me-2" style="color:#4a154b;"></i>${sourceTableName} Taşıma`);
+    $("#transferMergeModalTitle").html(`<i class="fa-solid fa-arrow-right-long me-2" style="color:#4a154b;"></i>${escapeHtml(sourceTableName)} Taşıma`);
     $("#tmActionInfoAlert").text("Bu masadaki tüm siparişler seçeceğiniz BOŞ masaya aktarılacaktır.");
 
     Swal.fire({ title: 'Boş Masalar Yükleniyor...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
@@ -536,7 +536,7 @@ function openMergeModal(sourceTableId, sourceTableName) {
     $("#tmActionType").val("merge");
     $("#btnConfirmTransferMerge").prop("disabled", true);
 
-    $("#transferMergeModalTitle").html(`<i class="fa-solid fa-code-merge me-2" style="color:#4a154b;"></i>${sourceTableName} Birleştirme`);
+    $("#transferMergeModalTitle").html(`<i class="fa-solid fa-code-merge me-2" style="color:#4a154b;"></i>${escapeHtml(sourceTableName)} Birleştirme`);
     $("#tmActionInfoAlert").text("Bu masadaki tüm adisyon seçeceğiniz DOLU masanın adisyonuna eklenecektir.");
 
     Swal.fire({ title: 'Dolu Masalar Yükleniyor...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
@@ -576,7 +576,7 @@ function buildSectionTabsAndGrid(sourceTableId) {
     var $tabs = $("#tmSectionTabs").empty();
     $.each(sections, function (i, sec) {
         var activeClass = i === 0 ? "active" : "";
-        $tabs.append(`<button class="btn btn-sm btn-purple-tab ${activeClass} px-3 rounded-pill fw-bold" onclick="filterTargetTablesBySection('${sec}', this)">${sec}</button>`);
+        $tabs.append(`<button class="btn btn-sm btn-purple-tab ${activeClass} px-3 rounded-pill fw-bold" onclick="filterTargetTablesBySection(${escapeHtml(JSON.stringify(sec))}, this)">${escapeHtml(sec)}</button>`);
     });
 
     renderTargetGrid(allTargetTablesData, sourceTableId);
@@ -615,7 +615,7 @@ function renderTargetGrid(tablesList, sourceTableId) {
             <div class="col-4 col-md-3">
                 <div class="target-table-card" onclick="selectTargetTableCard(${t.tableId}, this)">
                     <i class="fa-solid fa-chair fs-4 mb-1 style-purple-text"></i>
-                    <div class="fw-bold text-dark small">${tableNameFormatted}</div>
+                    <div class="fw-bold text-dark small">${escapeHtml(tableNameFormatted)}</div>
                     <div class="extra-small text-muted">${subText}</div>
                 </div>
             </div>`;

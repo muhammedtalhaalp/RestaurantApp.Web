@@ -15,6 +15,7 @@ namespace RestaurantApp.Web.Controllers
     {
         private RestaurantAppDBEntities db = new RestaurantAppDBEntities();
         private const int MaxProductImageBytes = 5 * 1024 * 1024;
+        private const decimal MaxProductPrice = 1000000m;
 
         
         private static readonly string[] StaffRoles = { "Mutfak Şefi", "Mutfak", "Kasiyer", "Garson", "Kurye" };
@@ -957,6 +958,11 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = "Ürün adı boş geçilemez." });
                 }
 
+                if (product.Price < 0 || product.Price > MaxProductPrice)
+                {
+                    return Json(new { success = false, message = "Geçerli bir fiyat girin." });
+                }
+
                 // Şirket istemciden gelen değerle değil, oturumdaki şirketle belirlenir
                 product.CompanyId = CurrentCompanyId;
 
@@ -1001,6 +1007,12 @@ namespace RestaurantApp.Web.Controllers
                 if (!IsOwnCategory(updatedProduct.CategoryId))
                 {
                     return Json(new { success = false, message = "Geçersiz kategori seçimi." });
+                }
+
+                // Eksi fiyat siparişin kalan borcunu eksiye düşürür, masa "ödendi" görünür
+                if (updatedProduct.Price < 0 || updatedProduct.Price > MaxProductPrice)
+                {
+                    return Json(new { success = false, message = "Geçerli bir fiyat girin." });
                 }
 
                 product.ProductName = updatedProduct.ProductName;

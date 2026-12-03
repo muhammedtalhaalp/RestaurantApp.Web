@@ -93,7 +93,7 @@ function loadAdminPendingOrders() {
                             <div class="pending-order-card p-3 border shadow-sm rounded-4 w-100 d-flex flex-column justify-content-between h-100 cursor-pointer ${pulseClass}" style="${cardBorder}" onclick="openOrderDetailsModal(${order.orderId})">
                                 <div>
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid ${icon} me-2" style="color: #4a154b;"></i>${title}</h6>
+                                        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid ${icon} me-2" style="color: #4a154b;"></i>${escapeHtml(title)}</h6>
                                         <span class="badge bg-light text-dark border"><i class="fa-regular fa-clock me-1"></i>${order.orderDate}</span>
                                     </div>
                                     <p class="small mb-2">${subText}</p>
@@ -149,7 +149,7 @@ function openOrderDetailsModal(orderId) {
             if (res.success && res.data) {
                 var d = res.data;
 
-                $("#modalOrderTitle").html(`<i class="fa-solid fa-receipt me-2"></i>${d.tableName} Detayı`);
+                $("#modalOrderTitle").html(`<i class="fa-solid fa-receipt me-2"></i>${escapeHtml(d.tableName)} Detayı`);
                 $("#lblOrderTime").text(d.orderTime);
                 $("#lblOrderTotalAmount").text(parseFloat(d.totalAmount || 0).toFixed(2) + " ₺");
 
@@ -179,7 +179,7 @@ function openOrderDetailsModal(orderId) {
 
                         rowsHtml += `
                             <tr>
-                                <td class="py-2 px-3 fw-semibold text-dark">${item.productName}</td>
+                                <td class="py-2 px-3 fw-semibold text-dark">${escapeHtml(item.productName)}</td>
                                 <td class="py-2 px-3 text-center fw-bold">${item.quantity}</td>
                                 <td class="py-2 px-3 text-center">${statusBadge}</td>
                                 <td class="py-2 px-3 text-end text-muted">${parseFloat(item.unitPrice || 0).toFixed(2)} ₺</td>

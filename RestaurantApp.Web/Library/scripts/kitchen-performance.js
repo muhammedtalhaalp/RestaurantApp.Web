@@ -122,8 +122,8 @@ function renderTopProductsTable(products) {
     $.each(products, function (i, p) {
         var row = `
             <tr>
-                <td class="fw-semibold text-dark text-ellipsis-1" style="max-width: 130px;" title="${p.productName}">
-                    ${p.productName}
+                <td class="fw-semibold text-dark text-ellipsis-1" style="max-width: 130px;" title="${escapeHtml(p.productName)}">
+                    ${escapeHtml(p.productName)}
                 </td>
                 <td class="text-center">
                     <span class="badge bg-light text-dark border px-2 py-1 fw-bold">${p.totalCount} Adet</span>

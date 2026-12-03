@@ -181,7 +181,7 @@ function loadWaiterOrders() {
                         <div class="col-md-4 col-lg-3" id="waiter-card-${order.orderId}">
                             <div class="card h-100 border-0 shadow-sm rounded-4 p-3 cursor-pointer ${pulseClass}" style="border-left: 5px solid ${borderColor} !important;" onclick="openWaiterOrderDetailsModal(${order.orderId})">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid ${icon} me-2" style="color: #4a154b;"></i>${title}</h6>
+                                    <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid ${icon} me-2" style="color: #4a154b;"></i>${escapeHtml(title)}</h6>
                                     <span class="badge bg-light text-dark border"><i class="fa-regular fa-clock me-1"></i>${order.orderDate}</span>
                                 </div>
                                 <p class="small mb-3">${subText}</p>
@@ -232,7 +232,7 @@ function openWaiterOrderDetailsModal(orderId) {
             if (res.success && res.data) {
                 var d = res.data;
 
-                $("#waiterModalOrderTitle").html(`<i class="fa-solid fa-receipt me-2"></i>${d.tableName} Detayı`);
+                $("#waiterModalOrderTitle").html(`<i class="fa-solid fa-receipt me-2"></i>${escapeHtml(d.tableName)} Detayı`);
                 $("#waiterLblOrderTime").text(d.orderTime);
                 $("#waiterLblOrderTotalAmount").text(parseFloat(d.totalAmount || 0).toFixed(2) + " ₺");
 
@@ -262,7 +262,7 @@ function openWaiterOrderDetailsModal(orderId) {
 
                         rowsHtml += `
                             <tr>
-                                <td class="py-2 px-3 fw-semibold text-dark">${item.productName}</td>
+                                <td class="py-2 px-3 fw-semibold text-dark">${escapeHtml(item.productName)}</td>
                                 <td class="py-2 px-3 text-center fw-bold">${item.quantity}</td>
                                 <td class="py-2 px-3 text-center">${statusBadge}</td>
                                 <td class="py-2 px-3 text-end text-muted">${parseFloat(item.unitPrice || 0).toFixed(2)} ₺</td>

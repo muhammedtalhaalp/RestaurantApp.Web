@@ -49,7 +49,7 @@ The real project lives in `RestaurantApp.Web/`.
   - `AppOrderDetails.PaidQuantity` records how many units of a line have been paid by item-based payment. Paid lines are no longer deleted. A line with `PaidQuantity > 0` cannot be returned or reduced.
   - `AppOrders.ReadyDate` (`Database/016`) is set by `KitchenController` when the whole order becomes ready. Kitchen Performance measures `CreatedDate` → `ReadyDate`; older orders without it fall back to `DeliveredDate` for dine-in only, because a delivery order's `DeliveredDate` is the hand-over to the customer (courier time included).
   - `AppOrderDetails.CreatedDate` is when the item was added. The kitchen waiting time is measured from it. `AppOrders.CreatedDate` is when the order was first opened and must not be reset when items are appended.
-  - `CreateOrder` takes unit prices from the database (`AppProducts.Price`). It ignores any price sent by the client.
+  - `CreateOrder` takes unit prices from the database (`AppProducts.Price`). It ignores any price sent by the client. Only Admin, Garson and Kasiyer may call it, and one line is capped at 999 units. Product prices must be between 0 and 1,000,000 (`AddProduct` / `UpdateProduct`).
   - Urgent/VIP orders: the POS "Acil Sipariş" checkbox under the order note sends `IsPriority` with `CreateOrder`. The kitchen, courier and delivery board sort these first. There is no way to toggle priority after the order is created.
   - Categories are managed in Menü Yönetimi's "Kategoriler" dialog: add, deactivate and delete.
     - `Category/Delete` deletes only a category with **no products at all**, counting inactive products too.

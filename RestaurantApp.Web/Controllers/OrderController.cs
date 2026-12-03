@@ -14,6 +14,7 @@ namespace RestaurantApp.Web.Controllers
     public class OrderController : TenantController
     {
         private RestaurantAppDBEntities db = new RestaurantAppDBEntities();
+        private const int MaxQuantityPerLine = 999;
 
         public ActionResult Index()
         {
@@ -152,7 +153,9 @@ namespace RestaurantApp.Web.Controllers
 
         // Acil / VIP: POS'ta not alanının altındaki "Acil Sipariş" kutucuğu, sipariş oluşturulurken
         // CreateOrderViewModel.IsPriority ile gelir; mutfak, kurye ve paket panosu bu siparişleri en üste alır.
+        // Sipariş yalnızca salon / kasa rolleri açar (mutfak rolleri sınıf düzeyinde izinli olsa da)
         [HttpPost]
+        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
         public JsonResult CreateOrder(CreateOrderViewModel model)
         {
             try
@@ -161,6 +164,11 @@ namespace RestaurantApp.Web.Controllers
                 if (requestedItems == null || !requestedItems.Any())
                 {
                     return Json(new { success = false, message = "Sepette ürün bulunmamaktadır." });
+                }
+                // Yanlışlıkla ya da kasıtlı dev adet (ör. 2 milyar) ciroyu ve raporları bozmasın
+                if (requestedItems.Any(i => i.Quantity > MaxQuantityPerLine))
+                {
+                    return Json(new { success = false, message = $"Bir üründen tek seferde en fazla {MaxQuantityPerLine} adet eklenebilir." });
                 }
 
                 bool isDelivery = model.OrderType == "PaketServis";
