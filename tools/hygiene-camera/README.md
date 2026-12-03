@@ -115,6 +115,7 @@ onaylama ve veri setine ekleme araçları ile adımlar `training/README.md` içi
 | `verify_ssl` | Geliştirmede `false`, gerçek sunucuda `true` |
 | `username`, `password` | Kameranın **Mutfak** rolündeki LezzetPOS hesabı |
 | `camera_index` | Kamera numarası; birden fazla kamera varsa 0, 1, 2… dene |
+| `camera_source` | (isteğe bağlı) `camera_index` yerine: kamera numarası, `http://`/`rtsp://` IP kamera adresi ya da video dosyası. Video dosyası gerçek hızda oynatılır ve başa sarar; komut satırında `--source` ile de verilir |
 | `model.path` | Model dosyası (bu klasöre göre); varsayılan `models/hijyen.pt` |
 | `model.confidence` | En düşük güven yüzdesi (0–100); yanlış alarm çoksa yükselt |
 | `model.overlap` | Çakışan kutuları birleştirme eşiği (0–100) |

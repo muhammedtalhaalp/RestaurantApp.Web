@@ -32,16 +32,12 @@ from pathlib import Path
 
 import cv2
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))     # tools/: ortak modül
+from lezzet_common.drawing import draw_text  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 OWN_DATA = HERE.parent / "kendi-veri"
 WINDOW = "Hijyen Kare Kaydi"
-
-
-def draw_text(frame, text, origin, color=(255, 255, 255), scale=0.6):
-    x, y = origin
-    (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
-    cv2.rectangle(frame, (x - 3, y - th - 5), (x + tw + 3, y + 5), (30, 20, 35), -1)
-    cv2.putText(frame, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
 
 
 def open_source(source):

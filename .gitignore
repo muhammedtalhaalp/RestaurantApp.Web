@@ -376,6 +376,7 @@ tools/hygiene-camera/__pycache__/
 tools/hygiene-camera/.venv/
 tools/table-camera/config.json
 tools/table-camera/__pycache__/
+tools/lezzet_common/__pycache__/
 tools/table-camera/.venv/
 tools/table-camera/logs/
 tools/table-camera/degerlendirme/

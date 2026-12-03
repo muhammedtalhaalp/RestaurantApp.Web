@@ -10,11 +10,12 @@ YOLO (COCO ile eğitilmiş hazır model) ile insanları ve masadaki tabak/bardak
 Durum, belirli bir süre aynı kaldığında kesinleşir ve LezzetPOS'a (/TableCamera/ReportStatus)
 bildirilir. Kasadaki krokide masanın üstünde görünür; sistemle çelişirse uyarı verir.
 Görüntü hiçbir yere gönderilmez ve kaydedilmez; sunucuya yalnızca masa durumu gider.
+
+Sunucu bağlantısı, görüntü kaynağı, YOLO modeli ve ekran yazıları ortak modülden gelir (tools/lezzet_common).
 """
 
 import argparse
 import csv
-import json
 import sys
 import time
 from collections import deque
@@ -22,7 +23,13 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # tools/: ortak modül
+from lezzet_common.camera import FrameSource, source_of  # noqa: E402,F401  (yardımcı betikler buradan alır)
+from lezzet_common.config import load_config, save_config  # noqa: E402,F401
+from lezzet_common.detection import YoloDetector  # noqa: E402
+from lezzet_common.drawing import ascii_name, draw_text  # noqa: E402,F401
+from lezzet_common.server import LezzetPosClient  # noqa: E402
 
 CONFIG_PATH = Path(__file__).with_name("config.json")
 WINDOW_TITLE = "LezzetPOS Masa Kamerasi (cikis: Q)"
@@ -44,108 +51,48 @@ STATUS_COLORS = {
 STATUS_LABELS = {STATUS_EMPTY: "BOS", STATUS_OCCUPIED: "DOLU", STATUS_CLEARING: "TOPLANACAK", None: "..."}
 
 
-def load_config(path):
-    if not path.exists():
-        sys.exit(f"Ayar dosyası bulunamadı: {path}\nconfig.example.json dosyasını config.json olarak kopyalayıp doldurun.")
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+class TableCameraClient(LezzetPosClient):
+    """Masa listesini ve krokiyi alır, masa durumlarını bildirir."""
 
-
-def save_config(path, config):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(config, f, ensure_ascii=False, indent=2)
-
-
-class LezzetPosClient:
-    """LezzetPOS sunucusuna giriş yapar, masa listesini alır ve masa durumlarını bildirir."""
-
-    def __init__(self, base_url, username, password, verify_ssl=True):
-        self.base_url = base_url.rstrip("/")
-        self.username = username
-        self.password = password
-        self.session = requests.Session()
-        self.session.verify = verify_ssl
-        self.token = None
-
-    def login(self):
-        response = self.session.post(
-            f"{self.base_url}/Auth/ApiLogin",
-            data={"Username": self.username, "Password": self.password},
-            timeout=15,
-        )
-        response.raise_for_status()
-        result = response.json()
-        if not result.get("success"):
-            raise RuntimeError(f"LezzetPOS girişi başarısız: {result.get('message')}")
-        self.token = result["token"]
-        print(f"LezzetPOS'a giriş yapıldı ({result.get('fullName')}, rol: {result.get('role')}).")
-
-    def _request(self, method, path, **kwargs):
-        if self.token is None:
-            self.login()
-        for attempt in range(2):
-            response = self.session.request(
-                method,
-                f"{self.base_url}{path}",
-                headers={"Authorization": f"Bearer {self.token}", "X-Client-App": "lezzet-masa-kamerasi"},
-                timeout=15,
-                allow_redirects=False,
-                **kwargs,
-            )
-            if response.status_code == 403:
-                raise RuntimeError("Bu hesabın masa kamerası yetkisi yok (Admin, Kasiyer, Garson veya Mutfak rolü gerekir).")
-            if response.status_code == 401 and attempt == 0:
-                print("Oturum süresi dolmuş, yeniden giriş yapılıyor...")
-                self.login()
-                continue
-            response.raise_for_status()
-            result = response.json()
-            if not result.get("success"):
-                raise RuntimeError(result.get("message") or "Sunucu isteği reddetti.")
-            return result
-        raise RuntimeError("Yeniden giriş yapıldı ama sunucu isteği yine reddetti.")
+    def __init__(self, config):
+        super().__init__(config["server_url"], config["username"], config["password"], config.get("verify_ssl", True),
+                         "lezzet-masa-kamerasi",
+                         "Bu hesabın masa kamerası yetkisi yok (Admin, Kasiyer, Garson veya Mutfak rolü gerekir).")
 
     def get_tables(self):
-        return self._request("GET", "/TableCamera/GetTables")["data"]
+        return self.get("/TableCamera/GetTables")["data"]
 
     def get_plan(self):
-        return self._request("GET", "/TableCamera/GetPlan")["data"]
+        return self.get("/TableCamera/GetPlan")["data"]
 
     def report(self, statuses):
         body = {"tables": [{"TableId": table_id, "Status": status} for table_id, status in statuses.items()]}
-        return self._request("POST", "/TableCamera/ReportStatus", json=body)
+        return self.post("/TableCamera/ReportStatus", json=body)
 
 
 class Detector:
     """YOLO ile insanları ve masadaki nesneleri bulur. Model ilk çalıştırmada otomatik indirilir."""
 
     def __init__(self, model_name, confidence, item_classes):
-        from ultralytics import YOLO  # yavaş yüklenir; yalnızca gerektiğinde
-
-        self.model = YOLO(model_name)
-        self.confidence = confidence
-        self.names = self.model.names
+        self.yolo = YoloDetector(model_name, confidence, base_dir=Path(__file__).resolve().parent)
+        self.names = self.yolo.names
         self.item_classes = set(item_classes)
 
     def detect(self, frame):
         """[(class_name, confidence, (x1, y1, x2, y2)), ...]"""
-        result = self.model.predict(frame, conf=self.confidence, verbose=False)[0]
-        return self._boxes(result)[0]
+        return self._keep(self.yolo.detect(frame))[0]
 
     def detect_tracked(self, frame, tracker="bytetrack.yaml"):
         """Aynı tespit + kareler arası geçici iz kimlikleri (ByteTrack). Kareler sırayla verilmelidir.
         (tespitler, iz kimlikleri) döner; kimliği henüz kesinleşmemiş kutunun kimliği None'dır."""
-        result = self.model.track(frame, conf=self.confidence, persist=True, tracker=tracker, verbose=False)[0]
-        return self._boxes(result)
+        return self._keep(self.yolo.track(frame, tracker))
 
-    def _boxes(self, result):
+    def _keep(self, found):
         detections, ids = [], []
-        for box in result.boxes:
-            name = self.names[int(box.cls[0])]
-            if name == "person" or name == "dining table" or name in self.item_classes:
-                x1, y1, x2, y2 = (int(v) for v in box.xyxy[0].tolist())
-                detections.append((name, float(box.conf[0]), (x1, y1, x2, y2)))
-                ids.append(int(box.id[0]) if box.id is not None else None)
+        for d in found:
+            if d.name == "person" or d.name == "dining table" or d.name in self.item_classes:
+                detections.append((d.name, d.confidence, d.box))
+                ids.append(d.track_id)
         return detections, ids
 
 
@@ -507,96 +454,6 @@ class DecisionLog:
 
     def close(self):
         self.file.close()
-
-
-class FrameSource:
-    """Görüntü kaynağı: kamera numarası (0, 1…), ağ akışı (telefonda IP kamera uygulaması, tavan
-    kamerasının RTSP adresi) ya da video dosyası. Video dosyası gerçek zaman hızında oynatılır ve
-    bitince başa sarar; böylece kayıtlı bir tavan kamerası videosu canlı kamera gibi kullanılabilir."""
-
-    def __init__(self, source):
-        if isinstance(source, str) and source.strip().isdigit():
-            source = int(source)
-        self.source = source
-        self.is_file = isinstance(source, str) and Path(source).is_file()
-        self.is_stream = isinstance(source, str) and not self.is_file
-        if isinstance(source, str) and not self.is_file and "://" not in source:
-            sys.exit(f"Görüntü kaynağı bulunamadı: {source}\nKamera numarası (0), video dosyası ya da http:// / rtsp:// adresi verin.")
-        try:
-            self._open()
-        except RuntimeError as exc:
-            sys.exit(f"{exc} Kamera başka bir programda açık ya da adres yanlış olabilir.")
-
-    def _open(self):
-        if isinstance(self.source, int) and sys.platform == "win32":
-            self.capture = cv2.VideoCapture(self.source, cv2.CAP_DSHOW)
-        else:
-            self.capture = cv2.VideoCapture(self.source)
-        if not self.capture.isOpened():
-            raise RuntimeError(f"Görüntü kaynağı açılamadı: {self.source}.")
-        if self.is_file:
-            self.fps = self.capture.get(cv2.CAP_PROP_FPS) or 25.0
-            self.frame_count = int(self.capture.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
-            self.position = 0
-            self.started = time.time()
-
-    def read(self):
-        if self.is_file:
-            return self._read_file()
-        ok, frame = self.capture.read()
-        if not ok or frame is None:
-            # Ağ akışı kopmuş ya da kamera çıkarılmış olabilir: bir kez yeniden bağlan
-            self.capture.release()
-            time.sleep(1)
-            self._open()
-            ok, frame = self.capture.read()
-        if not ok or frame is None:
-            raise RuntimeError("Görüntü kaynağından kare alınamadı.")
-        return frame
-
-    def _read_file(self):
-        # Geçen süreye karşılık gelen kareye kadar ilerle (grab kareyi çözmeden atlar)
-        target = int((time.time() - self.started) * self.fps)
-        if self.frame_count and target >= self.frame_count:
-            self.capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
-            self.position = 0
-            self.started = time.time()
-            target = 0
-        while self.position < target:
-            if not self.capture.grab():
-                break
-            self.position += 1
-        ok, frame = self.capture.read()
-        self.position += 1
-        if not ok or frame is None:
-            self.capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
-            self.position = 0
-            self.started = time.time()
-            ok, frame = self.capture.read()
-            if not ok or frame is None:
-                raise RuntimeError(f"Video dosyası okunamadı: {self.source}")
-        return frame
-
-    def release(self):
-        self.capture.release()
-
-
-def source_of(config):
-    """Ayarlardaki görüntü kaynağı: camera_source (dosya / adres / numara), yoksa camera_index."""
-    return config.get("camera_source", config.get("camera_index", 0))
-
-
-def draw_text(frame, text, origin, color=(255, 255, 255), scale=0.55):
-    x, y = origin
-    (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
-    cv2.rectangle(frame, (x - 3, y - th - 5), (x + tw + 3, y + 4), (30, 20, 35), -1)
-    cv2.putText(frame, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
-
-
-def ascii_name(text):
-    """OpenCV Türkçe karakter yazamaz; ekranda gösterim için sadeleştirir."""
-    table = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
-    return str(text).translate(table)
 
 
 def draw_regions(frame, regions, statuses=None):
@@ -1390,9 +1247,7 @@ def main():
         run_image(config, args.image)
         return
 
-    client = LezzetPosClient(config["server_url"], config["username"], config["password"], config.get("verify_ssl", True))
-    if not config.get("verify_ssl", True):
-        requests.packages.urllib3.disable_warnings()
+    client = TableCameraClient(config)
     client.login()
 
     if args.calibrate:

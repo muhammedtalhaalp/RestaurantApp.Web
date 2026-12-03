@@ -31,6 +31,9 @@ from collections import defaultdict
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))   # tools/: ortak modül
+from lezzet_common.server import LezzetPosClient  # noqa: E402
+
 METHODS = ["gecen_hafta", "hareketli_ort", "gbdt"]   # ForecastController.Methods ile aynı
 METHOD_LABELS = {"gecen_hafta": "Geçen haftanın aynı günü", "hareketli_ort": "Hareketli ortalama", "gbdt": "Gradyan artırmalı ağaç"}
 BASELINE = "gecen_hafta"
@@ -463,52 +466,23 @@ def run(h, cfg, forecast_date, stock_log_since=None):
 
 # ---------------------------------------------------------------- sunucu
 
-class LezzetApi:
+class LezzetApi(LezzetPosClient):
+    """Ortak sunucu istemcisi (tools/lezzet_common) + satış tahmini uçları."""
+
     def __init__(self, base_url, username, password, verify_ssl=True):
-        import requests
-        self.base_url = base_url.rstrip("/")
-        self.username, self.password = username, password
-        self.session = requests.Session()
-        self.session.verify = verify_ssl
-        self.token = None
-
-    def login(self):
-        r = self.session.post(f"{self.base_url}/Auth/ApiLogin", data={"Username": self.username, "Password": self.password}, timeout=20)
-        r.raise_for_status()
-        res = r.json()
-        if not res.get("success"):
-            raise RuntimeError(f"LezzetPOS girişi başarısız: {res.get('message')}")
-        self.token = res["token"]
-
-    def _request(self, method, path, **kwargs):
-        if self.token is None:
-            self.login()
-        for attempt in range(2):
-            r = self.session.request(method, f"{self.base_url}{path}", timeout=60, allow_redirects=False,
-                                     headers={"Authorization": f"Bearer {self.token}", "X-Client-App": "lezzet-satis-tahmini",
-                                              **kwargs.pop("headers", {})}, **kwargs)
-            if r.status_code == 403:
-                raise RuntimeError("Bu hesabın satış tahmini yetkisi yok (Admin rolü gerekir).")
-            if r.status_code == 401 and attempt == 0:
-                self.login()
-                continue
-            r.raise_for_status()
-            res = r.json()
-            if not res.get("success"):
-                raise RuntimeError(res.get("message") or "Sunucu isteği reddetti.")
-            return res
-        raise RuntimeError("Yeniden giriş yapıldı ama sunucu isteği yine reddetti.")
+        super().__init__(base_url, username, password, verify_ssl, "lezzet-satis-tahmini",
+                         "Bu hesabın satış tahmini yetkisi yok (Admin rolü gerekir).", timeout=60, quiet=True)
 
     def latest_forecast_date(self):
-        data = self._request("GET", "/Forecast/GetLatest")["data"]
+        data = self.get("/Forecast/GetLatest")["data"]
         return dt.date.fromisoformat(data["forecastDate"]) if data else None
 
     def history(self, days):
-        return self._request("GET", f"/Forecast/GetSalesHistory?days={int(days)}")["data"]
+        return self.get(f"/Forecast/GetSalesHistory?days={int(days)}")["data"]
 
     def report(self, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        return self._request("POST", "/Forecast/ReportForecasts", data=body,
+        return self.post("/Forecast/ReportForecasts", data=body,
                              headers={"Content-Type": "application/json; charset=utf-8"})
 
 
@@ -601,9 +575,6 @@ def main():
     else:
         if not cfg["username"] or not cfg["password"]:
             raise SystemExit("config.json içinde Admin hesabının username ve password alanlarını doldurun (config.example.json'a bakın).")
-        if not cfg["verify_ssl"]:
-            import urllib3
-            urllib3.disable_warnings()
         api = LezzetApi(cfg["server_url"], cfg["username"], cfg["password"], cfg["verify_ssl"])
         if args.gerekirse:
             import requests

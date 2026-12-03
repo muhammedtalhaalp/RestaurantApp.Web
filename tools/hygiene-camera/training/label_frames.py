@@ -29,6 +29,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))     # tools/: ortak modül
+from lezzet_common.drawing import draw_text  # noqa: E402
+
 CLASSES = ["bone", "bonesiz", "onluk", "onluksuz"]
 CLASS_COLORS = {0: (60, 200, 60), 1: (60, 60, 230), 2: (230, 160, 40), 3: (40, 140, 255)}
 KEY_LEFT = (2424832, 65361)
@@ -36,13 +39,6 @@ WINDOW = "Hijyen Kutu Onaylama"
 KP_CONF = 0.5
 FACE, SHOULDERS, HIPS, KNEES = (0, 1, 2, 3, 4), (5, 6), (11, 12), (13, 14)
 MAX_WIDTH = 1100
-
-
-def draw_text(frame, text, origin, color=(255, 255, 255), scale=0.55):
-    x, y = origin
-    (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
-    cv2.rectangle(frame, (x - 3, y - th - 5), (x + tw + 3, y + 5), (30, 20, 35), -1)
-    cv2.putText(frame, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
 
 
 def clamp_box(box, width, height):
