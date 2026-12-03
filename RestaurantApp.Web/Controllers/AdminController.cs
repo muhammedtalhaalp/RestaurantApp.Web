@@ -81,7 +81,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Personeller yüklenirken hata oluştu: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Personeller yüklenirken hata oluştu: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -124,7 +124,9 @@ namespace RestaurantApp.Web.Controllers
                     IsActive = true,
                     CreatedDate = DateTime.Now,
                     CompanyId = currentCompanyId,
-                    CompanyName = currentCompanyName
+                    CompanyName = currentCompanyName,
+                    // Geçici şifre e-postayla gider; personel ilk girişte kendi şifresini belirler
+                    MustChangePassword = true
                 };
 
                 db.AppUsers.Add(newStaff);
@@ -152,7 +154,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Personel eklenirken hata oluştu: " + ex.Message });
+                return Json(new { success = false, message = "Personel eklenirken hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -188,7 +190,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Personel silinirken hata oluştu: " + ex.Message });
+                return Json(new { success = false, message = "Personel silinirken hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -350,7 +352,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Finansal veriler hesaplanırken hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Finansal veriler hesaplanırken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -409,7 +411,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Kanal raporu hesaplanırken hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Kanal raporu hesaplanırken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -485,7 +487,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Rapor çekilirken hata oluştu: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Rapor çekilirken hata oluştu: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -581,7 +583,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "İşlem yapılamadı: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -625,7 +627,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata: " + ex.Message });
+                return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -654,7 +656,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata: " + ex.Message });
+                return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -712,7 +714,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "QR kodları hazırlanırken hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "QR kodları hazırlanırken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -754,7 +756,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Siparişler çekilirken hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Siparişler çekilirken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -800,7 +802,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Sipariş detayı çekilemedi: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Sipariş detayı çekilemedi: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -883,7 +885,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "İşlem yapılırken hata: " + ex.Message });
+                return Json(new { success = false, message = "İşlem yapılırken hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -988,7 +990,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Ürün eklenirken hata: " + ex.Message });
+                return Json(new { success = false, message = "Ürün eklenirken hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -1041,7 +1043,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Güncelleme hatası: " + ex.Message });
+                return Json(new { success = false, message = "Güncelleme hatası: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -1071,7 +1073,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Ürün silinirken hata oluştu: " + ex.Message });
+                return Json(new { success = false, message = "Ürün silinirken hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -1113,7 +1115,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Resim yükleme hatası: " + ex.Message });
+                return Json(new { success = false, message = "Resim yükleme hatası: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -1180,7 +1182,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Sipariş detayları çekilemedi: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Sipariş detayları çekilemedi: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 

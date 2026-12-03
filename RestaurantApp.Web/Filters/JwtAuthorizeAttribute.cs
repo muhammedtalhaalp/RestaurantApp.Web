@@ -76,6 +76,28 @@ namespace RestaurantApp.Web.Filters
                 return;
             }
 
+            // Geçici şifreyle ilk giriş: şifre belirlenene kadar yalnızca [AllowPasswordChange] işaretli işlemler açılır
+            if (UserStatus.MustChangePassword(tokenUserId) && !IsMarked<AllowPasswordChangeAttribute>(filterContext))
+            {
+                if (isApiClient)
+                {
+                    var response = filterContext.HttpContext.Response;
+                    response.StatusCode = (int)HttpStatusCode.Forbidden;
+                    response.TrySkipIisCustomErrors = true;
+                    filterContext.Result = new JsonResult
+                    {
+                        Data = new { success = false, code = "password_change_required", message = "Devam etmek için önce kendi şifrenizi belirleyin." },
+                        JsonRequestBehavior = JsonRequestBehavior.AllowGet
+                    };
+                }
+                else
+                {
+                    filterContext.Result = new RedirectToRouteResult(
+                        new System.Web.Routing.RouteValueDictionary { { "controller", "Auth" }, { "action", "SetPassword" } });
+                }
+                return;
+            }
+
             // 3. Rol kontrolü (Attribute üzerinde Roles = "Admin, Kasiyer" gibi belirtilmişse)
             if (!string.IsNullOrEmpty(Roles))
             {
@@ -144,6 +166,12 @@ namespace RestaurantApp.Web.Filters
             filterContext.Result = new RedirectToRouteResult(
                 new System.Web.Routing.RouteValueDictionary { { "controller", controller }, { "action", action } });
         }
+    }
+
+    // Geçici şifresini henüz değiştirmemiş kullanıcının da açabileceği işlemler (şifre belirleme, cihaz kaydı)
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+    public class AllowPasswordChangeAttribute : Attribute
+    {
     }
 
     // Deneme süresi dolmuş işletmenin kullanıcısının da açabileceği sayfalar (deneme bitti bilgi sayfası)

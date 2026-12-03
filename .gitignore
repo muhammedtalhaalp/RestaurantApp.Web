@@ -366,6 +366,7 @@ RestaurantApp.Web/Secrets.config
 
 # Hijyen kamerası ihlal fotoğrafları (çalışan görüntüleri, repoya girmez)
 RestaurantApp.Web/App_Data/hygiene/
+RestaurantApp.Web/App_Data/logs/
 
 # Firebase hizmet hesabı anahtarı (sunucu bununla bildirim gönderir; şifre gibidir)
 RestaurantApp.Web/App_Data/firebase/

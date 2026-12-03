@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNet.SignalR;
 using RestaurantApp.Web.Data;
 using RestaurantApp.Web.Filters;
+using RestaurantApp.Web.Helpers;
 using RestaurantApp.Web.Hubs;
 using System;
 using System.IO;
@@ -78,7 +79,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata oluştu: " + ex.Message });
+                return Json(new { success = false, message = "Hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -115,7 +116,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "İhlaller yüklenirken hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "İhlaller yüklenirken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -138,7 +139,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata: " + ex.Message });
+                return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -180,7 +181,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Silme sırasında hata: " + ex.Message });
+                return Json(new { success = false, message = "Silme sırasında hata: " + ErrorLog.Hide(ex) });
             }
         }
 

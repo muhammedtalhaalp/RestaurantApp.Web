@@ -41,56 +41,150 @@ namespace RestaurantApp.Web.Controllers
             return RedirectToAction("Login");
         }
 
+        #region KAYIT (E-POSTA DOĞRULAMALI)
+
+        // Yeni işletme iki adımda açılır: ApiRegister bilgileri doğrular ve e-postaya 6 haneli kod gönderir
+        // (bilgiler, şifre hash'lenmiş olarak oturumda bekler); RegisterVerify kod doğruysa işletmeyi ve yönetici
+        // hesabını oluşturur. Böylece başkasının e-posta adresiyle hesap açılamaz.
+        private const string RegisterSessionKey = "PendingRegistration";
+        private const int RegisterCodeMinutes = 10;
+        private const int RegisterMaxResends = 3;
+
+        [Serializable]
+        private class PendingRegistration
+        {
+            public string CompanyName { get; set; }
+            public string FullName { get; set; }
+            public string Email { get; set; }
+            public string PasswordHash { get; set; }
+            public string Code { get; set; }
+            public DateTime ExpiresAt { get; set; }
+            public DateTime SentAt { get; set; }
+            public int FailedAttempts { get; set; }
+            public int Resends { get; set; }
+        }
+
+        private bool EmailInUse(string email)
+        {
+            return db.AppUsers.Any(u => u.Username == email || u.Email == email);
+        }
+
         [HttpPost]
         public JsonResult ApiRegister(RegisterViewModel model)
         {
-            if (!ModelState.IsValid)
+            if (model == null || !ModelState.IsValid)
             {
-                return Json(new { success = false, message = "Lütfen tüm alanları doldurun." });
+                var first = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault(m => !string.IsNullOrEmpty(m));
+                return Json(new { success = false, message = first ?? "Lütfen tüm alanları doldurun." });
             }
 
-            if (!LoginThrottle.TryRegister(Request.UserHostAddress))
-            {
-                return Json(new { success = false, message = "Bu bağlantıdan çok fazla kayıt yapıldı. Lütfen bir saat sonra tekrar deneyin." });
-            }
-
-            var existingUser = db.AppUsers.FirstOrDefault(u => u.Username == model.Email || u.Email == model.Email);
-            if (existingUser != null)
+            string email = model.Email.Trim();
+            if (EmailInUse(email))
             {
                 return Json(new { success = false, message = "Bu e-posta adresi zaten kullanımda!" });
             }
 
+            if (!LoginThrottle.TryRegister(Request.UserHostAddress))
+            {
+                return Json(new { success = false, message = "Bu bağlantıdan çok fazla kayıt denendi. Lütfen bir saat sonra tekrar deneyin." });
+            }
+
+            var pending = new PendingRegistration
+            {
+                CompanyName = model.CompanyName.Trim(),
+                FullName = model.FullName.Trim(),
+                Email = email,
+                PasswordHash = PasswordHasher.Hash(model.Password),
+                Code = PasswordHasher.GenerateNumericCode(ResetCodeDigits),
+                ExpiresAt = DateTime.Now.AddMinutes(RegisterCodeMinutes),
+                SentAt = DateTime.Now
+            };
+
+            if (!EmailHelper.SendRegistrationCode(email, pending.Code))
+            {
+                return Json(new { success = false, message = "Doğrulama e-postası gönderilemedi. Adresi kontrol edip tekrar deneyin." });
+            }
+
+            Session[RegisterSessionKey] = pending;
+            return Json(new { success = true, needsCode = true, email = email, message = "E-posta adresinize 6 haneli doğrulama kodu gönderildi." });
+        }
+
+        [HttpPost]
+        public JsonResult RegisterResendCode()
+        {
+            var pending = Session[RegisterSessionKey] as PendingRegistration;
+            if (pending == null)
+                return Json(new { success = false, message = "Bekleyen kayıt bulunamadı. Lütfen formu yeniden doldurun." });
+            if (DateTime.Now - pending.SentAt < TimeSpan.FromMinutes(1))
+                return Json(new { success = false, message = "Yeni kod istemeden önce 1 dakika bekleyin." });
+            if (pending.Resends >= RegisterMaxResends)
+                return Json(new { success = false, message = "Çok fazla kod istendi. Lütfen formu yeniden doldurun." });
+
+            pending.Code = PasswordHasher.GenerateNumericCode(ResetCodeDigits);
+            pending.ExpiresAt = DateTime.Now.AddMinutes(RegisterCodeMinutes);
+            pending.SentAt = DateTime.Now;
+            pending.FailedAttempts = 0;
+            pending.Resends++;
+            if (!EmailHelper.SendRegistrationCode(pending.Email, pending.Code))
+                return Json(new { success = false, message = "E-posta gönderilemedi. Lütfen biraz sonra tekrar deneyin." });
+            return Json(new { success = true, message = "Yeni kod gönderildi." });
+        }
+
+        [HttpPost]
+        public JsonResult RegisterVerify(string code)
+        {
+            var pending = Session[RegisterSessionKey] as PendingRegistration;
+            if (pending == null)
+                return Json(new { success = false, message = "Bekleyen kayıt bulunamadı. Lütfen formu yeniden doldurun." });
+            if (DateTime.Now > pending.ExpiresAt)
+                return Json(new { success = false, message = "Kodun süresi doldu. Yeni kod isteyin." });
+            if (string.IsNullOrWhiteSpace(code) || pending.Code != code.Trim())
+            {
+                pending.FailedAttempts++;
+                if (pending.FailedAttempts >= OtpMaxFailedAttempts)
+                {
+                    Session[RegisterSessionKey] = null;
+                    return Json(new { success = false, message = "Çok fazla hatalı deneme yapıldı. Lütfen formu yeniden doldurun." });
+                }
+                return Json(new { success = false, message = $"Doğrulama kodu hatalı. Kalan deneme hakkı: {OtpMaxFailedAttempts - pending.FailedAttempts}" });
+            }
+
+            // Kod beklerken aynı adresle başka kayıt tamamlanmış olabilir
+            if (EmailInUse(pending.Email))
+            {
+                Session[RegisterSessionKey] = null;
+                return Json(new { success = false, message = "Bu e-posta adresi zaten kullanımda!" });
+            }
 
             // Yeni işletme 14 gün ücretsiz dener (Helpers/TrialStatus); süre dolunca Subscription/Expired
             var newCompany = new Companies
             {
-                Name = model.CompanyName,
+                Name = pending.CompanyName,
                 CreatedDate = DateTime.Now,
                 TrialEndsAt = DateTime.Now.AddDays(TrialStatus.TrialDays)
             };
-
             db.Companies.Add(newCompany);
             db.SaveChanges();
 
-            // 3. Kullanıcıyı Oluşan newCompany.Id ile Bağlıyoruz
-            var adminUser = new AppUsers
+            db.AppUsers.Add(new AppUsers
             {
                 CompanyId = newCompany.Id,
-                CompanyName = model.CompanyName,
-                FullName = model.FullName,
-                Username = model.Email,
-                Email = model.Email,
-                PasswordHash = PasswordHasher.Hash(model.Password),
+                CompanyName = pending.CompanyName,
+                FullName = pending.FullName,
+                Username = pending.Email,
+                Email = pending.Email,
+                PasswordHash = pending.PasswordHash,
                 Role = "Admin",
                 IsActive = true,
                 CreatedDate = DateTime.Now
-            };
-
-            db.AppUsers.Add(adminUser);
+            });
             db.SaveChanges();
+            Session[RegisterSessionKey] = null;
 
-            return Json(new { success = true, message = $"Kayıt başarılı! {TrialStatus.TrialDays} günlük ücretsiz denemeniz başladı; şimdi giriş yapabilirsiniz." });
+            return Json(new { success = true, email = pending.Email, message = $"Kayıt tamamlandı! {TrialStatus.TrialDays} günlük ücretsiz denemeniz başladı; şimdi giriş yapabilirsiniz." });
         }
+
+        #endregion
 
         [HttpPost]
         public JsonResult ApiLogin(LoginViewModel model)
@@ -135,8 +229,10 @@ namespace RestaurantApp.Web.Controllers
             Session["UserRole"] = user.Role;
             Session["FullName"] = user.FullName;
 
-            // Deneme süresi dolmuşsa giriş yine yapılır (veriler silinmez) ama bilgi sayfasına gidilir
-            string redirectUrl = TrialStatus.IsExpired(user.CompanyId, DateTime.Now) ? "/Subscription/Expired" : RoleHome.For(user.Role);
+            // Geçici şifreyle ilk giriş önce şifre belirleme sayfasına; deneme süresi dolmuşsa giriş yine
+            // yapılır (veriler silinmez) ama bilgi sayfasına gidilir
+            string redirectUrl = user.MustChangePassword ? "/Auth/SetPassword"
+                : TrialStatus.IsExpired(user.CompanyId, DateTime.Now) ? "/Subscription/Expired" : RoleHome.For(user.Role);
 
             return Json(new
             {
@@ -145,6 +241,7 @@ namespace RestaurantApp.Web.Controllers
                 username = user.Username,
                 fullName = user.FullName,
                 role = user.Role,
+                mustChangePassword = user.MustChangePassword,
                 redirectUrl = redirectUrl
             });
         }
@@ -265,7 +362,9 @@ namespace RestaurantApp.Web.Controllers
             }
 
             user.PasswordHash = PasswordHasher.Hash(newPassword);
+            user.MustChangePassword = false;
             db.SaveChanges();
+            UserStatus.Forget(user.UserId);
             Session[ResetOtpSessionKey] = null;
 
             return Json(new { success = true, message = "Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz." });
@@ -324,6 +423,48 @@ namespace RestaurantApp.Web.Controllers
             return true;
         }
 
+        #region İLK GİRİŞTE ŞİFRE BELİRLEME
+
+        // Yöneticinin açtığı personel hesabı geçici şifreyle gelir (AppUsers.MustChangePassword). JwtAuthorize bu
+        // kullanıcıyı şifresini belirleyene kadar buraya yönlendirir; mobil uygulama 403 password_change_required alır.
+        [HttpGet]
+        [JwtAuthorize]
+        [AllowPasswordChange]
+        public ActionResult SetPassword()
+        {
+            var user = GetCurrentUser();
+            if (user == null) return RedirectToAction("Login");
+            if (!user.MustChangePassword) return Redirect(RoleHome.For(user.Role));
+            return View();
+        }
+
+        [HttpPost]
+        [JwtAuthorize]
+        [AllowPasswordChange]
+        public JsonResult SetInitialPassword(string currentPassword, string newPassword)
+        {
+            var user = GetCurrentUser();
+            if (user == null)
+                return Json(new { success = false, message = "Oturum bulunamadı. Lütfen tekrar giriş yapın." });
+
+            bool needsUpgrade;
+            if (string.IsNullOrEmpty(currentPassword) || !PasswordHasher.Verify(currentPassword, user.PasswordHash, out needsUpgrade))
+                return Json(new { success = false, message = "Geçici şifre hatalı." });
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < MinPasswordLength)
+                return Json(new { success = false, message = $"Yeni şifre en az {MinPasswordLength} karakter olmalıdır." });
+            if (newPassword == currentPassword)
+                return Json(new { success = false, message = "Yeni şifre geçici şifreyle aynı olamaz." });
+
+            user.PasswordHash = PasswordHasher.Hash(newPassword);
+            user.MustChangePassword = false;
+            db.SaveChanges();
+            UserStatus.Forget(user.UserId);
+
+            return Json(new { success = true, message = "Şifreniz belirlendi.", redirectUrl = RoleHome.For(user.Role) });
+        }
+
+        #endregion
+
         [HttpGet]
         [JwtAuthorize]
         public ActionResult ProfileSettings()
@@ -359,7 +500,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "İşlem yapılamadı: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -399,7 +540,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                return Json(new { success = false, message = "İşlem yapılamadı: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -447,7 +588,9 @@ namespace RestaurantApp.Web.Controllers
             }
 
             user.PasswordHash = PasswordHasher.Hash(newPassword);
+            user.MustChangePassword = false;
             db.SaveChanges();
+            UserStatus.Forget(user.UserId);
 
             Session[OtpSessionKey] = null;
 
@@ -500,6 +643,8 @@ namespace RestaurantApp.Web.Controllers
                     }
 
                     user.PasswordHash = PasswordHasher.Hash(NewPassword);
+                    user.MustChangePassword = false;
+                    UserStatus.Forget(user.UserId);
                     Session[OtpSessionKey] = null;
                 }
 
@@ -514,7 +659,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata oluştu: " + ex.Message });
+                return Json(new { success = false, message = "Hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
         #endregion

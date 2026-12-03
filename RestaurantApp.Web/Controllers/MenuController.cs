@@ -87,7 +87,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Menü verileri çekilemedi: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Menü verileri çekilemedi: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 

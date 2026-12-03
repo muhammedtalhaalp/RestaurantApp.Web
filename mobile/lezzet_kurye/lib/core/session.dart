@@ -47,6 +47,10 @@ class AppSession {
   String fullName = '';
   String? role;
 
+  /// Yöneticinin verdiği geçici şifreyle girildi: kullanıcı kendi şifresini belirleyene kadar oturum
+  /// telefona kaydedilmez ve ana ekrana geçilmez (sunucu da diğer istekleri 403 ile reddeder).
+  bool mustChangePassword = false;
+
   bool get isLoggedIn => api.token != null && role != null;
   bool get isWaiter => role == waiterRole;
 
@@ -79,6 +83,19 @@ class AppSession {
     api.token = res['token'] as String;
     fullName = res['fullName'] as String? ?? '';
     role = res['role'] as String;
+    mustChangePassword = res['mustChangePassword'] == true;
+    if (mustChangePassword) return;
+    await _persist();
+  }
+
+  /// İlk girişte geçici şifre yerine kullanıcının kendi şifresi (`/Auth/SetInitialPassword`).
+  Future<void> setInitialPassword(String currentPassword, String newPassword) async {
+    await api.post('/Auth/SetInitialPassword', {'currentPassword': currentPassword, 'newPassword': newPassword});
+    mustChangePassword = false;
+    await _persist();
+  }
+
+  Future<void> _persist() async {
     await _storage.write(key: _tokenKey, value: api.token);
     await _storage.write(key: _nameKey, value: fullName);
     await _storage.write(key: _roleKey, value: role);
@@ -90,6 +107,7 @@ class AppSession {
     api.clearSession();
     fullName = '';
     role = null;
+    mustChangePassword = false;
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _nameKey);
     await _storage.delete(key: _roleKey);

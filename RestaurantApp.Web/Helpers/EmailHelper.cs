@@ -11,13 +11,61 @@ namespace RestaurantApp.Web.Helpers
         private static string senderEmail => ConfigurationManager.AppSettings["SmtpSenderEmail"];
         private static string senderPassword => ConfigurationManager.AppSettings["SmtpSenderPassword"];
 
+        // Geliştirme / test: LEZZET_MAIL_PICKUP_DIR ortam değişkeni verilmişse e-posta gönderilmez, o klasöre .eml
+        // dosyası olarak yazılır (gerçek adreslere deneme postası gitmesin). Canlı sunucuda bu değişken tanımlanmaz.
+        private static void Send(MailMessage mail)
+        {
+            string pickup = Environment.GetEnvironmentVariable("LEZZET_MAIL_PICKUP_DIR");
+            if (!string.IsNullOrWhiteSpace(pickup))
+            {
+                System.IO.Directory.CreateDirectory(pickup);
+                using (var smtp = new SmtpClient { DeliveryMethod = SmtpDeliveryMethod.SpecifiedPickupDirectory, PickupDirectoryLocation = pickup })
+                {
+                    smtp.Send(mail);
+                }
+                return;
+            }
+            using (var smtp = new SmtpClient("smtp.gmail.com", 587))
+            {
+                smtp.Credentials = new NetworkCredential(senderEmail, senderPassword);
+                smtp.EnableSsl = true;
+                smtp.Send(mail);
+            }
+        }
+
+        // Yeni işletme kaydı: e-posta adresinin gerçekten kayıt olana ait olduğu bu kodla doğrulanır
+        public static bool SendRegistrationCode(string toEmail, string code)
+        {
+            try
+            {
+                var mail = new MailMessage();
+                mail.From = new MailAddress(senderEmail ?? "noreply@lezzetpos.local", "LezzetPOS");
+                mail.To.Add(toEmail);
+                mail.Subject = "LezzetPOS - Kayıt Doğrulama Kodu";
+                mail.Body = $@"
+                    <div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>
+                        <h2>LezzetPOS'a hoş geldiniz</h2>
+                        <p>İşletme kaydınızı tamamlamak için aşağıdaki {code.Length} haneli kodu kayıt ekranına yazın:</p>
+                        <h1 style='color: #4a154b; letter-spacing: 5px;'>{code}</h1>
+                        <p style='font-size: 12px; color: #777;'>Kod 10 dakika geçerlidir. Kaydı siz başlatmadıysanız bu e-postayı dikkate almayın; hesap açılmaz.</p>
+                    </div>";
+                mail.IsBodyHtml = true;
+                Send(mail);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         // 1. Şifre Sıfırlama Doğrulama Kodu Gönderimi
         public static bool SendVerificationCode(string toEmail, string code)
         {
             try
             {
                 var mail = new MailMessage();
-                mail.From = new MailAddress(senderEmail, "LezzetPOS Güvenlik");
+                mail.From = new MailAddress(senderEmail ?? "noreply@lezzetpos.local", "LezzetPOS Güvenlik");
                 mail.To.Add(toEmail);
                 mail.Subject = "LezzetPOS - Şifre Değiştirme Doğrulama Kodu";
                 mail.Body = $@"
@@ -29,12 +77,7 @@ namespace RestaurantApp.Web.Helpers
                     </div>";
                 mail.IsBodyHtml = true;
 
-                using (var smtp = new SmtpClient("smtp.gmail.com", 587))
-                {
-                    smtp.Credentials = new NetworkCredential(senderEmail, senderPassword);
-                    smtp.EnableSsl = true;
-                    smtp.Send(mail);
-                }
+                Send(mail);
                 return true;
             }
             catch (Exception)
@@ -49,7 +92,7 @@ namespace RestaurantApp.Web.Helpers
             try
             {
                 var mail = new MailMessage();
-                mail.From = new MailAddress(senderEmail, "LezzetPOS Ekibi");
+                mail.From = new MailAddress(senderEmail ?? "noreply@lezzetpos.local", "LezzetPOS Ekibi");
                 mail.To.Add(toEmail);
                 mail.Subject = "LezzetPOS Ailesine Hoş Geldiniz! Giriş Bilgileriniz";
                 mail.Body = $@"
@@ -59,7 +102,7 @@ namespace RestaurantApp.Web.Helpers
                             <p style='color: #666; font-size: 14px;'>Restoran Otomasyon & Yönetim Sistemi</p>
                         </div>
                         <hr style='border: none; border-top: 1px solid #eee; margin: 20px 0;'>
-                        <p>Sayın <strong>{fullName}</strong>,</p>
+                        <p>Sayın <strong>{WebUtility.HtmlEncode(fullName)}</strong>,</p>
                         <p>LezzetPOS sistemine <strong>{role}</strong> rolüyle kaydınız başarıyla tamamlanmıştır. Aramıza hoş geldiniz!</p>
                         <p>Sisteme giriş yapabilmeniz için geçici şifreniz otomatik olarak oluşturulmuştur:</p>
                         
@@ -68,17 +111,12 @@ namespace RestaurantApp.Web.Helpers
                             <p style='margin: 5px 0 0 0; font-size: 18px; color: #4a154b; font-weight: bold;'><strong>Geçici Şifreniz:</strong> {tempPassword}</p>
                         </div>
 
-                        <p>Sisteme giriş yaptıktan sonra profil ayarlarınızdan dilediğiniz zaman şifrenizi değiştirebilirsiniz.</p>
+                        <p>İlk girişinizde bu geçici şifre yerine yalnızca sizin bildiğiniz bir şifre belirlemeniz istenecek.</p>
                         <p style='margin-top: 30px; font-size: 12px; color: #888;'>İyi çalışmalar dileriz,<br><strong>LezzetPOS Yönetimi</strong></p>
                     </div>";
                 mail.IsBodyHtml = true;
 
-                using (var smtp = new SmtpClient("smtp.gmail.com", 587))
-                {
-                    smtp.Credentials = new NetworkCredential(senderEmail, senderPassword);
-                    smtp.EnableSsl = true;
-                    smtp.Send(mail);
-                }
+                Send(mail);
                 return true;
             }
             catch (Exception)

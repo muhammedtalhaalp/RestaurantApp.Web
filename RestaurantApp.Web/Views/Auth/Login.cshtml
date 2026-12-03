@@ -16,7 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26" integrity="sha384-YSynQEAHJheMtXcWX0UbcX9moVoO5lqUapIunmQ0nJIYuYW3CdpHh4ckF/Loiasx" crossorigin="anonymous"></script>
 
     <style>
         /* GİRİŞ / KAYIT: mobil uygulamayla aynı koyu, premium tasarım (marka moru #4a154b).
@@ -769,6 +769,40 @@
                 forgotPasswordOpen();
             });
 
+            // KAYIT: e-posta doğrulama kodu penceresi (LzOtp)
+            function registerCodeView(email) {
+                return {
+                    icon: "fa-envelope-circle-check",
+                    title: "E-postanızı doğrulayın",
+                    subtitle: "6 haneli kodu şu adrese gönderdik:",
+                    subtitleStrong: email,
+                    length: 6,
+                    submitText: "Kaydı tamamla",
+                    onSubmit: function (code) {
+                        return LzOtp.post("/Auth/RegisterVerify", { code: code }).then(function (r) {
+                            if (!r.success) return { success: false, message: r.message, clearCode: true };
+                            return {
+                                success: true,
+                                successTitle: "Hesabınız açıldı",
+                                successText: r.message,
+                                continueText: "Giriş yap",
+                                onContinue: function (dialog) {
+                                    dialog.close();
+                                    $("#formSignUp")[0].reset();
+                                    selectView('signin');
+                                    $("#loginEmail").val(email);
+                                    $("#loginPassword").val("").trigger("focus");
+                                }
+                            };
+                        });
+                    },
+                    resend: {
+                        seconds: 60,
+                        onResend: function () { return LzOtp.post("/Auth/RegisterResendCode", {}); }
+                    }
+                };
+            }
+
             // KAYIT OL AJAX
             $("#formSignUp").on("submit", function (e) {
                 e.preventDefault();
@@ -779,7 +813,7 @@
                 var password = $("#regPassword").val().trim();
 
                 var $btn = $("#btnSignUpSubmit");
-                $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Kaydediliyor...');
+                $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Kod gönderiliyor...');
 
                 $.ajax({
                     url: "/Auth/ApiRegister",
@@ -795,8 +829,8 @@
                         $btn.prop("disabled", false).html('Kayıt Ol <i class="fa-solid fa-user-check ms-1"></i>');
 
                         if (response.success) {
-                            $("#formSignUp")[0].reset();
-                            selectView('signin');
+                            // 2. adım: e-postaya gelen kod girilince hesap açılır (AuthController.RegisterVerify)
+                            LzOtp.open(registerCodeView(response.email || email));
                         } else {
                             Swal.fire("Kayıt Başarısız", response.message, "error");
                         }

@@ -125,7 +125,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Maliyet verileri yüklenirken hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Maliyet verileri yüklenirken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -175,7 +175,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Malzeme kaydedilirken hata: " + ex.Message);
+                return Fail("Malzeme kaydedilirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -201,7 +201,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Malzeme silinirken hata: " + ex.Message);
+                return Fail("Malzeme silinirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -277,7 +277,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Maliyet kartı kaydedilirken hata: " + ex.Message);
+                return Fail("Maliyet kartı kaydedilirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -297,7 +297,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Maliyet kartı silinirken hata: " + ex.Message);
+                return Fail("Maliyet kartı silinirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -341,7 +341,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Ürün menüye eklenirken hata: " + ex.Message);
+                return Fail("Ürün menüye eklenirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -367,7 +367,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Fiyat güncellenirken hata: " + ex.Message);
+                return Fail("Fiyat güncellenirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -405,7 +405,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Gider kaydedilirken hata: " + ex.Message);
+                return Fail("Gider kaydedilirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -423,7 +423,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Gider silinirken hata: " + ex.Message);
+                return Fail("Gider silinirken hata: " + ErrorLog.Hide(ex));
             }
         }
 
@@ -448,7 +448,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Fail("Ayarlar kaydedilirken hata: " + ex.Message);
+                return Fail("Ayarlar kaydedilirken hata: " + ErrorLog.Hide(ex));
             }
         }
 

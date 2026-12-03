@@ -112,6 +112,7 @@
           <Property Name="IsActive" Type="bit" Nullable="false" />
           <Property Name="CreatedDate" Type="datetime" Nullable="false" />
           <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="MustChangePassword" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="Companies">
           <Key>
@@ -581,6 +582,7 @@
           <Property Name="Email" Type="String" Nullable="false" MaxLength="150" FixedLength="false" Unicode="true" />
           <Property Name="CompanyId" Type="Int32" Nullable="false" />
           <NavigationProperty Name="Companies" Relationship="RestaurantAppDBModel.FK_AppUsers_Companies" FromRole="AppUsers" ToRole="Companies" />
+          <Property Name="MustChangePassword" Type="Boolean" Nullable="false" />
         </EntityType>
         <Association Name="FK_AppProducts_AppCategories">
           <End Type="RestaurantAppDBModel.AppCategories" Role="AppCategories" Multiplicity="1" />
@@ -944,6 +946,7 @@
           <EntitySetMapping Name="AppUsers">
             <EntityTypeMapping TypeName="RestaurantAppDBModel.AppUsers">
               <MappingFragment StoreEntitySet="AppUsers">
+                <ScalarProperty Name="MustChangePassword" ColumnName="MustChangePassword" />
                 <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
                 <ScalarProperty Name="Email" ColumnName="Email" />
                 <ScalarProperty Name="CompanyName" ColumnName="CompanyName" />

@@ -20,5 +20,15 @@ namespace RestaurantApp.Web
             ModelBinders.Binders.Add(typeof(decimal), new Helpers.InvariantDecimalModelBinder());
             ModelBinders.Binders.Add(typeof(decimal?), new Helpers.InvariantDecimalModelBinder());
         }
+
+        // Yakalanmamış hatalar da ayrıntısıyla App_Data/logs'a yazılır; ziyaretçi customErrors sayfasını görür
+        protected void Application_Error()
+        {
+            var ex = Server.GetLastError();
+            if (ex != null && !(ex is HttpException && ((HttpException)ex).GetHttpCode() == 404))
+            {
+                Helpers.ErrorLog.Write(ex);
+            }
+        }
     }
 }

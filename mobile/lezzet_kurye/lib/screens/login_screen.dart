@@ -7,6 +7,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/gradient_button.dart';
 import 'home_for_role.dart';
+import 'set_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.message});
@@ -46,7 +47,9 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await _session.login(_email.text, _password.text);
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => homeForRole()));
+      // Geçici şifreyle ilk giriş: önce kendi şifresini belirler (SetPasswordScreen ana ekrana geçirir)
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => _session.mustChangePassword ? SetPasswordScreen(temporaryPassword: _password.text) : homeForRole()));
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } finally {

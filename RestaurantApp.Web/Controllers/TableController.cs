@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web.Mvc;
 using RestaurantApp.Web.Data;
 using RestaurantApp.Web.Filters;
+using RestaurantApp.Web.Helpers;
 
 namespace RestaurantApp.Web.Controllers
 {
@@ -53,7 +54,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Dolu masalar yüklenirken hata oluştu: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Dolu masalar yüklenirken hata oluştu: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -169,7 +170,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Ödeme işlenirken hata: " + ex.Message });
+                return Json(new { success = false, message = "Ödeme işlenirken hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -217,7 +218,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Ödeme işlenirken hata: " + ex.Message });
+                return Json(new { success = false, message = "Ödeme işlenirken hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -256,7 +257,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Masa boşaltılırken hata oluştu: " + ex.Message });
+                return Json(new { success = false, message = "Masa boşaltılırken hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -290,7 +291,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata: " + ex.Message });
+                return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -344,7 +345,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata: " + ex.Message });
+                return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -361,7 +362,7 @@ namespace RestaurantApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Hata: " + ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 

@@ -77,7 +77,8 @@ The real project lives in `RestaurantApp.Web/`.
   - Loops run only while their element is on screen and the tab is visible (`visibleLoop`).
   - `prefers-reduced-motion` turns everything off, and without JS the page stays static.
 - Packages and contact details live in `Helpers/ProductInfo` (`Plans`; `ContactEmail`/`ContactPhone`/`ContactWhatsApp` appSettings; empty ones are hidden). The repo is public, so the real values go in the gitignored `Secrets.config` (it overrides the empty keys in `Web.config`).
-- **Free trial:** `ApiRegister` sets `Companies.TrialEndsAt = now + TrialStatus.TrialDays` (14; `Database/012`). `NULL` means no limit, which covers existing restaurants and paid ones. `Helpers/TrialStatus` caches the end date for 1 minute.
+- **Sign-up is e-mail verified:** `ApiRegister` validates the form and e-mails a 6-digit code (`EmailHelper.SendRegistrationCode`); the details wait in Session (`PendingRegistration`, password already hashed, 10 min, 5 wrong tries, 3 resends). `RegisterVerify(code)` creates the company and Admin; `RegisterResendCode` sends a new code. Login shows the code step in the `LzOtp` dialog.
+- **Free trial:** `RegisterVerify` sets `Companies.TrialEndsAt = now + TrialStatus.TrialDays` (14; `Database/012`). `NULL` means no limit, which covers existing restaurants and paid ones. `Helpers/TrialStatus` caches the end date for 1 minute.
   - `JwtAuthorizeAttribute` checks it after the role check. An expired company's browser requests redirect to `/Subscription/Expired`, and API clients get 403 `{code:"trial_expired"}`. Only actions/controllers marked `[AllowExpiredTrial]` (the `SubscriptionController`) stay open; `Auth/Logout` has no filter.
   - `ApiLogin` sends an expired company straight to `/Subscription/Expired`. Data is never deleted. To extend or activate: `UPDATE dbo.Companies SET TrialEndsAt = NULL` (or a new date). There is no payment integration yet.
   - `_Layout` shows Admins a "X gün kaldı" bar (`.lz-trial-bar`, amber when 3 days or fewer) while a trial runs.
@@ -96,6 +97,7 @@ The real project lives in `RestaurantApp.Web/`.
   - Text typed by any user (notes, reasons, names, addresses, recipes) goes into HTML only through `escapeHtml(...)` (global in `_Layout`; several page JS files have an identical local copy), or `.text()`. Plain-text exports (Excel) are not escaped.
   - `Web.config` sends `X-Frame-Options`, `nosniff`, `Referrer-Policy`, hides version headers and sets `SameSite=Lax` cookies; `Web.Release.config` adds `requireSSL`, HSTS and `customErrors On`.
 - Roles (exact strings): `Admin`, `Garson`, `Kasiyer`, `Mutfak Şefi`, `Mutfak`, `Kurye`. A `Kurye` is sent to `/Courier/Index` after login. The old combined role `Garson/Kasiyer` was renamed to `Kasiyer` by `Database/007`; don't reintroduce it.
+- **First login with a temporary password:** `AddStaff` sets `AppUsers.MustChangePassword` (`Database/017`). Until the user picks a password, `JwtAuthorizeAttribute` (via `UserStatus.MustChangePassword`) sends browsers to `/Auth/SetPassword` and gives API clients 403 `{code:"password_change_required"}`; only actions marked `[AllowPasswordChange]` (`SetPassword`, `SetInitialPassword`, `DeviceController`) stay open. `ApiLogin` returns `mustChangePassword`; the mobile app then shows `set_password_screen.dart` and keeps the token in memory only. Every place that sets a user-chosen password clears the flag and calls `UserStatus.Forget`.
 - Staff referenced by orders (`AppOrders.UserId` or `CourierId`) cannot be hard-deleted. `AdminController.DeleteStaff` sets `IsActive = false` instead, which blocks login and hides them from lists. Access is applied per controller and per action with `[JwtAuthorize(Roles = "...")]`. `_Layout.cshtml` builds the navigation from `Session["UserRole"]`.
 - `JwtAuthorizeAttribute` honors `[AllowAnonymous]` on the action or the controller. The only public endpoints are `MenuController` (the QR menu for customers) and the `Auth` login actions.
 - `AiVisionController` is called by the hygiene-camera program in `tools/hygiene-camera/`, not by page JS. See below.
@@ -108,6 +110,7 @@ The real project lives in `RestaurantApp.Web/`.
 
 ### Front-end
 - Each page is a Razor view plus its own JS/CSS pair: `Library/scripts/<page>.js` and `Library/styles/<page>.css`. The views load these through `@section styles` / `@section scripts` with a `?v=@DateTime.Now.Ticks` cache-buster.
+- SweetAlert2 is pinned to an exact version with an `integrity` hash (`_Layout`, `Login`); when upgrading, change both and recompute the hash.
 - jQuery, Bootstrap, Font Awesome, SweetAlert2 and Chart.js come from CDNs in `_Layout` (and in the views without a layout). The only local vendor script is `Scripts/jquery.signalR-2.4.3*.js`.
   - There is no bundling: `BundleConfig` and the Web.Optimization/WebGrease/Antlr packages were removed together with the unused template copies of Bootstrap, jQuery, jQuery Validation and Modernizr. Don't bring them back.
   - The `jQuery` NuGet package stays in `packages.config` only because SignalR.JS depends on it.
@@ -317,5 +320,6 @@ The real project lives in `RestaurantApp.Web/`.
 
 ### Helpers
 - `CacheHelper` is a `MemoryCache` wrapper. Cached keys such as `Company_Products_{companyId}` and `AllCategories` must be invalidated with `CacheHelper.Remove(...)` after any write to products or categories. Existing write actions already do this.
-- `EmailHelper` sends mail over Gmail SMTP (OTP codes for password reset and profile changes; the OTP is held in Session).
+- **Errors:** controllers never put `ex.Message` in a response. Use `"...: " + ErrorLog.Hide(ex)`, which writes the details to `App_Data/logs/hata-YYYY-MM-DD.log` (gitignored, not web-served) under a short code and returns a plain Turkish sentence with that code. `Application_Error` logs unhandled exceptions too.
+- `EmailHelper` sends mail over Gmail SMTP. If the environment variable `LEZZET_MAIL_PICKUP_DIR` is set (test IIS only), mails are written there as `.eml` files instead of being sent (OTP codes for password reset and profile changes; the OTP is held in Session).
 - Uploaded product images are saved to `Content/images/products/` with GUID file names. Only JPEG/PNG/GIF/WEBP (by signature, max 5 MB) are accepted.

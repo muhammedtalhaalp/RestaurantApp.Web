@@ -12,11 +12,20 @@ namespace RestaurantApp.Web.Helpers
     {
         private static readonly TimeSpan CacheFor = TimeSpan.FromSeconds(30);
 
-        private sealed class Entry { public bool Exists; public bool IsActive; public string Role; public int CompanyId; }
+        private sealed class Entry { public bool Exists; public bool IsActive; public string Role; public int CompanyId; public bool MustChangePassword; }
 
         private static string Key(int userId) => "UserStatus_" + userId;
 
         public static bool IsValid(int userId, string role, int companyId)
+        {
+            var e = Get(userId);
+            return e.Exists && e.IsActive && e.Role == role && e.CompanyId == companyId;
+        }
+
+        // Yöneticinin verdiği geçici şifreyle ilk giriş: kendi şifresini belirlemeden devam edemez (Database/017)
+        public static bool MustChangePassword(int userId) => Get(userId).MustChangePassword;
+
+        private static Entry Get(int userId)
         {
             var e = MemoryCache.Default.Get(Key(userId)) as Entry;
             if (e == null)
@@ -24,12 +33,12 @@ namespace RestaurantApp.Web.Helpers
                 using (var db = new RestaurantAppDBEntities())
                 {
                     var u = db.AppUsers.Where(x => x.UserId == userId)
-                        .Select(x => new { x.IsActive, x.Role, x.CompanyId }).FirstOrDefault();
-                    e = u == null ? new Entry() : new Entry { Exists = true, IsActive = u.IsActive, Role = u.Role, CompanyId = u.CompanyId };
+                        .Select(x => new { x.IsActive, x.Role, x.CompanyId, x.MustChangePassword }).FirstOrDefault();
+                    e = u == null ? new Entry() : new Entry { Exists = true, IsActive = u.IsActive, Role = u.Role, CompanyId = u.CompanyId, MustChangePassword = u.MustChangePassword };
                 }
                 MemoryCache.Default.Set(Key(userId), e, DateTimeOffset.Now.Add(CacheFor));
             }
-            return e.Exists && e.IsActive && e.Role == role && e.CompanyId == companyId;
+            return e;
         }
 
         public static void Forget(int userId) => MemoryCache.Default.Remove(Key(userId));

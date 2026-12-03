@@ -10,6 +10,7 @@ namespace RestaurantApp.Web.Controllers
     // Mobil uygulamaların Firebase bildirim kimliğini (FCM token) kaydeder. Uygulama girişten sonra ve token
     // yenilendiğinde RegisterToken'ı, çıkışta UnregisterToken'ı çağırır. Bildirimler Helpers/PushNotifier ile gider.
     [JwtAuthorize]
+    [AllowPasswordChange]   // ilk girişte de bildirim kaydı yapılabilsin
     public class DeviceController : TenantController
     {
         private const int MaxTokenLength = 400;
