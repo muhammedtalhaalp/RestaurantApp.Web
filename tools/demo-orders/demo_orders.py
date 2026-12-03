@@ -388,6 +388,29 @@ COMMIT;""")
         start = end - dt.timedelta(days=int(cfg["backfill_days"]))
         days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
     generate(cfg, days, now)
+    if not args.gun:
+        update_forecast()
+
+
+def update_forecast():
+    """Satış Tahmini sayfası kendiliğinden güncel kalsın: sayfadaki tahmin eskiyse tahmin programını çalıştırır.
+    Site kapalıysa ya da tahmin programı kurulu değilse sessizce geçer; sonraki çalışmada yeniden dener."""
+    folder = os.path.join(HERE, "..", "sales-forecast")
+    py = os.path.join(folder, ".venv", "Scripts", "python.exe")
+    if not (os.path.exists(py) and os.path.exists(os.path.join(folder, "config.json"))):
+        return
+    try:
+        r = subprocess.run([py, "sales_forecast.py", "--gerekirse"], cwd=folder, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=900,
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        out = (r.stdout or "").strip()
+        if r.returncode != 0:
+            print("Satış tahmini hata verdi:", ((r.stderr or "").strip().splitlines() or ["?"])[-1])
+        elif out:
+            lines = out.splitlines()
+            print(lines[0] if len(lines) == 1 else lines[0] + " " + lines[-1])
+    except Exception as e:
+        print("Satış tahmini çalıştırılamadı:", e)
 
 
 if __name__ == "__main__":

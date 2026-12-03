@@ -499,6 +499,10 @@ class LezzetApi:
             return res
         raise RuntimeError("Yeniden giriş yapıldı ama sunucu isteği yine reddetti.")
 
+    def latest_forecast_date(self):
+        data = self._request("GET", "/Forecast/GetLatest")["data"]
+        return dt.date.fromisoformat(data["forecastDate"]) if data else None
+
     def history(self, days):
         return self._request("GET", f"/Forecast/GetSalesHistory?days={int(days)}")["data"]
 
@@ -586,6 +590,8 @@ def main():
     ap.add_argument("--config", default=os.path.join(here, "config.json"))
     ap.add_argument("--dry-run", action="store_true", help="sunucuya gönderme")
     ap.add_argument("--csv", help="başka sistemden satış geçmişi (tarih,urun,adet); çevrimdışı, gönderilmez")
+    ap.add_argument("--gerekirse", action="store_true",
+                    help="yalnız sayfadaki tahmin eskiyse çalış; site kapalıysa sessizce geç (zamanlanmış görev için)")
     args = ap.parse_args()
     cfg = load_config(args.config)
 
@@ -599,6 +605,18 @@ def main():
             import urllib3
             urllib3.disable_warnings()
         api = LezzetApi(cfg["server_url"], cfg["username"], cfg["password"], cfg["verify_ssl"])
+        if args.gerekirse:
+            import requests
+            due = last_complete_day(dt.datetime.now(), cfg["day_closed_hour"]) + dt.timedelta(days=1)
+            try:
+                latest = api.latest_forecast_date()
+            except requests.exceptions.RequestException:
+                print("Satış tahmini: site açık değil, sonraki çalışmada yeniden denenecek.")
+                return 0
+            if latest is not None and latest >= due:
+                print(f"Satış tahmini: {latest} tahmini zaten hazır.")
+                return 0
+            print(f"Satış tahmini: {due} için hesaplanıyor.")
         h, forecast_date, stock_since = from_server(api, cfg)
 
     level, recommended, report, forecast = run(h, cfg, forecast_date, stock_since)

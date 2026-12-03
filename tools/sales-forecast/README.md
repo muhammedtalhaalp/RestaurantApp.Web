@@ -41,7 +41,9 @@ copy config.example.json config.json
 Her çalışmada `logs/rapor-<tarih>.json` dosyasına bütün rapor yazılır: dönemler, doğrulama ve test hataları, ürün bazında hatalar.
 
 - **Ne zaman:** Her gün kapanıştan sonra. `day_closed_hour` (varsayılan 22) saatinden sonra çalışırsa bugün tamamlanmış sayılır ve tahmin yarın içindir; daha önce çalışırsa bugünün eksik satışı kullanılmaz ve tahmin bugün içindir.
-- **Otomatik:** Windows Görev Zamanlayıcı'da her gün 23:30'a `.venv\Scripts\python.exe sales_forecast.py` görevi ekleyin (başlangıç klasörü bu klasör).
+- **Otomatik:** Kullanıcı hiçbir şey çalıştırmaz; sayfa en son hesaplanan tahmini gösterir. `--gerekirse` ile çalıştırıldığında program önce sayfadaki tahminin tarihine bakar: güncelse hiçbir şey yapmaz, eskiyse hesaplayıp gönderir, site kapalıysa sessizce çıkar. Bu yüzden sık aralıklı bir zamanlanmış görevden çağrılabilir.
+  - Geliştirme bilgisayarında bunu demo sipariş görevi yapar (`tools/demo-orders`, 30 dakikada bir): site (Visual Studio) açıldıktan en geç yarım saat sonra tahmin günceldir.
+  - Canlı sunucuda: Görev Zamanlayıcı'ya `.venv\Scripts\python.exe sales_forecast.py --gerekirse` görevini ekleyin (başlangıç klasörü bu klasör; örneğin her gün 23:30 ve sunucu açılışında, ya da saatte bir).
 
 ## Başka sistemden alınan geçmişle değerlendirme
 
