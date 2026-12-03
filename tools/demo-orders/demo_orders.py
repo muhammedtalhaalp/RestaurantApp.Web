@@ -44,6 +44,10 @@ DEFAULTS = {
     "open_hour": 11,
     "last_order_hour": 22,
     "delivery_share": 0.35,
+    # Gün sonu: her gün sabit saat ayarlı restoranın günü, günün bütün demo siparişleri yazılınca kapatılır
+    "auto_close": True,
+    "auto_close_from": "2026-12-03",   # bundan önceki günler otomatik kapatılmaz
+    "auto_close_lookback_days": 3,     # bilgisayar kapalı kaldıysa geriye dönük en fazla bu kadar gün
 }
 
 CHANNELS = [("Telefon", 0.25), ("GelAl", 0.15), ("Yemeksepeti", 0.25), ("Getir", 0.2), ("Trendyol", 0.15)]
@@ -336,8 +340,10 @@ def generate(cfg, days, now):
     weights = product_weights(company)
     have = existing_slots(cfg, company["id"], min(days))
     total = 0
+    finished = {}   # gün -> o günün son demo siparişinin tamamlandığı an (gün sonu kapanışı bunu bekler)
     for day in days:
         plan = build_day(cfg, company, weights, day)
+        finished[day] = max((o["completed"] for o in plan), default=dt.datetime.combine(day, dt.time()))
         done = have.get(day, set())
         new = [(k, o) for k, o in enumerate(plan) if k not in done and o["completed"] <= now]
         if not new:
@@ -349,6 +355,7 @@ def generate(cfg, days, now):
         print(f"{day.isoformat()}: {len(new)} sipariş ({masa} masa, {len(new) - masa} paket)"
               + (f", {pending} sipariş saati gelince eklenecek" if pending else ""))
     print(f"Toplam {total} demo sipariş yazıldı." if total else "Eklenecek yeni sipariş yok.")
+    return finished
 
 
 def main():
@@ -387,9 +394,11 @@ COMMIT;""")
         end = now.date()
         start = end - dt.timedelta(days=int(cfg["backfill_days"]))
         days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
-    generate(cfg, days, now)
+    finished = generate(cfg, days, now)
     if not args.gun:
         update_forecast()
+        if cfg.get("auto_close"):
+            auto_close(cfg, finished, now)
 
 
 def update_forecast():
@@ -411,6 +420,56 @@ def update_forecast():
             print(lines[0] if len(lines) == 1 else lines[0] + " " + lines[-1])
     except Exception as e:
         print("Satış tahmini çalıştırılamadı:", e)
+
+
+def auto_close(cfg, finished, now):
+    """Gün sonunu kendiliğinden kapatır (kullanıcının isteği: restoran her gün 23:00'te kapanır).
+    Gün Sonu ayarı "her gün sabit saatte" olan işletmede, süresi dolmuş ve henüz kapatılmamış günleri,
+    o günün bütün demo siparişleri yazıldıktan sonra kapatır. Gerçek sayım olmadığı için sayılan nakit =
+    beklenen nakit yazılır ve nota bunun otomatik olduğu eklenir. Sunucu (site) üzerinden yapılır; site kapalıysa
+    sessizce geçer, sonraki çalışmada tekrar dener. Giriş bilgisi satış tahmini aracının config.json'ındaki
+    yönetici hesabıdır."""
+    folder = os.path.join(HERE, "..", "sales-forecast")
+    path = os.path.join(folder, "config.json")
+    if not os.path.exists(path):
+        return
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from lezzet_common.server import LezzetPosClient
+    import requests
+    with open(path, encoding="utf-8") as f:
+        acc = json.load(f)
+    api = LezzetPosClient(acc["server_url"], acc["username"], acc["password"], acc.get("verify_ssl", True),
+                          "lezzet-demo-gun-sonu", "Gün sonu için yönetici hesabı gerekir.", quiet=True)
+    try:
+        report = api.get("/DailyReport/GetReport")["data"]
+    except requests.exceptions.RequestException:
+        print("Gün sonu: site açık değil, sonraki çalışmada yeniden denenecek.")
+        return
+    except Exception as e:
+        print("Gün sonu kontrol edilemedi:", e)
+        return
+    if report["settings"]["mode"] != "sabit":
+        return   # elle modda gün, kasa sayıldığında kapanır; otomatik kapatılmaz
+
+    today = dt.date.fromisoformat(report["today"])
+    first = max(dt.date.fromisoformat(cfg["auto_close_from"]), today - dt.timedelta(days=int(cfg["auto_close_lookback_days"])))
+    day = first
+    while day <= today:
+        try:
+            r = api.get(f"/DailyReport/GetReport?date={day.isoformat()}")["data"]
+            ended = not r["period"]["isOpen"]
+            all_written = finished.get(day, dt.datetime.min) <= now
+            if r["closing"] is None and ended and all_written:
+                expected = r["cashDrawer"]["expectedWithoutOpening"]
+                res = api.post("/DailyReport/CloseDay", data={
+                    "date": day.isoformat(), "openingCash": "0", "countedCash": str(expected),
+                    "note": f"Otomatik kapanış ({report['settings']['time']}): demo restoran, kasa sayılmadı; sayılan = beklenen."})
+                print(f"Gün sonu {day.isoformat()} kapatıldı: satış {r['summary']['grossSales']:.2f} TL, kasada {expected:.2f} TL. {res.get('message', '')}")
+            elif r["closing"] is None and ended and not all_written:
+                print(f"Gün sonu {day.isoformat()}: son demo siparişler yazılınca kapatılacak.")
+        except Exception as e:
+            print(f"Gün sonu {day.isoformat()} kapatılamadı:", e)
+        day += dt.timedelta(days=1)
 
 
 if __name__ == "__main__":

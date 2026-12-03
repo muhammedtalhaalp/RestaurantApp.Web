@@ -192,6 +192,7 @@ The real project lives in `RestaurantApp.Web/`.
 - `demo_orders.py` writes random, fully completed table and delivery orders (25-30 a day, more at weekends) straight into the DB with `sqlcmd`, using the same field values as the real flows (POS, kitchen, `TableController` payments, `DeliveryWorkflow`, courier settlement). The user asked for this for company 1 so the reports have data; they are not real sales.
 - Each day's plan is seeded; only orders whose whole cycle has finished by now are written, so repeated runs add today's orders as the day goes on. Every demo order is recorded in `DemoOrderMarks` (`Database/015`, not in the EDMX, not used by the app) with its day and slot; `--sil` deletes them all. Any real measurement (e.g. TÜBİTAK M4) must exclude or delete them.
 - `gorev-kur.ps1` registers a Task Scheduler job (every 30 min + at logon); the user runs it, Claude may not create scheduled tasks.
+- **Automatic day close (user's request, 2026-12-03):** company 1 is set to Gün Sonu `sabit` 23:00. At the end of each run `auto_close` logs in with the Admin account from `tools/sales-forecast/config.json` and closes every ended, unclosed business day (from `auto_close_from`, at most `auto_close_lookback_days` back) once that day's demo orders are all written, through `/DailyReport/CloseDay` with counted cash = expected and a note saying it was automatic. It does nothing in `elle` mode or when the site is down.
 
 ### Delivery orders (Paket Servis)
 - A delivery order is an `AppOrders` row with `OrderType = "PaketServis"`.

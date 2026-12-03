@@ -45,3 +45,12 @@ Unregister-ScheduledTask -TaskName 'LezzetPOS Demo Siparisleri' -Confirm:$false
 `open_hour` / `last_order_hour` (11 / 22), `delivery_share` (0.35), `sql_server`, `database`.
 
 Gerçek veriyle ölçüm (ör. TÜBİTAK M4 satış tahmini) yapılacaksa demo siparişler `DemoOrderMarks` ile ayrılmalı ya da silinmelidir.
+
+## Otomatik gün sonu
+
+Restoranın Gün Sonu ayarı "her gün sabit saatte" ise (şirket 1 için 23:00), görev her çalışmanın sonunda süresi dolmuş
+ve henüz kapatılmamış günleri kapatır; o günün bütün demo siparişleri yazılmadan kapatmaz. Kasa gerçekten
+sayılmadığı için sayılan nakit = beklenen nakit yazılır ve kapanış notuna bunun otomatik olduğu eklenir.
+Giriş için `tools/sales-forecast/config.json` içindeki yönetici hesabı kullanılır; site kapalıysa sonraki çalışmada
+yeniden dener. Bilgisayar birkaç gün kapalı kaldıysa en fazla `auto_close_lookback_days` (3) gün geriye bakar.
+Kapatmak için `config.json` içine `"auto_close": false` yazın.
