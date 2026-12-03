@@ -138,6 +138,10 @@ namespace RestaurantApp.Web.Controllers
                 order.DeliveredDate = DateTime.Now;
                 db.SaveChanges();
 
+                // Diğer garson / yönetici ekranları listeyi yeniler (sunucudan; eskiden sayfa hub'ı kendisi çağırıyordu)
+                GlobalHost.ConnectionManager.GetHubContext<OrderHub>().Clients.Group(OrderHub.CompanyGroup(order.CompanyId))
+                    .onOrderDelivered(order.OrderId);
+
                 return Json(new { success = true, message = "Sipariş teslimatı onaylandı." });
             }
             catch (Exception ex)

@@ -163,8 +163,8 @@ function renderStaffTable() {
         rows += `
             <tr>
                 <td class="fw-bold text-secondary">${index + 1}</td>
-                <td class="fw-semibold text-dark">${staff.fullName}</td>
-                <td>${staff.email}</td>
+                <td class="fw-semibold text-dark">${escapeHtml(staff.fullName)}</td>
+                <td>${escapeHtml(staff.email)}</td>
                 <td>
                     <span class="badge" style="${badgeStyle} font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; font-weight: 600;">
                         ${roleText}

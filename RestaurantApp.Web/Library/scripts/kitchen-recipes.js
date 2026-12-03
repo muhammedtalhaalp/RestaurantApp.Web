@@ -87,7 +87,7 @@ function renderRecipeCards(recipes) {
         var hasRecipe = parsedRecipe && parsedRecipe.hasRecipe === true;
 
         var statusBadge = hasRecipe
-            ? `<span class="badge bg-success bg-opacity-75 position-absolute bottom-0 start-0 m-2 extra-small rounded-pill"><i class="fa-solid fa-check me-1"></i>${parsedRecipe.cookTime || 'Reçeteli'}</span>`
+            ? `<span class="badge bg-success bg-opacity-75 position-absolute bottom-0 start-0 m-2 extra-small rounded-pill"><i class="fa-solid fa-check me-1"></i>${escapeHtml(parsedRecipe.cookTime) || 'Reçeteli'}</span>`
             : `<span class="badge bg-secondary bg-opacity-75 position-absolute bottom-0 start-0 m-2 extra-small rounded-pill"><i class="fa-solid fa-circle-question me-1"></i>Reçete Yok</span>`;
 
         var cardHtml = `
@@ -150,7 +150,7 @@ function openRecipeDetailModal(productId) {
             $.each(ingredientsArr, function (i, ing) {
                 ingHtml += `
                     <li class="list-group-item d-flex justify-content-between align-items-center recipe-ingredient-item">
-                        <span class="text-dark fw-medium"><i class="fa-solid fa-circle-dot me-2 text-purple-main extra-small"></i>${ing}</span>
+                        <span class="text-dark fw-medium"><i class="fa-solid fa-circle-dot me-2 text-purple-main extra-small"></i>${escapeHtml(ing)}</span>
                     </li>
                 `;
             });
@@ -158,7 +158,7 @@ function openRecipeDetailModal(productId) {
             ingHtml = '<li class="list-group-item text-muted small">Malzeme bilgisi girilmemiş.</li>';
         }
 
-        var instructionsFormatted = (parsed.instructions || 'Hazırlık adımı girilmemiş.').replace(/\n/g, '<br>');
+        var instructionsFormatted = escapeHtml(parsed.instructions || 'Hazırlık adımı girilmemiş.').replace(/\n/g, '<br>');
         var chefTipText = parsed.chefTip && parsed.chefTip.trim() !== "" ? parsed.chefTip : "Standart reçete kurallarına ve hijyen standartlarına uyunuz.";
 
         var fullHtml = `
@@ -172,11 +172,11 @@ function openRecipeDetailModal(productId) {
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted small fw-bold"><i class="fa-solid fa-clock me-1 text-warning"></i>Pişirme Süresi:</span>
-                            <span class="fw-bold text-dark small">${parsed.cookTime || '-'}</span>
+                            <span class="fw-bold text-dark small">${escapeHtml(parsed.cookTime || '-')}</span>
                         </div>
                         <div class="d-flex justify-content-between">
                             <span class="text-muted small fw-bold"><i class="fa-solid fa-temperature-three-quarters me-1 text-danger"></i>Mutfak İstasyonu:</span>
-                            <span class="fw-bold text-dark small">${parsed.station || '-'}</span>
+                            <span class="fw-bold text-dark small">${escapeHtml(parsed.station || '-')}</span>
                         </div>
                     </div>
                 </div>
@@ -202,7 +202,7 @@ function openRecipeDetailModal(productId) {
                         <i class="fa-solid fa-fire text-warning fs-5 flex-shrink-0 mt-0.5"></i>
                         <div class="extra-small">
                             <strong class="d-block text-dark fw-bold mb-0.5">Şefin Püf Noktası:</strong>
-                            <span class="text-secondary">${chefTipText}</span>
+                            <span class="text-secondary">${escapeHtml(chefTipText)}</span>
                         </div>
                     </div>
                 </div>

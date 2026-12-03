@@ -152,6 +152,9 @@ namespace RestaurantApp.Web.Controllers
                 if (processedIds.Any())
                     WaiterNotifications.ItemsReady(db, order, readyProductNames);
 
+                if (processedIds.Any())
+                    BroadcastReady(order, readyProductNames);
+
                 return Json(new
                 {
                     success = true,
@@ -169,6 +172,16 @@ namespace RestaurantApp.Web.Controllers
             {
                 return Json(new { success = false, message = "Hata: " + ex.Message });
             }
+        }
+
+        // Garson / paket ekranlarındaki "hazır" bildirimi. Sunucudan, veritabanındaki bilgilerle gönderilir;
+        // eskiden mutfak sayfası hub metodunu kendisi çağırıyordu ve şirketteki herhangi bir kullanıcı
+        // garson ekranına istediği metni yollayabiliyordu.
+        private void BroadcastReady(AppOrders order, List<string> readyProductNames)
+        {
+            string tableName = order.TableId.HasValue && order.AppTables != null ? order.AppTables.TableNumber : "Paket Servis";
+            GlobalHost.ConnectionManager.GetHubContext<OrderHub>().Clients.Group(OrderHub.CompanyGroup(order.CompanyId))
+                .onOrderReady(order.OrderId, tableName, order.OrderType, order.DeliveryAddress, string.Join(", ", readyProductNames));
         }
 
         [HttpPost]
@@ -202,6 +215,9 @@ namespace RestaurantApp.Web.Controllers
 
                 if (detailIds.Any())
                     WaiterNotifications.ItemsReady(db, order, readyProductNames);
+
+                if (detailIds.Any())
+                    BroadcastReady(order, readyProductNames);
 
                 return Json(new
                 {

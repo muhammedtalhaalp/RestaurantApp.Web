@@ -170,10 +170,10 @@ function renderReportTable(dataList) {
         var isMasa = order.orderType === "Masa";
 
         var typeBadge = isMasa
-            ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-3"><i class="fa-solid fa-chair me-1"></i>${order.title}</span>`
+            ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-3"><i class="fa-solid fa-chair me-1"></i>${escapeHtml(order.title)}</span>`
             : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 rounded-3"><i class="fa-solid fa-motorcycle me-1"></i>Paket Servis</span>`;
 
-        var subInfo = isMasa ? "" : `<div class="extra-small text-muted mt-1"><i class="fa-solid fa-location-dot me-1"></i>${order.deliveryAddress || 'Adres Girilmedi'}</div>`;
+        var subInfo = isMasa ? "" : `<div class="extra-small text-muted mt-1"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(order.deliveryAddress || 'Adres Girilmedi')}</div>`;
 
         html += `
             <tr>
@@ -213,7 +213,7 @@ function showOrderDetailsModal(orderId) {
 
     var infoText = `
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="fw-bold text-dark fs-6"><i class="fa-solid ${isMasa ? 'fa-chair' : 'fa-motorcycle'} me-2" style="color:#4a154b;"></i>${order.title}</span>
+            <span class="fw-bold text-dark fs-6"><i class="fa-solid ${isMasa ? 'fa-chair' : 'fa-motorcycle'} me-2" style="color:#4a154b;"></i>${escapeHtml(order.title)}</span>
             <span class="badge bg-secondary-subtle text-dark border px-2 py-1 fw-bold">Sipariş #${order.orderId}</span>
         </div>
         <div class="row g-2 text-center pt-2 border-top extra-small">
@@ -239,11 +239,11 @@ function showOrderDetailsModal(orderId) {
     `;
 
     if (!isMasa && order.deliveryAddress) {
-        infoText += `<div class="mt-2 pt-2 border-top extra-small text-muted"><i class="fa-solid fa-location-dot me-1"></i>Adres: ${order.deliveryAddress}</div>`;
+        infoText += `<div class="mt-2 pt-2 border-top extra-small text-muted"><i class="fa-solid fa-location-dot me-1"></i>Adres: ${escapeHtml(order.deliveryAddress)}</div>`;
     }
 
     if (order.orderNote) {
-        infoText += `<div class="mt-2 pt-2 border-top extra-small text-dark fw-bold bg-warning-subtle p-2 rounded"><i class="fa-solid fa-note-sticky me-1 text-warning-emphasis"></i>Sipariş Notu: "${order.orderNote}"</div>`;
+        infoText += `<div class="mt-2 pt-2 border-top extra-small text-dark fw-bold bg-warning-subtle p-2 rounded"><i class="fa-solid fa-note-sticky me-1 text-warning-emphasis"></i>Sipariş Notu: "${escapeHtml(order.orderNote)}"</div>`;
     }
 
     $("#modalOrderInfoBar").html(infoText);
@@ -261,7 +261,7 @@ function showOrderDetailsModal(orderId) {
                 : ``;
 
             var reasonHtml = isRet
-                ? `<div class="text-danger extra-small fw-bold mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>İade Sebebi: "${item.returnReason || 'Belirtilmedi'}"</div>`
+                ? `<div class="text-danger extra-small fw-bold mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>İade Sebebi: "${escapeHtml(item.returnReason || 'Belirtilmedi')}"</div>`
                 : ``;
 
             containerHtml += `

@@ -209,7 +209,7 @@ function renderWaiterCheckoutItems(items, isPaid, remainingTotal) {
 
         var row = `
             <tr ${rowStyle}>
-                <td class="fw-semibold text-dark">${item.productName} ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none;">(İade Nedeni: ${item.returnReason})</small>` : ''}${paidInfoHtml}</td>
+                <td class="fw-semibold text-dark">${item.productName} ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}${paidInfoHtml}</td>
                 <td class="text-center fw-bold">${item.quantity}</td>
                 <td class="text-end">${parseFloat(item.unitPrice).toFixed(2)} ₺</td>
                 <td class="text-end fw-bold text-dark">${lineTotal.toFixed(2)} ₺</td>

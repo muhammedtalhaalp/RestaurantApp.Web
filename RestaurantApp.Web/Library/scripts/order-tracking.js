@@ -268,9 +268,6 @@ function deliverAdminOrder(orderId) {
         data: { orderId: orderId },
         success: function (res) {
             if (res.success) {
-                if ($.connection && $.connection.orderHub) {
-                    $.connection.orderHub.server.sendOrderDeliveredNotification(orderId);
-                }
 
                 Swal.fire({
                     toast: true,

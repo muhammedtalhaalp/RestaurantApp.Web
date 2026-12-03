@@ -372,7 +372,7 @@ function loadKitchenOrders() {
                     });
 
                     var generalNoteHtml = order.orderNote
-                        ? `<div class="kitchen-general-note-box text-ellipsis-1" title="Sipariş Notu: ${order.orderNote}"><i class="fa-solid fa-note-sticky me-1"></i>Not: "${order.orderNote}"</div>`
+                        ? `<div class="kitchen-general-note-box text-ellipsis-1" title="Sipariş Notu: ${escapeHtml(order.orderNote)}"><i class="fa-solid fa-note-sticky me-1"></i>Not: "${escapeHtml(order.orderNote)}"</div>`
                         : '';
 
                     var cardClass = "";
@@ -469,7 +469,7 @@ function openKitchenOrderDetailModal(orderId) {
     if (order.orderNote) {
         $("#modalKitchenNoteBox").html(`
             <div class="alert alert-warning border-warning p-2 rounded-3 mt-2 mb-3 extra-small">
-                <i class="fa-solid fa-note-sticky me-1"></i><b>Sipariş Notu:</b> "${order.orderNote}"
+                <i class="fa-solid fa-note-sticky me-1"></i><b>Sipariş Notu:</b> "${escapeHtml(order.orderNote)}"
             </div>
         `);
     } else {
@@ -541,15 +541,6 @@ function sendSelectedItemsToWaiter(orderId) {
         },
         success: function (res) {
             if (res.success) {
-                if (orderHubProxy) {
-                    orderHubProxy.server.sendOrderReadyNotification(
-                        res.orderId,
-                        res.tableName,
-                        res.orderType,
-                        res.address,
-                        res.readyItemsSummary
-                    );
-                }
 
                 Swal.fire({
                     toast: true,
@@ -582,15 +573,6 @@ function markSingleOrderAllReady(orderId) {
         data: { orderId: orderId },
         success: function (res) {
             if (res.success) {
-                if (orderHubProxy) {
-                    orderHubProxy.server.sendOrderReadyNotification(
-                        res.orderId,
-                        res.tableName,
-                        res.orderType,
-                        res.address,
-                        res.readyItemsSummary
-                    );
-                }
 
                 Swal.fire({
                     toast: true,

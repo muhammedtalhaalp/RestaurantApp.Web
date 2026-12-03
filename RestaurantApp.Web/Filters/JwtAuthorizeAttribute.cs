@@ -65,6 +65,17 @@ namespace RestaurantApp.Web.Filters
                 return;
             }
 
+            // Hesap pasife alındıysa, silindiyse ya da rolü/şirketi değiştiyse eski token artık kabul edilmez
+            int tokenUserId, tokenCompanyId;
+            if (!int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out tokenUserId) ||
+                !int.TryParse(principal.FindFirst(JwtHelper.CompanyIdClaim)?.Value, out tokenCompanyId) ||
+                !UserStatus.IsValid(tokenUserId, principal.FindFirst(ClaimTypes.Role)?.Value, tokenCompanyId))
+            {
+                filterContext.HttpContext.Session.Clear();
+                Deny(filterContext, isApiClient, HttpStatusCode.Unauthorized, "Hesabınız artık etkin değil. Lütfen tekrar giriş yapın.");
+                return;
+            }
+
             // 3. Rol kontrolü (Attribute üzerinde Roles = "Admin, Kasiyer" gibi belirtilmişse)
             if (!string.IsNullOrEmpty(Roles))
             {

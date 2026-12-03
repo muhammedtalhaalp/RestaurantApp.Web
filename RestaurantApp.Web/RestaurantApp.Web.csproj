@@ -162,6 +162,9 @@
     <Compile Include="Controllers\TableCameraController.cs" />
     <Compile Include="Helpers\TableCameraStatus.cs" />
     <Compile Include="Helpers\TrialStatus.cs" />
+    <Compile Include="Helpers\ImageSignature.cs" />
+    <Compile Include="Helpers\LoginThrottle.cs" />
+    <Compile Include="Helpers\UserStatus.cs" />
     <Compile Include="Helpers\ProductInfo.cs" />
     <Compile Include="Helpers\HomeMenu.cs" />
     <Compile Include="Helpers\StockLog.cs" />

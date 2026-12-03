@@ -87,8 +87,14 @@ The real project lives in `RestaurantApp.Web/`.
 - `Filters/JwtAuthorizeAttribute` reads the token from Session, or from an `Authorization: Bearer` header, validates it with `JwtHelper.ValidateToken` (signature, expiry, and presence of the `CompanyId` claim) and checks `Roles`.
   - Browser requests (token in Session) are redirected to `Auth/Login` or `Error/AccessDenied`.
   - API clients (token in the `Authorization: Bearer` header, or an `X-Client-App` header, as the Flutter app and the hygiene camera send) get `401`/`403` with JSON `{ success:false, code:"unauthorized"|"forbidden", message }` instead of a redirect.
+  - After the signature check it asks `Helpers/UserStatus.IsValid(userId, role, companyId)` (30 s cache): a deactivated or deleted account, or one whose role/company changed, is rejected even with an unexpired token. Code that deactivates or changes a user must call `UserStatus.Forget(userId)`. The hub applies the same check when joining the company group.
   - Leaving `Roles` empty means any logged-in user. On success it sets `HttpContext.User`. To find the current user, read the `ClaimTypes.NameIdentifier` claim (see `AuthController.GetCurrentUser`), and never fall back to "the first active user".
 - Passwords are stored with `Helpers/PasswordHasher` (PBKDF2-SHA256, format `PBKDF2$iter$salt$hash`). Legacy plaintext passwords are still accepted and are re-hashed on the next successful login. Always use `PasswordHasher.Hash` and `Verify`, and never compare `PasswordHash` in a LINQ query.
+- `ApiLogin` is throttled by `Helpers/LoginThrottle` (in memory: 5 failures per account and 20 per IP within 15 minutes; staff passwords are 6-digit numbers, so this matters). `ApiRegister` allows 5 sign-ups per IP per hour.
+- **Security rules for new code** (from the security review, 2026-12-03): anyone can sign up as the Admin of a new trial company, so Admin-only endpoints are reachable by strangers and must never trust input either.
+  - Uploads that land in a web-served folder take their extension from the file content (`Helpers/ImageSignature`), never from the client file name.
+  - Text typed by any user (notes, reasons, names, addresses, recipes) goes into HTML only through `escapeHtml(...)` (global in `_Layout`; several page JS files have an identical local copy), or `.text()`. Plain-text exports (Excel) are not escaped.
+  - `Web.config` sends `X-Frame-Options`, `nosniff`, `Referrer-Policy`, hides version headers and sets `SameSite=Lax` cookies; `Web.Release.config` adds `requireSSL`, HSTS and `customErrors On`.
 - Roles (exact strings): `Admin`, `Garson`, `Kasiyer`, `Mutfak Şefi`, `Mutfak`, `Kurye`. A `Kurye` is sent to `/Courier/Index` after login. The old combined role `Garson/Kasiyer` was renamed to `Kasiyer` by `Database/007`; don't reintroduce it.
 - Staff referenced by orders (`AppOrders.UserId` or `CourierId`) cannot be hard-deleted. `AdminController.DeleteStaff` sets `IsActive = false` instead, which blocks login and hides them from lists. Access is applied per controller and per action with `[JwtAuthorize(Roles = "...")]`. `_Layout.cshtml` builds the navigation from `Session["UserRole"]`.
 - `JwtAuthorizeAttribute` honors `[AllowAnonymous]` on the action or the controller. The only public endpoints are `MenuController` (the QR menu for customers) and the `Auth` login actions.
@@ -97,7 +103,7 @@ The real project lives in `RestaurantApp.Web/`.
 ### Real-time (SignalR)
 - `Startup.cs` (OWIN) calls `app.MapSignalR()`. `Hubs/OrderHub` (`orderHub`) sends `onNewOrderCreated`, `onOrderReady`, `onOrderDelivered` and `receiveHygieneAlert`.
 - **Notifications are per company.** On connect, the hub validates the JWT passed as `access_token` in the query string and adds the connection to the group `OrderHub.CompanyGroup(companyId)`. Client JS must set `$.connection.hub.qs = { access_token: getAuthToken() }` before `hub.start()`. `getAuthToken()` is defined in `_Layout.cshtml` and returns the **Session** token rendered into the page (`window.lezzetAuthToken`). Don't rely on `localStorage` alone: it was never filled by the real login page, which once broke every live notification. Send to `Clients.Group(...)`, never `Clients.All`.
-- Server code pushes through `GlobalHost.ConnectionManager.GetHubContext<OrderHub>()` (for example in `OrderController`). Client JS also calls hub methods directly, for example `kitchen.js` calls `sendOrderReadyNotification`.
+- Server code pushes through `GlobalHost.ConnectionManager.GetHubContext<OrderHub>()` (for example in `OrderController`). `OrderHub` has **no client-callable send methods**: `onOrderReady` is sent by `KitchenController.BroadcastReady` and `onOrderDelivered` by `OrderController.ApproveOrderDelivery`. Don't add hub methods that relay client-supplied text to other users.
 - A page that needs SignalR includes `~/Scripts/jquery.signalR-2.4.3.min.js` and `~/signalr/hubs` in its `scripts` section.
 
 ### Front-end
@@ -312,4 +318,4 @@ The real project lives in `RestaurantApp.Web/`.
 ### Helpers
 - `CacheHelper` is a `MemoryCache` wrapper. Cached keys such as `Company_Products_{companyId}` and `AllCategories` must be invalidated with `CacheHelper.Remove(...)` after any write to products or categories. Existing write actions already do this.
 - `EmailHelper` sends mail over Gmail SMTP (OTP codes for password reset and profile changes; the OTP is held in Session).
-- Uploaded product images are saved to `Content/images/products/` with GUID file names.
+- Uploaded product images are saved to `Content/images/products/` with GUID file names. Only JPEG/PNG/GIF/WEBP (by signature, max 5 MB) are accepted.

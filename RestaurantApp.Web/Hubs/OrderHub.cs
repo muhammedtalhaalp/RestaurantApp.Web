@@ -46,7 +46,11 @@ namespace RestaurantApp.Web.Hubs
             try
             {
                 var principal = JwtHelper.ValidateToken(token);
-                return int.Parse(principal.FindFirst(JwtHelper.CompanyIdClaim).Value);
+                int companyId = int.Parse(principal.FindFirst(JwtHelper.CompanyIdClaim).Value);
+                int userId = int.Parse(principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value);
+                // Pasife alınmış / silinmiş hesabın eski token'ı bildirim almaz
+                return UserStatus.IsValid(userId, principal.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value, companyId)
+                    ? companyId : (int?)null;
             }
             catch (Exception)
             {
@@ -54,22 +58,9 @@ namespace RestaurantApp.Web.Hubs
             }
         }
 
-        // Yeni sipariş bildirimi (onNewOrderCreated) sunucudan, OrderController.CreateOrder içinden gönderilir.
-
-        public void SendOrderReadyNotification(int orderId, string tableName, string orderType, string address, string readyItemsSummary)
-        {
-            int? companyId = GetCallerCompanyId();
-            if (!companyId.HasValue) return;
-
-            Clients.Group(CompanyGroup(companyId.Value)).onOrderReady(orderId, tableName, orderType, address, readyItemsSummary);
-        }
-
-        public void SendOrderDeliveredNotification(int orderId)
-        {
-            int? companyId = GetCallerCompanyId();
-            if (!companyId.HasValue) return;
-
-            Clients.Group(CompanyGroup(companyId.Value)).onOrderDelivered(orderId);
-        }
+        // Bütün bildirimler (onNewOrderCreated, onOrderReady, onOrderDelivered, receiveHygieneAlert,
+        // onTableCameraStatus) sunucudan, işlemi yapan controller'dan gönderilir. İstemcinin çağırabileceği
+        // gönderme metodu bilerek yoktur: aksi hâlde şirketteki herhangi bir kullanıcı başkalarının ekranına
+        // istediği metni (HTML dahil) yollayabilirdi.
     }
 }

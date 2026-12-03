@@ -438,7 +438,7 @@
 
             var returnBtnHtml = "";
             if (isReturned) {
-                returnBtnHtml = `<span class="badge bg-secondary opacity-75" title="${item.returnReason || 'Neden belirtilmedi'}"><i class="fa-solid fa-rotate-left me-1"></i>İade Edildi</span>`;
+                returnBtnHtml = `<span class="badge bg-secondary opacity-75" title="${escapeHtml(item.returnReason || 'Neden belirtilmedi')}"><i class="fa-solid fa-rotate-left me-1"></i>İade Edildi</span>`;
             } else if (isPaid || paidQty > 0) {
                 returnBtnHtml = `<span class="badge bg-light text-muted border">Ödeme Alındı</span>`;
             } else {
@@ -451,7 +451,7 @@
                 <tr ${rowStyle}>
                     <td class="fw-semibold text-dark">
                         ${item.productName}
-                        ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none !important;">(İade Nedeni: ${item.returnReason})</small>` : ''}
+                        ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none !important;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}
                         ${(!isReturned && paidQty > 0) ? `<br><small class="text-success fw-normal"><i class="fa-solid fa-check me-1"></i>${paidQty >= item.quantity ? 'Ödendi' : `${paidQty} adet ödendi`}</small>` : ''}
                     </td>
                     <td class="text-center fw-bold">${item.quantity}</td>

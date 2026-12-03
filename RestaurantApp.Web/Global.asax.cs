@@ -11,6 +11,7 @@ namespace RestaurantApp.Web
     {
         protected void Application_Start()
         {
+            MvcHandler.DisableMvcResponseHeader = true;   // "X-AspNetMvc-Version" başlığı gönderilmez
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);

@@ -14,6 +14,7 @@ namespace RestaurantApp.Web.Controllers
     public class AdminController : TenantController
     {
         private RestaurantAppDBEntities db = new RestaurantAppDBEntities();
+        private const int MaxProductImageBytes = 5 * 1024 * 1024;
 
         
         private static readonly string[] StaffRoles = { "Mutfak Şefi", "Mutfak", "Kasiyer", "Garson", "Kurye" };
@@ -174,11 +175,13 @@ namespace RestaurantApp.Web.Controllers
                 {
                     staff.IsActive = false;
                     db.SaveChanges();
+                    UserStatus.Forget(staff.UserId);
                     return Json(new { success = true, message = "Personelin geçmiş siparişleri olduğu için hesabı pasife alındı; artık giriş yapamaz." });
                 }
 
                 db.AppUsers.Remove(staff);
                 db.SaveChanges();
+                UserStatus.Forget(id);
 
                 return Json(new { success = true, message = "Personel başarıyla silindi." });
             }
@@ -1068,7 +1071,18 @@ namespace RestaurantApp.Web.Controllers
             {
                 if (imageFile != null && imageFile.ContentLength > 0)
                 {
-                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
+                    // Klasör web'den doğrudan sunulur: uzantı istemcinin dosya adından DEĞİL, dosyanın içeriğinden
+                    // (resim imzası) belirlenir. Yoksa .aspx / .html yüklenip sunucuda çalıştırılabilir.
+                    if (imageFile.ContentLength > MaxProductImageBytes)
+                    {
+                        return Json(new { success = false, message = "Resim en fazla 5 MB olabilir." });
+                    }
+                    string extension = ImageSignature.Extension(imageFile.InputStream);
+                    if (extension == null)
+                    {
+                        return Json(new { success = false, message = "Yalnızca JPEG, PNG, GIF veya WEBP resim yüklenebilir." });
+                    }
+                    string fileName = Guid.NewGuid().ToString() + extension;
                     string folderPath = Server.MapPath("~/Content/images/products/");
 
                     if (!Directory.Exists(folderPath))

@@ -109,11 +109,11 @@ function initWaiterSignalR() {
                 ? (tableName.toLowerCase().startsWith('masa') ? tableName : `Masa ${tableName}`)
                 : "Paket Servis";
 
-            var itemNotice = readyItemsSummary ? `<b>Hazır Çıkanlar:</b> ${readyItemsSummary}` : "Mutfakta ürün hazırlandı, servise hazır!";
+            var itemNotice = readyItemsSummary ? `<b>Hazır Çıkanlar:</b> ${escapeHtml(readyItemsSummary)}` : "Mutfakta ürün hazırlandı, servise hazır!";
 
             var notificationObj = {
                 orderId: orderId,
-                title: formattedTableName,
+                title: escapeHtml(formattedTableName),
                 subtitle: itemNotice,
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             };
@@ -351,9 +351,6 @@ function approveWaiterDelivery(orderId) {
         data: { orderId: orderId },
         success: function (res) {
             if (res.success) {
-                if ($.connection && $.connection.orderHub) {
-                    $.connection.orderHub.server.sendOrderDeliveredNotification(orderId);
-                }
 
                 Swal.fire({
                     toast: true,

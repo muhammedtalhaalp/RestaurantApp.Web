@@ -49,6 +49,11 @@ namespace RestaurantApp.Web.Controllers
                 return Json(new { success = false, message = "Lütfen tüm alanları doldurun." });
             }
 
+            if (!LoginThrottle.TryRegister(Request.UserHostAddress))
+            {
+                return Json(new { success = false, message = "Bu bağlantıdan çok fazla kayıt yapıldı. Lütfen bir saat sonra tekrar deneyin." });
+            }
+
             var existingUser = db.AppUsers.FirstOrDefault(u => u.Username == model.Email || u.Email == model.Email);
             if (existingUser != null)
             {
@@ -95,6 +100,14 @@ namespace RestaurantApp.Web.Controllers
                 return Json(new { success = false, message = "Lütfen bilgilerinizi eksiksiz girin." });
             }
 
+            // Şifre tahminini yavaşlatır: hesap başına 15 dakikada 5, IP başına 20 hatalı deneme (Helpers/LoginThrottle)
+            string clientIp = Request.UserHostAddress;
+            int waitMinutes;
+            if (LoginThrottle.IsBlocked(model.Username, clientIp, out waitMinutes))
+            {
+                return Json(new { success = false, message = $"Çok fazla hatalı giriş denemesi. Lütfen {waitMinutes} dakika sonra tekrar deneyin." });
+            }
+
             var user = db.AppUsers.FirstOrDefault(u =>
                 (u.Username == model.Username || u.Email == model.Username) &&
                 u.IsActive == true);
@@ -102,8 +115,10 @@ namespace RestaurantApp.Web.Controllers
             bool needsUpgrade;
             if (user == null || !PasswordHasher.Verify(model.Password, user.PasswordHash, out needsUpgrade))
             {
+                LoginThrottle.RecordFailure(model.Username, clientIp);
                 return Json(new { success = false, message = "E-posta veya şifre hatalı!" });
             }
+            LoginThrottle.RecordSuccess(model.Username);
 
             // Düz metin saklanmış eski şifreyi ilk başarılı girişte hash'e çevir
             if (needsUpgrade)
