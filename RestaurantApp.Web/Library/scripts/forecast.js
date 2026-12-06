@@ -75,7 +75,7 @@ function fcRender() {
     if (!items.length) {
         html += fcNotEnough(d, r);
     } else {
-        html += '<div class="fc-hero"><div><span class="fc-hero-label">' + dayWord + ' · ' + fcDate(d.forecastDate, true) + '</span>' +
+        html += '<div class="fc-hero"><div><span class="fc-hero-label">' + (dayWord === "Bugün" || dayWord === "Yarın" ? dayWord + ' · ' : '') + fcDate(d.forecastDate, true) + '</span>' +
             '<div class="fc-hero-title">Yaklaşık <b>' + fcNum(totalPortions, 0) + ' porsiyon</b> satış bekleniyor</div>' +
             '<p class="fc-hero-sub">Geçmiş satışlarınıza bakılarak hesaplandı. Kesin değildir; hazırlık yaparken yol gösterici olarak kullanın.</p></div>' +
             '<div class="fc-hero-nums">' +
