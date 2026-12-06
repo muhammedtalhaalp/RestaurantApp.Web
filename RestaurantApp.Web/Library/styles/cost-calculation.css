@@ -175,3 +175,87 @@
 
 .ing-preview { padding: 8px 12px; border-radius: 10px; background: var(--lz-brand-soft); color: var(--lz-brand); font-size: .84rem; }
     .ing-preview:empty { display: none; }
+
+/* Mutfak reçetesinden kart */
+.kitchen-recipe-hint, .kitchen-recipe-banner {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px;
+    border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); font-size: .86rem;
+}
+    .kitchen-recipe-hint > i, .kitchen-recipe-banner > i { color: var(--lz-brand-400); margin-top: 3px; }
+.kitchen-recipe-banner { align-items: center; margin-bottom: 8px; }
+.kitchen-recipe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.recipe-import { padding: 12px 14px; border: 1px solid var(--lz-brand-400); border-radius: var(--lz-radius-sm); background: var(--lz-surface); }
+.recipe-import-head { margin-bottom: 10px; }
+.recipe-import-yield { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: var(--lz-brand-soft); }
+    .recipe-import-yield input { width: 90px; }
+.import-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) 130px 200px;
+    grid-template-areas: "use main qty price" ". match match match" ". warn warn warn";
+    gap: 8px 12px; align-items: center; padding: 12px 14px; margin-bottom: 10px;
+    background: var(--lz-surface); border: 1px solid var(--lz-border); border-left: 4px solid var(--lz-brand-400);
+    border-radius: 12px; box-shadow: var(--lz-shadow-sm);
+}
+    .import-row.is-known { border-left-color: #2f9e5f; }
+    .import-row .js-imp-use { grid-area: use; margin: 0; width: 1.15em; height: 1.15em; }
+    .import-row .import-main { grid-area: main; min-width: 0; }
+    .import-row .import-qty { grid-area: qty; }
+    .import-row .import-price { grid-area: price; }
+    .import-row .import-match { grid-area: match; }
+    .import-row .import-warn { grid-area: warn; font-size: .78rem; color: #a5630a; }
+    .import-row.is-off { background: #f7f5f8; box-shadow: none; border-left-color: var(--lz-border); }
+        .import-row.is-off .import-main, .import-row.is-off .import-field, .import-row.is-off .import-match { opacity: .5; }
+.import-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.import-name, .import-name-text { font-weight: 700; font-size: 1rem; color: var(--lz-text); }
+.import-name { flex: 1 1 auto; width: auto; padding: 4px 8px; border-color: transparent; background: transparent; min-width: 0; }
+    .import-name:hover { border-color: var(--lz-border); }
+    .import-name:focus { background: var(--lz-surface); }
+.import-name-text { flex: 0 1 auto; min-width: 0; padding: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.import-known-price { padding: 4px 0; font-weight: 600; font-size: .88rem; color: #1f7a45; }
+.import-badge { flex-shrink: 0; font-size: .7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+    .import-badge.is-new { background: var(--lz-brand-soft); color: var(--lz-brand-400); }
+    .import-badge.is-known { background: #e8f6ee; color: #1f7a45; }
+.import-raw { font-size: .78rem; color: var(--lz-muted); padding-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.import-row.is-known .import-raw { padding-left: 0; }
+.import-field label { display: block; font-size: .7rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 3px; }
+.import-match { display: flex; align-items: center; gap: 8px; font-size: .76rem; color: var(--lz-muted); }
+    .import-match select { max-width: 320px; font-size: .78rem; color: var(--lz-muted); background-color: transparent; }
+.import-price .js-imp-unit { max-width: 74px; }
+.import-summary { margin-top: 4px; font-size: .82rem; color: var(--lz-muted); }
+@media (max-width: 767.98px) {
+    .import-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "use main" ". qty" ". price" ". match" ". warn"; }
+    .import-match { flex-wrap: wrap; }
+}
+
+/* Menü fiyatını güncelleme */
+.price-hint { font-size: .74rem; font-weight: 600; }
+    .price-hint.is-up { color: #b42332; }
+    .price-hint.is-down { color: #1f7a45; }
+.price-update { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--lz-brand-soft); }
+.price-update-note { font-size: .8rem; margin-bottom: 8px; color: var(--lz-text); }
+    .price-update-note.is-ok { color: #1f7a45; }
+.price-update.is-up .price-update-note i { color: #b42332; }
+.price-update-info { margin-top: 6px; font-size: .78rem; color: var(--lz-muted); }
+.swal-price { display: grid; gap: 6px; font-size: .9rem; }
+    .swal-price div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--lz-border); }
+
+
+/* Yazarak aranabilir seçim kutusu (lzCombo) */
+.lz-combo { position: relative; min-width: 0; }
+.lz-combo-input { padding-right: 32px; text-overflow: ellipsis; }
+.lz-combo-caret { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: .75rem; color: var(--lz-muted); pointer-events: none; }
+.lz-combo-list {
+    display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1080; min-width: 220px;
+    max-height: 280px; overflow-y: auto; padding: 4px; background: var(--lz-surface);
+    border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); box-shadow: 0 12px 32px rgba(40, 10, 50, .16);
+}
+.lz-combo.is-open .lz-combo-list { display: block; }
+.lz-combo-item { padding: 7px 10px; border-radius: 8px; font-size: .88rem; cursor: pointer; color: var(--lz-text); }
+    .lz-combo-item:hover, .lz-combo-item.is-active { background: var(--lz-brand-soft); }
+    .lz-combo-item.is-selected { font-weight: 700; color: var(--lz-brand); }
+    .lz-combo-item.is-disabled { color: var(--lz-muted); cursor: default; background: transparent; }
+    .lz-combo-item mark { padding: 0; background: transparent; font-weight: 700; color: var(--lz-brand-400); }
+.lz-combo-empty { padding: 8px 10px; font-size: .82rem; color: var(--lz-muted); }
+.recipe-line .lz-combo { grid-area: ing; }
+.import-match .lz-combo { flex: 1 1 auto; max-width: 320px; }
+    .import-match .lz-combo-input { font-size: .78rem; color: var(--lz-muted); background-color: transparent; }

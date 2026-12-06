@@ -31,6 +31,16 @@ namespace RestaurantApp.Web.Helpers
             return TryParseRecipe(stored)?.Value<bool?>("hasRecipe") == true;
         }
 
+        // Mutfak reçetesinin malzeme metni (satır başına bir malzeme); reçete yoksa null.
+        // Maliyet Hesaplama bu metni okuyup kartı önerir (cost-calculation.js, RecipeImport).
+        public static string Ingredients(string stored)
+        {
+            var recipe = TryParseRecipe(stored);
+            if (recipe == null || recipe.Value<bool?>("hasRecipe") != true) return null;
+            string text = recipe.Value<string>("ingredients");
+            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        }
+
         // Kullanıcıya gösterilecek açıklama metni
         public static string Text(string stored)
         {

@@ -209,8 +209,37 @@
                             </div>
                         </div>
 
-                        <div class="recipe-lines" id="recipeLines"></div>
-                        <button type="button" class="btn btn-outline-purple btn-sm mt-2" id="btnAddLine"><i class="fa-solid fa-plus me-1"></i>Malzeme satırı ekle</button>
+                        <!-- Mutfak reçetesi olan ürün seçildiğinde -->
+                        <div class="kitchen-recipe-banner mb-2 d-none" id="recipeImportBanner">
+                            <i class="fa-solid fa-book-open"></i>
+                            <div class="flex-grow-1"><b>Bu ürünün mutfak reçetesi var.</b> <span id="recipeImportBannerText"></span></div>
+                            <button type="button" class="btn btn-purple btn-sm text-nowrap" id="btnOpenRecipeImport"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Reçeteden doldur</button>
+                        </div>
+
+                        <!-- Reçeteden aktarma önizlemesi -->
+                        <div class="recipe-import d-none" id="recipeImport">
+                            <div class="recipe-import-head">
+                                <div>
+                                    <div class="fw-bold"><i class="fa-solid fa-book-open me-1 text-brand"></i>Reçeteden aktarılıyor</div>
+                                    <p class="small text-muted mb-0">Malzemeler ve miktarlar reçeteden okundu. Listenizde olan malzemeler kendiliğinden seçildi; yalnızca <b>yeni malzemelerin alış fiyatını</b> girin. Okunamayan satırları düzeltebilir ya da işaretini kaldırabilirsiniz.</p>
+                                </div>
+                            </div>
+                            <div class="recipe-import-yield">
+                                <label class="small fw-semibold mb-0" for="txtImportYield">Bu reçete kaç porsiyon çıkarır?</label>
+                                <input type="number" class="form-control form-control-sm" id="txtImportYield" min="1" step="1" />
+                                <span class="small text-muted">Reçete bir tencere/tepsi içinse porsiyon sayısını yazın; maliyet buna bölünür.</span>
+                            </div>
+                            <div id="recipeImportRows"></div>
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-light btn-sm" id="btnCancelRecipeImport">Vazgeç</button>
+                                <button type="button" class="btn btn-purple btn-sm px-3" id="btnApplyRecipeImport"><i class="fa-solid fa-check me-1"></i>Karta aktar</button>
+                            </div>
+                        </div>
+
+                        <div id="recipeLinesWrap">
+                            <div class="recipe-lines" id="recipeLines"></div>
+                            <button type="button" class="btn btn-outline-purple btn-sm mt-2" id="btnAddLine"><i class="fa-solid fa-plus me-1"></i>Malzeme satırı ekle</button>
+                        </div>
                     </div>
 
                     <!-- CANLI SONUÇ -->

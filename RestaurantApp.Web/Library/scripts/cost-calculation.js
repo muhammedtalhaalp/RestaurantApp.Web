@@ -82,7 +82,197 @@ var CostCalc = {
     }
 };
 
+// MUTFAK REÇETESİNDEN KART: reçetenin malzemeleri serbest metindir, satır başına bir malzeme
+// ("100 g pirinç", "1 litre süt", "2 yumurta", "1 paket vanilin (5 g)"). Satır miktar + birim + ad olarak okunur,
+// miktar kartın birimine çevrilir (kütle -> g, hacim -> ml, sayı -> adet). Kullanıcı önizlemede onaylar.
+var RecipeImport = {
+    // [ifade, tür, küçük birim çarpanı]; uzun ifadeler önce denenir. "olcu" = kaşık/bardak (yaklaşık g veya ml)
+    UNITS: [
+        ["yemek kaşığı", "olcu", 15], ["tatlı kaşığı", "olcu", 10], ["çay kaşığı", "olcu", 5], ["kahve kaşığı", "olcu", 2.5],
+        ["su bardağı", "olcu", 200], ["çay bardağı", "olcu", 100], ["kahve fincanı", "olcu", 70],
+        ["kilogram", "kutle", 1000], ["kilo", "kutle", 1000], ["kg", "kutle", 1000],
+        ["gram", "kutle", 1], ["gr", "kutle", 1], ["g", "kutle", 1],
+        ["mililitre", "hacim", 1], ["ml", "hacim", 1], ["cl", "hacim", 10], ["litre", "hacim", 1000], ["lt", "hacim", 1000], ["l", "hacim", 1000],
+        ["adet", "sayi", 1], ["tane", "sayi", 1], ["paket", "sayi", 1], ["diş", "sayi", 1], ["dilim", "sayi", 1],
+        ["demet", "sayi", 1], ["kutu", "sayi", 1], ["şişe", "sayi", 1], ["yaprak", "sayi", 1], ["avuç", "sayi", 1],
+        ["tutam", "belirsiz", 0], ["çimdik", "belirsiz", 0], ["miktar", "belirsiz", 0]
+    ],
+    WORDS: { "yarım": 0.5, "çeyrek": 0.25, "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6 },
+    LIQUID: /(yağ|^su$| su$|süt|sirke|sos|şurup|krema|ekşisi|suyu|şarap|pekmez)/,
+
+    lower: function (s) { return String(s || "").toLocaleLowerCase("tr-TR"); },
+    number: function (s) { return parseFloat(String(s).replace(",", ".")); },
+    norm: function (s) { return RecipeImport.lower(s).replace(/[^a-zçğıöşü0-9 ]/g, " ").replace(/\s+/g, " ").trim(); },
+
+    // Reçete metninin satırları; "Hamur için:" gibi başlık satırları atlanır
+    lines: function (text) {
+        return String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); })
+            .filter(function (l) { return l && !/:$/.test(l); });
+    },
+
+    // { raw, name, amount (küçük birimde ya da adet; okunamadıysa null), kind }
+    parse: function (raw) {
+        var R = RecipeImport;
+        var text = R.lower(raw).replace(/^\s*(?:[-–•*·]+|\d+[.)])\s+/, "");
+        var parens = [];
+        text = text.replace(/\(([^)]*)\)/g, function (m, inner) { parens.push(inner); return " "; })
+            .replace(/isteğe bağlı|isteğe göre|göz kararı/g, " ").replace(/\s+/g, " ").trim();
+
+        var qty = null, m;
+        if ((m = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)(?=\s|$)/))) qty = +m[1] + m[2] / m[3];                 // 1 1/2
+        else if ((m = text.match(/^(\d+)\s*\/\s*(\d+)(?=\s|$)/))) qty = m[1] / m[2];                             // 1/2
+        else if ((m = text.match(/^(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)/))) qty = (R.number(m[1]) + R.number(m[2])) / 2; // 2-3
+        else if ((m = text.match(/^(\d+(?:[.,]\d+)?)/))) qty = R.number(m[1]);
+        else if ((m = text.match(/^(\S+)\s/)) && R.WORDS[m[1]] !== undefined) qty = R.WORDS[m[1]];
+
+        var rest = m && qty !== null ? text.slice(m[0].length).trim() : text;
+        var kind = null, factor = 1;
+        if (qty !== null) {
+            kind = "sayi";
+            for (var i = 0; i < R.UNITS.length; i++) {
+                var u = R.UNITS[i][0];
+                if (rest.indexOf(u) === 0 && (rest.length === u.length || /[\s.]/.test(rest.charAt(u.length)))) {
+                    kind = R.UNITS[i][1]; factor = R.UNITS[i][2];
+                    rest = rest.slice(u.length).replace(/^\.?\s*/, "");
+                    break;
+                }
+            }
+        }
+
+        var amount = qty !== null && kind !== "belirsiz" ? qty * factor : null;
+        if (kind === "belirsiz") kind = null;
+
+        // "1 paket vanilin (5 g)": paketin ağırlığı parantezde yazılıysa o kullanılır
+        if (kind === "sayi" && parens.length) {
+            var pm = parens.join(" ").match(/(\d+(?:[.,]\d+)?)\s*(kg|gram|gr|g|ml|litre|lt|l)(?=\s|$)/);
+            if (pm) {
+                var pu = R.UNITS.filter(function (x) { return x[0] === pm[2]; })[0];
+                kind = pu[1]; amount = qty * R.number(pm[1]) * pu[2];
+            }
+        }
+
+        var name = rest.split(",")[0].replace(/[.;:]+$/, "").trim();
+        return { raw: raw, name: name || rest, amount: amount > 0 ? Math.round(amount * 1000) / 1000 : null, kind: kind };
+    },
+
+    // Yeni malzeme için alış birimi
+    unitFor: function (row) {
+        if (row.kind === "kutle") return "kg";
+        if (row.kind === "hacim") return "lt";
+        if (row.kind === "sayi") return "adet";
+        return RecipeImport.LIQUID.test(RecipeImport.lower(row.name)) ? "lt" : "kg";
+    },
+
+    // Okunan miktarın, verilen alış birimindeki kart karşılığı; birimler uyuşmuyorsa null
+    quantityFor: function (row, unit) {
+        if (row.amount === null) return null;
+        if (unit === "adet") return row.kind === "sayi" ? row.amount : null;
+        return row.kind === "sayi" ? null : row.amount;
+    },
+
+    // Listede aynı adlı malzeme; yoksa adın içinde geçen (en uzun) malzeme: "toz şeker" -> "Şeker"
+    match: function (name, ingredients) {
+        var n = RecipeImport.norm(name);
+        if (!n) return null;
+        var best = null;
+        ingredients.forEach(function (i) {
+            var k = RecipeImport.norm(i.name);
+            if (!k) return;
+            if (k === n) { best = { ing: i, exact: true }; return; }
+            if (best && best.exact) return;
+            if ((" " + n + " ").indexOf(" " + k + " ") >= 0 || (" " + k + " ").indexOf(" " + n + " ") >= 0) {
+                if (!best || k.length > RecipeImport.norm(best.ing.name).length) best = { ing: i, exact: false };
+            }
+        });
+        return best ? best.ing : null;
+    }
+};
+
+// Yazarak aranabilir seçim kutusu. Asıl <select> gizli kalır: değer, seçenekler ve "change" olayı ondadır,
+// bu yüzden mevcut kod (val(), change dinleyicileri) değişmeden çalışır. Seçenekler değişince lzCombo yeniden çağrılır.
+function lzCombo($selects) {
+    $selects.each(function () {
+        var sel = this, $s = $(sel);
+        var combo = $s.data("combo");
+        if (combo) { combo.refresh(); return; }
+
+        var lower = function (t) { return String(t || "").toLocaleLowerCase("tr-TR"); };
+        var small = $s.hasClass("form-select-sm");
+        var $w = $('<div class="lz-combo"></div>').insertAfter($s);
+        var $in = $('<input type="text" class="form-control lz-combo-input' + (small ? " form-control-sm" : "") + '" autocomplete="off" spellcheck="false" />');
+        var $list = $('<div class="lz-combo-list" role="listbox"></div>');
+        $w.append($in, '<i class="fa-solid fa-magnifying-glass lz-combo-caret"></i>', $list);
+        $s.addClass("d-none");
+
+        var items = [], active = -1;
+        function current() { var o = sel.options[sel.selectedIndex]; return o && o.value !== "" ? o : null; }
+        function refresh() {
+            var first = sel.options[0];
+            $in.attr("placeholder", (first && first.value === "" ? first.text : "Seçin") + " · yazıp arayın");
+            $in.val(current() ? current().text : "");
+        }
+        function mark(text, q) {
+            var i = q ? lower(text).indexOf(q) : -1;
+            if (i < 0) return escapeHtml(text);
+            return escapeHtml(text.slice(0, i)) + "<mark>" + escapeHtml(text.slice(i, i + q.length)) + "</mark>" + escapeHtml(text.slice(i + q.length));
+        }
+        function open(query) {
+            var q = lower(query).trim();
+            // Adı yazılanla başlayanlar önce, sonra bir kelimesi öyle başlayanlar, en son içinde geçenler
+            var rank = function (o) { var t = lower(o.text), i = t.indexOf(q); return i === 0 ? 0 : /\s/.test(t.charAt(i - 1)) ? 1 : 2; };
+            items = [].filter.call(sel.options, function (o) { return !q || (o.value !== "" && lower(o.text).indexOf(q) >= 0); });
+            if (q) items = items.map(function (o, i) { return { o: o, r: rank(o), i: i }; })
+                .sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.o; });
+            active = items.findIndex(function (o) { return !o.disabled && (q || o.value === sel.value); });
+            $list.html(items.length
+                ? items.map(function (o, i) {
+                    return '<div class="lz-combo-item' + (o.disabled ? " is-disabled" : "") + (o.value === sel.value ? " is-selected" : "") +
+                        (i === active ? " is-active" : "") + '" data-i="' + i + '">' + mark(o.text, q) + '</div>';
+                }).join("")
+                : '<div class="lz-combo-empty">“' + escapeHtml(query) + '” ile eşleşen yok</div>');
+            $w.addClass("is-open");
+            scrollToActive();
+        }
+        function close() { $w.removeClass("is-open"); }
+        function scrollToActive() {
+            var el = $list.find(".is-active")[0];
+            if (el) el.scrollIntoView({ block: "nearest" });
+        }
+        function move(step) {
+            if (!items.length) return;
+            var i = active;
+            do { i += step; } while (i >= 0 && i < items.length && items[i].disabled);
+            if (i < 0 || i >= items.length) return;
+            active = i;
+            $list.find(".lz-combo-item").removeClass("is-active").eq(i).addClass("is-active");
+            scrollToActive();
+        }
+        function choose(o) {
+            if (!o || o.disabled) return;
+            close();
+            if (o.value !== sel.value) { $s.val(o.value); refresh(); $s.trigger("change"); }
+            else refresh();
+        }
+
+        $in.on("focus", function () { this.select(); open(""); })
+            .on("input", function () { open(this.value); })
+            .on("keydown", function (e) {
+                if (e.key === "ArrowDown") { e.preventDefault(); if (!$w.hasClass("is-open")) open(""); else move(1); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+                else if (e.key === "Enter") { e.preventDefault(); if ($w.hasClass("is-open")) choose(items[active]); }
+                else if (e.key === "Escape" && $w.hasClass("is-open")) { e.preventDefault(); e.stopPropagation(); close(); refresh(); }
+            })
+            .on("blur", function () { setTimeout(function () { close(); refresh(); }, 120); });
+        $list.on("mousedown", function (e) { e.preventDefault(); })
+            .on("click", ".lz-combo-item", function () { choose(items[$(this).data("i")]); });
+
+        $s.data("combo", { refresh: refresh });
+        refresh();
+    });
+}
+
 var costState = { data: null, ingredientMap: {}, productMap: {}, salesMap: {} };
+var importState = { rows: [], productId: null };
 var recipeModal, ingredientModal, addToMenuModal;
 var editingRecipe = null;
 
@@ -165,9 +355,10 @@ function renderStats() {
 function renderRecipes() {
     var d = costState.data;
     var $b = $("#recipesBody");
+    var hint = kitchenRecipeHint();
 
     if (!d.recipes.length) {
-        $b.html(
+        $b.html(hint +
             '<div class="cost-empty">' +
             '<div class="cost-empty-icon"><i class="fa-solid fa-calculator"></i></div>' +
             '<h6 class="fw-bold">Ürünlerinizin gerçek maliyetini hesaplayın</h6>' +
@@ -189,7 +380,10 @@ function renderRecipes() {
 
         if (p) {
             var at = CostCalc.atPrice(res, p.price);
-            menuCell = '<b>' + money(p.price) + '</b>' + (p.isActive ? '' : '<div class="small text-muted">menüde pasif</div>');
+            var differs = res.rounded > 0 && Math.abs(p.price - res.rounded) >= 0.01;
+            menuCell = '<b>' + money(p.price) + '</b>' + (p.isActive ? '' : '<div class="small text-muted">menüde pasif</div>') +
+                (differs ? '<div class="price-hint ' + (res.rounded > p.price ? "is-up" : "is-down") + '">önerilen ' + money(res.rounded) + '</div>' : '') +
+                '<button type="button" class="btn btn-link btn-sm p-0 text-brand js-update-price" data-id="' + r.id + '"><i class="fa-solid fa-tag me-1"></i>Fiyatı güncelle</button>';
             profitCell = '<span class="profit-pill ' + (at.profit < 0 ? "is-loss" : at.margin < 10 ? "is-low" : "is-ok") + '">' +
                 (at.profit < 0 ? "−" : "+") + money(Math.abs(at.profit)) + '</span>';
             foodCell = foodBadge(at.foodCost);
@@ -216,12 +410,29 @@ function renderRecipes() {
             '</td></tr>';
     }).join("");
 
-    $b.html(
+    $b.html(hint +
         '<div class="table-responsive"><table class="table align-middle cost-table mb-0"><thead><tr>' +
         '<th>Ürün</th><th class="text-end">Malzeme</th><th class="text-end">Gider payı</th><th class="text-end">Her şey dahil</th>' +
         '<th class="text-end">Önerilen fiyat</th><th class="text-end">Menü fiyatı</th><th class="text-end">Porsiyon kârı</th>' +
         '<th class="text-center">Gıda maliyeti</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>Tutarlar porsiyon başınadır. Önerilen fiyat KDV dahildir ve yukarı yuvarlanmıştır. Porsiyon kârı, menü fiyatından KDV ve her şey dahil maliyet düşüldükten sonra kalan tutardır.</p>');
+}
+
+// Mutfak reçetesi olup maliyet kartı olmayan ürünler: kart reçeteden tek tıkla doldurulur
+function kitchenRecipeHint() {
+    var d = costState.data;
+    var withCard = {};
+    d.recipes.forEach(function (r) { if (r.productId) withCard[r.productId] = true; });
+    var list = d.products.filter(function (p) { return p.recipeText && !withCard[p.productId]; });
+    if (!list.length) return "";
+    return '<div class="kitchen-recipe-hint">' +
+        '<i class="fa-solid fa-book-open"></i>' +
+        '<div class="flex-grow-1"><b>Mutfak reçetesi olan ' + list.length + ' ürünün maliyet kartı yok.</b> ' +
+        '<span class="text-muted">Malzemeler ve miktarlar reçeteden aktarılır; siz yalnızca alış fiyatlarını girersiniz.</span>' +
+        '<div class="kitchen-recipe-chips">' + list.map(function (p) {
+            return '<button type="button" class="btn btn-outline-purple btn-xs js-recipe-from-kitchen" data-id="' + p.productId + '">' +
+                '<i class="fa-solid fa-wand-magic-sparkles me-1"></i>' + escapeHtml(p.name) + '</button>';
+        }).join("") + '</div></div></div>';
 }
 
 function step(n, icon, title, text, done) {
@@ -370,12 +581,14 @@ function renderSettings() {
 
 // ---------------------------------------------------------------- KART DÜZENLEYİCİ
 
-function openRecipeModal(recipe) {
+function openRecipeModal(recipe, presetProductId) {
     var d = costState.data;
     editingRecipe = recipe
         ? { id: recipe.id, name: recipe.name, productId: recipe.productId, yield: recipe.yield, profitPercent: recipe.profitPercent,
             items: recipe.items.map(function (i) { return { ingredientId: i.ingredientId, quantity: i.quantity }; }) }
         : { id: 0, name: "", productId: null, yield: 1, profitPercent: null, items: [{ ingredientId: "", quantity: "" }] };
+    var preset = !recipe && presetProductId ? costState.productMap[presetProductId] : null;
+    if (preset) { editingRecipe.productId = preset.productId; editingRecipe.name = preset.name; }
 
     $("#recipeModalTitle").text(recipe ? "Maliyet Kartını Düzenle" : "Yeni Maliyet Kartı");
     $("#txtRecipeName").val(editingRecipe.name);
@@ -390,12 +603,180 @@ function openRecipeModal(recipe) {
         return '<option value="' + p.productId + '"' + (taken[p.productId] ? " disabled" : "") + '>' + escapeHtml(p.name) + ' · ' + money(p.price) +
             (taken[p.productId] ? " (kartı var)" : "") + '</option>';
     }).join("")).val(editingRecipe.productId || "");
+    lzCombo($("#ddlRecipeProduct"));
 
     $("#quickIngredient").addClass("d-none");
+    closeRecipeImport();
     renderRecipeLines();
     renderRecipeResult();
     recipeModal.show();
-    if (!recipe) setTimeout(function () { $("#txtRecipeName").trigger("focus"); }, 300);
+    if (preset && preset.recipeText) openRecipeImport();
+    else if (!recipe) setTimeout(function () { $("#txtRecipeName").trigger("focus"); }, 300);
+}
+
+// ---------------------------------------------------------------- REÇETEDEN AKTARMA
+
+function filledLines() {
+    return editingRecipe.items.filter(function (i) { return i.ingredientId && Number(i.quantity) > 0; });
+}
+
+function updateRecipeImportBanner() {
+    var p = costState.productMap[$("#ddlRecipeProduct").val()];
+    var show = !!(p && p.recipeText) && $("#recipeImport").hasClass("d-none");
+    $("#recipeImportBanner").toggleClass("d-none", !show).toggleClass("d-flex", show);
+    if (!show) return;
+    $("#recipeImportBannerText").text("Reçetedeki " + RecipeImport.lines(p.recipeText).length + " malzeme satırı karta aktarılabilir" +
+        (filledLines().length ? "; karttaki mevcut satırların yerine geçer." : "."));
+}
+
+function openRecipeImport() {
+    var p = costState.productMap[$("#ddlRecipeProduct").val()];
+    if (!p || !p.recipeText) return;
+    var ings = costState.data.ingredients;
+    importState.productId = p.productId;
+    importState.rows = RecipeImport.lines(p.recipeText).map(function (line) {
+        var row = RecipeImport.parse(line);
+        var ing = RecipeImport.match(row.name, ings);
+        row.ingredientId = ing ? String(ing.id) : "new";
+        row.newName = row.name ? row.name.charAt(0).toLocaleUpperCase("tr-TR") + row.name.slice(1) : "";
+        row.newUnit = RecipeImport.unitFor(row);
+        row.price = "";
+        row.qty = RecipeImport.quantityFor(row, ing ? ing.unit : row.newUnit);
+        row.qtyEdited = false;
+        row.use = row.qty !== null;
+        return row;
+    });
+    $("#txtImportYield").val($("#txtRecipeYield").val() || 1);
+    $("#recipeLinesWrap, #quickIngredient, #btnToggleQuickIngredient").addClass("d-none");
+    $("#recipeImport").removeClass("d-none");
+    // Aktarma bitmeden kart kaydedilmesin (satırlar henüz karta geçmedi)
+    $("#btnSaveRecipe").prop("disabled", true).attr("title", "Önce “Karta aktar” ya da “Vazgeç”");
+    updateRecipeImportBanner();
+    renderImportRows();
+}
+
+function closeRecipeImport() {
+    importState.rows = [];
+    $("#recipeImport").addClass("d-none");
+    $("#recipeLinesWrap, #btnToggleQuickIngredient").removeClass("d-none");
+    $("#btnSaveRecipe").prop("disabled", false).removeAttr("title");
+    updateRecipeImportBanner();
+}
+
+function importRowUnit(row) {
+    if (row.ingredientId === "new") return row.newUnit;
+    var ing = costState.ingredientMap[row.ingredientId];
+    return ing ? ing.unit : row.newUnit;
+}
+
+function renderImportRows() {
+    var ings = costState.data.ingredients;
+    var html = importState.rows.map(function (row, idx) {
+        var isNew = row.ingredientId === "new";
+        var ing = isNew ? null : costState.ingredientMap[row.ingredientId];
+        var unit = importRowUnit(row);
+        var warn = "";
+        if (row.use && !(Number(row.qty) > 0)) {
+            warn = row.amount !== null
+                ? "Reçetedeki birim (" + (row.kind === "sayi" ? "adet" : "ağırlık/hacim") + ") bu malzemenin birimine (" + unit + ") çevrilemedi; miktarı yazın."
+                : "Miktar okunamadı; yazın ya da işareti kaldırın.";
+        }
+        var title = isNew
+            ? '<input type="text" class="form-control import-name js-imp-name" maxlength="100" placeholder="Malzeme adı" value="' + escapeHtml(row.newName) + '" />' +
+              '<span class="import-badge is-new">Yeni</span>'
+            : '<span class="import-name-text">' + escapeHtml(ing ? ing.name : "") + '</span>' +
+              '<span class="import-badge is-known"><i class="fa-solid fa-check me-1"></i>Listede var</span>';
+
+        return '<div class="import-row ' + (isNew ? "is-new" : "is-known") + (row.use ? "" : " is-off") + '" data-idx="' + idx + '">' +
+            '<input type="checkbox" class="form-check-input js-imp-use" title="Karta ekle"' + (row.use ? " checked" : "") + ' />' +
+            '<div class="import-main">' +
+            '<div class="import-title">' + title + '</div>' +
+            '<div class="import-raw">Reçetede: ' + escapeHtml(row.raw) + '</div>' +
+            '</div>' +
+            '<div class="import-field import-qty"><label>Miktar</label><div class="input-group input-group-sm">' +
+            '<input type="number" min="0" step="any" class="form-control js-imp-qty" value="' + (row.qty === null ? "" : row.qty) + '" />' +
+            '<span class="input-group-text">' + CostCalc.useUnit(unit) + '</span></div></div>' +
+            (isNew
+                ? '<div class="import-field import-price"><label>Alış fiyatı</label><div class="input-group input-group-sm">' +
+                  '<input type="number" min="0" step="0.01" class="form-control js-imp-price" placeholder="0,00" value="' + escapeHtml(row.price) + '" />' +
+                  '<span class="input-group-text">₺ /</span><select class="form-select js-imp-unit">' +
+                  ["kg", "lt", "adet"].map(function (u) { return '<option' + (u === row.newUnit ? " selected" : "") + '>' + u + '</option>'; }).join("") +
+                  '</select></div></div>'
+                : '<div class="import-field import-price"><label>Alış fiyatı</label><div class="import-known-price">' +
+                  (ing ? money(ing.unitPrice) + ' / ' + ing.unit : '') + '</div></div>') +
+            '<div class="import-match"><span>Eşleşme:</span><select class="form-select form-select-sm js-imp-ing">' +
+            '<option value="new"' + (isNew ? " selected" : "") + '>Yeni malzeme olarak ekle</option>' +
+            ings.map(function (i) {
+                return '<option value="' + i.id + '"' + (String(i.id) === row.ingredientId ? " selected" : "") + '>' + escapeHtml(i.name) + ' (' + money(i.unitPrice) + '/' + i.unit + ')</option>';
+            }).join("") + '</select></div>' +
+            (warn ? '<div class="import-warn"><i class="fa-solid fa-triangle-exclamation me-1"></i>' + warn + '</div>' : '') +
+            '</div>';
+    }).join("");
+
+    var used = importState.rows.filter(function (r) { return r.use; }).length;
+    var newCount = importState.rows.filter(function (r) { return r.use && r.ingredientId === "new"; }).length;
+    $("#recipeImportRows").html(html +
+        '<div class="import-summary">' + used + ' malzeme aktarılacak' + (newCount ? ', ' + newCount + ' tanesi için alış fiyatı gerekiyor' : '') + '.</div>');
+    lzCombo($("#recipeImportRows .js-imp-ing"));
+}
+
+// Satırın malzemesi ya da birimi değişince okunan miktar yeniden çevrilir (elle yazılmadıysa)
+function refreshImportQty(row) {
+    if (row.qtyEdited) return;
+    row.qty = RecipeImport.quantityFor(row, importRowUnit(row));
+}
+
+function applyRecipeImport() {
+    var rows = importState.rows.filter(function (r) { return r.use; });
+    if (!rows.length) { failAlert({ message: "Karta eklenecek en az bir malzeme seçin." }); return; }
+    var yieldCount = parseInt($("#txtImportYield").val(), 10);
+    if (!(yieldCount >= 1)) { failAlert({ message: "Reçetenin kaç porsiyon çıkardığını yazın." }); return; }
+
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (!(Number(r.qty) > 0)) { failAlert({ message: "“" + r.raw + "” için miktarı yazın." }); return; }
+        if (r.ingredientId === "new") {
+            if (!String(r.newName || "").trim()) { failAlert({ message: "“" + r.raw + "” için malzeme adını yazın." }); return; }
+            if (r.price === "" || !(Number(r.price) >= 0)) { failAlert({ message: "“" + r.newName + "” için alış fiyatını girin." }); return; }
+        }
+    }
+
+    // Aynı yeni malzeme iki satırda geçiyorsa (ör. iki kez "su") bir kez eklenir.
+    // Adı listede zaten varsa yeni kayıt açılmaz, o malzeme kullanılır.
+    var toCreate = {}, order = [];
+    rows.forEach(function (r) {
+        if (r.ingredientId !== "new") return;
+        var key = RecipeImport.norm(r.newName);
+        var existing = costState.data.ingredients.find(function (x) { return RecipeImport.norm(x.name) === key; });
+        if (existing) { r.ingredientId = String(existing.id); return; }
+        if (!toCreate[key]) { toCreate[key] = { name: r.newName.trim(), unit: r.newUnit, price: r.price, rows: [] }; order.push(key); }
+        toCreate[key].rows.push(r);
+    });
+
+    var $btn = $("#btnApplyRecipeImport").prop("disabled", true);
+    var created = 0;
+    function next(k) {
+        if (k >= order.length) { finish(); return; }
+        var c = toCreate[order[k]];
+        $.post("/Cost/SaveIngredient", { id: 0, name: c.name, unit: c.unit, unitPrice: c.price, wastePercent: 0 }, function (res) {
+            if (!res.success) { $btn.prop("disabled", false); failAlert(res); loadCostData(); return; }
+            created++;
+            c.rows.forEach(function (r) { r.ingredientId = String(res.id); });
+            next(k + 1);
+        }).fail(function () { $btn.prop("disabled", false); failAlert(); });
+    }
+    function finish() {
+        loadCostData(function () {
+            $btn.prop("disabled", false);
+            editingRecipe.items = rows.map(function (r) { return { ingredientId: r.ingredientId, quantity: Number(r.qty) }; });
+            $("#txtRecipeYield").val(yieldCount);
+            closeRecipeImport();
+            renderRecipeLines();
+            renderRecipeResult();
+            toast("success", rows.length + " malzeme karta aktarıldı" + (created ? ", " + created + " yeni malzeme eklendi" : ""));
+        });
+    }
+    next(0);
 }
 
 function ingredientOptions(selected) {
@@ -421,6 +802,7 @@ function renderRecipeLines() {
         html = '<div class="alert alert-light small mb-2"><i class="fa-solid fa-circle-info me-1"></i>Henüz malzeme yok. “Yeni malzeme” ile buradan hızlıca ekleyebilirsiniz.</div>' + html;
     }
     $("#recipeLines").html(html);
+    lzCombo($("#recipeLines .js-line-ing"));
 }
 
 function readRecipeForm() {
@@ -476,13 +858,37 @@ function renderRecipeResult() {
             '<div class="d-flex justify-content-between"><span>Bu fiyatta porsiyon kârı</span><b class="' + (at.profit < 0 ? "text-danger" : "text-success") + '">' +
             (at.profit < 0 ? "−" : "+") + money(Math.abs(at.profit)) + ' (' + pct(at.margin) + ')</b></div>' +
             '<div class="d-flex justify-content-between"><span>Gıda maliyeti oranı</span>' + foodBadge(at.foodCost) + '</div>' +
-            (Math.abs(p.price - res.rounded) >= 0.01 && res.rounded > 0
-                ? '<button type="button" class="btn btn-outline-purple btn-sm w-100 mt-2 js-apply-price" data-price="' + res.rounded + '"><i class="fa-solid fa-tag me-1"></i>Menü fiyatını ' + money(res.rounded) + ' yap</button>'
-                : '') +
+            menuPriceEditor(res, p) +
             '</div>';
     }
 
     $("#recipeResult").html(html);
+}
+
+// Menü fiyatını güncelleme: önerilen fiyat hazır gelir, kullanıcı istediği fiyatı yazabilir (145 yerine 150 gibi)
+function menuPriceEditor(res, p) {
+    var differs = res.rounded > 0 && Math.abs(p.price - res.rounded) >= 0.01;
+    var value = editingRecipe.newPrice !== undefined ? editingRecipe.newPrice : (differs ? res.rounded : p.price);
+    return '<div class="price-update' + (differs && res.rounded > p.price ? " is-up" : "") + '">' +
+        (differs
+            ? '<div class="price-update-note"><i class="fa-solid ' + (res.rounded > p.price ? "fa-arrow-trend-up" : "fa-arrow-trend-down") + ' me-1"></i>' +
+              'Güncel maliyetlerle önerilen fiyat <b>' + money(res.rounded) + '</b>, menüde ' + money(p.price) + '.</div>'
+            : '<div class="price-update-note is-ok"><i class="fa-solid fa-check me-1"></i>Menü fiyatı önerilen fiyatla aynı.</div>') +
+        '<label class="form-label small fw-semibold mb-1" for="txtNewMenuPrice">Yeni menü fiyatı</label>' +
+        '<div class="input-group input-group-sm">' +
+        '<input type="number" min="1" step="0.5" class="form-control" id="txtNewMenuPrice" value="' + value + '" />' +
+        '<span class="input-group-text">₺</span>' +
+        '<button type="button" class="btn btn-purple js-apply-price"><i class="fa-solid fa-tag me-1"></i>Fiyatı güncelle</button></div>' +
+        '<div class="price-update-info" id="newPriceInfo">' + priceInfoText(res, value) + '</div>' +
+        '</div>';
+}
+
+function priceInfoText(res, price) {
+    price = Number(price);
+    if (!(price > 0)) return "Bir fiyat yazın.";
+    var at = CostCalc.atPrice(res, price);
+    return 'Bu fiyatta porsiyon kârı <b class="' + (at.profit < 0 ? "text-danger" : "text-success") + '">' + (at.profit < 0 ? "−" : "+") +
+        money(Math.abs(at.profit)) + ' (' + pct(at.margin) + ')</b> · gıda maliyeti ' + pct(at.foodCost);
 }
 
 function resultRow(label, value, hint, cls) {
@@ -536,6 +942,42 @@ function openAddToMenu(recipeId) {
     addToMenuModal.show();
 }
 
+// Listeden fiyat güncelleme: önerilen fiyat hazır gelir, istenen fiyat yazılır
+function openPriceUpdate(recipeId) {
+    var d = costState.data;
+    var r = d.recipes.find(function (x) { return x.id === recipeId; });
+    var p = r && r.productId ? costState.productMap[r.productId] : null;
+    if (!p) return;
+    var res = CostCalc.calc(r, d, costState.ingredientMap);
+    var start = res.rounded > 0 ? res.rounded : p.price;
+    Swal.fire({
+        title: escapeHtml(p.name) + " menü fiyatı",
+        html: '<div class="swal-price">' +
+            '<div><span>Şu anki menü fiyatı</span><b>' + money(p.price) + '</b></div>' +
+            '<div><span>Her şey dahil maliyet</span><b>' + money(res.full) + '</b></div>' +
+            '<div><span>Önerilen fiyat (kâr ' + pct(res.profitPercent) + ' + KDV)</span><b class="text-brand">' + money(res.rounded) + '</b></div>' +
+            '</div>' +
+            '<label class="form-label small fw-semibold mt-3 mb-1 d-block text-start" for="swalNewPrice">Yeni menü fiyatı (₺)</label>' +
+            '<input type="number" min="1" step="0.5" class="form-control" id="swalNewPrice" value="' + start + '" />' +
+            '<div class="price-update-info text-start" id="swalPriceInfo">' + priceInfoText(res, start) + '</div>',
+        showCancelButton: true, confirmButtonText: "Fiyatı güncelle", cancelButtonText: "Vazgeç", confirmButtonColor: "#4a154b",
+        didOpen: function () {
+            $("#swalNewPrice").on("input", function () { Swal.resetValidationMessage(); $("#swalPriceInfo").html(priceInfoText(res, $(this).val())); }).trigger("focus").trigger("select");
+        },
+        preConfirm: function () {
+            var v = Number($("#swalNewPrice").val());
+            if (!(v > 0 && v <= 1000000)) { Swal.showValidationMessage("Geçerli bir satış fiyatı yazın."); return false; }
+            return v;
+        }
+    }).then(function (x) {
+        if (!x.isConfirmed) return;
+        $.post("/Cost/UpdateMenuPrice", { recipeId: recipeId, price: x.value }, function (res2) {
+            if (!res2.success) { failAlert(res2); return; }
+            loadCostData(function () { toast("success", res2.message); });
+        }).fail(function () { failAlert(); });
+    });
+}
+
 // ---------------------------------------------------------------- OLAYLAR
 
 function bindEvents() {
@@ -560,14 +1002,50 @@ function bindEvents() {
         });
     });
     $(document).on("click", ".js-add-menu", function () { openAddToMenu($(this).data("id")); });
+    $(document).on("click", ".js-update-price", function () { openPriceUpdate($(this).data("id")); });
 
     // Düzenleyici
     $("#txtRecipeName, #ddlRecipeProduct, #txtRecipeYield, #txtRecipeProfit").on("input change", renderRecipeResult);
     $("#ddlRecipeProduct").on("change", function () {
         var p = costState.productMap[$(this).val()];
         if (p && !$("#txtRecipeName").val().trim()) $("#txtRecipeName").val(p.name);
+        if ($("#recipeImport").is(":visible")) closeRecipeImport();
+        updateRecipeImportBanner();
         renderRecipeResult();
     });
+
+    // Reçeteden aktarma
+    $(document).on("click", ".js-recipe-from-kitchen", function () { openRecipeModal(null, $(this).data("id")); });
+    $("#btnOpenRecipeImport").on("click", openRecipeImport);
+    $("#btnCancelRecipeImport").on("click", closeRecipeImport);
+    $("#btnApplyRecipeImport").on("click", applyRecipeImport);
+    $("#txtRecipeYield").on("input", function () { $("#txtImportYield").val($(this).val()); });
+    $("#txtImportYield").on("input", function () { $("#txtRecipeYield").val($(this).val()); renderRecipeResult(); });
+    $("#recipeImportRows").on("change", ".js-imp-use", function () {
+        importState.rows[$(this).closest(".import-row").data("idx")].use = this.checked;
+        renderImportRows();
+    });
+    $("#recipeImportRows").on("change", ".js-imp-ing", function () {
+        var row = importState.rows[$(this).closest(".import-row").data("idx")];
+        row.ingredientId = $(this).val();
+        refreshImportQty(row);
+        if (Number(row.qty) > 0) row.use = true;
+        renderImportRows();
+    });
+    $("#recipeImportRows").on("change", ".js-imp-unit", function () {
+        var row = importState.rows[$(this).closest(".import-row").data("idx")];
+        row.newUnit = $(this).val();
+        refreshImportQty(row);
+        renderImportRows();
+    });
+    $("#recipeImportRows").on("input", ".js-imp-qty", function () {
+        var row = importState.rows[$(this).closest(".import-row").data("idx")];
+        row.qty = $(this).val() === "" ? null : Number($(this).val());
+        row.qtyEdited = true;
+    });
+    $("#recipeImportRows").on("change", ".js-imp-qty", function () { renderImportRows(); });
+    $("#recipeImportRows").on("input", ".js-imp-name", function () { importState.rows[$(this).closest(".import-row").data("idx")].newName = $(this).val(); });
+    $("#recipeImportRows").on("input", ".js-imp-price", function () { importState.rows[$(this).closest(".import-row").data("idx")].price = $(this).val(); });
     $("#recipeLines").on("change", ".js-line-ing", function () {
         var idx = $(this).closest(".recipe-line").data("idx");
         editingRecipe.items[idx].ingredientId = $(this).val();
@@ -600,7 +1078,7 @@ function bindEvents() {
     $("#btnAddLine").on("click", function () {
         editingRecipe.items.push({ ingredientId: "", quantity: "" });
         renderRecipeLines();
-        $("#recipeLines .recipe-line:last .js-line-ing").trigger("focus");
+        $("#recipeLines .recipe-line:last .lz-combo-input").trigger("focus");
     });
     $("#btnToggleQuickIngredient").on("click", function () {
         $("#quickIngredient").toggleClass("d-none");
@@ -626,8 +1104,16 @@ function bindEvents() {
         });
     });
     $("#btnSaveRecipe").on("click", function () { saveRecipe(); });
+    $("#recipeResult").on("input", "#txtNewMenuPrice", function () {
+        editingRecipe.newPrice = $(this).val();
+        var items = editingRecipe.items.filter(function (i) { return i.ingredientId && Number(i.quantity) > 0; });
+        var res = CostCalc.calc({ yield: editingRecipe.yield, profitPercent: editingRecipe.profitPercent, items: items }, costState.data, costState.ingredientMap);
+        $("#newPriceInfo").html(priceInfoText(res, $(this).val()));
+    });
+    $("#recipeResult").on("keydown", "#txtNewMenuPrice", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#recipeResult .js-apply-price").trigger("click"); } });
     $("#recipeResult").on("click", ".js-apply-price", function () {
-        var price = Number($(this).data("price"));
+        var price = Number($("#txtNewMenuPrice").val());
+        if (!(price > 0 && price <= 1000000)) { failAlert({ message: "Geçerli bir satış fiyatı yazın." }); return; }
         // Kart değişiklikleri de kaybolmasın: önce kaydet, sonra fiyatı güncelle
         saveRecipe(function (id) {
             $.post("/Cost/UpdateMenuPrice", { recipeId: id, price: price }, function (res) {

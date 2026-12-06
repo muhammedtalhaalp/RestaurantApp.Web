@@ -67,7 +67,18 @@ namespace RestaurantApp.Web.Controllers
                 var products = db.AppProducts
                     .Where(p => p.CompanyId == companyId)
                     .OrderBy(p => p.ProductName)
-                    .Select(p => new { productId = p.ProductId, name = p.ProductName, price = p.Price, categoryId = p.CategoryId, isActive = p.IsActive })
+                    .Select(p => new { p.ProductId, p.ProductName, p.Price, p.CategoryId, p.IsActive, p.Description })
+                    .ToList()
+                    .Select(p => new
+                    {
+                        productId = p.ProductId,
+                        name = p.ProductName,
+                        price = p.Price,
+                        categoryId = p.CategoryId,
+                        isActive = p.IsActive,
+                        // Mutfak reçetesindeki malzemeler: kart bunlardan doldurulabilir
+                        recipeText = ProductDescription.Ingredients(p.Description)
+                    })
                     .ToList();
 
                 var categories = db.AppCategories
