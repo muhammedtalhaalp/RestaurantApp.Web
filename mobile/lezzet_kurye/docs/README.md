@@ -1,0 +1,28 @@
+# LezzetPOS Mobil – PDD Dokümantasyonu
+
+Bu klasör, LezzetPOS mobil uygulamasının **Prompt Driven Development (PDD)** dokümanlarını içerir.
+Uygulamaya eklenen her özellik önce burada tanımlanır, yapay zekâya verilecek komut bu dokümanlara
+dayanılarak yazılır, üretilen kod incelenip test edildikten sonra dokümanlar gerçek durumla eşitlenir.
+
+## Doküman haritası
+
+| Dosya | İçerik | Durum |
+|---|---|---|
+| [01-proje-tanimi.md](01-proje-tanimi.md) | Amaç, kullanıcılar, kapsam, kapsam dışı, başarı ölçütleri | Hazır |
+| [02-fonksiyonel-gereksinimler.md](02-fonksiyonel-gereksinimler.md) | Numaralı gereksinimler, roller, kabul ölçütleri, fonksiyonel olmayan gereksinimler | Hazır |
+| 03-teknik-mimari.md | Flutter katmanları, sunucu, iletişim, güvenlik | Planlı |
+| 04-veritabani-tasarimi.md | Tablolar, alanlar, ilişkiler, ER diyagramı | Planlı |
+| 05-arayuz-kurallari.md | Tasarım dili, bileşenler, yükleniyor/hata/boş durumları | Planlı |
+| 06-kimlik-yetki.md | Kimlik doğrulama, rol × işlem yetki matrisi | Planlı |
+| modules/ | Her modül için ayrıntılı tanım (ekranlar, uç noktalar, iş kuralları, testler) | Planlı |
+| prompts/ | Yapay zekâya verilen komutların kaydı | Devam ediyor |
+
+## PDD çalışma akışı
+
+1. **Tanımla** – Özellik ilgili modül dokümanında (`modules/`) gereksinim numaralarıyla yazılır.
+2. **Komut yaz** – `prompts/` altında yeni bir kayıt açılır: hangi dokümanlar referans verildi, komutun tam metni.
+3. **Üret** – Yapay zekâ (Claude Code) kodu bu dokümanlara göre üretir.
+4. **İncele ve test et** – Kod okunur, `flutter analyze` temiz olmalı, kabul ölçütleri telefonda/emülatörde denenir.
+5. **Eşitle** – Uygulama dokümandan farklılaştıysa doküman güncellenir; komut kaydına sonuç, inceleme notları ve commit eklenir.
+
+Kural: **önce gereksinim, sonra kod.** Dokümanda olmayan bir davranış koda eklenmez; eklenmesi gerekirse önce doküman güncellenir.
