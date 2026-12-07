@@ -83,7 +83,7 @@ namespace RestaurantApp.Web.Controllers
             }
         }
 
-        // Mutfak ekranındaki "Hijyen İhlalleri" listesi. range: "today" (varsayılan) veya "week" (son 7 gün)
+        // Mutfak ekranındaki "Hijyen İhlalleri" listesi. range: "today" (varsayılan), "week" (son 7 gün) veya "month" (son 30 gün)
         [HttpGet]
         public JsonResult GetViolations(string range)
         {
@@ -91,12 +91,12 @@ namespace RestaurantApp.Web.Controllers
             {
                 int companyId = CurrentCompanyId;
                 DateTime today = DateTime.Today;
-                DateTime since = range == "week" ? today.AddDays(-6) : today;
+                DateTime since = range == "month" ? today.AddDays(-29) : range == "week" ? today.AddDays(-6) : today;
 
                 var violations = db.HygieneViolations
                     .Where(v => v.CompanyId == companyId && v.DetectedAt >= since)
                     .OrderByDescending(v => v.DetectedAt)
-                    .Take(200)
+                    .Take(500)
                     .ToList()
                     .Select(v => new
                     {
