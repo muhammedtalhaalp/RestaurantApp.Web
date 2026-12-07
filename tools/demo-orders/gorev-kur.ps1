@@ -1,4 +1,4 @@
-﻿# Demo sipariş üreticisini Windows Görev Zamanlayıcı'ya ekler: oturum açıkken 30 dakikada bir çalışır.
+﻿# Demo sipariş üreticisini Windows Görev Zamanlayıcı'ya ekler: oturum açıkken 30 dakikada bir, pencere açmadan çalışır.
 # Her çalışmada yalnız saati gelmiş ve henüz yazılmamış siparişler eklenir; bilgisayarın kapalı kaldığı günler de doldurulur.
 # Kaldırmak için: Unregister-ScheduledTask -TaskName 'LezzetPOS Demo Siparisleri' -Confirm:$false
 
@@ -6,8 +6,9 @@ $py = (Get-Command python).Source
 $dir = $PSScriptRoot
 New-Item -ItemType Directory -Force (Join-Path $dir 'logs') | Out-Null
 
-$action = New-ScheduledTaskAction -Execute 'cmd.exe' `
-    -Argument "/c set PYTHONIOENCODING=utf-8 && `"$py`" demo_orders.py >> logs\gunluk.log 2>&1" `
+# wscript + gizli-calistir.vbs: her çalışmada komut penceresi açılmaz (çıktı yine logs\gunluk.log'a yazılır)
+$action = New-ScheduledTaskAction -Execute 'wscript.exe' `
+    -Argument "`"$(Join-Path $dir 'gizli-calistir.vbs')`" `"$py`"" `
     -WorkingDirectory $dir
 $triggers = @(
     (New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes 30)),

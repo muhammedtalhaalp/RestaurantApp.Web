@@ -23,8 +23,12 @@ python demo_orders.py --durum           # kaç gün / sipariş üretildi
 python demo_orders.py --sil             # bütün demo siparişlerini siler
 ```
 
-Her günün planı tohumlu rastgele çıkarılır (aynı gün hep aynı plan). Yalnız döngüsü tamamlanmış siparişler yazılır, bu yüzden
-gün içinde tekrar çalıştıkça bugünün siparişleri saat ilerledikçe eklenir. Daha önce yazılmış sipariş tekrar yazılmaz.
+Her günün planı tohumlu rastgele çıkarılır (aynı gün hep aynı plan). Bugünün siparişleri **canlı** yazılır: açılış saati gelen
+sipariş o anki hâliyle eklenir ("Hazırlanıyor", masa "Dolu"); sonraki çalışmalarda planına göre ilerletilir (ürünler hazır,
+servis edildi, paket yolda) ve bitince son hâline getirilir (ödendi, masa boş). Böylece gün içinde mutfak ekranı, masalar ve
+Sipariş Takip dolu görünür. Canlı siparişler `DemoOrderMarks.IsLive` ile işaretlidir (`Database/022`). Canlı bir demo siparişi
+uygulamadan kapatılır ya da iptal edilirse (ör. POS'tan ödeme alınırsa) betik ona bir daha dokunmaz. Geçmiş günler doğrudan son
+hâliyle yazılır. İade ve iptaller ancak sipariş bitince görünür.
 
 ## Otomatik çalışma
 
@@ -33,6 +37,7 @@ powershell -ExecutionPolicy Bypass -File gorev-kur.ps1
 ```
 
 Görev Zamanlayıcı'ya "LezzetPOS Demo Siparisleri" görevini ekler: oturum açıkken 30 dakikada bir ve oturum açılışında çalışır.
+Görev `gizli-calistir.vbs` üzerinden çalışır, ekranda komut penceresi açılmaz (betik değişirse görevi yeniden kurun).
 Bilgisayarın kapalı kaldığı günler bir sonraki çalışmada doldurulur. Çıktı `logs/gunluk.log` dosyasına yazılır. Kaldırmak için:
 
 ```

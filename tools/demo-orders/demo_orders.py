@@ -18,8 +18,10 @@ Kullanım:
   python demo_orders.py --sil             # bu restoranın bütün demo siparişlerini sil
   python demo_orders.py --durum           # kaç gün / sipariş üretildiğini göster
 
-Gün başına üretim tohumlu rastgeledir (aynı gün hep aynı planı üretir). Yalnız döngüsü tamamlanmış (kapanış saati geçmiş)
-siparişler yazılır; gün içinde tekrar çalıştırıldıkça bugünün siparişleri saat ilerledikçe eklenir. Her çalışma tek işlemde yazılır.
+Gün başına üretim tohumlu rastgeledir (aynı gün hep aynı planı üretir). Bugünün siparişleri canlı yazılır: açılış saati gelen
+sipariş o anki hâliyle ("Hazırlanıyor", masa "Dolu") eklenir, sonraki çalışmalarda planına göre ilerletilir (ürünler hazır,
+servis edildi, kurye yolda...) ve bitince son hâline getirilir (ödendi, masa boş). Canlı siparişler DemoOrderMarks.IsLive ile
+işaretlenir (Database/022). Geçmiş günler doğrudan son hâliyle yazılır. Her gün tek işlemde yazılır.
 """
 
 import argparse
@@ -102,6 +104,8 @@ def load_company(cfg):
         raise SystemExit(f"Şirket {cid} bulunamadı.")
     if sql(cfg, "SELECT CASE WHEN OBJECT_ID(N'dbo.DemoOrderMarks') IS NULL THEN 0 ELSE 1 END", fetch=True)[0][0].strip() != "1":
         raise SystemExit("DemoOrderMarks tablosu yok. Önce Database/015_DemoOrderMarks.sql betiğini çalıştırın.")
+    if sql(cfg, "SELECT CASE WHEN COL_LENGTH(N'dbo.DemoOrderMarks', N'IsLive') IS NULL THEN 0 ELSE 1 END", fetch=True)[0][0].strip() != "1":
+        raise SystemExit("DemoOrderMarks.IsLive sütunu yok. Önce Database/022_DemoOrderMarks_IsLive.sql betiğini çalıştırın.")
     products = [(int(r[0]), float(r[1])) for r in sql(cfg,
         f"SELECT p.ProductId, p.Price FROM dbo.AppProducts p JOIN dbo.AppCategories c ON c.CategoryId = p.CategoryId "
         f"WHERE p.CompanyId = {cid} AND p.IsActive = 1 AND c.IsActive = 1 AND p.Price > 0 ORDER BY p.ProductId", fetch=True)]
@@ -202,7 +206,8 @@ def make_table(rng, company, weights, t0, table, table_free):
         for pid, qty, price in items:
             returned = rng.random() < 0.02
             lines.append({"pid": pid, "qty": qty, "price": price, "created": t, "returned": returned,
-                          "reason": rng.choice(RETURN_REASONS) if returned else "Servis Edildi"})
+                          "reason": rng.choice(RETURN_REASONS) if returned else "Servis Edildi",
+                          "ready_at": ready, "served_at": served})   # canlı yazım için (rng kullanmaz)
     value = sum(l["qty"] * l["price"] for l in lines if not l["returned"])
     pay_t = served + dt.timedelta(minutes=rng.uniform(20, 65))
     done_t = pay_t + dt.timedelta(minutes=rng.uniform(1, 6))
@@ -234,7 +239,8 @@ def make_delivery(rng, cfg, company, weights, t0):
     pickup = channel == "GelAl"
     items = pick_items(rng, company, weights, 4)
     ready = t0 + dt.timedelta(minutes=prep_minutes(rng, t0))
-    lines = [{"pid": pid, "qty": qty, "price": price, "created": t0, "returned": False, "reason": "Servis Edildi"} for pid, qty, price in items]
+    lines = [{"pid": pid, "qty": qty, "price": price, "created": t0, "returned": False, "reason": "Servis Edildi", "ready_at": ready, "served_at": None}
+             for pid, qty, price in items]
     value = sum(l["qty"] * l["price"] for l in lines)
 
     if platform:
@@ -293,68 +299,155 @@ def make_delivery(rng, cfg, company, weights, t0):
     return o
 
 
-def day_sql(company, day, slotted):
-    cid = company["id"]
-    parts = ["BEGIN TRANSACTION;", "DECLARE @o INT;"]
-    for slot, o in slotted:
-        cols = {
-            "UserId": str(o["user"]), "TableId": "NULL" if o["table"] is None else str(o["table"]),
-            "OrderType": q(o["type"]), "Status": q(o["status"]), "TotalAmount": money(o["total"]),
-            "DeliveryAddress": q(o.get("address")), "CreatedDate": ts(o["created"]), "OrderNote": q(o["note"]),
-            "DeliveredDate": ts(o["delivered"]), "CompletedDate": ts(o["completed"]),
-            "CashAmount": money(o["cash"] or None) if o["cash"] else "NULL",
-            "CreditCardAmount": money(o["card"]) if o["card"] else "NULL",
-            "MealCardAmount": money(o["meal"]) if o["meal"] else "NULL",
-            "PaymentType": q(o["ptype"]), "IsPriority": "1" if o["priority"] else "0", "CompanyId": str(cid),
-            "OrderChannel": q(o.get("channel")), "CustomerName": q(o.get("customer")), "CustomerPhone": q(o.get("phone")),
-            "ExternalOrderNo": q(o.get("external")), "DeliveryPaymentPlan": q(o.get("plan")),
-            "OnlineAmount": money(o["online"]) if o.get("online") else "NULL", "ChangeFor": money(o.get("change")),
-            "OutForDeliveryDate": ts(o.get("out")), "CancelReason": q(o.get("cancel")),
-            "CourierId": "NULL" if not o.get("courier") else str(o["courier"]), "CourierAssignedDate": ts(o.get("assigned")),
-            "CourierSettledDate": ts(o.get("settled")), "CommissionRate": money(o.get("rate")), "ReadyDate": ts(o.get("ready")),
-        }
-        parts.append(f"INSERT INTO dbo.AppOrders ({', '.join(cols)}) VALUES ({', '.join(cols.values())}); SET @o = SCOPE_IDENTITY();")
-        for l in o["lines"]:
-            parts.append(
-                "INSERT INTO dbo.AppOrderDetails (OrderId, ProductId, Quantity, UnitPrice, IsReturned, ReturnReason, PaidQuantity, CreatedDate) "
-                f"VALUES (@o, {l['pid']}, {l['qty']}, {l['price']:.2f}, {1 if l['returned'] else 0}, {q(l['reason'])}, {l['paid']}, {ts(l['created'])});")
-        parts.append(f"INSERT INTO dbo.DemoOrderMarks (OrderId, CompanyId, OrderDay, Slot) VALUES (@o, {cid}, '{day.isoformat()}', {slot});")
-    parts.append("COMMIT;")
-    return "\n".join(parts)
+def order_cols(o, cid):
+    return {
+        "UserId": str(o["user"]), "TableId": "NULL" if o["table"] is None else str(o["table"]),
+        "OrderType": q(o["type"]), "Status": q(o["status"]), "TotalAmount": money(o["total"]),
+        "DeliveryAddress": q(o.get("address")), "CreatedDate": ts(o["created"]), "OrderNote": q(o["note"]),
+        "DeliveredDate": ts(o["delivered"]), "CompletedDate": ts(o["completed"]),
+        "CashAmount": money(o["cash"]) if o["cash"] else "NULL",
+        "CreditCardAmount": money(o["card"]) if o["card"] else "NULL",
+        "MealCardAmount": money(o["meal"]) if o["meal"] else "NULL",
+        "PaymentType": q(o["ptype"]), "IsPriority": "1" if o["priority"] else "0", "CompanyId": str(cid),
+        "OrderChannel": q(o.get("channel")), "CustomerName": q(o.get("customer")), "CustomerPhone": q(o.get("phone")),
+        "ExternalOrderNo": q(o.get("external")), "DeliveryPaymentPlan": q(o.get("plan")),
+        "OnlineAmount": money(o["online"]) if o.get("online") else "NULL", "ChangeFor": money(o.get("change")),
+        "OutForDeliveryDate": ts(o.get("out")), "CancelReason": q(o.get("cancel")),
+        "CourierId": "NULL" if not o.get("courier") else str(o["courier"]), "CourierAssignedDate": ts(o.get("assigned")),
+        "CourierSettledDate": ts(o.get("settled")), "CommissionRate": money(o.get("rate")), "ReadyDate": ts(o.get("ready")),
+    }
+
+
+def lines_sql(o, order_ref):
+    return [
+        "INSERT INTO dbo.AppOrderDetails (OrderId, ProductId, Quantity, UnitPrice, IsReturned, ReturnReason, PaidQuantity, CreatedDate) "
+        f"VALUES ({order_ref}, {l['pid']}, {l['qty']}, {l['price']:.2f}, {1 if l['returned'] else 0}, {q(l['reason'])}, {l['paid']}, {ts(l['created'])});"
+        for l in o["lines"]]
+
+
+def insert_sql(cid, day, slot, o, live):
+    cols = order_cols(o, cid)
+    out = [f"INSERT INTO dbo.AppOrders ({', '.join(cols)}) VALUES ({', '.join(cols.values())}); SET @o = SCOPE_IDENTITY();"]
+    out += lines_sql(o, "@o")
+    out.append(f"INSERT INTO dbo.DemoOrderMarks (OrderId, CompanyId, OrderDay, Slot, IsLive) VALUES (@o, {cid}, '{day.isoformat()}', {slot}, {1 if live else 0});")
+    if live and o["table"] is not None:   # OrderController.CreateOrder masayı doldurur
+        out.append(f"UPDATE dbo.AppTables SET Status = N'Dolu' WHERE TableId = {o['table']} AND CompanyId = {cid};")
+    return out
+
+
+def update_sql(cid, order_id, o, live):
+    """Canlı siparişi planındaki yeni hâline getirir (OrderId korunur, satırlar yeniden yazılır).
+    Sipariş bu arada uygulamadan kapatıldı ya da iptal edildiyse (ör. POS'tan ödeme alındı) dokunulmaz, yalnız işareti kalkar."""
+    cols = order_cols(o, cid)
+    out = [f"IF EXISTS (SELECT 1 FROM dbo.AppOrders WHERE OrderId = {order_id} AND CompanyId = {cid} AND Status NOT IN (N'Tamamlandı', N'İptal'))",
+           "BEGIN",
+           f"UPDATE dbo.AppOrders SET {', '.join(k + ' = ' + v for k, v in cols.items())} WHERE OrderId = {order_id} AND CompanyId = {cid};",
+           f"DELETE FROM dbo.AppOrderDetails WHERE OrderId = {order_id};"]
+    out += lines_sql(o, str(order_id))
+    out.append(f"UPDATE dbo.DemoOrderMarks SET IsLive = {1 if live else 0} WHERE OrderId = {order_id};")
+    if not live and o["table"] is not None:
+        # TableController ödeme alınınca masayı boşaltır; masada başka açık sipariş kaldıysa dolu kalır
+        out.append(f"UPDATE dbo.AppTables SET Status = N'Bos' WHERE TableId = {o['table']} AND CompanyId = {cid} "
+                   f"AND NOT EXISTS (SELECT 1 FROM dbo.AppOrders x WHERE x.TableId = {o['table']} AND x.CompanyId = {cid} "
+                   f"AND x.OrderId <> {order_id} AND x.Status NOT IN (N'Tamamlandı', N'İptal'));")
+    out += ["END", f"ELSE UPDATE dbo.DemoOrderMarks SET IsLive = 0 WHERE OrderId = {order_id};"]
+    return out
+
+
+def live_state(o, now):
+    """Henüz bitmemiş siparişin `now` anındaki hâli: uygulamanın o ana kadar yazacağı değerler.
+    Masa: Hazırlanıyor -> (bütün ürünler hazır) Hazır -> Servis Edildi; ödeme gelene kadar tutar TotalAmount'ta bekler.
+    Paket: Hazırlanıyor -> Hazır -> (kurye çıktı) Yolda. İade ve iptal ancak bitişte görünür."""
+    s = dict(o)
+    lines = []
+    for l in o["lines"]:
+        if l["created"] > now:
+            continue   # ikinci tur henüz eklenmedi
+        if l.get("served_at") and l["served_at"] <= now:
+            reason = "Servis Edildi"
+        elif l.get("ready_at") and l["ready_at"] <= now:
+            reason = "Hazır"
+        else:
+            reason = None
+        lines.append(dict(l, returned=False, paid=0, reason=reason))
+    s["lines"] = lines
+    value = sum(l["qty"] * l["price"] for l in lines)
+    reasons = {l["reason"] for l in lines}
+    all_ready = None not in reasons
+    served_times = [l["served_at"] for l in lines if l["reason"] == "Servis Edildi"]
+
+    s.update(completed=None, cash=None, card=None, meal=None, settled=None, change=None, cancel=None,
+             ready=max(l["ready_at"] for l in lines) if all_ready and lines else None)
+    if o["type"] == "Masa":
+        s.update(status="Servis Edildi" if reasons == {"Servis Edildi"} else "Hazır" if all_ready else "Hazırlanıyor",
+                 delivered=max(served_times) if served_times else None, total=value, ptype=None)
+    else:
+        out_at = o.get("out") if o.get("out") and o["out"] <= now else None
+        assigned = o.get("assigned") if o.get("assigned") and o["assigned"] <= now else None
+        online = o.get("online")
+        s.update(status="Yolda" if out_at else "Hazır" if all_ready else "Hazırlanıyor", out=out_at,
+                 courier=o.get("courier") if assigned else None, assigned=assigned, delivered=None,
+                 total=0.0 if online else value, online=online, ptype=o["ptype"] if online else None)
+    return s
 
 
 # ---------------------------------------------------------------- komutlar
 
-def existing_slots(cfg, cid, first_day):
+def existing_marks(cfg, cid, first_day):
+    """gün -> {sıra: (OrderId, canlı mı)}"""
     out = {}
-    rows = sql(cfg, f"SELECT OrderDay, Slot FROM dbo.DemoOrderMarks WHERE CompanyId = {cid} AND OrderDay >= '{first_day.isoformat()}'", fetch=True)
+    rows = sql(cfg, f"SELECT OrderDay, Slot, OrderId, CAST(IsLive AS INT) FROM dbo.DemoOrderMarks WHERE CompanyId = {cid} AND OrderDay >= '{first_day.isoformat()}'", fetch=True)
     for r in rows:
-        out.setdefault(dt.date.fromisoformat(r[0].strip()), set()).add(int(r[1]))
+        out.setdefault(dt.date.fromisoformat(r[0].strip()), {})[int(r[1])] = (int(r[2]), r[3].strip() == "1")
     return out
 
 
 def generate(cfg, days, now):
-    """Her günün planı tohumlu üretilir; yalnız döngüsü `now` anına kadar tamamlanmış ve henüz yazılmamış siparişler eklenir.
-    Böylece gün içinde tekrar tekrar çalıştırıldığında bugünün siparişleri saat ilerledikçe birer birer gelir."""
+    """Her günün planı tohumlu üretilir. Bitmiş siparişler son hâliyle yazılır; açılış saati gelmiş ama bitmemiş siparişler
+    o anki hâliyle yazılır ve sonraki çalışmalarda ilerletilir. Böylece gün içinde ekranlar canlı bir restoran gibi dolar."""
     company = load_company(cfg)
+    cid = company["id"]
     weights = product_weights(company)
-    have = existing_slots(cfg, company["id"], min(days))
-    total = 0
+    have = existing_marks(cfg, cid, min(days))
+    totals = {"yeni": 0, "biten": 0, "canli": 0}
     finished = {}   # gün -> o günün son demo siparişinin tamamlandığı an (gün sonu kapanışı bunu bekler)
     for day in days:
         plan = build_day(cfg, company, weights, day)
         finished[day] = max((o["completed"] for o in plan), default=dt.datetime.combine(day, dt.time()))
-        done = have.get(day, set())
-        new = [(k, o) for k, o in enumerate(plan) if k not in done and o["completed"] <= now]
-        if not new:
+        marks = have.get(day, {})
+        stmts, new_done, closed, live_new, live_upd = [], 0, 0, 0, 0
+        for k, o in enumerate(plan):
+            mark = marks.get(k)
+            if o["completed"] <= now:
+                if mark is None:
+                    stmts += insert_sql(cid, day, k, o, live=False); new_done += 1
+                elif mark[1]:
+                    stmts += update_sql(cid, mark[0], o, live=False); closed += 1
+            elif o["created"] <= now:
+                state = live_state(o, now)
+                if mark is None:
+                    stmts += insert_sql(cid, day, k, state, live=True); live_new += 1
+                elif mark[1]:
+                    stmts += update_sql(cid, mark[0], state, live=True); live_upd += 1
+        if not stmts:
             continue
-        sql(cfg, day_sql(company, day, new))
-        total += len(new)
-        masa = sum(1 for _, o in new if o["type"] == "Masa")
-        pending = len(plan) - len(done) - len(new)
-        print(f"{day.isoformat()}: {len(new)} sipariş ({masa} masa, {len(new) - masa} paket)"
-              + (f", {pending} sipariş saati gelince eklenecek" if pending else ""))
-    print(f"Toplam {total} demo sipariş yazıldı." if total else "Eklenecek yeni sipariş yok.")
+        sql(cfg, "\n".join(["BEGIN TRANSACTION;", "DECLARE @o INT;"] + stmts + ["COMMIT;"]))
+        totals["yeni"] += new_done + live_new
+        totals["biten"] += new_done + closed
+        totals["canli"] += live_new + live_upd
+        parts = []
+        if new_done:
+            parts.append(f"{new_done} biten sipariş yazıldı")
+        if closed:
+            parts.append(f"{closed} açık sipariş kapandı")
+        if live_new:
+            parts.append(f"{live_new} yeni sipariş açıldı")
+        if live_upd:
+            parts.append(f"{live_upd} açık sipariş ilerletildi")
+        pending = sum(1 for o in plan if o["created"] > now)
+        print(f"{day.isoformat()}: " + ", ".join(parts) + (f"; {pending} sipariş saati gelince açılacak" if pending else ""))
+    if not any(totals.values()):
+        print("Eklenecek yeni sipariş yok.")
     return finished
 
 
