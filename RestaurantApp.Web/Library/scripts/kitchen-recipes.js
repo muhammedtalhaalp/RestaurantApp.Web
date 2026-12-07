@@ -15,6 +15,12 @@ $(document).ready(function () {
     console.log("Kitchen Recipes JS Yüklendi.");
     loadRecipes(0);
 
+    $("#btnDeleteRecipe").on("click", function () {
+        var productId = parseInt($("#editRecipeProductId").val(), 10);
+        var current = allRecipesData.find(x => x.productId === productId);
+        if (current) confirmDeleteRecipe(productId, current.productName);
+    });
+
     $("#btnOpenEditRecipeModal").on("click", function () {
         if (selectedRecipeForModal) {
             openEditRecipeModal(selectedRecipeForModal);
@@ -122,7 +128,8 @@ function openRecipeDetailModal(productId) {
     var parsed = tryParseRecipeJson(recipe.description);
     var hasRecipe = parsed && parsed.hasRecipe === true;
 
-    $("#modalRecipeTitle").html(`<i class="fa-solid fa-utensils me-2"></i>${escapeHtml(recipe.productName)} Standart Hazırlık `);
+    $("#modalRecipeTitle").text(recipe.productName);
+    $("#lblOpenEditRecipe").text(hasRecipe ? "Düzenle" : "Reçete ekle");
 
     var $body = $("#modalRecipeBodyContent").empty();
 
@@ -225,7 +232,10 @@ function openEditRecipeModal(recipe) {
     var parsed = tryParseRecipeJson(recipe.description) || {};
 
     $("#editRecipeProductId").val(recipe.productId);
-    $("#modalEditRecipeTitle").html(`<i class="fa-solid fa-pen-to-square me-2"></i>${escapeHtml(recipe.productName)} - Reçete Düzenle`);
+    var hasRecipe = parsed.hasRecipe === true;
+    $("#modalEditRecipeTitle").text(recipe.productName);
+    $("#modalEditRecipeKicker").text(hasRecipe ? "Reçete düzenle" : "Yeni reçete");
+    $("#btnDeleteRecipe").toggleClass("d-none", !(hasRecipe && window.canDeleteRecipe));
     $("#txtEditCookTime").val(parsed.cookTime || "");
     $("#txtEditStation").val(parsed.station || "");
     $("#txtEditIngredients").val(parsed.ingredients || "");
@@ -244,7 +254,13 @@ function submitRecipeForm() {
     var chefTip = $("#txtEditChefTip").val().trim();
 
     if (!ingredients && !instructions) {
-        Swal.fire("Uyarı", "Lütfen en azından malzeme listesi veya hazırlık adımlarını doldurunuz.", "warning");
+        // Kayıtlı reçete boşaltıldıysa: silmeyi öner
+        var current = allRecipesData.find(x => x.productId === productId);
+        if (current && tryParseRecipeJson(current.description) && window.canDeleteRecipe) {
+            confirmDeleteRecipe(productId, current.productName, "Malzeme ve hazırlık adımları boş. Reçeteyi tamamen silmek ister misiniz?");
+        } else {
+            Swal.fire("Uyarı", "Lütfen en azından malzeme listesi veya hazırlık adımlarını doldurunuz.", "warning");
+        }
         return;
     }
 
@@ -284,6 +300,30 @@ function submitRecipeForm() {
         error: function () {
             Swal.fire("Hata", "Reçete kaydedilirken sunucu hatası oluştu.", "error");
         }
+    });
+}
+
+// Reçeteyi siler (ürün ve menü açıklaması kalır). Yalnız Admin ve Mutfak Şefi.
+function confirmDeleteRecipe(productId, productName, text) {
+    Swal.fire({
+        icon: "warning",
+        title: "Reçete silinsin mi?",
+        html: "<b>" + escapeHtml(productName) + "</b> reçetesi silinecek. " + escapeHtml(text || "Ürün menüde kalır; yalnızca malzeme, hazırlık adımları ve püf noktaları kaldırılır.") +
+            '<div class="small text-muted mt-2">Maliyet kartı varsa değişmez.</div>',
+        showCancelButton: true,
+        confirmButtonText: "Evet, sil",
+        cancelButtonText: "Vazgeç",
+        confirmButtonColor: "#dc3545",
+        reverseButtons: true
+    }).then(function (x) {
+        if (!x.isConfirmed) return;
+        $.post("/Kitchen/DeleteRecipe", { productId: productId }, function (res) {
+            if (!res.success) { Swal.fire("Hata", res.message || "Reçete silinemedi.", "error"); return; }
+            var m = bootstrap.Modal.getInstance(document.getElementById("modalEditRecipe"));
+            if (m) m.hide();
+            Swal.fire({ toast: true, position: "top-end", icon: "success", title: res.message, showConfirmButton: false, timer: 1800 });
+            loadRecipes(currentActiveCategoryId);
+        }).fail(function () { Swal.fire("Hata", "Reçete silinirken sunucu hatası oluştu.", "error"); });
     });
 }
 

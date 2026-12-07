@@ -137,50 +137,194 @@ function loadCategories() {
 function openCategoryModal() {
     $.get('/Category/GetCategories', function (res) {
         if (res && res.success) {
-            let tbody = $('#tblCategoryManagementList');
-            tbody.empty();
-
-            if (!res.data || res.data.length === 0) {
-                tbody.append('<tr><td colspan="4" class="text-center text-muted py-3">Kategori bulunamadı.</td></tr>');
-            } else {
-                $.each(res.data, function (i, cat) {
-                    let statusBadge = cat.IsActive
-                        ? '<span class="badge bg-success px-2 py-1">Aktif</span>'
-                        : '<span class="badge bg-secondary px-2 py-1"><i class="fa-solid fa-snowflake me-1"></i>Pasif</span>';
-
-                    let btnText = cat.IsActive ? 'Pasife Al' : 'Aktif Et';
-                    let btnClass = cat.IsActive ? 'btn-outline-warning' : 'btn-outline-success';
-                    let btnIcon = cat.IsActive ? 'fa-snowflake' : 'fa-check';
-
-                    // Ürünü olan kategori silinemez (sunucu da reddeder); düğme soluk görünür, tıklanınca nedenini söyler
-                    let count = cat.productCount || 0;
-                    let deleteTitle = count > 0 ? `İçinde ${count} ürün var; önce ürünleri taşıyın ya da silin` : 'Kategoriyi sil';
-                    let safeName = escapeHtml(cat.CategoryName);
-
-                    let row = `
-                        <tr>
-                            <td class="fw-bold text-dark">${safeName}</td>
-                            <td class="text-muted">${count}</td>
-                            <td>${statusBadge}</td>
-                            <td class="text-end text-nowrap">
-                                <button class="btn btn-sm ${btnClass} rounded-2 fw-semibold" onclick="toggleCategoryStatus(${cat.CategoryId})">
-                                    <i class="fa-solid ${btnIcon} me-1"></i>${btnText}
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger rounded-2 ms-1 btn-delete-category ${count > 0 ? 'opacity-50' : ''}"
-                                        data-id="${cat.CategoryId}" data-name="${safeName}" data-count="${count}" title="${deleteTitle}">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                    tbody.append(row);
-                });
-            }
-
+            renderCategoryList(res.data || []);
             var modalEl = document.getElementById('categoryManagementModal');
-            var modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
-            modalInstance.show();
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
+    });
+}
+
+// Kategoriler penceresindeki liste: sürükleyerek sıralama, kalemle yeniden adlandırma, pasife alma, silme
+function renderCategoryList(list) {
+    let $list = $('#categoryList').empty();
+    if (!list.length) {
+        $list.html('<div class="text-center text-muted py-4 small">Henüz kategori yok. “Kategori Ekle” ile ekleyin.</div>');
+        return;
+    }
+
+    $.each(list, function (i, cat) {
+        // Ürünü olan kategori silinemez (sunucu da reddeder); düğme soluk görünür, tıklanınca nedenini söyler
+        let count = cat.productCount || 0;
+        let deleteTitle = count > 0 ? `İçinde ${count} ürün var; önce ürünleri taşıyın ya da silin` : 'Kategoriyi sil';
+        let safeName = escapeHtml(cat.CategoryName);
+        let status = cat.IsActive
+            ? '<span class="cat-status is-active">Aktif</span>'
+            : '<span class="cat-status"><i class="fa-solid fa-snowflake me-1"></i>Pasif</span>';
+
+        $list.append(`
+            <div class="cat-row ${cat.IsActive ? '' : 'is-passive'}" data-id="${cat.CategoryId}">
+                <span class="cat-grip" title="Sürükleyerek taşıyın"><i class="fa-solid fa-grip-vertical"></i></span>
+                <span class="cat-no">${i + 1}</span>
+                <div class="cat-main">
+                    <div class="cat-name-view">
+                        <b class="cat-name">${safeName}</b>
+                        <button type="button" class="btn btn-link btn-sm p-0 cat-rename" title="Adını değiştir"><i class="fa-solid fa-pen"></i></button>
+                    </div>
+                    <div class="cat-name-edit d-none">
+                        <input type="text" class="form-control form-control-sm cat-name-input" maxlength="100" value="${safeName}" />
+                        <button type="button" class="btn btn-purple btn-sm cat-rename-save" title="Kaydet"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" class="btn btn-light btn-sm cat-rename-cancel" title="Vazgeç"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="cat-meta">${count} ürün · ${status}</div>
+                </div>
+                <div class="cat-actions">
+                    <button class="btn btn-sm ${cat.IsActive ? 'btn-outline-warning' : 'btn-outline-success'} rounded-2 fw-semibold" onclick="toggleCategoryStatus(${cat.CategoryId})">
+                        <i class="fa-solid ${cat.IsActive ? 'fa-snowflake' : 'fa-check'} me-1"></i>${cat.IsActive ? 'Pasife Al' : 'Aktif Et'}
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger rounded-2 btn-delete-category ${count > 0 ? 'opacity-50' : ''}"
+                            data-id="${cat.CategoryId}" data-name="${safeName}" data-count="${count}" title="${deleteTitle}">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>`);
+    });
+}
+
+// Görünen sırayı numaralar ve sunucuya kaydeder
+function saveCategoryOrder() {
+    let $rows = $('#categoryList .cat-row');
+    $rows.each(function (i) { $(this).find('.cat-no').text(i + 1); });
+    let ids = $rows.map(function () { return $(this).data('id'); }).get();
+
+    $.ajax({ url: '/Category/Reorder', type: 'POST', traditional: true, data: { categoryIds: ids } })
+        .done(function (res) {
+            if (res && res.success) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 1200 });
+                loadCategories();
+                loadProducts();
+            } else {
+                Swal.fire('Kaydedilemedi', res ? res.message : 'İşlem başarısız.', 'error');
+                openCategoryModal();
+            }
+        })
+        .fail(function () { Swal.fire('Hata', 'Sıra kaydedilemedi.', 'error'); openCategoryModal(); });
+}
+
+function flashCategoryRow($row) {
+    $row.addClass('is-moved');
+    setTimeout(function () { $row.removeClass('is-moved'); }, 700);
+}
+
+// Sürükleyerek sıralama (fare ve dokunmatik ekran). Fareyle satırın boş bir yerinden, dokunmatikte
+// ⋮⋮ tutamağından tutulur (satırın kalanı listeyi kaydırmaya devam eder). Bırakınca sıra kaydedilir.
+let catDrag = null;
+
+$(document).on('pointerdown', '#categoryList .cat-row', function (e) {
+    if (e.button !== 0) return;
+    if ($(e.target).closest('button, input, a, .cat-name-edit').length) return;
+    let onGrip = $(e.target).closest('.cat-grip').length > 0;
+    if (e.pointerType !== 'mouse' && !onGrip) return;
+
+    e.preventDefault();
+    let row = this;
+    catDrag = {
+        row: row,
+        list: row.parentNode,
+        pointerId: e.pointerId,
+        startY: e.clientY,
+        topAtStart: row.getBoundingClientRect().top,
+        offset: 0,
+        started: false,
+        orderBefore: categoryOrder()
+    };
+    try { row.setPointerCapture(e.pointerId); } catch (err) { }
+});
+
+$(document).on('pointermove', '#categoryList .cat-row', function (e) {
+    if (!catDrag || catDrag.row !== this || e.pointerId !== catDrag.pointerId) return;
+    let y = e.clientY;
+    if (!catDrag.started) {
+        if (Math.abs(y - catDrag.startY) < 4) return;   // küçük titreme tıklama sayılır
+        catDrag.started = true;
+        $(this).addClass('is-dragging');
+        $('body').addClass('cat-dragging');
+    }
+
+    // İmleç komşu satırın ortasını geçince yer değiştir
+    let mid = function (el) { let r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    let prev = this.previousElementSibling, next = this.nextElementSibling;
+    if (prev && y < mid(prev)) catDrag.list.insertBefore(this, prev);
+    else if (next && y > mid(next)) catDrag.list.insertBefore(this, next.nextElementSibling);
+
+    // Satır imleci izlesin: doğal yerine göre kaydır
+    let naturalTop = this.getBoundingClientRect().top - catDrag.offset;
+    catDrag.offset = catDrag.topAtStart + (y - catDrag.startY) - naturalTop;
+    this.style.transform = 'translateY(' + catDrag.offset + 'px)';
+});
+
+$(document).on('pointerup pointercancel', '#categoryList .cat-row', function (e) {
+    if (!catDrag || catDrag.row !== this) return;
+    let drag = catDrag;
+    catDrag = null;
+    $('body').removeClass('cat-dragging');
+    let $row = $(this).removeClass('is-dragging');
+    this.style.transform = '';
+    if (drag.started && drag.orderBefore !== categoryOrder()) {
+        flashCategoryRow($row);
+        saveCategoryOrder();
+    }
+});
+
+function categoryOrder() {
+    return $('#categoryList .cat-row').map(function () { return $(this).data('id'); }).get().join(',');
+}
+
+// Yeniden adlandırma
+$(document).on('click', '#categoryList .cat-rename', function () {
+    let $row = $(this).closest('.cat-row');
+    $('#categoryList .cat-row').not($row).each(function () { cancelCategoryRename($(this)); });
+    $row.find('.cat-name-view').addClass('d-none');
+    $row.find('.cat-name-edit').removeClass('d-none');
+    let $input = $row.find('.cat-name-input');
+    $input.val($row.find('.cat-name').text()).trigger('focus').trigger('select');
+});
+$(document).on('click', '#categoryList .cat-rename-cancel', function () { cancelCategoryRename($(this).closest('.cat-row')); });
+$(document).on('click', '#categoryList .cat-rename-save', function () { saveCategoryRename($(this).closest('.cat-row')); });
+// Liste pencerenin içinde olduğu için olay pencereye ulaşmadan durdurulur: Esc yalnız düzenlemeyi iptal eder, pencereyi kapatmaz
+$(function () {
+    $('#categoryList').on('keydown', '.cat-name-input', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveCategoryRename($(this).closest('.cat-row')); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelCategoryRename($(this).closest('.cat-row')); }
+    });
+});
+
+function cancelCategoryRename($row) {
+    $row.find('.cat-name-edit').addClass('d-none');
+    $row.find('.cat-name-view').removeClass('d-none');
+}
+
+function saveCategoryRename($row) {
+    let name = ($row.find('.cat-name-input').val() || '').trim();
+    let old = $row.find('.cat-name').text();
+    if (!name) { Swal.fire('Uyarı', 'Kategori adı boş olamaz.', 'warning'); return; }
+    if (name === old) { cancelCategoryRename($row); return; }
+
+    let $btn = $row.find('.cat-rename-save').prop('disabled', true);
+    $.post('/Category/Rename', { categoryId: $row.data('id'), categoryName: name }, function (res) {
+        $btn.prop('disabled', false);
+        if (res && res.success) {
+            $row.find('.cat-name').text(res.categoryName);
+            $row.find('.btn-delete-category').attr('data-name', res.categoryName);
+            cancelCategoryRename($row);
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 1500 });
+            loadCategories();
+            loadProducts();
+        } else {
+            Swal.fire('Kaydedilemedi', res ? res.message : 'İşlem başarısız.', 'warning');
+        }
+    }).fail(function () {
+        $btn.prop('disabled', false);
+        Swal.fire('Hata', 'Kategori adı değiştirilemedi.', 'error');
     });
 }
 
@@ -320,7 +464,7 @@ function renderProductsTable() {
 
     // SIRALAMA ALGORİTMASI:
     // 1. Kategorisi pasif veya stokta tükenmiş olanlar tablonun EN ALTINA atılır.
-    // 2. Aktif olanlar kategorilerine göre alfabetik gruplanır ve kendi içinde isme göre dizilir.
+    // 2. Aktif olanlar kategori sırasına göre (Kategoriler penceresinde belirlenen) gruplanır, kendi içinde isme göre dizilir.
     filteredList.sort(function (a, b) {
         let parentCatA = rawCategoriesList.find(c => c.CategoryId === a.CategoryId);
         let parentCatB = rawCategoriesList.find(c => c.CategoryId === b.CategoryId);
@@ -333,12 +477,12 @@ function renderProductsTable() {
             return isAInactive ? 1 : -1;
         }
 
-        // Kategori isimlerine göre alfabetik grupla
-        let catNameA = (a.CategoryName || '').toLowerCase();
-        let catNameB = (b.CategoryName || '').toLowerCase();
+        // Kategori sırasına göre grupla (GetCategories listeyi sıralı döner)
+        let orderA = parentCatA ? rawCategoriesList.indexOf(parentCatA) : rawCategoriesList.length;
+        let orderB = parentCatB ? rawCategoriesList.indexOf(parentCatB) : rawCategoriesList.length;
 
-        if (catNameA !== catNameB) {
-            return catNameA.localeCompare(catNameB, 'tr');
+        if (orderA !== orderB) {
+            return orderA - orderB;
         }
 
         // Kategori içi ürün adlarına göre sırala

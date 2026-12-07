@@ -46,16 +46,16 @@
 <div class="modal fade" id="modalRecipeDetail" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-            <div class="modal-header border-bottom p-3 bg-purple-header text-white d-flex justify-content-between align-items-center">
-                <h5 class="modal-title fw-bold mb-0 d-flex align-items-center" id="modalRecipeTitle">
-                    <i class="fa-solid fa-utensils me-2"></i>Reçete Detayı
-                </h5>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-light text-dark fw-bold rounded-3 px-3 shadow-sm" id="btnOpenEditRecipeModal">
-                        <i class="fa-solid fa-pen-to-square me-1 text-purple-main"></i>Reçeteyi Düzenle
-                    </button>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header recipe-modal-head">
+                <span class="recipe-head-icon"><i class="fa-solid fa-utensils"></i></span>
+                <div class="recipe-head-text">
+                    <span class="recipe-head-kicker">Standart hazırlık</span>
+                    <h5 class="modal-title" id="modalRecipeTitle">Reçete Detayı</h5>
                 </div>
+                <button type="button" class="btn btn-sm btn-outline-purple fw-semibold rounded-3 px-3" id="btnOpenEditRecipeModal">
+                    <i class="fa-solid fa-pen-to-square me-1"></i><span id="lblOpenEditRecipe">Düzenle</span>
+                </button>
+                <button type="button" class="btn-close ms-1" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
             <div class="modal-body p-4" id="modalRecipeBodyContent">
                 <!-- JS DOLU VEYA BOŞ DURUMA GÖRE DOLDURACAK -->
@@ -71,11 +71,13 @@
 <div class="modal fade" id="modalEditRecipe" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-            <div class="modal-header border-bottom p-3 bg-purple-header text-white">
-                <h5 class="modal-title fw-bold mb-0 d-flex align-items-center" id="modalEditRecipeTitle">
-                    <i class="fa-solid fa-pen-to-square me-2"></i>Reçete Bilgilerini Düzenle
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header recipe-modal-head">
+                <span class="recipe-head-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+                <div class="recipe-head-text">
+                    <span class="recipe-head-kicker" id="modalEditRecipeKicker">Reçete düzenle</span>
+                    <h5 class="modal-title" id="modalEditRecipeTitle">Reçete</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
             <div class="modal-body p-4">
                 <input type="hidden" id="editRecipeProductId" value="0" />
@@ -114,15 +116,24 @@
                 </div>
             </div>
             <div class="modal-footer p-3 bg-light border-top d-flex justify-content-between">
-                <button type="button" class="btn btn-secondary px-4 fw-semibold rounded-3" data-bs-dismiss="modal">Vazgeç</button>
-                <button type="button" class="btn btn-purple-main px-4 fw-bold rounded-3 shadow-sm" onclick="submitRecipeForm()">
-                    <i class="fa-solid fa-floppy-disk me-1"></i>Reçeteyi Kaydet
+                <button type="button" class="btn btn-outline-danger px-3 fw-semibold rounded-3 d-none" id="btnDeleteRecipe">
+                    <i class="fa-solid fa-trash-can me-1"></i>Reçeteyi Sil
                 </button>
+                <div class="d-flex gap-2 ms-auto">
+                    <button type="button" class="btn btn-light px-4 fw-semibold rounded-3" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="button" class="btn btn-purple-main px-4 fw-bold rounded-3 shadow-sm" onclick="submitRecipeForm()">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>Reçeteyi Kaydet
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 @section scripts {
+    <script>
+        // Reçeteyi yalnızca Admin ve Mutfak Şefi silebilir (sunucu da Kitchen/DeleteRecipe'te kontrol eder)
+        window.canDeleteRecipe = @((Session["UserRole"] as string == "Admin" || Session["UserRole"] as string == "Mutfak Şefi") ? "true" : "false");
+    </script>
     <script src="~/Library/scripts/kitchen-recipes.js?v=@DateTime.Now.Ticks"></script>
 }

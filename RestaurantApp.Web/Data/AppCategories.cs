@@ -24,6 +24,7 @@ namespace RestaurantApp.Web.Data
         public string CategoryName { get; set; }
         public bool IsActive { get; set; }
         public Nullable<int> CompanyId { get; set; }
+        public int SortOrder { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<AppProducts> AppProducts { get; set; }

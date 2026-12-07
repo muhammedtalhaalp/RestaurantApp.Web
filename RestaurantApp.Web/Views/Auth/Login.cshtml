@@ -420,6 +420,49 @@
                 color: var(--color-accent);
             }
 
+            /* Şifreyi göster / gizle düğmesi (kilit simgesinin yerinde) */
+            .input-wrapper .pw-toggle {
+                position: absolute;
+                right: 6px;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 0;
+                border-radius: 10px;
+                background: transparent;
+                color: var(--color-subtle);
+                cursor: pointer;
+                transition: color 0.15s, background 0.15s;
+            }
+
+                .input-wrapper .pw-toggle i {
+                    position: static;
+                    pointer-events: none;
+                }
+
+                .input-wrapper .pw-toggle:hover,
+                .input-wrapper .pw-toggle.is-on {
+                    color: var(--color-accent);
+                    background: rgba(255, 255, 255, 0.06);
+                }
+
+                .input-wrapper .pw-toggle:focus-visible {
+                    outline: 2px solid var(--color-accent);
+                    outline-offset: 1px;
+                }
+
+            .input-wrapper input:focus ~ .pw-toggle {
+                color: var(--color-accent);
+            }
+
+            /* Edge'in kendi göz simgesi ikinci bir göz olarak çıkmasın */
+            .input-wrapper input::-ms-reveal,
+            .input-wrapper input::-ms-clear {
+                display: none;
+            }
+
         .forgot-link {
             display: block;
             margin-top: 8px;
@@ -571,7 +614,7 @@
                             <label>Şifre</label>
                             <div class="input-wrapper">
                                 <input type="password" id="loginPassword" placeholder="••••••••" required />
-                                <i class="fa-solid fa-lock"></i>
+                                <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Şifreyi göster" title="Şifreyi göster"><i class="fa-regular fa-eye"></i></button>
                             </div>
                             <a href="#" class="forgot-link" id="lnkForgotPassword">Şifremi unuttum</a>
                         </div>
@@ -615,7 +658,7 @@
                             <label>Şifre</label>
                             <div class="input-wrapper">
                                 <input type="password" id="regPassword" placeholder="••••••••" required />
-                                <i class="fa-solid fa-lock"></i>
+                                <button type="button" class="pw-toggle" data-target="regPassword" aria-label="Şifreyi göster" title="Şifreyi göster"><i class="fa-regular fa-eye"></i></button>
                             </div>
                         </div>
 
@@ -633,6 +676,20 @@
     <script src="~/Library/scripts/lz-otp.js?v=@DateTime.Now.Ticks"></script>
 
     <script>
+        // Şifreyi göster / gizle: yazılan şifre kontrol edilebilsin
+        $(document).on("click", ".pw-toggle", function () {
+            var $input = $("#" + $(this).data("target"));
+            var show = $input.attr("type") === "password";
+            $input.attr("type", show ? "text" : "password");
+            $(this).toggleClass("is-on", show)
+                .attr({ "aria-label": show ? "Şifreyi gizle" : "Şifreyi göster", "title": show ? "Şifreyi gizle" : "Şifreyi göster" })
+                .find("i").attr("class", show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye");
+            // İmleç kaybolmasın: alana geri dön, sona konumlan
+            var el = $input[0], len = el.value.length;
+            el.focus();
+            try { el.setSelectionRange(len, len); } catch (e) { }
+        });
+
         // Görünüm Değiştirme Animasyonu
         const navButtons = document.querySelectorAll(".card-nav button"),
             cardForms = document.querySelector(".card-form .forms"),

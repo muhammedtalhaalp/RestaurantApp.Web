@@ -19,5 +19,6 @@ namespace RestaurantApp.Web.Data
         public decimal DefaultProfitPercent { get; set; }
         public decimal VatPercent { get; set; }
         public System.DateTime UpdatedDate { get; set; }
+        public decimal PackagingCost { get; set; }
     }
 }

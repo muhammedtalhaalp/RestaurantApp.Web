@@ -504,7 +504,8 @@ namespace RestaurantApp.Web.Controllers
                         fullName = user.FullName,
                         companyName = user.CompanyName,
                         email = user.Email,
-                        role = user.Role
+                        role = user.Role,
+                        memberSince = user.CreatedDate.ToString("yyyy-MM-dd")
                     }
                 }, JsonRequestBehavior.AllowGet);
             }

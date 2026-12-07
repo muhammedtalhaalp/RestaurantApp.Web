@@ -4,7 +4,7 @@
 }
 
 @section styles {
-    <link href="~/Library/styles/dashboard.css?v=2.1" rel="stylesheet" />
+    <link href="~/Library/styles/dashboard.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
 }
 
 <div class="container-fluid mt-2">
@@ -228,9 +228,9 @@
     </div>
 </div>
 
-<!-- KATEGORİLER: PASİFE ALMA VE SİLME -->
+<!-- KATEGORİLER: SIRALAMA, YENİDEN ADLANDIRMA, PASİFE ALMA VE SİLME -->
 <div class="modal fade" id="categoryManagementModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 rounded-4 shadow">
             <div class="modal-header border-bottom p-3">
                 <h5 class="modal-title fw-bold text-dark">
@@ -239,21 +239,13 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
-                <p class="text-muted small mb-3">Pasife alınan kategorideki ürünler menü tablosunda soluk renkle görünür ve sipariş/POS ekranında seçilemez. Yalnızca içinde ürün olmayan kategori silinebilir.</p>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Kategori Adı</th>
-                                <th>Ürün</th>
-                                <th>Durum</th>
-                                <th class="text-end">İşlem</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tblCategoryManagementList">
-                            <!-- JS ile Doldurulacak -->
-                        </tbody>
-                    </table>
+                <div class="cat-help">
+                    <i class="fa-solid fa-grip-vertical"></i>
+                    <div>Sırayı değiştirmek için satırı tutup yukarı ya da aşağı sürükleyin; bıraktığınızda kaydedilir. Bu sıra POS, QR menü, garson uygulaması ve reçetelerde aynen kullanılır.
+                        <span class="text-muted">Pasife alınan kategorinin ürünleri siparişte seçilemez. Yalnızca içinde ürün olmayan kategori silinebilir.</span></div>
+                </div>
+                <div class="cat-list" id="categoryList">
+                    <!-- JS ile doldurulur (dashboard.js, openCategoryModal) -->
                 </div>
             </div>
         </div>
@@ -261,5 +253,5 @@
 </div>
 
 @section scripts {
-    <script src="~/Library/scripts/dashboard.js?v=2.1"></script>
+    <script src="~/Library/scripts/dashboard.js?v=@DateTime.Now.Ticks"></script>
 }

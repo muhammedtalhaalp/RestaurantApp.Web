@@ -81,9 +81,17 @@ namespace RestaurantApp.Web.Controllers
                     })
                     .ToList();
 
+                var savedRates = db.ChannelSettings.Where(c => c.CompanyId == companyId).ToList();
+                var channels = DeliveryOptions.Platforms.Select(ch => new
+                {
+                    key = ch,
+                    label = DeliveryOptions.ChannelLabel(ch),
+                    commissionRate = savedRates.Where(r => r.Channel == ch).Select(r => r.CommissionRate).FirstOrDefault()
+                }).ToList();
+
                 var categories = db.AppCategories
                     .Where(c => c.CompanyId == companyId)
-                    .OrderBy(c => c.CategoryName)
+                    .OrderBy(c => c.SortOrder).ThenBy(c => c.CategoryId)
                     .Select(c => new { categoryId = c.CategoryId, name = c.CategoryName, isActive = c.IsActive })
                     .ToList();
 
@@ -96,8 +104,11 @@ namespace RestaurantApp.Web.Controllers
                         {
                             vatPercent = settings.VatPercent,
                             defaultProfitPercent = settings.DefaultProfitPercent,
-                            monthlyPortions = settings.MonthlyPortions
+                            monthlyPortions = settings.MonthlyPortions,
+                            packagingCost = settings.PackagingCost
                         },
+                        // Paket servis platformlarının komisyon oranları (Paket Servis > Komisyon Oranları); platform fiyatı önerisi için
+                        channels = channels,
                         sales = new
                         {
                             days = SalesDays,
@@ -440,7 +451,7 @@ namespace RestaurantApp.Web.Controllers
 
         // monthlyPortions boş gelirse son 30 günün gerçek satışı kullanılır
         [HttpPost]
-        public JsonResult SaveSettings(decimal vatPercent, decimal defaultProfitPercent, int? monthlyPortions)
+        public JsonResult SaveSettings(decimal vatPercent, decimal defaultProfitPercent, int? monthlyPortions, decimal packagingCost = 0)
         {
             try
             {
@@ -448,11 +459,13 @@ namespace RestaurantApp.Web.Controllers
                 if (defaultProfitPercent < 0 || defaultProfitPercent > 500) return Fail("Kâr oranı %0 ile %500 arasında olmalı.");
                 if (monthlyPortions.HasValue && (monthlyPortions < 1 || monthlyPortions > 10000000))
                     return Fail("Aylık porsiyon sayısı 1 veya daha büyük olmalı.");
+                if (packagingCost < 0 || packagingCost > 10000) return Fail("Ambalaj maliyeti 0 ile 10.000 ₺ arasında olmalı.");
 
                 var s = GetOrCreateSettings(CurrentCompanyId, true);
                 s.VatPercent = Math.Round(vatPercent, 2);
                 s.DefaultProfitPercent = Math.Round(defaultProfitPercent, 2);
                 s.MonthlyPortions = monthlyPortions;
+                s.PackagingCost = Math.Round(packagingCost, 2);
                 s.UpdatedDate = DateTime.Now;
                 db.SaveChanges();
                 return Json(new { success = true, message = "Ayarlar kaydedildi." });

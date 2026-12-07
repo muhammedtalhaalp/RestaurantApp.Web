@@ -79,6 +79,22 @@ var CostCalc = {
             margin: net > 0 ? profit / net * 100 : 0,
             foodCost: net > 0 ? result.ingredient / net * 100 : 0
         };
+    },
+
+    // Paket servis platformunda verilen KDV dahil fiyatta porsiyon kârı. Komisyon KDV dahil fiyattan kesilir,
+    // ambalaj porsiyon başına maliyete eklenir.
+    atChannel: function (result, ratePercent, packaging, price) {
+        var net = price / (1 + result.vatPercent / 100);
+        var commission = price * (Number(ratePercent) || 0) / 100;
+        var profit = net - commission - (Number(packaging) || 0) - result.full;
+        return { commission: commission, profit: profit, margin: net > 0 ? profit / net * 100 : 0 };
+    },
+
+    // Platformda da kartın kâr oranını bırakan fiyat (yukarı yuvarlanmış). Komisyon fiyatın tamamını yiyorsa null.
+    channelPrice: function (result, ratePercent, packaging) {
+        var keep = 1 / (1 + result.vatPercent / 100) - (Number(ratePercent) || 0) / 100;
+        if (keep <= 0.01) return null;
+        return CostCalc.roundPrice((result.full + (Number(packaging) || 0)) * (1 + result.profitPercent / 100) / keep);
     }
 };
 
@@ -271,7 +287,8 @@ function lzCombo($selects) {
     });
 }
 
-var costState = { data: null, ingredientMap: {}, productMap: {}, salesMap: {} };
+var costState = { data: null, ingredientMap: {}, productMap: {}, salesMap: {}, view: { filter: "all", sort: "attention", q: "" } };
+var FOOD_TARGET = 35;   // gıda maliyeti oranı hedefi (%); foodBadge ile aynı eşik
 var importState = { rows: [], productId: null };
 var recipeModal, ingredientModal, addToMenuModal;
 var editingRecipe = null;
@@ -373,49 +390,206 @@ function renderRecipes() {
         return;
     }
 
-    var rows = d.recipes.map(function (r) {
-        var res = CostCalc.calc(r, d, costState.ingredientMap);
-        var p = r.productId ? costState.productMap[r.productId] : null;
-        var menuCell, profitCell, foodCell;
+    var rows = d.recipes.map(recipeRowData);
+    var v = costState.view;
+    var counts = {
+        all: rows.length,
+        loss: rows.filter(function (x) { return x.losing; }).length,
+        high: rows.filter(function (x) { return x.highFood; }).length,
+        update: rows.filter(function (x) { return x.needsUpdate; }).length,
+        offmenu: rows.filter(function (x) { return !x.product; }).length
+    };
+    if (v.filter !== "all" && !counts[v.filter]) v.filter = "all";
 
-        if (p) {
-            var at = CostCalc.atPrice(res, p.price);
-            var differs = res.rounded > 0 && Math.abs(p.price - res.rounded) >= 0.01;
-            menuCell = '<b>' + money(p.price) + '</b>' + (p.isActive ? '' : '<div class="small text-muted">menüde pasif</div>') +
-                (differs ? '<div class="price-hint ' + (res.rounded > p.price ? "is-up" : "is-down") + '">önerilen ' + money(res.rounded) + '</div>' : '') +
-                '<button type="button" class="btn btn-link btn-sm p-0 text-brand js-update-price" data-id="' + r.id + '"><i class="fa-solid fa-tag me-1"></i>Fiyatı güncelle</button>';
-            profitCell = '<span class="profit-pill ' + (at.profit < 0 ? "is-loss" : at.margin < 10 ? "is-low" : "is-ok") + '">' +
-                (at.profit < 0 ? "−" : "+") + money(Math.abs(at.profit)) + '</span>';
-            foodCell = foodBadge(at.foodCost);
-        } else {
-            menuCell = '<button type="button" class="btn btn-outline-purple btn-xs js-add-menu" data-id="' + r.id + '"><i class="fa-solid fa-plus me-1"></i>Menüye ekle</button>';
-            profitCell = '<span class="text-muted small">—</span>';
-            foodCell = foodBadge(CostCalc.atPrice(res, res.rounded).foodCost);
+    var chip = function (key, label, cls) {
+        if (key !== "all" && !counts[key]) return "";
+        return '<button type="button" class="filter-chip js-cost-filter' + (cls ? " " + cls : "") + (v.filter === key ? " active" : "") + '" data-filter="' + key + '">' +
+            label + ' <span>' + counts[key] + '</span></button>';
+    };
+
+    $b.html(hint + profitSummary(rows) +
+        '<div class="cost-toolbar">' +
+        '<div class="filter-chips">' +
+        chip("all", "Tümü") +
+        chip("loss", '<i class="fa-solid fa-circle-exclamation"></i>Zararda', "is-loss") +
+        chip("high", '<i class="fa-solid fa-scale-unbalanced"></i>Gıda maliyeti yüksek', "is-low") +
+        chip("update", '<i class="fa-solid fa-arrow-trend-up"></i>Fiyatı güncellenmeli', "is-low") +
+        chip("offmenu", '<i class="fa-regular fa-square-plus"></i>Menüde değil') +
+        '</div>' +
+        '<div class="cost-toolbar-right">' +
+        '<input type="search" class="form-control form-control-sm" id="txtRecipeSearch" placeholder="Ürün ara…" value="' + escapeHtml(v.q) + '" />' +
+        '<select class="form-select form-select-sm" id="ddlRecipeSort" aria-label="Sıralama">' +
+        sortOption("attention", "Önce dikkat isteyenler") +
+        sortOption("name", "Ada göre") +
+        sortOption("food", "Gıda maliyeti (yüksekten)") +
+        sortOption("profit", "Porsiyon kârı (düşükten)") +
+        sortOption("monthly", "30 günlük kâr (yüksekten)") +
+        sortOption("sold", "Satış adedi (çoktan)") +
+        '</select></div></div>' +
+        '<div id="recipeTableWrap"></div>' +
+        '<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>Tutarlar porsiyon başınadır. Önerilen fiyat KDV dahildir ve yukarı yuvarlanmıştır. ' +
+        'Porsiyon kârı, menü fiyatından KDV ve her şey dahil maliyet düşüldükten sonra kalan tutardır. Gıda maliyeti hedefi %' + FOOD_TARGET + ' ve altıdır.</p>');
+
+    costState.rows = rows;
+    renderRecipeTable();
+}
+
+function sortOption(key, label) {
+    return '<option value="' + key + '"' + (costState.view.sort === key ? " selected" : "") + '>' + label + '</option>';
+}
+
+// Platform komisyonu girilmiş paket servis kanalları
+function activeChannels() {
+    return (costState.data.channels || []).filter(function (c) { return Number(c.commissionRate) > 0; });
+}
+function packagingCost() { return Number(costState.data.settings.packagingCost) || 0; }
+
+// Listedeki bir kartın bütün hesaplanmış değerleri (liste, özet ve filtreler aynı veriyi kullanır)
+function recipeRowData(r) {
+    var d = costState.data;
+    var res = CostCalc.calc(r, d, costState.ingredientMap);
+    var p = r.productId ? costState.productMap[r.productId] : null;
+    var price = p ? Number(p.price) : 0;
+    var at = p ? CostCalc.atPrice(res, price) : null;
+    var sold = p ? costState.salesMap[p.productId] || 0 : 0;
+    var worst = null;
+    if (p) activeChannels().forEach(function (c) {
+        var x = CostCalc.atChannel(res, c.commissionRate, packagingCost(), price);
+        x.label = c.label;
+        if (!worst || x.profit < worst.profit) worst = x;
+    });
+    var foodCost = at ? at.foodCost : CostCalc.atPrice(res, res.rounded).foodCost;
+    return {
+        recipe: r, res: res, product: p, at: at, sold: sold, worst: worst, foodCost: foodCost,
+        monthly: at ? at.profit * sold : 0,
+        losing: !!at && at.profit < 0,
+        highFood: !!at && at.foodCost > FOOD_TARGET,
+        needsUpdate: !!p && res.rounded > 0 && res.rounded > price + 0.009
+    };
+}
+
+// Menü kârlılığı özeti: satış ağırlıklı gıda maliyeti, dikkat isteyen ürünler, fiyatı geride kalanlar, 30 günlük kâr
+function profitSummary(rows) {
+    var priced = rows.filter(function (x) { return x.product; });
+    if (!priced.length) return "";
+
+    var soldTotal = priced.reduce(function (s, x) { return s + x.sold; }, 0);
+    var avgFood = soldTotal > 0
+        ? priced.reduce(function (s, x) { return s + x.foodCost * x.sold; }, 0) / soldTotal
+        : priced.reduce(function (s, x) { return s + x.foodCost; }, 0) / priced.length;
+    var losing = priced.filter(function (x) { return x.losing; }).length;
+    var high = priced.filter(function (x) { return x.highFood && !x.losing; }).length;
+    var update = priced.filter(function (x) { return x.needsUpdate; }).length;
+    var monthly = priced.reduce(function (s, x) { return s + x.monthly; }, 0);
+    var best = priced.filter(function (x) { return x.sold > 0; }).sort(function (a, b) { return b.monthly - a.monthly; })[0];
+
+    var kpi = function (icon, cls, label, value, note) {
+        return '<div class="profit-kpi ' + cls + '"><span class="profit-kpi-icon"><i class="fa-solid ' + icon + '"></i></span>' +
+            '<div class="min-w-0"><span class="profit-kpi-label">' + label + '</span><b class="profit-kpi-value">' + value + '</b>' +
+            '<span class="profit-kpi-note">' + note + '</span></div></div>';
+    };
+    var foodCls = avgFood <= FOOD_TARGET ? "is-ok" : avgFood <= 45 ? "is-low" : "is-loss";
+
+    return '<div class="profit-kpis">' +
+        kpi("fa-chart-pie", foodCls, "Ortalama gıda maliyeti", pct(avgFood),
+            (soldTotal > 0 ? "Satışa göre ağırlıklı · " : "") + "hedef %" + FOOD_TARGET + " ve altı") +
+        kpi("fa-triangle-exclamation", losing ? "is-loss" : high ? "is-low" : "is-ok", "Dikkat isteyen ürün", num(losing + high),
+            losing || high ? [losing ? losing + " zararda" : "", high ? high + " gıda maliyeti yüksek" : ""].filter(Boolean).join(", ") : "Hepsi hedefte") +
+        kpi("fa-arrow-trend-up", update ? "is-low" : "is-ok", "Fiyatı güncellenmeli", num(update),
+            update ? "Önerilen fiyat menü fiyatının üstünde" : "Menü fiyatları maliyetleri karşılıyor") +
+        kpi("fa-sack-dollar", monthly < 0 ? "is-loss" : "is-brand", "Son " + costState.data.sales.days + " gün tahmini kâr", (monthly < 0 ? "−" : "") + money(Math.abs(monthly)),
+            best ? "En çok kazandıran: " + escapeHtml(best.product.name) : "Kartı olan ürünlerin satışından") +
+        '</div>';
+}
+
+function renderRecipeTable() {
+    var v = costState.view;
+    var q = v.q.toLocaleLowerCase("tr-TR").trim();
+    var list = (costState.rows || []).filter(function (x) {
+        if (q && x.recipe.name.toLocaleLowerCase("tr-TR").indexOf(q) < 0 &&
+            !(x.product && x.product.name.toLocaleLowerCase("tr-TR").indexOf(q) >= 0)) return false;
+        switch (v.filter) {
+            case "loss": return x.losing;
+            case "high": return x.highFood;
+            case "update": return x.needsUpdate;
+            case "offmenu": return !x.product;
+            default: return true;
         }
+    });
 
-        var sold = p ? costState.salesMap[p.productId] || 0 : 0;
-        return '<tr>' +
-            '<td><div class="fw-semibold">' + escapeHtml(r.name) + '</div><div class="small text-muted">' + r.items.length + ' malzeme' +
-            (r.yield > 1 ? ' · ' + r.yield + ' porsiyon' : '') + (p && sold ? ' · son 30 günde ' + num(sold) + ' adet' : '') + '</div></td>' +
-            '<td class="text-end">' + money(res.ingredient) + '</td>' +
-            '<td class="text-end text-muted">' + money(res.overhead) + '</td>' +
-            '<td class="text-end fw-semibold">' + money(res.full) + '</td>' +
-            '<td class="text-end"><span class="suggest">' + money(res.rounded) + '</span><div class="small text-muted">kâr ' + pct(res.profitPercent) + '</div></td>' +
-            '<td class="text-end">' + menuCell + '</td>' +
-            '<td class="text-end">' + profitCell + '</td>' +
-            '<td class="text-center">' + foodCell + '</td>' +
-            '<td class="text-end text-nowrap">' +
-            '<button type="button" class="btn btn-light btn-sm js-edit-recipe" data-id="' + r.id + '" title="Düzenle"><i class="fa-solid fa-pen"></i></button> ' +
-            '<button type="button" class="btn btn-light btn-sm text-danger js-delete-recipe" data-id="' + r.id + '" title="Sil"><i class="fa-solid fa-trash"></i></button>' +
-            '</td></tr>';
-    }).join("");
+    var byName = function (a, b) { return a.recipe.name.localeCompare(b.recipe.name, "tr"); };
+    var rank = function (x) { return x.losing ? 0 : x.highFood ? 1 : x.needsUpdate ? 2 : !x.product ? 4 : 3; };
+    var sorters = {
+        attention: function (a, b) { return rank(a) - rank(b) || byName(a, b); },
+        name: byName,
+        food: function (a, b) { return b.foodCost - a.foodCost; },
+        profit: function (a, b) { return (a.at ? a.at.profit : Infinity) - (b.at ? b.at.profit : Infinity); },
+        monthly: function (a, b) { return b.monthly - a.monthly || byName(a, b); },
+        sold: function (a, b) { return b.sold - a.sold || byName(a, b); }
+    };
+    list.sort(sorters[v.sort] || byName);
 
-    $b.html(hint +
-        '<div class="table-responsive"><table class="table align-middle cost-table mb-0"><thead><tr>' +
-        '<th>Ürün</th><th class="text-end">Malzeme</th><th class="text-end">Gider payı</th><th class="text-end">Her şey dahil</th>' +
-        '<th class="text-end">Önerilen fiyat</th><th class="text-end">Menü fiyatı</th><th class="text-end">Porsiyon kârı</th>' +
-        '<th class="text-center">Gıda maliyeti</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>Tutarlar porsiyon başınadır. Önerilen fiyat KDV dahildir ve yukarı yuvarlanmıştır. Porsiyon kârı, menü fiyatından KDV ve her şey dahil maliyet düşüldükten sonra kalan tutardır.</p>');
+    var showChannels = activeChannels().length > 0;
+    var body = list.map(function (x) { return recipeRowHtml(x, showChannels); }).join("");
+    var cols = showChannels ? 8 : 7;
+
+    $("#recipeTableWrap").html(
+        '<div class="table-responsive"><table class="table align-middle cost-table recipe-table mb-0"><thead><tr>' +
+        '<th>Ürün</th><th class="text-end">Maliyet</th><th class="text-end">Menü fiyatı</th><th class="text-center">Gıda maliyeti</th>' +
+        '<th class="text-end">Porsiyon kârı</th>' +
+        (showChannels ? '<th class="text-end" title="Menü fiyatıyla en yüksek komisyonlu platformda satılırsa">Paket servis</th>' : '') +
+        '<th class="text-end">Son ' + costState.data.sales.days + ' gün</th><th></th></tr></thead><tbody>' +
+        (body || '<tr><td colspan="' + cols + '" class="text-center text-muted small py-4">Bu filtreye uyan kart yok.</td></tr>') +
+        '</tbody></table></div>');
+}
+
+function recipeRowHtml(x, showChannels) {
+    var r = x.recipe, res = x.res, p = x.product;
+    var flag = x.losing ? "is-loss" : x.highFood ? "is-low" : "";
+    var menuCell, profitCell, foodCell, channelCell = "", salesCell;
+
+    if (p) {
+        var differs = res.rounded > 0 && Math.abs(p.price - res.rounded) >= 0.01;
+        menuCell = '<b>' + money(p.price) + '</b>' + (p.isActive ? '' : '<div class="small text-muted">menüde pasif</div>') +
+            (differs ? '<div class="price-hint ' + (res.rounded > p.price ? "is-up" : "is-down") + '">önerilen ' + money(res.rounded) + '</div>' : '') +
+            '<button type="button" class="btn btn-link btn-sm p-0 text-brand js-update-price" data-id="' + r.id + '"><i class="fa-solid fa-tag me-1"></i>Fiyatı güncelle</button>';
+        profitCell = profitPill(x.at.profit) + '<div class="small text-muted">' + pct(x.at.margin) + ' marj</div>';
+        foodCell = foodBadge(x.foodCost);
+        if (showChannels) {
+            channelCell = x.worst
+                ? profitPill(x.worst.profit, true) + '<div class="small text-muted text-nowrap">' + escapeHtml(x.worst.label) + "'de</div>"
+                : '<span class="text-muted small">—</span>';
+        }
+        salesCell = x.sold
+            ? '<b class="' + (x.monthly < 0 ? "text-danger" : "") + '">' + (x.monthly < 0 ? "−" : "+") + money(Math.abs(x.monthly)) + '</b><div class="small text-muted">' + num(x.sold) + ' adet satıldı</div>'
+            : '<span class="text-muted small">satış yok</span>';
+    } else {
+        menuCell = '<div class="small text-muted">önerilen</div><b class="text-brand">' + money(res.rounded) + '</b>' +
+            '<div><button type="button" class="btn btn-outline-purple btn-xs mt-1 js-add-menu" data-id="' + r.id + '"><i class="fa-solid fa-plus me-1"></i>Menüye ekle</button></div>';
+        profitCell = '<span class="text-muted small">—</span>';
+        foodCell = foodBadge(x.foodCost) + '<div class="small text-muted">önerilen fiyatta</div>';
+        if (showChannels) channelCell = '<span class="text-muted small">—</span>';
+        salesCell = '<span class="text-muted small">—</span>';
+    }
+
+    return '<tr class="' + flag + '">' +
+        '<td><div class="fw-semibold">' + escapeHtml(r.name) + '</div><div class="small text-muted">' + r.items.length + ' malzeme' +
+        (r.yield > 1 ? ' · ' + r.yield + ' porsiyon' : '') + ' · kâr hedefi ' + pct(res.profitPercent) + '</div></td>' +
+        '<td class="text-end"><b>' + money(res.full) + '</b><div class="small text-muted text-nowrap">malzeme ' + money(res.ingredient) + '</div>' +
+        '<div class="small text-muted text-nowrap">gider payı ' + money(res.overhead) + '</div></td>' +
+        '<td class="text-end">' + menuCell + '</td>' +
+        '<td class="text-center">' + foodCell + '</td>' +
+        '<td class="text-end">' + profitCell + '</td>' +
+        (showChannels ? '<td class="text-end">' + channelCell + '</td>' : '') +
+        '<td class="text-end">' + salesCell + '</td>' +
+        '<td class="text-end text-nowrap">' +
+        '<button type="button" class="btn btn-light btn-sm js-edit-recipe" data-id="' + r.id + '" title="Düzenle"><i class="fa-solid fa-pen"></i></button> ' +
+        '<button type="button" class="btn btn-light btn-sm text-danger js-delete-recipe" data-id="' + r.id + '" title="Sil"><i class="fa-solid fa-trash"></i></button>' +
+        '</td></tr>';
+}
+
+function profitPill(v, small) {
+    return '<span class="profit-pill ' + (v < 0 ? "is-loss" : "is-ok") + (small ? " is-sm" : "") + '">' + (v < 0 ? "−" : "+") + money(Math.abs(v)) + '</span>';
 }
 
 // Mutfak reçetesi olup maliyet kartı olmayan ürünler: kart reçeteden tek tıkla doldurulur
@@ -442,7 +616,7 @@ function step(n, icon, title, text, done) {
 
 // Gıda maliyeti oranı: %35'e kadar iyi, %45'e kadar dikkat, üstü yüksek
 function foodBadge(v) {
-    var cls = v <= 35 ? "is-ok" : v <= 45 ? "is-low" : "is-loss";
+    var cls = v <= FOOD_TARGET ? "is-ok" : v <= 45 ? "is-low" : "is-loss";
     return '<span class="food-pill ' + cls + '">' + pct(v) + '</span>';
 }
 
@@ -577,6 +751,11 @@ function renderSettings() {
     $("#manualPortionsWrap").toggle(manual);
     $("#txtVat").val(num(d.settings.vatPercent, 2).replace(",", "."));
     $("#txtDefaultProfit").val(num(d.settings.defaultProfitPercent, 2).replace(",", "."));
+    $("#txtPackaging").val(packagingCost() > 0 ? num(packagingCost(), 2).replace(",", ".") : "");
+    var chans = activeChannels();
+    $("#lblChannelRates").html(chans.length
+        ? chans.map(function (c) { return escapeHtml(c.label) + " %" + num(c.commissionRate, 2); }).join(" · ")
+        : 'Henüz girilmedi. <a href="/Delivery/Index">Paket Servis</a> ekranındaki “Komisyon Oranları”ndan girin.');
 }
 
 // ---------------------------------------------------------------- KART DÜZENLEYİCİ
@@ -861,6 +1040,7 @@ function renderRecipeResult() {
             menuPriceEditor(res, p) +
             '</div>';
     }
+    html += channelSection(res, p);
 
     $("#recipeResult").html(html);
 }
@@ -889,6 +1069,31 @@ function priceInfoText(res, price) {
     var at = CostCalc.atPrice(res, price);
     return 'Bu fiyatta porsiyon kârı <b class="' + (at.profit < 0 ? "text-danger" : "text-success") + '">' + (at.profit < 0 ? "−" : "+") +
         money(Math.abs(at.profit)) + ' (' + pct(at.margin) + ')</b> · gıda maliyeti ' + pct(at.foodCost);
+}
+
+// Paket servis platformları: menü fiyatıyla satılırsa porsiyon kârı ve kartın kâr oranını koruyan platform fiyatı
+function channelSection(res, p) {
+    if (!(res.full > 0)) return "";
+    var chans = activeChannels();
+    var pack = packagingCost();
+    var html = '<div class="result-channels"><div class="result-head"><i class="fa-solid fa-motorcycle me-1"></i>Paket servis platformlarında</div>';
+    if (!chans.length) {
+        return html + '<div class="channel-empty">Platform komisyon oranı girilmemiş. <a href="/Delivery/Index">Paket Servis</a> ekranındaki ' +
+            '“Komisyon Oranları”ndan girerseniz Yemeksepeti, Getir ve Trendyol için ayrı fiyat önerilir.</div></div>';
+    }
+    var price = p ? Number(p.price) : res.rounded;
+    html += chans.map(function (c) {
+        var at = CostCalc.atChannel(res, c.commissionRate, pack, price);
+        var sug = CostCalc.channelPrice(res, c.commissionRate, pack);
+        return '<div class="channel-row">' +
+            '<div class="channel-name"><b>' + escapeHtml(c.label) + '</b><small>%' + num(c.commissionRate, 2) + ' komisyon · ' + money(at.commission) + '</small></div>' +
+            '<div class="channel-profit"><small>' + (p ? "Menü fiyatıyla" : "Önerilen fiyatla") + ' kâr</small>' + profitPill(at.profit, true) + '</div>' +
+            '<div class="channel-price"><small>Platform fiyatı</small><b>' + (sug ? money(sug) : "—") + '</b></div>' +
+            '</div>';
+    }).join("");
+    return html + '<div class="channel-note">Komisyon KDV dahil fiyattan kesilir. ' +
+        (pack > 0 ? 'Porsiyon başına ' + money(pack) + ' ambalaj dahildir. ' : 'Ambalaj maliyetini “Aylık Giderler ve Ayarlar”dan ekleyebilirsiniz. ') +
+        'Platform fiyatı, kartın kâr oranını (' + pct(res.profitPercent) + ') platformda da korur; platform panelinizden girilir, menü fiyatınız değişmez.</div></div>';
 }
 
 function resultRow(label, value, hint, cls) {
@@ -978,9 +1183,75 @@ function openPriceUpdate(recipeId) {
     });
 }
 
+// ---------------------------------------------------------------- MALZEME FİYATI DEĞİŞİNCE ETKİ
+
+// Malzemeyi kullanan kartların şu anki hesapları (fiyat değişmeden önce alınır)
+function recipesUsing(ingredientId) {
+    return costState.data.recipes
+        .filter(function (r) { return r.items.some(function (i) { return String(i.ingredientId) === String(ingredientId); }); })
+        .map(function (r) { return { id: r.id, row: recipeRowData(r) }; });
+}
+
+function showIngredientImpact(oldIng, newIng, before) {
+    var unit = newIng.unit;
+    var oldNet = CostCalc.netUnitPrice(oldIng), newNet = CostCalc.netUnitPrice(newIng);
+    var change = oldNet > 0 ? (newNet - oldNet) / oldNet * 100 : 0;
+    var up = newNet > oldNet;
+
+    var rows = before.map(function (b) {
+        var r = costState.data.recipes.find(function (x) { return x.id === b.id; });
+        return r ? { before: b.row, after: recipeRowData(r) } : null;
+    }).filter(Boolean).sort(function (a, b) {
+        return Math.abs(b.after.res.full - b.before.res.full) - Math.abs(a.after.res.full - a.before.res.full);
+    });
+
+    var arrow = function (a, b, fmt, goodWhenUp) {
+        var diff = b - a;
+        var cls = Math.abs(diff) < 0.005 ? "" : (diff > 0) === goodWhenUp ? "is-good" : "is-bad";
+        return '<span class="text-muted">' + fmt(a) + '</span> <i class="fa-solid fa-arrow-right-long mx-1 text-muted"></i> <b class="' + cls + '">' + fmt(b) + '</b>';
+    };
+    var signed = function (v) { return (v < 0 ? "−" : "") + money(Math.abs(v)); };
+    var needUpdate = rows.filter(function (x) { return x.after.needsUpdate; }).length;
+
+    var body = rows.map(function (x) {
+        var p = x.after.product;
+        return '<tr><td class="text-start"><b>' + escapeHtml(x.after.recipe.name) + '</b>' + (p ? '<div class="small text-muted">menüde ' + money(p.price) + '</div>' : '<div class="small text-muted">menüde değil</div>') + '</td>' +
+            '<td>' + arrow(x.before.res.full, x.after.res.full, money, false) + '</td>' +
+            '<td>' + arrow(x.before.foodCost, x.after.foodCost, pct, false) + '</td>' +
+            '<td>' + (p ? arrow(x.before.at.profit, x.after.at.profit, signed, true)
+                        : arrow(x.before.res.rounded, x.after.res.rounded, money, false) + '<div class="small text-muted">önerilen fiyat</div>') + '</td>' +
+            '<td class="text-end">' + (p ? '<button type="button" class="btn btn-' + (x.after.needsUpdate ? "purple" : "light") + ' btn-xs js-impact-price" data-id="' + x.after.recipe.id + '">Fiyatı güncelle</button>' : '') + '</td></tr>';
+    }).join("");
+
+    Swal.fire({
+        title: "Fiyat değişikliğinin etkisi",
+        width: 860,
+        html: '<div class="impact-head ' + (up ? "is-up" : "is-down") + '"><i class="fa-solid ' + (up ? "fa-arrow-trend-up" : "fa-arrow-trend-down") + '"></i>' +
+            '<div><b>' + escapeHtml(newIng.name) + '</b>: ' + money(oldNet) + ' → ' + money(newNet) + ' / ' + unit +
+            (Number(newIng.wastePercent) > 0 || Number(oldIng.wastePercent) > 0 ? ' (fire dahil)' : '') +
+            ' <span class="impact-change">' + (up ? "+" : "−") + pct(Math.abs(change)) + '</span>' +
+            '<div class="small">Bu malzemeyi kullanan ' + rows.length + ' kartın maliyeti yeniden hesaplandı.' +
+            (needUpdate ? ' <b>' + needUpdate + ' üründe</b> önerilen fiyat artık menü fiyatının üstünde.' : '') + '</div></div></div>' +
+            '<div class="table-responsive"><table class="table table-sm align-middle impact-table mb-0"><thead><tr>' +
+            '<th class="text-start">Ürün</th><th>Her şey dahil maliyet</th><th>Gıda maliyeti</th><th>Porsiyon kârı</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>',
+        confirmButtonText: "Tamam", confirmButtonColor: "#4a154b",
+        didOpen: function (el) {
+            $(el).on("click", ".js-impact-price", function () { openPriceUpdate($(this).data("id")); });
+        }
+    });
+}
+
 // ---------------------------------------------------------------- OLAYLAR
 
 function bindEvents() {
+    $(document).on("click", ".js-cost-filter", function () {
+        costState.view.filter = $(this).data("filter");
+        $(".js-cost-filter").removeClass("active");
+        $(this).addClass("active");
+        renderRecipeTable();
+    });
+    $(document).on("input", "#txtRecipeSearch", function () { costState.view.q = $(this).val(); renderRecipeTable(); });
+    $(document).on("change", "#ddlRecipeSort", function () { costState.view.sort = $(this).val(); renderRecipeTable(); });
     $(document).on("click", "#btnNewRecipe, .js-new-recipe", function () { openRecipeModal(null); });
     $(document).on("click", ".js-edit-recipe", function () {
         var id = $(this).data("id");
@@ -1165,11 +1436,14 @@ function bindEvents() {
         var old = costState.ingredientMap[id];
         var payload = { id: id, name: $("#ingName").val().trim(), unit: $("#ingUnit").val(), unitPrice: $("#ingPrice").val(), wastePercent: $("#ingWaste").val() || 0 };
         if (!payload.name || payload.unitPrice === "") { failAlert({ message: "Malzeme adını ve alış fiyatını yazın." }); return; }
+        var changed = old && (Number(old.unitPrice) !== Number(payload.unitPrice) || Number(old.wastePercent) !== Number(payload.wastePercent));
+        var before = changed && old.usedIn ? recipesUsing(id) : null;
+        var oldCopy = old ? $.extend({}, old) : null;
         saveIngredient(payload, function (res) {
             ingredientModal.hide();
             loadCostData(function () {
-                var changed = old && (Number(old.unitPrice) !== Number(payload.unitPrice) || Number(old.wastePercent) !== Number(payload.wastePercent));
-                toast("success", changed && old.usedIn ? "Fiyat güncellendi, " + old.usedIn + " kartın maliyeti yeniden hesaplandı." : res.message);
+                if (before && before.length) showIngredientImpact(oldCopy, costState.ingredientMap[id], before);
+                else toast("success", res.message);
             });
         });
     });
@@ -1203,7 +1477,8 @@ function bindEvents() {
         $.post("/Cost/SaveSettings", {
             vatPercent: $("#txtVat").val() || 0,
             defaultProfitPercent: $("#txtDefaultProfit").val() || 0,
-            monthlyPortions: manual ? parseInt(portions, 10) : ""
+            monthlyPortions: manual ? parseInt(portions, 10) : "",
+            packagingCost: $("#txtPackaging").val() || 0
         }, function (res) {
             if (!res.success) { failAlert(res); return; }
             loadCostData(function () { toast("success", res.message); });

@@ -82,8 +82,10 @@ namespace RestaurantApp.Web.Controllers
             {
                 int targetCompanyId = CurrentCompanyId;
 
+                // Kategori sırası (Kategoriler penceresinde belirlenen), kategori içinde ada göre
                 var products = db.AppProducts
                     .Where(p => p.CompanyId == targetCompanyId && p.IsActive)
+                    .OrderBy(p => p.AppCategories.SortOrder).ThenBy(p => p.ProductName)
                     .Select(p => new
                     {
                         p.ProductId,

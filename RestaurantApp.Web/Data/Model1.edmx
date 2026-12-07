@@ -13,6 +13,7 @@
           <Property Name="CategoryName" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="IsActive" Type="bit" Nullable="false" />
           <Property Name="CompanyId" Type="int" />
+          <Property Name="SortOrder" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="AppOrderDetails">
           <Key>
@@ -285,6 +286,7 @@
           <Property Name="DefaultProfitPercent" Type="decimal" Precision="5" Scale="2" Nullable="false" />
           <Property Name="VatPercent" Type="decimal" Precision="5" Scale="2" Nullable="false" />
           <Property Name="UpdatedDate" Type="datetime" Nullable="false" />
+          <Property Name="PackagingCost" Type="decimal" Precision="10" Scale="2" Nullable="false" />
         </EntityType>
         <EntityType Name="HygieneViolations">
           <Key>
@@ -501,6 +503,7 @@
           <NavigationProperty Name="AppProducts" Relationship="RestaurantAppDBModel.FK_AppProducts_AppCategories" FromRole="AppCategories" ToRole="AppProducts" />
           <Property Name="CompanyId" Type="Int32" />
           <NavigationProperty Name="Companies" Relationship="RestaurantAppDBModel.FK_AppCategories_Companies" FromRole="AppCategories" ToRole="Companies" />
+          <Property Name="SortOrder" Type="Int32" Nullable="false" />
         </EntityType>
         <EntityType Name="AppOrderDetails">
           <Key>
@@ -883,6 +886,7 @@
           <Property Name="DefaultProfitPercent" Type="Decimal" Nullable="false" Precision="5" Scale="2" />
           <Property Name="VatPercent" Type="Decimal" Nullable="false" Precision="5" Scale="2" />
           <Property Name="UpdatedDate" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="PackagingCost" Type="Decimal" Nullable="false" Precision="10" Scale="2" />
         </EntityType>
         <EntityType Name="HygieneViolations">
           <Key>
@@ -904,6 +908,7 @@
           <EntitySetMapping Name="AppCategories">
             <EntityTypeMapping TypeName="RestaurantAppDBModel.AppCategories">
               <MappingFragment StoreEntitySet="AppCategories">
+                <ScalarProperty Name="SortOrder" ColumnName="SortOrder" />
                 <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
                 <ScalarProperty Name="IsActive" ColumnName="IsActive" />
                 <ScalarProperty Name="CategoryName" ColumnName="CategoryName" />
@@ -1199,6 +1204,7 @@
                 <ScalarProperty Name="DefaultProfitPercent" ColumnName="DefaultProfitPercent" />
                 <ScalarProperty Name="VatPercent" ColumnName="VatPercent" />
                 <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="PackagingCost" ColumnName="PackagingCost" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

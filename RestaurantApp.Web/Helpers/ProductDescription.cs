@@ -41,6 +41,13 @@ namespace RestaurantApp.Web.Helpers
             return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
         }
 
+        // Reçeteyi kaldırır, yalnızca okunabilir açıklama (productDesc) kalır; açıklama da boşsa null
+        public static string WithoutRecipe(string stored)
+        {
+            string text = Text(stored).Trim();
+            return text.Length == 0 ? null : text;
+        }
+
         // Kullanıcıya gösterilecek açıklama metni
         public static string Text(string stored)
         {

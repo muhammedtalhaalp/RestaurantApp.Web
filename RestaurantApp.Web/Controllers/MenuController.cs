@@ -51,7 +51,7 @@ namespace RestaurantApp.Web.Controllers
 
                 var categories = db.AppCategories
                     .Where(c => c.CompanyId == cid && c.IsActive)
-                    .OrderBy(c => c.CategoryId)
+                    .OrderBy(c => c.SortOrder).ThenBy(c => c.CategoryId)
                     .Select(c => new { categoryId = c.CategoryId, categoryName = c.CategoryName })
                     .ToList();
                 var categoryIds = categories.Select(c => c.categoryId).ToList();

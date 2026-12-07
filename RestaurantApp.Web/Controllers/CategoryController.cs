@@ -20,14 +20,17 @@ namespace RestaurantApp.Web.Controllers
             {
                 int targetCompanyId = CurrentCompanyId;
 
+                // Restoranın belirlediği sıra (Kategoriler penceresinde sürükleyerek); POS, mobil ve menü tablosu bu sırayı kullanır
                 var categories = db.AppCategories
                     .Where(c => c.CompanyId == targetCompanyId)
+                    .OrderBy(c => c.SortOrder).ThenBy(c => c.CategoryId)
                     .Select(c => new
                     {
                         c.CategoryId,
                         c.CategoryName,
                         c.CompanyId,
                         c.IsActive,
+                        c.SortOrder,
                         // Kategoriye bağlı bütün ürünler (satışa kapalı olanlar dahil); ürünü olan kategori silinemez
                         productCount = c.AppProducts.Count()
                     }).ToList();
@@ -72,18 +75,28 @@ namespace RestaurantApp.Web.Controllers
         [JwtAuthorize(Roles = "Admin")]
         public JsonResult Create(string categoryName)
         {
-            if (string.IsNullOrWhiteSpace(categoryName))
+            string error;
+            categoryName = CleanName(categoryName, out error);
+            if (error != null)
             {
-                return Json(new { success = false, message = "Kategori adı boş olamaz." });
+                return Json(new { success = false, message = error });
             }
 
             int targetCompanyId = CurrentCompanyId;
+            if (NameTaken(targetCompanyId, categoryName, 0))
+            {
+                return Json(new { success = false, message = $"“{categoryName}” adında bir kategori zaten var." });
+            }
+
+            // Yeni kategori listenin sonuna eklenir
+            int nextOrder = (db.AppCategories.Where(c => c.CompanyId == targetCompanyId).Max(c => (int?)c.SortOrder) ?? 0) + 1;
 
             AppCategories category = new AppCategories
             {
                 CategoryName = categoryName,
                 CompanyId = targetCompanyId,
-                IsActive = true
+                IsActive = true,
+                SortOrder = nextOrder
             };
 
             db.AppCategories.Add(category);
@@ -92,6 +105,88 @@ namespace RestaurantApp.Web.Controllers
             CacheHelper.Remove("AllCategories");
 
             return Json(new { success = true, message = "Kategori başarıyla eklendi.", categoryId = category.CategoryId });
+        }
+
+        // Kategori adını değiştirir. Ürünler kategoriye id ile bağlı olduğu için her ekranda yeni ad görünür.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult Rename(int categoryId, string categoryName)
+        {
+            try
+            {
+                string error;
+                categoryName = CleanName(categoryName, out error);
+                if (error != null) return Json(new { success = false, message = error });
+
+                int companyId = CurrentCompanyId;
+                var category = db.AppCategories.FirstOrDefault(c => c.CategoryId == categoryId && c.CompanyId == companyId);
+                if (category == null) return Json(new { success = false, message = "Kategori bulunamadı." });
+                if (NameTaken(companyId, categoryName, categoryId))
+                    return Json(new { success = false, message = $"“{categoryName}” adında başka bir kategori var." });
+
+                category.CategoryName = categoryName;
+                db.SaveChanges();
+
+                CacheHelper.Remove("AllCategories");
+                CacheHelper.Remove($"Company_Products_{companyId}");
+
+                return Json(new { success = true, message = "Kategori adı güncellendi.", categoryName });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Kategori adı değiştirilirken hata: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        // Kategorilerin yeni sırası: şirketin bütün kategori id'leri, en üstteki önce. Eksik veya başka şirkete ait id varsa reddedilir.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult Reorder(int[] categoryIds)
+        {
+            try
+            {
+                int companyId = CurrentCompanyId;
+                var categories = db.AppCategories.Where(c => c.CompanyId == companyId).ToList();
+
+                if (categoryIds == null || categoryIds.Length != categories.Count || categoryIds.Distinct().Count() != categoryIds.Length
+                    || categoryIds.Any(id => categories.All(c => c.CategoryId != id)))
+                {
+                    return Json(new { success = false, message = "Kategori listesi değişmiş. Pencereyi kapatıp yeniden açın." });
+                }
+
+                for (int i = 0; i < categoryIds.Length; i++)
+                {
+                    categories.First(c => c.CategoryId == categoryIds[i]).SortOrder = i + 1;
+                }
+                db.SaveChanges();
+
+                CacheHelper.Remove("AllCategories");
+                CacheHelper.Remove($"Company_Products_{companyId}");
+
+                return Json(new { success = true, message = "Kategori sırası kaydedildi." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Sıra kaydedilirken hata: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        private const int MaxNameLength = 100;
+
+        private static string CleanName(string name, out string error)
+        {
+            name = (name ?? "").Trim();
+            error = name.Length == 0 ? "Kategori adı boş olamaz."
+                  : name.Length > MaxNameLength ? $"Kategori adı en fazla {MaxNameLength} karakter olabilir."
+                  : null;
+            return name;
+        }
+
+        // Aynı şirkette aynı adlı (büyük/küçük harf farkı gözetmeden) başka kategori var mı
+        private bool NameTaken(int companyId, string name, int exceptId)
+        {
+            string lower = name.ToLower();
+            return db.AppCategories.Any(c => c.CompanyId == companyId && c.CategoryId != exceptId && c.CategoryName.ToLower() == lower);
         }
 
         // Yalnızca boş kategori silinir. Ürünler kategoriye bağlıdır (FK, silinince işlem yok) ve geçmiş

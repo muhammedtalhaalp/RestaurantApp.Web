@@ -348,7 +348,9 @@ namespace RestaurantApp.Web.Controllers
                     query = query.Where(p => p.CategoryId == categoryId.Value);
                 }
 
-                var recipes = query.Select(p => new
+                var recipes = query
+                    .OrderBy(p => p.AppCategories.SortOrder).ThenBy(p => p.ProductName)
+                    .Select(p => new
                 {
                     productId = p.ProductId,
                     productName = p.ProductName,
@@ -362,6 +364,7 @@ namespace RestaurantApp.Web.Controllers
 
                 var categories = db.AppCategories
                     .Where(c => c.CompanyId == companyId && c.IsActive)
+                    .OrderBy(c => c.SortOrder).ThenBy(c => c.CategoryId)
                     .Select(c => new
                     {
                         categoryId = c.CategoryId,
@@ -423,7 +426,30 @@ namespace RestaurantApp.Web.Controllers
             }
         }
 
-       
+        // REÇETEYİ SİLME: yalnız reçete kalkar, ürünün menü açıklaması korunur. Maliyet kartları etkilenmez
+        // (kart reçeteden bir kez kopyalanır). Mutfak personeli değil, yalnız Admin ve Mutfak Şefi silebilir.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin, Mutfak Şefi")]
+        public JsonResult DeleteRecipe(int productId)
+        {
+            try
+            {
+                var product = db.AppProducts.FirstOrDefault(p => p.ProductId == productId && p.CompanyId == CurrentCompanyId);
+                if (product == null)
+                    return Json(new { success = false, message = "Ürün bulunamadı." });
+                if (!ProductDescription.HasRecipe(product.Description))
+                    return Json(new { success = false, message = "Bu ürünün kayıtlı reçetesi yok." });
+
+                product.Description = ProductDescription.WithoutRecipe(product.Description);
+                db.SaveChanges();
+                return Json(new { success = true, message = "Reçete silindi." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Reçete silinirken hata: " + ErrorLog.Hide(ex) });
+            }
+        }
+
         [HttpGet]
         [JwtAuthorize(Roles = "Admin, Mutfak Şefi, Mutfak")]
         public JsonResult GetKitchenProductsStock()
@@ -434,7 +460,7 @@ namespace RestaurantApp.Web.Controllers
 
                 var products = db.AppProducts
                     .Where(p => p.CompanyId == companyId && p.IsActive)
-                    .OrderBy(p => p.CategoryId)
+                    .OrderBy(p => p.AppCategories.SortOrder)
                     .ThenBy(p => p.ProductName)
                     .Select(p => new
                     {

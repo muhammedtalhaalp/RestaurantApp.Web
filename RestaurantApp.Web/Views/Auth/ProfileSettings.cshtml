@@ -4,83 +4,144 @@
 }
 
 @section styles {
-    <link href="~/Library/styles/profile-settings.css" rel="stylesheet" />
+    <link href="~/Library/styles/profile-settings.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
     <link href="~/Library/styles/lz-otp.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
 }
 
-<div class="container-fluid mt-2">
+<div class="container-fluid mt-2 profile-page">
     <div class="mb-4">
         <h4 class="fw-bold text-dark mb-1">
             <i class="fa-solid fa-user-gear me-2" style="color: #4a154b;"></i>Profil Ayarları
         </h4>
-        <p class="text-muted small mb-0">Kişisel bilgilerinizi ve hesap şifrenizi buradan güncelleyebilirsiniz.</p>
+        <p class="text-muted small mb-0">Kişisel bilgilerinizi ve hesap güvenliğinizi buradan yönetin.</p>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <div class="card profile-card text-center p-4 shadow-sm border-0 rounded-4">
-                <div class="profile-avatar-circle mx-auto mb-3">
-                    <i class="fa-solid fa-user"></i>
+    <!-- Profil başlığı -->
+    <section class="profile-hero mb-4">
+        <div class="profile-hero-cover" aria-hidden="true">
+            <span class="ph-orb ph-orb-1"></span>
+            <span class="ph-orb ph-orb-2"></span>
+        </div>
+        <div class="profile-hero-body">
+            <div class="profile-avatar" id="profileAvatar" aria-hidden="true">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="profile-hero-info">
+                <h5 class="profile-hero-name" id="lblProfileName">Yükleniyor…</h5>
+                <div class="profile-hero-meta">
+                    <span class="ph-role" id="lblProfileRoleBadge"><i class="fa-solid fa-id-badge"></i><span>-</span></span>
+                    <span class="ph-meta-item"><i class="fa-solid fa-store"></i><span id="lblProfileCompany">-</span></span>
+                    <span class="ph-meta-item d-none d-md-inline-flex"><i class="fa-regular fa-envelope"></i><span id="lblProfileEmail">-</span></span>
                 </div>
-                <h5 class="fw-bold text-dark mb-1" id="lblProfileName">Yükleniyor...</h5>
-                <p class="text-muted small mb-3" id="lblProfileRole">-</p>
-                <div class="d-flex justify-content-center">
-                    <span class="badge bg-light text-dark border py-2 px-3 rounded-pill fw-semibold">
-                        <i class="fa-solid fa-shield-halved me-1" style="color: #4a154b;"></i> Aktif Hesap
-                    </span>
+            </div>
+            <div class="profile-hero-side">
+                <span class="ph-status"><span class="ph-dot"></span>Hesap aktif</span>
+                <span class="ph-since" id="lblMemberSince"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <!-- Kişisel bilgiler -->
+        <div class="col-xl-8">
+            <div class="card profile-panel">
+                <div class="profile-panel-head">
+                    <span class="pp-icon"><i class="fa-solid fa-user-pen"></i></span>
+                    <div>
+                        <h6 class="mb-0 fw-bold">Kişisel bilgiler</h6>
+                        <small class="text-muted">Adınız ve giriş e-postanız. Diğer bilgiler yöneticiniz tarafından belirlenir.</small>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form id="formProfileSettings" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="pf-label" for="txtFullName">Ad Soyad</label>
+                                <div class="pf-field">
+                                    <i class="fa-regular fa-user"></i>
+                                    <input type="text" id="txtFullName" class="form-control" placeholder="Ad Soyad" maxlength="100" required autocomplete="name" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="pf-label" for="txtEmail">E-posta <span class="pf-hint">giriş için kullanılır</span></label>
+                                <div class="pf-field">
+                                    <i class="fa-regular fa-envelope"></i>
+                                    <input type="email" id="txtEmail" class="form-control" placeholder="ornek@domain.com" maxlength="150" required autocomplete="email" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="pf-label" for="txtCompanyName">Restoran</label>
+                                <div class="pf-field is-locked" title="Yalnız görüntüleme">
+                                    <i class="fa-solid fa-store"></i>
+                                    <input type="text" id="txtCompanyName" class="form-control" readonly tabindex="-1" />
+                                    <i class="fa-solid fa-lock pf-lock"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="pf-label" for="txtRole">Rol</label>
+                                <div class="pf-field is-locked" title="Yalnız görüntüleme">
+                                    <i class="fa-solid fa-id-badge"></i>
+                                    <input type="text" id="txtRole" class="form-control" readonly tabindex="-1" />
+                                    <i class="fa-solid fa-lock pf-lock"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-form-foot">
+                            <span class="pf-state" id="lblFormState"><i class="fa-regular fa-circle-check"></i>Bilgileriniz güncel</span>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-light px-3 d-none" id="btnResetProfile">Vazgeç</button>
+                                <button type="submit" class="btn btn-purple px-4 fw-semibold" id="btnSaveProfile" disabled>
+                                    <i class="fa-solid fa-check me-1"></i>Değişiklikleri Kaydet
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-8">
-            <div class="card profile-card shadow-sm border-0 rounded-4">
-                <div class="profile-card-header d-flex align-items-center p-3 border-bottom fw-bold text-dark">
-                    <i class="fa-solid fa-pen-to-square me-2" style="color: #4a154b;"></i>Profil Bilgilerini Düzenle
+        <!-- Güvenlik ve hesap -->
+        <div class="col-xl-4">
+            <div class="card profile-panel mb-4">
+                <div class="profile-panel-head">
+                    <span class="pp-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                    <div>
+                        <h6 class="mb-0 fw-bold">Güvenlik</h6>
+                        <small class="text-muted">Şifre değişikliği e-posta koduyla onaylanır.</small>
+                    </div>
                 </div>
                 <div class="card-body p-4">
-                    <form id="formProfileSettings">
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="fw-semibold text-secondary mb-1 small">Ad Soyad</label>
-                                <input type="text" id="txtFullName" class="form-control input-clean" placeholder="Ad Soyad" required />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="fw-semibold text-secondary mb-1 small">Restoran / Şirket Adı</label>
-                                <input type="text" id="txtCompanyName" class="form-control input-clean bg-light" readonly />
-                            </div>
+                    <div class="security-item">
+                        <span class="si-icon"><i class="fa-solid fa-key"></i></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold">Şifre</div>
+                            <div class="si-dots" aria-hidden="true">••••••••</div>
                         </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-purple w-100 mt-3 fw-semibold" id="btnOpenOtpModal">
+                        <i class="fa-solid fa-paper-plane me-1"></i>Kodla şifre değiştir
+                    </button>
+                    <ul class="security-tips">
+                        <li><i class="fa-solid fa-check"></i>Kod yalnız sizin e-postanıza gönderilir.</li>
+                        <li><i class="fa-solid fa-check"></i>Şifrenizi kimseyle paylaşmayın.</li>
+                    </ul>
+                </div>
+            </div>
 
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="fw-semibold text-secondary mb-1 small">E-Posta Adresi (Kullanıcı Adı)</label>
-                                <input type="email" id="txtEmail" class="form-control input-clean" placeholder="ornek@domain.com" required />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="fw-semibold text-secondary mb-1 small">Sistem Rolü</label>
-                                <input type="text" id="txtRole" class="form-control input-clean bg-light" readonly />
-                            </div>
-                        </div>
-
-                        <hr class="my-4 opacity-50" />
-
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div>
-                                <h6 class="fw-bold text-dark mb-1">
-                                    <i class="fa-solid fa-key me-2" style="color: #4a154b;"></i>Şifre Değiştir (İsteğe Bağlı)
-                                </h6>
-                                <p class="text-muted small mb-0">Güvenliğiniz için şifre değişikliği e-posta doğrulama kodu ile yapılır.</p>
-                            </div>
-                            <button type="button" class="btn btn-outline-purple btn-sm rounded-pill px-3" id="btnOpenOtpModal">
-                                <i class="fa-solid fa-paper-plane me-1"></i>Doğrulama Kodu İle Şifre Değiştir
-                            </button>
-                        </div>
-
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-purple px-4 py-2 rounded-3 fw-semibold" id="btnSaveProfile">
-                                <i class="fa-solid fa-check me-1"></i>Değişiklikleri Kaydet
-                            </button>
-                        </div>
-                    </form>
+            <div class="card profile-panel">
+                <div class="profile-panel-head">
+                    <span class="pp-icon"><i class="fa-solid fa-user-shield"></i></span>
+                    <div>
+                        <h6 class="mb-0 fw-bold">Yetkileriniz</h6>
+                        <small class="text-muted" id="lblRoleTitle">-</small>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="role-perms" id="listRolePerms"></ul>
+                    <a href="/Auth/Logout" class="btn btn-light w-100 mt-3 text-danger fw-semibold profile-logout">
+                        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Çıkış yap
+                    </a>
                 </div>
             </div>
         </div>
@@ -91,4 +152,3 @@
     <script src="~/Library/scripts/lz-otp.js?v=@DateTime.Now.Ticks"></script>
     <script src="~/Library/scripts/profileSettings.js?v=@DateTime.Now.Ticks"></script>
 }
-

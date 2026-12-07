@@ -133,6 +133,15 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="settings-sub mt-3">
+                            <label class="form-label small fw-semibold mb-1" for="txtPackaging"><i class="fa-solid fa-motorcycle me-1 text-brand"></i>Paket servis ambalajı</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" min="0" max="10000" step="0.5" class="form-control" id="txtPackaging" placeholder="Örn. 8" />
+                                <span class="input-group-text">₺ / porsiyon</span>
+                            </div>
+                            <div class="form-text">Kutu, poşet, çatal-bıçak. Platform fiyatı önerisinde maliyete eklenir.</div>
+                            <div class="small text-muted mt-2"><b>Platform komisyonları:</b> <span id="lblChannelRates">–</span></div>
+                        </div>
                         <button type="button" class="btn btn-purple btn-sm w-100 mt-3" id="btnSaveSettings"><i class="fa-solid fa-check me-1"></i>Ayarları Kaydet</button>
                     </div>
                     <div class="card p-3 p-md-4 how-card">
@@ -143,6 +152,7 @@
                             <li><b>Her şey dahil maliyet:</b> malzeme + gider payı.</li>
                             <li><b>Önerilen fiyat:</b> maliyet + kâr oranı, üstüne KDV.</li>
                             <li><b>Gıda maliyeti oranı:</b> malzemenin KDV'siz fiyata oranı. Sektörde genelde %25-35 aralığı hedeflenir.</li>
+                            <li><b>Paket servis:</b> platform komisyonu KDV dahil fiyattan kesilir, ambalaj porsiyona eklenir. Platform fiyatı, kartın kâr oranını platformda da koruyan fiyattır.</li>
                         </ol>
                     </div>
                 </div>

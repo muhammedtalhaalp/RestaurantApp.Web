@@ -124,3 +124,46 @@
     padding: 6px 0 !important;
     font-size: 0.85rem;
 }
+
+/* Reçete pencerelerinin başlığı: açık zemin, ikon kutusu, ürün adı büyük */
+.recipe-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    background:
+        radial-gradient(420px 120px at 100% 0, rgba(176, 106, 179, .16), transparent 70%),
+        var(--lz-surface, #fff);
+    border-bottom: 1px solid var(--lz-border, #ebe6ef);
+}
+.recipe-head-icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--lz-brand-gradient, linear-gradient(135deg, #7b2d7e, #4a154b));
+    color: #fff;
+    font-size: 1.05rem;
+    box-shadow: 0 8px 18px rgba(74, 21, 75, .22);
+}
+.recipe-head-text { flex: 1 1 auto; min-width: 0; }
+.recipe-head-kicker {
+    display: block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--lz-brand-400, #7b2d7e);
+}
+.recipe-modal-head .modal-title {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--lz-text, #1d1525);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
