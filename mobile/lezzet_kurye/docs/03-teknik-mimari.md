@@ -88,11 +88,12 @@ flowchart TD
 
 | Modül | Service | Ekran klasörü |
 |---|---|---|
-| Yönetici paneli, gün sonu | `report_service.dart` | `screens/admin/` |
-| Siparişler | `order_service.dart` | `screens/orders/` |
+| Kayıt, şifremi unuttum | `AppSession` (`core/session.dart`) | `screens/` |
+| Admin ana ekranı, ciro, gün sonu, satış tahmini, mutfak raporları | `report_service.dart` | `screens/admin/` |
 | Personel | `staff_service.dart` | `screens/admin/staff/` |
-| Ürünler | `product_service.dart` | `screens/products/` |
+| Kurye teslimat geçmişi | `courier_service.dart` (mevcut) | `screens/` |
 | Bildirimler | `notification_service.dart` | `screens/notifications/` |
+| Ayarlar | telefonda saklanır (`flutter_secure_storage`) | `screens/` |
 
 ### 3.1 Durum yönetimi
 Ekran durumu `StatefulWidget` + `setState` ile tutulur. Uygulama genelindeki tek paylaşılan durum oturumdur
@@ -120,9 +121,8 @@ flowchart TD
     P -- Hayır --> H
     H -- "Garson" --> G[Garson ana ekranı: Masalar / Hazır siparişler]
     H -- "Kurye" --> K[Teslimatlarım]
-    H -- "Admin (planlı)" --> AD[Yönetici paneli]
-    H -- "Kasiyer (planlı)" --> KS[Siparişler / Gün sonu]
-    G & K & AD & KS -- "401" --> L
+    H -- "Admin (planlı)" --> AD[Admin ana ekranı: Ciro, Gün sonu, Satış tahmini,<br/>Mutfak raporları, Personel]
+    G & K & AD -- "401" --> L
 ```
 
 - Rol → ana ekran eşlemesi tek bir yerde, `screens/home_for_role.dart` içindedir.

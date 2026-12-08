@@ -29,29 +29,30 @@ tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ek
 |---|---|---|---|---|
 | 1 | `Companies` | Restoran (kiracı), deneme süresi, gün sonu ayarı | 6 | S |
 | 2 | `AppUsers` | Personel ve yöneticiler, rol, şifre özeti | 11 | D (profil) · P (personel) |
-| 3 | `AppCategories` | Menü kategorileri ve sırası | 5 | D (menü) · P (ürünler) |
-| 4 | `AppProducts` | Ürünler, fiyat, satışta mı | 9 | D (menü) · P (ürünler) |
+| 3 | `AppCategories` | Menü kategorileri ve sırası | 5 | D (menü) |
+| 4 | `AppProducts` | Ürünler, fiyat, satışta mı | 9 | D (menü) · P (raporlarda ürün adları) |
 | 5 | `AppTables` | Masalar, bölüm, doluluk | 13 | D (masalar) |
-| 6 | `AppOrders` | Siparişler (masa ve paket), ödemeler, kurye | 33 | D (garson, kurye) · P (siparişler) |
+| 6 | `AppOrders` | Siparişler (masa ve paket), ödemeler, kurye | 33 | D (garson, kurye) · P (ciro, gün sonu, mutfak raporları, kurye geçmişi) |
 | 7 | `AppOrderDetails` | Sipariş kalemleri, mutfak durumu, iade | 9 | D · P |
 | 8 | `UserDevices` | Bildirim alacak cihazlar (FID) | 6 | D (giriş / çıkış) |
 | 9 | `DailyClosings` | Gün sonu kasa kapanışları | 20 | P (gün sonu) |
-| 10 | `ChannelSettings` | Paket platformlarının komisyon oranları | 5 | S |
-| 11 | `ProductStockEvents` | "Tükendi / satışa açıldı" geçmişi | 5 | P (ürün satışa aç/kapat) |
+| 10 | `ChannelSettings` | Paket platformlarının komisyon oranları | 5 | S (ciroda kanal komisyonu) |
+| 11 | `ProductStockEvents` | "Tükendi / satışa açıldı" geçmişi | 5 | S (satış tahmini stoksuz günleri ayıklar) |
 | 12 | `HygieneViolations` | Hijyen kamerasının bulduğu ihlaller | 6 | W |
 | 13 | `FloorPlanSections` | Salon bölümleri ve yayımlanmış kroki | 8 | S (masa bölümleri) |
 | 14 | `FloorPlanElements` | Kroki çizim öğeleri (duvar, kapı…) | 11 | W |
-| 15 | `CostIngredients` | Maliyet: malzemeler ve alış fiyatları | 7 | W |
-| 16 | `CostRecipes` | Maliyet kartları (ürüne bağlı) | 7 | W |
-| 17 | `CostRecipeItems` | Kart başına malzeme miktarları | 4 | W |
+| 15 | `CostIngredients` | Maliyet: malzemeler ve alış fiyatları | 7 | S (tahmindeki malzeme ihtiyacı) |
+| 16 | `CostRecipes` | Maliyet kartları (ürüne bağlı) | 7 | S (tahmindeki malzeme ihtiyacı) |
+| 17 | `CostRecipeItems` | Kart başına malzeme miktarları | 4 | S (tahmindeki malzeme ihtiyacı) |
 | 18 | `CostExpenses` | Aylık sabit giderler | 5 | W |
 | 19 | `CostSettings` | KDV, kâr oranı, ambalaj maliyeti | 6 | W |
-| 20 | `ForecastRuns` | Satış tahmini çalışmaları | 8 | W |
-| 21 | `SalesForecasts` | Ürün başına tahmin değerleri | 5 | W |
+| 20 | `ForecastRuns` | Satış tahmini çalışmaları | 8 | P (satış tahmini) |
+| 21 | `SalesForecasts` | Ürün başına tahmin değerleri | 5 | P (satış tahmini) |
 | 22 | `Notifications` | Bildirim geçmişi | — | **P – eklenecek** (bölüm 8) |
 
-Ders şartı olan en az 15 tablo karşılanmaktadır; mobil kapsamı 1–11 numaralı tablolar ve eklenecek
-`Notifications` tablosu üzerinden yürür.
+Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 21 tablonun 17'sini doğrudan ya da sunucu
+üzerinden kullanır (yalnız web'de kalanlar: hijyen, kroki öğeleri, aylık giderler, maliyet ayarları);
+bildirim geçmişi için `Notifications` tablosu eklenecektir.
 
 ## 3. ER diyagramı (mobil kapsamındaki tablolar)
 
@@ -377,12 +378,14 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Hazır siparişler | AppOrders R/U, AppOrderDetails R/U | ✅ |
 | Teslimatlarım | AppOrders R/U, AppOrderDetails U | ✅ |
 | Kayıt | Companies C, AppUsers C | 🔜 |
-| Yönetici paneli | AppOrders R, AppOrderDetails R, AppTables R | 🔜 |
-| Sipariş listesi / detayı | AppOrders R, AppOrderDetails R | 🔜 |
-| Gün sonu | AppOrders R, DailyClosings R | 🔜 |
+| Şifremi unuttum | AppUsers U | 🔜 |
+| Teslimat geçmişi | AppOrders R | 🔜 |
+| Admin ana ekranı, Ciro | AppOrders R, AppOrderDetails R, ChannelSettings R | 🔜 |
+| Gün sonu | AppOrders R, DailyClosings R, Companies R | 🔜 |
+| Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | 🔜 |
+| Mutfak performansı, Mutfak raporu | AppOrders R, AppOrderDetails R, AppProducts R | 🔜 |
 | Personel listesi / formu | AppUsers C/R/U/D(pasif) | 🔜 |
-| Ürün listesi / formu | AppProducts C/R/U/D(pasif), AppCategories R, ProductStockEvents C | 🔜 |
-| Bildirimler | Notifications R/U | 🔜 |
+| Bildirimler | Notifications R/U/D | 🔜 |
 | Ayarlar | Telefonda saklanır, veritabanı kullanılmaz | 🔜 |
 
 ## 8. Planlanan tablo: `Notifications` (NTF-03, NTF-04)

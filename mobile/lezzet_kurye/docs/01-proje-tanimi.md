@@ -22,12 +22,13 @@ tutulur; mobil uygulama ve web paneli aynı veriyi aynı iş kurallarıyla kulla
 
 | Rol | Kim | Mobilde ne yapar |
 |---|---|---|
-| **Admin** (Yönetici) | İşletme sahibi / müdür | Günün özetini, raporları, siparişleri görür; personel ve menüyü yönetir |
-| **Kasiyer** | Kasa sorumlusu | Siparişleri ve gün sonu raporunu görür, menüyü yalnızca görüntüler |
+| **Admin** (Yönetici) | İşletme sahibi / müdür | Dükkân dışındayken restoranı izler: ciro, gün sonu, satış tahmini, mutfak performansı ve mutfak raporu (salt okunur). Personeli yönetir (ekler, düzenler, pasif yapar). |
 | **Garson** | Salon personeli | Masaları görür, sipariş alır, hazır yemekleri servis eder |
-| **Kurye** | Paket servis personeli | Kendisine atanan teslimatları görür, yola çıkar, ödemeyi tahsil eder |
+| **Kurye** | Paket servis personeli | Kendisine atanan teslimatları görür, yola çıkar, ödemeyi tahsil eder, teslimat geçmişini görür |
 
-Mutfak rolleri (Mutfak Şefi, Mutfak) web'deki mutfak ekranını kullanır; mobil kapsamda değildir.
+Sistemde toplam altı rol vardır. Kasiyer (kasa başında web POS), Mutfak Şefi ve Mutfak (mutfak ekranı)
+web panelini kullanır; mobil uygulamaya giriş yapamazlar. Admin'in menü düzenleme, kroki, maliyet gibi
+ayrıntılı yönetim işleri de web'de kalır: mobil, işletme sahibinin cebindeki bilgi ekranıdır.
 
 ## 5. Kapsam
 
@@ -40,19 +41,22 @@ Mutfak rolleri (Mutfak Şefi, Mutfak) web'deki mutfak ekranını kullanır; mobi
 
 ### 5.2 Bu proje kapsamında eklenecekler
 - Kayıt (yeni restoran hesabı, e-posta doğrulama kodu) ve şifremi unuttum
-- Admin ve Kasiyer rollerinin mobile açılması
-- Yönetici paneli (bugünkü ciro, sipariş sayısı, açık masalar)
-- Gün Sonu raporu (tarih seçme, ödeme türleri, kasa)
-- Sipariş listesi (arama ve filtre) ve sipariş detayı
+- Admin rolünün mobile açılması ve Admin ana ekranı
+- Ciro (bugün / hafta / ay, ödeme türleri, saatlik satış, kanal bazında komisyon)
+- Gün sonu raporu (tarih seçme, ödeme türleri, kasa, kapanış bilgisi)
+- Satış tahmini (beklenen porsiyon ve ciro, öne çıkan ürünler, malzeme ihtiyacı)
+- Mutfak performansı (hazırlık süreleri) ve mutfak raporu (günün mutfak siparişleri)
 - Personel yönetimi (listeleme, ekleme, düzenleme, pasif yapma)
-- Ürün yönetimi (listeleme, arama, ekleme, düzenleme, satışa aç/kapat)
+- Kurye teslimat geçmişi
 - Bildirimler ekranı (gelen bildirimlerin geçmişi) ve ayarlar ekranı
 - PDD dokümantasyonu ve test senaryoları
 
 ### 5.3 Kapsam dışı
 - Ödeme altyapısı (sanal POS, abonelik ödemesi)
 - Yemeksepeti/Getir/Trendyol gibi platformlarla otomatik entegrasyon
-- Mutfak ekranı, masa krokisi düzenleme, maliyet hesaplama, satış tahmini ve kamera modülleri (web'de kalır)
+- Kasiyer ve mutfak rollerinin mobil ekranları (web panelini kullanırlar)
+- Ürün ve kategori yönetimi, sipariş listesi, mutfak ekranı, masa krokisi düzenleme, maliyet hesaplama ve kamera modülleri (web'de kalır)
+- Gün kapatma işlemi (Admin gün sonu raporunu mobilde görür, kapatma web'de yapılır)
 - iOS sürümü (Flutter ile mümkün, ancak hedef platform Android'dir)
 - Çevrimdışı çalışma: uygulama sunucuya bağlı çalışır; bağlantı yoksa kullanıcıya açık bir hata gösterilir
 
@@ -67,8 +71,8 @@ Mutfak rolleri (Mutfak Şefi, Mutfak) web'deki mutfak ekranını kullanır; mobi
 Ayrıntılar: `03-teknik-mimari.md`, `04-veritabani-tasarimi.md`, `06-kimlik-yetki.md`.
 
 ## 7. Başarı ölçütleri
-- En az 15 ekran, anlamlı bir gezinme akışıyla
-- En az 4 rol; her rol yalnızca kendi ekranlarını görür, yetkisiz işlemler sunucuda 403 ile reddedilir
+- En az 15 ekran (hedef 22), anlamlı bir gezinme akışıyla
+- Mobilde 3 rol (sistemde 6); her rol yalnızca kendi ekranlarını görür, yetkisiz işlemler sunucuda 403 ile reddedilir
 - Tüm veriler sunucudan gelir; mock/statik veri kullanılmaz
 - Her ekranda yükleniyor, hata ve boş durumları ele alınır
 - Gerçek bir Android cihazda çalışır; `flutter analyze` temizdir
@@ -82,4 +86,4 @@ Ayrıntılar: `03-teknik-mimari.md`, `04-veritabani-tasarimi.md`, `06-kimlik-yet
 | 2026-11-17 | Web ve mobil için ortak logo |
 | 2026-12-03 | İlk girişte şifre belirleme |
 | 2026-12-06 | PDD dokümantasyonuna başlandı (bu doküman) |
-| 2026-12-08 | Teknik mimari ve veritabanı tasarımı dokümanları |
+| 2026-12-08 | Teknik mimari ve veritabanı tasarımı dokümanları; mobil kapsam yeniden belirlendi (Admin, Garson, Kurye) |
