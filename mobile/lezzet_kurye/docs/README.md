@@ -10,8 +10,8 @@ dayanılarak yazılır, üretilen kod incelenip test edildikten sonra dokümanla
 |---|---|---|
 | [01-proje-tanimi.md](01-proje-tanimi.md) | Amaç, kullanıcılar, kapsam, kapsam dışı, başarı ölçütleri | Hazır |
 | [02-fonksiyonel-gereksinimler.md](02-fonksiyonel-gereksinimler.md) | Numaralı gereksinimler, roller, kabul ölçütleri, fonksiyonel olmayan gereksinimler | Hazır |
-| 03-teknik-mimari.md | Flutter katmanları, sunucu, iletişim, güvenlik | Planlı |
-| 04-veritabani-tasarimi.md | Tablolar, alanlar, ilişkiler, ER diyagramı | Planlı |
+| [03-teknik-mimari.md](03-teknik-mimari.md) | Flutter katmanları, sunucu, iletişim sözleşmesi, bildirimler, ortamlar, mimari kararlar | Hazır |
+| [04-veritabani-tasarimi.md](04-veritabani-tasarimi.md) | 21 tablo, alanlar, ER diyagramı, durumlar, bütünlük kuralları, ekran × tablo CRUD | Hazır |
 | 05-arayuz-kurallari.md | Tasarım dili, bileşenler, yükleniyor/hata/boş durumları | Planlı |
 | 06-kimlik-yetki.md | Kimlik doğrulama, rol × işlem yetki matrisi | Planlı |
 | modules/ | Her modül için ayrıntılı tanım (ekranlar, uç noktalar, iş kuralları, testler) | Planlı |

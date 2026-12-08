@@ -82,3 +82,4 @@ Ayrıntılar: `03-teknik-mimari.md`, `04-veritabani-tasarimi.md`, `06-kimlik-yet
 | 2026-11-17 | Web ve mobil için ortak logo |
 | 2026-12-03 | İlk girişte şifre belirleme |
 | 2026-12-06 | PDD dokümantasyonuna başlandı (bu doküman) |
+| 2026-12-08 | Teknik mimari ve veritabanı tasarımı dokümanları |
