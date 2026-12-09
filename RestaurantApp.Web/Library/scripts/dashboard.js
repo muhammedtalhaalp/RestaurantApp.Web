@@ -31,7 +31,7 @@ $(document).ready(function () {
         handleImagePreview(this, '#editImgPreview', '#editImgPreviewWrapper');
     });
 
-    $('#menuChips').on('click', '.menu-chip', function () {
+    $('#menuChips').on('click', '.lz-chip', function () {
         $('#filterCategory').val($(this).data('cat')).trigger('change');
     });
 
@@ -458,7 +458,7 @@ function renderMenuChips() {
         saveFilterState();
     }
     let chip = (id, name, count, passive) =>
-        `<button type="button" class="menu-chip ${String(id) === selected ? 'is-active' : ''}" data-cat="${id}" aria-pressed="${String(id) === selected}">${passive ? '<i class="fa-solid fa-snowflake me-1"></i>' : ''}${escapeHtml(name)}<span>${count}</span></button>`;
+        `<button type="button" class="lz-chip ${String(id) === selected ? 'is-active' : ''}" data-cat="${id}" aria-pressed="${String(id) === selected}">${passive ? '<i class="fa-solid fa-snowflake me-1"></i>' : ''}${escapeHtml(name)}<span>${count}</span></button>`;
     $('#menuChips').html(chip('', 'Tümü', rawProductsList.length, false) + cats.map(c =>
         chip(c.CategoryId, c.CategoryName, rawProductsList.filter(p => p.CategoryId === c.CategoryId).length, !c.IsActive)).join(''));
 }

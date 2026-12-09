@@ -1,11 +1,20 @@
 ﻿const STAFF_STATE_KEY = 'lezzetpos_staff_filters';
 let rawStaffList = [];
 
+// Roller, listedeki ve süzgeçteki sırasıyla (AdminController.StaffRoles)
+const STAFF_ROLES = [
+    ['Mutfak Şefi', 'fa-utensils'], ['Mutfak', 'fa-fire-burner'], ['Kasiyer', 'fa-cash-register'], ['Garson', 'fa-bell-concierge'], ['Kurye', 'fa-motorcycle']
+];
+
 $(document).ready(function () {
     console.log("Personel Yönetimi JS yüklendi.");
 
     restoreStaffFilterState();
     loadStaffList();
+
+    $('#staffChips').on('click', '.lz-chip', function () {
+        $('#filterStaffRole').val($(this).data('role')).trigger('change');
+    });
 
     $('#filterStaffSearch, #filterStaffRole').on('input change', function () {
         saveStaffFilterState();
@@ -100,7 +109,7 @@ function clearStaffFilterState() {
 
 function loadStaffList() {
     var $tbody = $("#tblStaffList");
-    $tbody.html('<tr><td colspan="5" class="py-4">' + lzLoader("Personeller yükleniyor…", true) + '</td></tr>');
+    $tbody.html('<tr><td colspan="3" class="py-4">' + lzLoader("Personeller yükleniyor…", true) + '</td></tr>');
 
     $.ajax({
         url: "/Admin/GetStaffList",
@@ -110,11 +119,11 @@ function loadStaffList() {
                 rawStaffList = response.data;
                 renderStaffTable();
             } else {
-                $tbody.html('<tr><td colspan="5" class="text-center py-4 text-muted">Henüz kayıtlı personel bulunmuyor.</td></tr>');
+                $tbody.html('<tr><td colspan="3" class="text-center py-4 text-muted">Henüz kayıtlı personel bulunmuyor.</td></tr>');
             }
         },
         error: function () {
-            $tbody.html('<tr><td colspan="5" class="text-center py-4 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Personeller yüklenirken bir hata oluştu.</td></tr>');
+            $tbody.html('<tr><td colspan="3" class="text-center py-4 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Personeller yüklenirken bir hata oluştu.</td></tr>');
         }
     });
 }
@@ -140,45 +149,58 @@ function getFilteredStaffList() {
     });
 }
 
+function staffInitials(name) {
+    let parts = (name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toLocaleUpperCase('tr-TR');
+}
+
+// Rol düğmeleri (kişi sayılarıyla); yalnız personeli olan roller görünür
+function renderStaffChips() {
+    let count = role => rawStaffList.filter(s => s.role === role).length;
+    if ($('#filterStaffRole').val() && !count($('#filterStaffRole').val())) {
+        $('#filterStaffRole').val('');
+        saveStaffFilterState();
+    }
+    let selected = $('#filterStaffRole').val() || '';
+    let chip = (role, label, n) =>
+        `<button type="button" class="lz-chip ${role === selected ? 'is-active' : ''}" data-role="${role}" aria-pressed="${role === selected}">${label}<span>${n}</span></button>`;
+    $('#staffChips').html(chip('', 'Tümü', rawStaffList.length) +
+        STAFF_ROLES.filter(r => count(r[0])).map(r => chip(r[0], r[0], count(r[0]))).join(''));
+}
+
 function renderStaffTable() {
-    var $tbody = $("#tblStaffList");
-    $tbody.empty();
+    let $tbody = $("#tblStaffList");
+    renderStaffChips();
+    $('#btnClearStaffFilters').toggleClass('d-none', !($('#filterStaffSearch').val() || '').trim() && !$('#filterStaffRole').val());
 
-    let filteredData = getFilteredStaffList();
+    let order = role => { let i = STAFF_ROLES.findIndex(r => r[0] === role); return i < 0 ? STAFF_ROLES.length : i; };
+    let list = getFilteredStaffList().sort((a, b) =>
+        order(a.role) - order(b.role) || (a.fullName || '').localeCompare(b.fullName || '', 'tr'));
 
-    if (filteredData.length === 0) {
-        $tbody.html('<tr><td colspan="5" class="text-center py-4 text-muted"><i class="fa-solid fa-magnifying-glass me-2"></i>Aramanıza uygun personel bulunamadı.</td></tr>');
+    if (list.length === 0) {
+        $tbody.html('<tr><td colspan="3" class="text-center py-5 text-muted"><i class="fa-solid fa-magnifying-glass me-2"></i>' +
+            (rawStaffList.length ? 'Aramanıza uygun personel bulunamadı.' : 'Henüz kayıtlı personel yok. “Personel Ekle” ile başlayın.') + '</td></tr>');
         return;
     }
 
-    var rows = "";
-    $.each(filteredData, function (index, staff) {
-        var roleText = staff.role || '';
-        var isKitchen = roleText.toLowerCase().includes('mutfak');
-
-        var badgeStyle = isKitchen
-            ? "background-color: #dcfce7 !important; color: #15803d !important; border: 1px solid #bbf7d0;"
-            : "background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #bae6fd;";
-
-        rows += `
+    $tbody.html(list.map(function (staff) {
+        let role = STAFF_ROLES.find(r => r[0] === staff.role);
+        let name = escapeHtml(staff.fullName || '');
+        return `
             <tr>
-                <td class="fw-bold text-secondary">${index + 1}</td>
-                <td class="fw-semibold text-dark">${escapeHtml(staff.fullName)}</td>
-                <td>${escapeHtml(staff.email)}</td>
                 <td>
-                    <span class="badge" style="${badgeStyle} font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; font-weight: 600;">
-                        ${roleText}
-                    </span>
+                    <div class="staff-person">
+                        <span class="staff-avatar" aria-hidden="true">${escapeHtml(staffInitials(staff.fullName))}</span>
+                        <div><b>${name}</b><small>${escapeHtml(staff.email || '')}</small></div>
+                    </div>
                 </td>
-                <td class="text-center">
-                    <button class="btn btn-sm btn-outline-danger border-0 rounded-2" onclick="deleteStaff(${staff.id})" title="Sil">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
+                <td><span class="staff-role"><i class="fa-solid ${role ? role[1] : 'fa-user'}"></i>${escapeHtml(staff.role || '-')}</span></td>
+                <td class="staff-c-act">
+                    <button type="button" class="btn-action-icon is-delete" onclick="deleteStaff(${Number(staff.id)})" title="Sil" aria-label="${name} sil"><i class="fa-solid fa-trash-can"></i></button>
                 </td>
-            </tr>
-        `;
-    });
-    $tbody.html(rows);
+            </tr>`;
+    }).join(''));
 }
 
 function exportStaffToExcel() {

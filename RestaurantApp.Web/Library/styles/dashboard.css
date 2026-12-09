@@ -108,22 +108,7 @@
     }
 
 /* Menü listesi (tablonun temel görünümü lezzet-ui.css'te: .lz-table) */
-.menu-card { overflow: hidden; }
-.menu-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 18px 18px 12px; }
-.menu-search { position: relative; flex: 1 1 260px; }
-    .menu-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--lz-brand-400); pointer-events: none; }
-    .menu-search .form-control { padding-left: 40px; }
 .menu-status { flex: 0 1 210px; width: auto; }
-.menu-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
-.menu-chip {
-    padding: 6px 8px 6px 14px; border-radius: 999px; font-size: .84rem; font-weight: 600;
-    background: #fff; color: var(--lz-muted); border: 1px solid #dccbe2;
-}
-    .menu-chip span { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px; background: #ecdff0; color: var(--lz-brand); font-size: .74rem; font-weight: 700; text-align: center; }
-    .menu-chip:hover { border-color: var(--lz-brand-400); color: var(--lz-brand); }
-    .menu-chip.is-active { background: var(--lz-brand); border-color: var(--lz-brand); color: #fff; }
-        .menu-chip.is-active span { background: rgba(255, 255, 255, .2); color: #fff; }
-
 .lz-table.menu-table tr.menu-group td { background: #ecdff0; color: var(--lz-brand); font-weight: 700; padding-top: 8px; padding-bottom: 8px; }
     .menu-group td span { margin-left: 6px; font-weight: 500; font-size: .78rem; color: var(--lz-muted); }
 .menu-product { display: flex; align-items: center; gap: 14px; min-width: 200px; }
@@ -148,35 +133,6 @@
     .menu-c-stock { width: auto; padding-left: 10px !important; }
     .menu-stock span, .menu-product img { display: none; }
     .menu-product { min-width: 110px; }
-}
-
-/* TABLO İŞLEM BUTONLARI (MOR TEMA UYUMLU) */
-.btn-action-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #e2d2e9;
-    background-color: #f3ecf8;
-    color: var(--brand-purple);
-    transition: all 0.2s ease-in-out;
-    font-size: 0.9rem;
-    cursor: pointer;
-}
-
-    .btn-action-icon:hover {
-        background-color: var(--brand-purple) !important;
-        color: #ffffff !important;
-        border-color: var(--brand-purple) !important;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(74, 21, 75, 0.2);
-    }
-
-.btn-action-icon.is-delete:hover {
-    background-color: #b42332 !important;
-    border-color: #b42332 !important;
 }
 
 /* Kategoriler penceresi: sıralanabilir liste (dashboard.js, renderCategoryList) */

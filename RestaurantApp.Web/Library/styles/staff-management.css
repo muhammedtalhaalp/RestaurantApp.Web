@@ -1,25 +1,5 @@
 ﻿/* Personel Yönetimi - Sade ve Mor Vurgulu Stil */
 
-/* Kart Yapıları: Beyaz zemin, ince gri sınır, hafif gölge */
-.card-clean {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 14px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
-}
-
-/* Sade Kart Başlıkları */
-.card-header-clean {
-    background: #ffffff !important;
-    border-bottom: 1px solid #edf2f7 !important;
-    padding: 18px 22px !important;
-    font-weight: 700 !important;
-    font-size: 1.05rem !important;
-    color: #2d3748 !important;
-    border-top-left-radius: 14px !important;
-    border-top-right-radius: 14px !important;
-}
-
 /* Sitemizin Vurgu Mor Butonu */
 .btn-purple-main {
     background-color: #4a154b !important;
@@ -52,45 +32,22 @@
         box-shadow: 0 0 0 3px rgba(74, 21, 75, 0.12) !important;
     }
 
-/* Tablo Stilleri */
-.table-clean thead th {
-    background-color: #f7fafc !important;
-    color: #4a5568 !important;
-    font-weight: 600 !important;
-    border-bottom: 2px solid #edf2f7 !important;
-    padding: 12px 18px !important;
+/* Personel listesi (tablonun temel görünümü lezzet-ui.css'te: .lz-table) */
+.staff-person { display: flex; align-items: center; gap: 14px; }
+    .staff-person b { display: block; font-size: .96rem; }
+    .staff-person small { color: var(--lz-muted); font-size: .82rem; overflow-wrap: anywhere; }
+.staff-avatar {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--lz-brand-gradient); color: #fff; font-weight: 700; font-size: .95rem;
 }
+.staff-role {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+    background: #ecdff0; color: var(--lz-brand); font-size: .84rem; font-weight: 600; white-space: nowrap;
+}
+.staff-c-act { width: 80px; text-align: right !important; }
 
-.table-clean tbody td {
-    padding: 14px 18px !important;
-    color: #2d3748 !important;
-}
-
-/* Rol Rozetleri (Badge) */
-.badge-role {
-    font-size: 0.85rem !important;
-    padding: 6px 14px !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
-    display: inline-block !important;
-}
-
-.badge-garson {
-    background-color: #e0f2fe !important;
-    color: #0369a1 !important;
-    border: 1px solid #bae6fd !important;
-}
-
-.badge-kasiyer {
-    background-color: #faf5ff !important;
-    color: #6b46c1 !important;
-}
-
-.badge-mutfak {
-    background-color: #dcfce7 !important;
-    color: #15803d !important;
-    border: 1px solid #bbf7d0 !important;
-}
+@media (max-width: 575.98px) { .staff-avatar { display: none; } }
 
 .info-box-email {
     background-color: #f8fafc;
