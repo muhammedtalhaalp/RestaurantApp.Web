@@ -1,13 +1,13 @@
 // SATIŞ TAHMİNİ (Views/Forecast/Index.cshtml, ForecastController.GetLatest)
 // Tahminleri tools/sales-forecast aracı üretir; bu sayfa yalnız son çalışmayı gösterir. Hiçbir kaydı değiştirmez.
-// Sayfa restoran sahibi için sade dille yazılır: yarın ne kadar satılır, ne hazırlanmalı, tahmin ne kadar güvenilir.
+// Sayfa restoran sahibi için sade dille yazılır: yarın ne kadar satılır, tahmin ne kadar güvenilir.
 // Yöntem adları ve hata ölçüleri yalnız kapalı "Teknik ayrıntılar" bölümündedir.
 
 var FC_METHODS = ["gecen_hafta", "hareketli_ort", "gbdt"];   // ForecastController.Methods ile aynı
 var FC_LABELS = { gecen_hafta: "Geçen haftanın aynı günü", hareketli_ort: "Hareketli ortalama", gbdt: "Gradyan artırmalı ağaç (GBDT)" };
 var FC_MIN_DAYS = 21;
-var FC_TOP = 12;
-var fcData = null, fcShowAll = false;
+var FC_TOP = 10;
+var fcData = null, fcShowAll = false, fcCategory = "", fcSort = { key: "p", desc: true };
 
 function fcEsc(s) { return $("<div>").text(s === null || s === undefined ? "" : String(s)).html(); }
 function fcNum(v, d) { return (Number(v) || 0).toLocaleString("tr-TR", { maximumFractionDigits: d === undefined ? 1 : d }); }
@@ -22,18 +22,22 @@ function fcDayWord(iso) {
     var diff = Math.round((d - t) / 86400000);
     return diff === 0 ? "Bugün" : diff === 1 ? "Yarın" : fcDate(iso, true);
 }
-// İçecek gibi adetle satılan ürünler (kategorisi "Adetle satılır") porsiyon değil adet olarak gösterilir
-function fcUnit(f) { return f.byPiece ? "adet" : "porsiyon"; }
-function fcUnitQty(q, unit) {
-    if (unit === "kg" && q < 1) return fcNum(q * 1000, 0) + " g";
-    if (unit === "lt" && q < 1) return fcNum(q * 1000, 0) + " ml";
-    return fcNum(q, unit === "adet" ? 0 : 1) + " " + unit;
-}
-
 $(function () {
     $("#btnRefresh").on("click", fcLoad);
     $(document).on("input", "#fcSearch", fcRenderTable);
-    $(document).on("click", "#fcShowAll", function () { fcShowAll = true; fcRenderTable(); });
+    $(document).on("click", "#fcShowAll", function () { fcShowAll = !fcShowAll; fcRenderTable(); });
+    $(document).on("click", ".fc-chip", function () {
+        fcCategory = String($(this).data("cat"));
+        $(".fc-chip").removeClass("is-active");
+        $(this).addClass("is-active");
+        fcRenderTable();
+    });
+    $(document).on("click", ".fc-sort", function () {
+        var key = $(this).data("key");
+        // Aynı sütuna tekrar basınca yön değişir; ada göre A-Z, sayılar büyükten küçüğe başlar
+        fcSort = { key: key, desc: fcSort.key === key ? !fcSort.desc : key !== "name" };
+        fcRenderTable();
+    });
     fcLoad();
 });
 
@@ -68,7 +72,7 @@ function fcRender() {
     var totalPortions = items.reduce(function (s, x) { return s + (x.f.byPiece ? 0 : x.p); }, 0);
     var totalPieces = items.reduce(function (s, x) { return s + (x.f.byPiece ? x.p : 0); }, 0);
     var totalRevenue = items.reduce(function (s, x) { return s + x.p * (x.f.price || 0); }, 0);
-    var needCost = d.ingredientNeeds.reduce(function (s, n) { return s + n.cost; }, 0);
+    var trust = fcTrust(d, r);
 
     var html = "";
     if (d.isStale) {
@@ -85,74 +89,111 @@ function fcRender() {
             '<p class="fc-hero-sub">Geçmiş satışlarınıza bakılarak hesaplandı. Kesin değildir; hazırlık yaparken yol gösterici olarak kullanın.</p></div>' +
             '<div class="fc-hero-nums">' +
             '<div><span>Tahmini ciro</span><b>' + fcMoney(totalRevenue) + '</b></div>' +
-            (needCost > 0 ? '<div><span>Malzeme tutarı</span><b>' + fcMoney(needCost) + '</b></div>' : '') +
+            '<div><span>Güvenilirlik</span><b>' + (trust ? trust.level.label : "Ölçülemedi") + '</b></div>' +
             '</div></div>';
 
-        // Telefonda güvenilirlik ve malzeme kartları listenin üstünde (order-*), geniş ekranda sağda
-        html += '<div class="row g-3">' +
-            '<div class="col-xl-8 order-2 order-xl-1"><div class="card p-3 p-md-4 h-100">' +
-            '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">' +
+        html += '<div class="card p-3 p-md-4 mb-3">' +
+            '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">' +
             '<div class="fc-title mb-0"><i class="fa-solid fa-utensils me-2"></i>' + dayWord + ' hangi üründen ne kadar satılır?</div>' +
             '<input type="search" class="form-control form-control-sm" id="fcSearch" placeholder="Ürün ara…" style="max-width:220px" /></div>' +
-            '<p class="small text-muted mb-3">Yanındaki sayı, geçen hafta aynı gün o üründen kaç porsiyon (içeceklerde kaç adet) sattığınızı gösterir.</p>' +
-            '<div id="fcTable"></div></div></div>' +
-            '<div class="col-xl-4 order-1 order-xl-2 d-flex flex-column gap-3">' + fcTrustCard(d, r) + fcNeedsCard(d, dayWord) + '</div>' +
-            '</div>';
+            fcChips(items) + '<div id="fcTable"></div></div>' + fcTrustCard(d, r);
     }
 
+    fcShowAll = false;
     html += fcTechCard(d, r);
     $("#fcBody").html(html);
     fcRenderTable();
+}
+
+// Kategori süzgeci; seçili kategori yeni veride yoksa "Tümü"ne dönülür
+function fcChips(items) {
+    var cats = [];
+    items.forEach(function (x) { if (x.f.category && cats.indexOf(x.f.category) < 0) cats.push(x.f.category); });
+    cats.sort(function (a, b) { return a.localeCompare(b, "tr"); });
+    if (cats.indexOf(fcCategory) < 0) fcCategory = "";
+    if (cats.length < 2) return "";
+    return '<div class="fc-chips">' + [""].concat(cats).map(function (cat) {
+        return '<button type="button" class="fc-chip' + (cat === fcCategory ? " is-active" : "") + '" data-cat="' + fcEsc(cat).replace(/"/g, "&quot;") + '">' +
+            (cat ? fcEsc(cat) : "Tümü") + '</button>';
+    }).join("") + '</div>';
+}
+
+function fcSorted(list) {
+    var dir = fcSort.desc ? -1 : 1;
+    return list.slice().sort(function (a, b) {
+        var d = fcSort.key === "name" ? a.f.name.localeCompare(b.f.name, "tr") : a[fcSort.key] - b[fcSort.key];
+        return d * dir || a.f.name.localeCompare(b.f.name, "tr");
+    });
 }
 
 function fcRenderTable() {
     if (!fcData || !$("#fcTable").length) return;
     var q = ($("#fcSearch").val() || "").toLocaleLowerCase("tr-TR").trim();
     var all = fcData.forecasts
-        .map(function (f) { return { f: f, p: fcPortions(f) }; })
-        .filter(function (x) { return x.p !== null && (!q || x.f.name.toLocaleLowerCase("tr-TR").indexOf(q) >= 0); });
-    // Mutfakta hazırlanan ürünler üstte; içecek gibi adetle satılanlar ayrı bölümde, adet olarak
-    var food = all.filter(function (x) { return !x.f.byPiece; });
-    var pieces = all.filter(function (x) { return x.f.byPiece; });
+        .map(function (f) {
+            var p = fcPortions(f), last = f.lastWeekActual || 0;
+            return { f: f, p: p, last: last, diff: p - last, revenue: p * (f.price || 0) };
+        })
+        .filter(function (x) {
+            return x.p !== null && (!fcCategory || x.f.category === fcCategory) &&
+                (!q || x.f.name.toLocaleLowerCase("tr-TR").indexOf(q) >= 0);
+        });
 
     // Satış beklenmeyen (0) ürünler aramada gösterilir, yoksa altta tek satırda toplanır
-    var list = q ? food : food.filter(function (x) { return x.p > 0; });
     var zero = q ? [] : all.filter(function (x) { return x.p === 0; });
-    // Varsayılan olarak en çok satılacak ürünler; "Tümünü göster" ile hepsi
-    var hidden = !q && !fcShowAll && list.length > FC_TOP ? list.length - FC_TOP : 0;
-    if (hidden) list = list.slice(0, FC_TOP);
-    var pieceList = q ? pieces : pieces.filter(function (x) { return x.p > 0; });
+    var shown = q ? all : all.filter(function (x) { return x.p > 0; });
+    // Mutfakta hazırlanan ürünler üstte; içecek gibi adetle satılanlar ayrı bölümde, adet olarak
+    var food = fcSorted(shown.filter(function (x) { return !x.f.byPiece; }));
+    var pieces = fcSorted(shown.filter(function (x) { return x.f.byPiece; }));
+    // Varsayılan olarak ilk satırlar; "Tümünü göster" ile hepsi
+    var canCollapse = !q && food.length > FC_TOP;
+    var list = canCollapse && !fcShowAll ? food.slice(0, FC_TOP) : food;
 
-    var rows = fcRows(list);
-    if (hidden) {
-        rows += '<button type="button" class="btn btn-outline-purple btn-sm w-100 mt-3" id="fcShowAll"><i class="fa-solid fa-chevron-down me-1"></i>Tümünü göster (' + hidden + ' ürün daha)</button>';
+    var html = "";
+    if (food.length) html += fcTable("Ürün", "porsiyon", list, food);
+    if (canCollapse) {
+        html += '<button type="button" class="btn btn-outline-purple btn-sm w-100 mt-2" id="fcShowAll">' + (fcShowAll
+            ? '<i class="fa-solid fa-chevron-up me-1"></i>Daha az göster'
+            : '<i class="fa-solid fa-chevron-down me-1"></i>Tümünü göster (' + (food.length - FC_TOP) + ' ürün daha)') + '</button>';
     }
-    if (pieceList.length) {
-        rows += '<div class="fc-sub-title"><i class="fa-solid fa-bottle-water me-2"></i>İçecek ve paketli ürünler <small>adet</small></div>' + fcRows(pieceList);
-    }
-    if (zero.length && !hidden) {
-        rows += '<details class="fc-zero"><summary>Satış beklenmeyen ' + zero.length + ' ürün</summary><p>' +
+    if (pieces.length) html += (food.length ? '<div class="mt-4"></div>' : '') + fcTable("İçecek ve paketli ürün", "adet", pieces, pieces);
+    if (zero.length) {
+        html += '<details class="fc-zero"><summary>Satış beklenmeyen ' + zero.length + ' ürün</summary><p>' +
             zero.map(function (x) { return fcEsc(x.f.name); }).join(", ") + '</p></details>';
     }
-    $("#fcTable").html(rows || '<div class="text-center text-muted small py-3">Aramaya uyan ürün yok.</div>');
+    $("#fcTable").html(html || '<div class="text-center text-muted small py-3">Uygun ürün bulunamadı.</div>');
 }
 
-function fcRows(list) {
-    var max = Math.max.apply(null, list.map(function (x) { return x.p; }).concat([1]));
-    return list.map(function (x) {
-        var f = x.f, last = f.lastWeekActual || 0, diff = x.p - last;
-        var trend = diff > 0 ? '<span class="fc-trend is-up" title="Geçen haftadan fazla"><i class="fa-solid fa-arrow-up"></i>' + diff + '</span>'
-            : diff < 0 ? '<span class="fc-trend is-down" title="Geçen haftadan az"><i class="fa-solid fa-arrow-down"></i>' + Math.abs(diff) + '</span>'
-            : '<span class="fc-trend">aynı</span>';
-        return '<div class="fc-row">' +
-            '<div class="fc-row-name"><b>' + fcEsc(f.name) + '</b>' +
-            (!f.isAvailable ? '<span class="fc-flag">şu an satışta değil</span>' : '') +
-            '<small>' + fcEsc(f.category || "") + '</small></div>' +
-            '<div class="fc-row-bar"><span style="width:' + (x.p / max * 100) + '%"></span></div>' +
-            '<div class="fc-row-num"><b>' + x.p + '</b><small>' + fcUnit(f) + '</small></div>' +
-            '<div class="fc-row-last"><small>geçen hafta</small>' + last + ' ' + trend + '</div>' +
-            '</div>';
-    }).join("");
+function fcTrend(diff) {
+    return diff > 0 ? '<span class="fc-trend is-up"><i class="fa-solid fa-arrow-up"></i>' + diff + '</span>'
+        : diff < 0 ? '<span class="fc-trend is-down"><i class="fa-solid fa-arrow-down"></i>' + Math.abs(diff) + '</span>'
+        : '<span class="fc-trend">aynı</span>';
+}
+
+// rows: ekrandaki satırlar; all: toplam satırına giren bütün ürünler (gizlenenler dahil)
+function fcTable(title, unit, rows, all) {
+    function th(key, label, cls) {
+        var on = fcSort.key === key;
+        return '<th class="' + cls + '"' + (on ? ' aria-sort="' + (fcSort.desc ? "descending" : "ascending") + '"' : '') + '>' +
+            '<button type="button" class="fc-sort' + (on ? " is-on" : "") + '" data-key="' + key + '">' + label +
+            '<i class="fa-solid ' + (on ? (fcSort.desc ? "fa-sort-down" : "fa-sort-up") : "fa-sort") + '"></i></button></th>';
+    }
+    function sum(key) { return all.reduce(function (s, x) { return s + x[key]; }, 0); }
+    var max = Math.max.apply(null, all.map(function (x) { return x.p; }).concat([1]));
+
+    return '<div class="fc-table-wrap"><table class="fc-table"><thead><tr>' +
+        th("name", title, "") + '<th class="fc-c-cat">Kategori</th>' + th("p", "Tahmin (" + unit + ")", "fc-c-p") +
+        th("last", "Geçen hafta", "fc-n") + th("diff", "Fark", "fc-n") + th("revenue", "Tahmini ciro", "fc-n fc-c-rev") +
+        '</tr></thead><tbody>' +
+        rows.map(function (x) {
+            return '<tr><td class="fc-c-name">' + fcEsc(x.f.name) + (!x.f.isAvailable ? '<span class="fc-flag">satışta değil</span>' : '') + '</td>' +
+                '<td class="fc-c-cat">' + fcEsc(x.f.category || "-") + '</td>' +
+                '<td class="fc-c-p"><div class="fc-p"><b>' + x.p + '</b><span class="fc-p-bar"><span style="width:' + (x.p / max * 100) + '%"></span></span></div></td>' +
+                '<td class="fc-n">' + x.last + '</td><td class="fc-n">' + fcTrend(x.diff) + '</td>' +
+                '<td class="fc-n fc-c-rev">' + fcMoney(x.revenue) + '</td></tr>';
+        }).join("") +
+        '</tbody><tfoot><tr><td>Toplam <small>' + all.length + ' ürün</small></td><td class="fc-c-cat"></td><td class="fc-c-p">' + fcNum(sum("p"), 0) + '</td>' +
+        '<td class="fc-n">' + fcNum(sum("last"), 0) + '</td><td class="fc-n">' + fcTrend(sum("diff")) + '</td><td class="fc-n fc-c-rev">' + fcMoney(sum("revenue")) + '</td></tr></tfoot></table></div>';
 }
 
 // Güvenilirlik: test döneminde önerilen yöntemin günlük toplam porsiyondaki ortalama sapması, günlük ortalama porsiyona oranla.
@@ -198,21 +239,6 @@ function fcTrustCard(d, r) {
     var pErr = tr.productErr < 1 ? "1 porsiyondan (içeceklerde 1 adetten) az" : "±" + fcNum(tr.productErr, 0) + " porsiyon ya da adet";
     return html + '<p class="small text-muted mb-0">Tek tek ürünlerde tahmin ortalama ' + pErr + ' şaşıyor. Az satan ürünlerde bu doğal; ' +
         'satış geçmişi uzadıkça tahminler iyileşir.</p></div>';
-}
-
-function fcNeedsCard(d, dayWord) {
-    var html = '<div class="card p-3 p-md-4"><div class="fc-title"><i class="fa-solid fa-basket-shopping me-2"></i>' + dayWord + ' için gereken malzeme</div>';
-    if (!d.ingredientNeeds.length) {
-        return html + '<p class="small text-muted mb-0">Ürünlerinizin malzemelerini <a href="/Cost/Index" class="text-brand fw-semibold">Maliyet Hesaplama</a> ' +
-            'sayfasında girerseniz, burada ' + dayWord.toLocaleLowerCase("tr-TR") + ' için ne kadar malzeme gerektiği de görünür.</p></div>';
-    }
-    var total = d.ingredientNeeds.reduce(function (s, n) { return s + n.cost; }, 0);
-    html += '<p class="small text-muted mb-2">Malzemesi girilmiş ' + d.recipeProductCount + ' ürünün tahminine göre (fire dahil).</p><ul class="fc-needs">' +
-        d.ingredientNeeds.map(function (n) {
-            return '<li><div><b>' + fcEsc(n.name) + '</b><small>' + fcEsc(n.products.join(", ")) + '</small></div><div class="text-end"><b>' +
-                fcUnitQty(n.quantity, n.unit) + '</b><small>' + fcMoney(n.cost) + '</small></div></li>';
-        }).join("") + '</ul><div class="fc-needs-total"><span>Toplam</span><b>' + fcMoney(total) + '</b></div>';
-    return html + '</div>';
 }
 
 function fcNotEnough(d, r) {

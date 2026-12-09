@@ -16,12 +16,12 @@
     --lz-brand-ring: rgba(123, 45, 126, 0.18);
     --lz-brand-gradient: linear-gradient(135deg, #7b2d7e 0%, #4a154b 100%);
 
-    --lz-bg: #f6f4f8;
+    --lz-bg: #e6daed;
     --lz-surface: #ffffff;
     --lz-surface-2: #faf8fb;
     --lz-border: #ebe6ef;
     --lz-text: #1d1525;
-    --lz-muted: #6b6475;
+    --lz-muted: #5a5264; /* lila zeminde de okunur (en az 4,5:1) */
 
     --lz-radius: 18px;
     --lz-radius-sm: 12px;
@@ -45,10 +45,8 @@
 body {
     font-family: var(--bs-body-font-family);
     color: var(--lz-text);
-    background:
-        radial-gradient(1100px 420px at 70% -120px, rgba(176, 106, 179, 0.13), transparent 70%),
-        var(--lz-bg);
-    background-attachment: fixed;
+    /* Bütün sayfaların zemini: beyaz kartlar net ayrılsın diye belirgin lila */
+    background: linear-gradient(160deg, #eadff0 0%, #e2d5ea 55%, #eadfe8 100%) fixed var(--lz-bg);
     -webkit-font-smoothing: antialiased;
 }
 

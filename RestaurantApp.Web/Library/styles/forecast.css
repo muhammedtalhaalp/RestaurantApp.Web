@@ -28,40 +28,48 @@
     .fc-hero-nums span { display: block; font-size: .76rem; color: var(--lz-muted); font-weight: 600; }
     .fc-hero-nums b { font-size: 1.25rem; color: var(--lz-brand); }
 
-/* Ürün satırları */
-.fc-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) 90px 130px;
-    align-items: center; gap: 14px;
-    padding: 10px 0; border-bottom: 1px dashed var(--lz-border);
+/* Kategori süzgeci */
+.fc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.fc-chip {
+    padding: 5px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+    background: #fff; color: var(--lz-muted); border: 1px solid var(--lz-border);
 }
-    .fc-row:last-child { border-bottom: none; }
-.fc-row-name b { display: block; font-size: .92rem; }
-.fc-row-name small { color: var(--lz-muted); font-size: .76rem; }
-.fc-row-bar { height: 8px; border-radius: 999px; background: var(--lz-brand-soft); overflow: hidden; }
-    .fc-row-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lz-brand-gradient); }
-.fc-row-num { text-align: right; }
-.fc-sub-title { display: flex; align-items: center; font-weight: 700; font-size: .9rem; color: var(--lz-text); margin: 18px 0 2px; padding-top: 12px; border-top: 1px dashed var(--lz-border, #e6e1ea); }
-    .fc-sub-title i { color: var(--lz-brand-400); }
-    .fc-sub-title small { margin-left: 8px; font-weight: 600; color: var(--lz-muted); }
+    .fc-chip:hover { border-color: var(--lz-brand-400); color: var(--lz-brand); }
+    .fc-chip.is-active { background: var(--lz-brand); border-color: var(--lz-brand); color: #fff; }
+
+/* Ürün tablosu */
+.fc-table-wrap { border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); overflow-x: auto; }
+.fc-table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+    .fc-table th { background: var(--lz-brand-soft); padding: 10px 14px; font-size: .78rem; font-weight: 700; color: var(--lz-brand); white-space: nowrap; text-align: left; }
+    .fc-table td { padding: 9px 14px; border-top: 1px solid var(--lz-border); vertical-align: middle; }
+    .fc-table tbody tr:nth-child(even) td { background: var(--lz-surface-2); }
+    .fc-table tbody tr:hover td { background: var(--lz-brand-soft); }
+    .fc-table tfoot td { background: var(--lz-brand-soft); font-weight: 700; border-top: 2px solid #dccbe2; }
+        .fc-table tfoot small { margin-left: 4px; font-weight: 500; color: var(--lz-muted); }
+    .fc-table .fc-n { text-align: right; white-space: nowrap; }
+    .fc-table .fc-c-name { font-weight: 600; }
+    .fc-table td.fc-c-cat { color: var(--lz-muted); }
+    .fc-table .fc-c-p { width: 24%; }
+.fc-sort { border: 0; background: none; padding: 0; font: inherit; color: inherit; }
+    .fc-sort i { margin-left: 5px; font-size: .7rem; opacity: .35; }
+    .fc-sort.is-on i { opacity: 1; }
+.fc-p { display: flex; align-items: center; gap: 12px; }
+    .fc-p b { min-width: 24px; font-size: 1rem; color: var(--lz-brand-400); }
+.fc-p-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--lz-border); overflow: hidden; }
+    .fc-p-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lz-brand-gradient); }
 .fc-hero-extra { font-size: .9rem; color: var(--lz-muted); margin-top: 2px; }
     .fc-hero-extra b { color: var(--lz-text); }
-    .fc-row-num b { font-size: 1.2rem; color: var(--lz-brand-400); }
-    .fc-row-num small { margin-left: 4px; font-size: .72rem; color: var(--lz-muted); }
-.fc-row-last { text-align: right; font-size: .88rem; color: var(--lz-muted); white-space: nowrap; }
-    .fc-row-last small { display: block; font-size: .7rem; }
-.fc-trend { margin-left: 6px; font-size: .74rem; font-weight: 700; color: var(--lz-muted); }
-    .fc-trend i { font-size: .65rem; margin-right: 2px; }
+.fc-trend { font-size: .8rem; font-weight: 700; color: var(--lz-muted); }
+    .fc-trend i { font-size: .65rem; margin-right: 3px; }
     .fc-trend.is-up { color: #1f7a45; }
     .fc-trend.is-down { color: #b42332; }
-.fc-flag { margin-left: 6px; font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fde8ea; color: #b42332; }
+.fc-flag { margin-left: 8px; font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fde8ea; color: #b42332; }
 
-@media (max-width: 575.98px) {
-    .fc-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "bar last"; row-gap: 6px; }
-    .fc-row-name { grid-area: name; }
-    .fc-row-num { grid-area: num; }
-    .fc-row-bar { grid-area: bar; }
-    .fc-row-last { grid-area: last; }
+@media (max-width: 767.98px) {
+    .fc-table .fc-c-cat, .fc-table .fc-c-rev, .fc-p-bar { display: none; }
+    .fc-table th { white-space: normal; }
+    .fc-table th, .fc-table td { padding: 8px; }
+    .fc-table .fc-c-p { width: auto; }
 }
 
 .fc-zero { margin-top: 10px; font-size: .84rem; color: var(--lz-muted); }
@@ -69,18 +77,10 @@
     .fc-zero p { margin: 6px 0 0; line-height: 1.6; }
 
 /* Güvenilirlik */
-.fc-trust { display: inline-block; font-weight: 700; font-size: .85rem; padding: 3px 14px; border-radius: 999px; }
+.fc-trust { align-self: flex-start; display: inline-block; font-weight: 700; font-size: .85rem; padding: 3px 14px; border-radius: 999px; }
     .fc-trust.is-high { background: #e8f6ee; color: #1f7a45; }
     .fc-trust.is-mid { background: #fff4e0; color: #a5630a; }
     .fc-trust.is-low { background: #fde8ea; color: #b42332; }
-
-/* Malzeme ihtiyacı */
-.fc-needs { list-style: none; padding: 0; margin: 0; }
-    .fc-needs li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--lz-border); font-size: .86rem; }
-    .fc-needs small { display: block; font-size: .72rem; color: var(--lz-muted); }
-    .fc-needs b { white-space: nowrap; }
-.fc-needs-total { display: flex; justify-content: space-between; padding-top: 10px; font-weight: 700; }
-    .fc-needs-total b { color: var(--lz-brand); }
 
 /* Teknik ayrıntılar (kapalı başlar) */
 .fc-tech { padding: 0; }

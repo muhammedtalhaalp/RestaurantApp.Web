@@ -43,7 +43,7 @@
 
     <div class="row g-4">
         <!-- Kişisel bilgiler -->
-        <div class="col-xl-8">
+        <div class="col-12">
             <div class="card profile-panel">
                 <div class="profile-panel-head">
                     <span class="pp-icon"><i class="fa-solid fa-user-pen"></i></span>
@@ -101,47 +101,25 @@
             </div>
         </div>
 
-        <!-- Güvenlik ve hesap -->
-        <div class="col-xl-4">
-            <div class="card profile-panel mb-4">
+        <!-- Güvenlik -->
+        <div class="col-12">
+            <div class="card profile-panel">
                 <div class="profile-panel-head">
                     <span class="pp-icon"><i class="fa-solid fa-shield-halved"></i></span>
                     <div>
                         <h6 class="mb-0 fw-bold">Güvenlik</h6>
-                        <small class="text-muted">Şifre değişikliği e-posta koduyla onaylanır.</small>
+                        <small class="text-muted">Hesabınıza giriş bilgileriniz.</small>
                     </div>
                 </div>
                 <div class="card-body p-4">
                     <div class="security-item">
                         <span class="si-icon"><i class="fa-solid fa-key"></i></span>
-                        <div class="flex-grow-1 min-w-0">
+                        <div class="si-text">
                             <div class="fw-semibold">Şifre</div>
-                            <div class="si-dots" aria-hidden="true">••••••••</div>
+                            <div class="si-desc">Güvenliğiniz için şifre değişikliğini e-posta adresinizden onaylamanız istenir.</div>
                         </div>
+                        <button type="button" class="btn btn-purple px-4 fw-semibold" id="btnChangePassword">Şifreyi değiştir</button>
                     </div>
-                    <button type="button" class="btn btn-outline-purple w-100 mt-3 fw-semibold" id="btnOpenOtpModal">
-                        <i class="fa-solid fa-paper-plane me-1"></i>Kodla şifre değiştir
-                    </button>
-                    <ul class="security-tips">
-                        <li><i class="fa-solid fa-check"></i>Kod yalnız sizin e-postanıza gönderilir.</li>
-                        <li><i class="fa-solid fa-check"></i>Şifrenizi kimseyle paylaşmayın.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="card profile-panel">
-                <div class="profile-panel-head">
-                    <span class="pp-icon"><i class="fa-solid fa-user-shield"></i></span>
-                    <div>
-                        <h6 class="mb-0 fw-bold">Yetkileriniz</h6>
-                        <small class="text-muted" id="lblRoleTitle">-</small>
-                    </div>
-                </div>
-                <div class="card-body p-4">
-                    <ul class="role-perms" id="listRolePerms"></ul>
-                    <a href="/Auth/Logout" class="btn btn-light w-100 mt-3 text-danger fw-semibold profile-logout">
-                        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Çıkış yap
-                    </a>
                 </div>
             </div>
         </div>

@@ -8,16 +8,16 @@
     });
 
     // 2. Şifre Değiştir: e-postaya kod gönderilir, doğrulama penceresi açılır (Library/scripts/lz-otp.js)
-    $("#btnOpenOtpModal").on("click", function () {
+    $("#btnChangePassword").on("click", function () {
         startPasswordChange();
     });
 });
 
 // ŞİFRE DEĞİŞTİRME: kod gönder → 4 haneli kodu doğrula (animasyon) → yeni şifre → güncellendi
 function startPasswordChange() {
-    var $btn = $("#btnOpenOtpModal");
+    var $btn = $("#btnChangePassword");
     var original = $btn.html();
-    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Kod gönderiliyor...');
+    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Hazırlanıyor…');
 
     LzOtp.post("/Auth/SendPasswordResetCode", {}).then(function (r) {
         $btn.prop("disabled", false).html(original);
@@ -33,7 +33,7 @@ function passwordCodeView() {
     var email = ($("#txtEmail").val() || "").trim();
     return {
         icon: "fa-lock",
-        title: "Kimlik doğrulama",
+        title: "E-postanızı doğrulayın",
         subtitle: "4 haneli güvenlik kodunu e-postanıza gönderdik" + (email ? ":" : "."),
         subtitleStrong: email || null,
         length: 4,
@@ -89,32 +89,6 @@ function newPasswordView() {
     };
 }
 
-// Rol başına kısa yetki özeti (yalnız bilgi; asıl yetki sunucuda JwtAuthorize ile denetlenir)
-var ROLE_PERMS = {
-    "Admin": { title: "Yönetici", items: [
-        ["fa-chart-line", "Raporlar, ciro ve satış tahmini"],
-        ["fa-utensils", "Menü, masa ve kroki yönetimi"],
-        ["fa-users", "Personel ve hesap yönetimi"],
-        ["fa-calculator", "Maliyet hesaplama ve gün sonu"]] },
-    "Kasiyer": { title: "Kasa ve ödeme", items: [
-        ["fa-cash-register", "Sipariş alma ve ödeme"],
-        ["fa-motorcycle", "Paket servis ve kurye takibi"],
-        ["fa-calendar-check", "Gün sonu ve kasa sayımı"]] },
-    "Garson": { title: "Salon ve servis", items: [
-        ["fa-chair", "Masalar ve sipariş alma"],
-        ["fa-bell-concierge", "Hazır siparişleri servis etme"]] },
-    "Mutfak Şefi": { title: "Mutfak yönetimi", items: [
-        ["fa-fire-burner", "Mutfak ekranı ve sipariş hazırlama"],
-        ["fa-book-open", "Ürün reçeteleri ve mutfak performansı"],
-        ["fa-shield-virus", "Hijyen ihlal kayıtlarını yönetme"]] },
-    "Mutfak": { title: "Mutfak", items: [
-        ["fa-fire-burner", "Mutfak ekranı ve sipariş hazırlama"],
-        ["fa-book-open", "Ürün reçeteleri ve mutfak performansı"]] },
-    "Kurye": { title: "Teslimat", items: [
-        ["fa-route", "Size atanan teslimatlar"],
-        ["fa-money-bill-wave", "Kapıda tahsilat"]] }
-};
-
 var profileOriginal = { fullName: "", email: "" };
 
 function profileInitials(name) {
@@ -129,16 +103,6 @@ function renderProfileHeader(fullName) {
     $("#lblProfileName").text(fullName || "-");
     var initials = profileInitials(fullName);
     if (initials) $("#profileAvatar").text(initials);
-}
-
-function renderRolePerms(role) {
-    var info = ROLE_PERMS[role] || { title: role || "-", items: [] };
-    $("#lblRoleTitle").text(info.title);
-    var $list = $("#listRolePerms").empty();
-    info.items.forEach(function (it) {
-        $("<li>").append($("<i>").addClass("fa-solid " + it[0])).append($("<span>").text(it[1])).appendTo($list);
-    });
-    if (!info.items.length) $("<li>").append($("<span>").text("Yetkileriniz yöneticiniz tarafından belirlenir.")).appendTo($list);
 }
 
 function formatMemberSince(iso) {
@@ -187,7 +151,6 @@ function loadUserProfile() {
                 $("#lblProfileCompany").text(user.companyName || "LezzetPOS");
                 $("#lblProfileEmail").text(user.email || "-");
                 $("#lblMemberSince").text(formatMemberSince(user.memberSince));
-                renderRolePerms(user.role);
                 updateFormState();
 
                 // Rol bilgisi localStorage'a yazılır ki Layout doğru sidebar'ı çizebilsin
