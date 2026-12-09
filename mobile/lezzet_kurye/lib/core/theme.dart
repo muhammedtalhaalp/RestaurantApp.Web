@@ -24,6 +24,10 @@ class AppColors {
   static const ready = Color(0xFF2FD67B);
   static const onTheWay = Color(0xFF4C9BFF);
   static const danger = Color(0xFFFF6B6B);
+  static const cash = Color(0xFFF27A1A);   // kuryenin elindeki nakit
+
+  /// Tamamlama eylemlerinin (servis ettim, teslim ettim) yeşil geçişi.
+  static const readyGradient = [Color(0xFF34E089), Color(0xFF13A456)];
 
   /// Bir rengin yüzey üzerindeki saydam tonu (rozet, ikon kutusu, vurgulu kart zemini).
   static Color tint(Color color, [double alpha = 0.14]) => color.withValues(alpha: alpha);

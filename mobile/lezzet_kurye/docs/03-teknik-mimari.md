@@ -61,7 +61,7 @@ lib/
 ├── models/                Sunucu JSON'unu tipli Dart nesnelerine çeviren sınıflar (fromJson)
 ├── services/              Bir modülün sunucu uç noktaları (WaiterService, CourierService, PushService)
 ├── screens/               Ekranlar; rol bazlı alt klasörler (waiter/, ileride admin/ …)
-└── widgets/               Birden çok ekranda kullanılan parçalar (kart, rozet, düğme, alt sayfa)
+└── widgets/               Birden çok ekranda kullanılan parçalar (kart, rozet, düğme, alt sayfa; feedback.dart: boş/hata kartı, bağlantı uyarısı, mesaj şeridi, oturum kapatma, profil düğmesi)
 ```
 
 Bağımlılık yönü tek yönlüdür:

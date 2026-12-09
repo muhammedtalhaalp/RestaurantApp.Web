@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../models/waiter_models.dart';
-import 'waiter_widgets.dart';
+import '../../widgets/feedback.dart';
 
 /// Masa planı: bölüme (Salon, Bahçe...) göre süzülen masa kartları. Web karşılığı: POS'taki masa seçimi.
 class TablesTab extends StatefulWidget {
@@ -54,6 +54,7 @@ class _TablesTabState extends State<TablesTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (widget.error != null) ...[ConnectionWarning(message: widget.error!), const SizedBox(height: 12)],
           Row(children: [
             Expanded(child: _countTile('Dolu', occupied, AppColors.accent, Icons.people)),
             const SizedBox(width: 8),

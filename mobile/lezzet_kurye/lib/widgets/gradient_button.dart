@@ -37,7 +37,7 @@ class GradientButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -69,7 +69,14 @@ class GradientButton extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: loading ? null : onPressed,
-            child: SizedBox(height: 54, child: Center(child: content)),
+            // En az 54 px; telefonda yazı büyütülünce düğme uzar, etiket kesilmez
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Center(child: content),
+              ),
+            ),
           ),
         ),
       ),

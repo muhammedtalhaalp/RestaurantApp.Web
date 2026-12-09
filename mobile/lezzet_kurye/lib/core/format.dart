@@ -12,6 +12,21 @@ String formatMoney(num value) {
   return '${negative ? '-' : ''}$grouped,${parts[1]} ₺';
 }
 
+/// Tarih ve saat (sunucunun yerel saati): bugünse "14:05", değilse "09.12.2026 14:05".
+String formatDateTime(DateTime value, {DateTime? now}) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final time = '${two(value.hour)}:${two(value.minute)}';
+  final today = now ?? DateTime.now();
+  if (value.year == today.year && value.month == today.month && value.day == today.day) return time;
+  return '${two(value.day)}.${two(value.month)}.${value.year} $time';
+}
+
+/// Yalnız tarih: "09.12.2026".
+String formatDate(DateTime value) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(value.day)}.${two(value.month)}.${value.year}';
+}
+
 /// Geçen süre: 45 -> "45 dk", 135 -> "2 sa 15 dk", 3000 -> "2 gün"
 String formatMinutes(int? minutes) {
   if (minutes == null) return '';

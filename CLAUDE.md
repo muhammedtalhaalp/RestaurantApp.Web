@@ -247,6 +247,7 @@ The real project lives in `RestaurantApp.Web/`.
   - The address can be changed on the login screen.
   - Cleartext HTTP is allowed only in the debug manifest.
 - Toolchain: Flutter SDK lives in `C:\src\flutter_windows_3.47.8-stable\flutter`. `flutter build apk --debug`, then `flutter install -d <device>`. `flutter analyze` must be clean.
+- UI rules live in `docs/05-arayuz-kurallari.md`: colors only from `AppColors`, money `formatMoney`, dates `formatDateTime`/`formatDate`, and every screen uses `lib/widgets/feedback.dart` (`goToLogin`, `showMessage`, `EmptyCard`, `ConnectionWarning` over stale data, `ProfileButton`) instead of private copies.
 - Channel keys, labels and colors in `lib/widgets/channel_badge.dart` mirror `delivery-channels.js`; the logos are copied into `assets/channels/`.
 
 ### Push notifications (Firebase Cloud Messaging)

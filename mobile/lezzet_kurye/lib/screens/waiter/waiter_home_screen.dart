@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
-import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../models/waiter_models.dart';
@@ -14,7 +13,7 @@ import '../profile_screen.dart';
 import 'ready_orders_tab.dart';
 import 'table_detail_screen.dart';
 import 'tables_tab.dart';
-import 'waiter_widgets.dart';
+import '../../widgets/feedback.dart';
 
 /// Garsonun ana ekranı: Masalar ve Hazır Siparişler sekmeleri. Web karşılığı: POS masa seçimi ve "Sipariş Takip".
 class WaiterHomeScreen extends StatefulWidget {
@@ -111,19 +110,7 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
         ),
         actions: [
           IconButton(tooltip: 'Yenile', onPressed: _load, icon: const Icon(Icons.refresh)),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: _openProfile,
-              child: CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.brandBright,
-                child: Text(initials(_session.fullName),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
-              ),
-            ),
-          ),
+          ProfileButton(onPressed: _openProfile),
         ],
       ),
       body: IndexedStack(

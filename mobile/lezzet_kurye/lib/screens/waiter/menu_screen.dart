@@ -6,7 +6,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../models/waiter_models.dart';
 import '../../services/waiter_service.dart';
-import 'waiter_widgets.dart';
+import '../../widgets/feedback.dart';
 import '../../widgets/gradient_button.dart';
 
 /// Menüden sipariş alma: kategori / arama, sepet, not ve "acil". "Mutfağa Gönder" siparişi masanın açık

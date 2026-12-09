@@ -12,8 +12,8 @@ import '../services/courier_service.dart';
 import '../services/push_service.dart';
 import '../widgets/channel_badge.dart';
 import '../widgets/complete_delivery_sheet.dart';
+import '../widgets/feedback.dart';
 import '../widgets/order_card.dart';
-import 'login_screen.dart';
 import 'profile_screen.dart';
 
 /// Ana ekran: kuryeye atanmış teslimatlar. Web karşılığı: Views/Courier/Index.cshtml.
@@ -82,7 +82,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
         _newOrderIds = {..._newOrderIds.intersection(ids), ...added};
       });
     } on UnauthorizedException catch (e) {
-      _goToLogin(e.message);
+      if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
@@ -101,26 +101,16 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
     );
   }
 
-  Future<void> _goToLogin(String message) async {
-    await _session.logout();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => LoginScreen(message: message)),
-      (_) => false,
-    );
-  }
-
   Future<void> _runAction(int orderId, Future<String> Function() action) async {
     setState(() => _busyOrderId = orderId);
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final message = await action();
-      messenger.showSnackBar(SnackBar(content: Text(message), backgroundColor: AppColors.ready));
+      if (mounted) showMessage(context, message, success: true);
       await _load(silent: true);
     } on UnauthorizedException catch (e) {
-      _goToLogin(e.message);
+      if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message), backgroundColor: AppColors.danger));
+      if (mounted) showMessage(context, e.message);
       await _load(silent: true);
     } finally {
       if (mounted) setState(() => _busyOrderId = null);
@@ -159,21 +149,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
         ),
         actions: [
           IconButton(tooltip: 'Yenile', onPressed: _load, icon: const Icon(Icons.refresh)),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: _openProfile,
-              child: CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.brandBright,
-                child: Text(
-                  initials(_session.fullName),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-              ),
-            ),
-          ),
+          ProfileButton(onPressed: _openProfile),
         ],
       ),
       body: _body(),
@@ -193,13 +169,17 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_error != null) ...[_ConnectionWarning(message: _error!), const SizedBox(height: 12)],
+          if (_error != null) ...[ConnectionWarning(message: _error!), const SizedBox(height: 12)],
           _SummaryRow(data: data),
           const SizedBox(height: 20),
           _SectionTitle(icon: Icons.route, title: 'Aktif Teslimatlar', count: data.active.length),
           const SizedBox(height: 10),
           if (data.active.isEmpty)
-            const _EmptyActive()
+            const EmptyCard(
+              icon: Icons.local_cafe_outlined,
+              title: 'Şu an size atanmış teslimat yok.',
+              subtitle: 'Yeni sipariş atanınca burada görünecek.',
+            )
           else
             for (final order in data.active) ...[
               OrderCard(
@@ -241,7 +221,7 @@ class _SummaryRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _KpiTile(
-              icon: Icons.account_balance_wallet, color: const Color(0xFFF27A1A), label: 'Elimdeki Nakit', value: formatMoney(data.cashOnHand)),
+              icon: Icons.account_balance_wallet, color: AppColors.cash, label: 'Elimdeki Nakit', value: formatMoney(data.cashOnHand)),
         ),
       ],
     );
@@ -311,28 +291,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _EmptyActive extends StatelessWidget {
-  const _EmptyActive();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Card(
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 32, horizontal: 16),
-        child: Column(
-          children: [
-            Icon(Icons.local_cafe_outlined, size: 40, color: AppColors.subtle),
-            SizedBox(height: 10),
-            Text('Şu an size atanmış teslimat yok.', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.muted)),
-            SizedBox(height: 2),
-            Text('Yeni sipariş atanınca burada görünecek.', style: TextStyle(color: AppColors.subtle, fontSize: 13)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _RecentList extends StatelessWidget {
   const _RecentList({required this.orders});
 
@@ -372,27 +330,6 @@ class _RecentList extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
       subtitle: Text('${order.completedTime} · ${order.paymentType ?? channel.label}', style: const TextStyle(fontSize: 12)),
       trailing: Text(formatMoney(order.orderValue), style: const TextStyle(fontWeight: FontWeight.w700)),
-    );
-  }
-}
-
-class _ConnectionWarning extends StatelessWidget {
-  const _ConnectionWarning({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: const Color(0x1FF5A524), borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        children: [
-          const Icon(Icons.wifi_off, color: AppColors.kitchen, size: 18),
-          const SizedBox(width: 8),
-          Expanded(child: Text(message, style: const TextStyle(color: AppColors.kitchen, fontSize: 13))),
-        ],
-      ),
     );
   }
 }

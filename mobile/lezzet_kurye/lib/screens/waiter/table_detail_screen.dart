@@ -10,6 +10,7 @@ import '../../services/push_service.dart';
 import '../../services/waiter_service.dart';
 import 'menu_screen.dart';
 import 'waiter_widgets.dart';
+import '../../widgets/feedback.dart';
 import '../../widgets/gradient_button.dart';
 
 /// Masanın açık siparişi: ürünler ve mutfak durumları, hazırları servis etme, yeni sipariş ekleme.
@@ -118,6 +119,7 @@ class _TableDetailScreenState extends State<TableDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
                 children: [
+                  if (_error != null) ...[ConnectionWarning(message: _error!), const SizedBox(height: 12)],
                   if (order.items.isEmpty)
                     const EmptyCard(
                       icon: Icons.event_seat,
@@ -131,7 +133,7 @@ class _TableDetailScreenState extends State<TableDetailScreen> {
                       GradientButton(
                         onPressed: _serveReady,
                         loading: _serving,
-                        colors: const [Color(0xFF34E089), Color(0xFF13A456)],
+                        colors: AppColors.readyGradient,
                         icon: Icons.room_service,
                         label: 'Hazır $readyCount ürünü servis ettim',
                       ),

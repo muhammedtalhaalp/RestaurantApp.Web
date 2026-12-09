@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../models/waiter_models.dart';
 import '../../services/waiter_service.dart';
 import 'waiter_widgets.dart';
+import '../../widgets/feedback.dart';
 import '../../widgets/gradient_button.dart';
 
 /// Mutfaktaki ve servise hazır masa siparişleri. Web karşılığı: "Sipariş Takip" (waiterOrderTracking.js).
@@ -39,6 +40,7 @@ class ReadyOrdersTab extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (error != null) ...[ConnectionWarning(message: error!), const SizedBox(height: 12)],
           if (sorted.isEmpty)
             const EmptyCard(
               icon: Icons.room_service_outlined,
@@ -186,7 +188,7 @@ class _OrderSheetState extends State<_OrderSheet> {
               GradientButton(
                 onPressed: readyCount == 0 ? null : _serve,
                 loading: _serving,
-                colors: const [Color(0xFF34E089), Color(0xFF13A456)],
+                colors: AppColors.readyGradient,
                 icon: readyCount == 0 ? Icons.soup_kitchen : Icons.room_service,
                 label: readyCount == 0 ? 'Mutfakta hazırlanıyor' : 'Hazır $readyCount ürünü servis ettim',
               ),

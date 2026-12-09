@@ -4,7 +4,7 @@ import '../core/api_client.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
-import 'login_screen.dart';
+import '../widgets/feedback.dart';
 
 /// Profil: ad / e-posta güncelleme, e-posta kodu ile şifre değiştirme ve çıkış.
 /// Web karşılığı: Views/Auth/ProfileSettings.cshtml (aynı sunucu uç noktaları).
@@ -59,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _email.text = profile.email;
       });
     } on UnauthorizedException catch (e) {
-      _goToLogin(e.message);
+      if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
       if (mounted) setState(() => _loadError = e.message);
     }
@@ -71,12 +71,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _savingInfo = true);
     try {
       final message = await _session.updateProfile(_name.text, _email.text);
-      _showMessage(message, success: true);
+      if (mounted) showMessage(context, message, success: true);
       await _loadProfile();
     } on UnauthorizedException catch (e) {
-      _goToLogin(e.message);
+      if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
-      _showMessage(e.message);
+      if (mounted) showMessage(context, e.message);
     } finally {
       if (mounted) setState(() => _savingInfo = false);
     }
@@ -87,11 +87,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final message = await _session.sendPasswordCode();
       setState(() => _codeSent = true);
-      _showMessage(message, success: true);
+      if (mounted) showMessage(context, message, success: true);
     } on UnauthorizedException catch (e) {
-      _goToLogin(e.message);
+      if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
-      _showMessage(e.message);
+      if (mounted) showMessage(context, e.message);
     } finally {
       if (mounted) setState(() => _sendingCode = false);
     }
@@ -107,11 +107,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _newPassword.clear();
       _repeatPassword.clear();
       setState(() => _codeSent = false);
-      _showMessage(message, success: true);
+      if (mounted) showMessage(context, message, success: true);
     } on UnauthorizedException catch (e) {
-      _goToLogin(e.message);
+      if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
-      _showMessage(e.message);
+      if (mounted) showMessage(context, e.message);
     } finally {
       if (mounted) setState(() => _savingPassword = false);
     }
@@ -133,23 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (confirmed == true) _goToLogin(null);
-  }
-
-  Future<void> _goToLogin(String? message) async {
-    await _session.logout();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => LoginScreen(message: message)),
-      (_) => false,
-    );
-  }
-
-  void _showMessage(String message, {bool success = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: success ? AppColors.ready : AppColors.danger),
-    );
+    if (confirmed == true && mounted) goToLogin(context, null);
   }
 
   @override
@@ -182,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onPressed: _confirmLogout,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.danger,
-                    side: const BorderSide(color: Color(0x59FF6B6B)),
+                    side: BorderSide(color: AppColors.tint(AppColors.danger, 0.35)),
                     backgroundColor: AppColors.surface,
                   ),
                   icon: const Icon(Icons.logout),
