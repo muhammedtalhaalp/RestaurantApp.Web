@@ -1,6 +1,6 @@
 # Demo sipariş üreticisi
 
-Bir restorana her gün rastgele 25-30 civarı (hafta sonu %20 fazla) masa ve paket siparişi yazar. Her sipariş
+Bir restorana her gün rastgele 25-30 civarı (hafta sonu %20 fazla) masa ve paket siparişi yazar; 9 Aralık 2026'dan itibaren öğle ile akşam arasına (14:30-18:30) ayrıca 4-6 sipariş eklenir. Her sipariş
 uygulamadaki tam döngüyü tamamlamış hâlde kaydedilir:
 
 - **Masa:** sipariş → mutfakta hazırlanır (ortalama ~11 dk, öğle/akşam yoğunluğunda daha uzun) → servis → ödeme

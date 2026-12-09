@@ -50,6 +50,9 @@ DEFAULTS = {
     "auto_close": True,
     "auto_close_from": "2026-12-03",   # bundan önceki günler otomatik kapatılmaz
     "auto_close_lookback_days": 3,     # bilgisayar kapalı kaldıysa geriye dönük en fazla bu kadar gün
+    # Öğleden sonra (14:30-18:30) ek siparişler; bu günden önceki günlerin planı değişmez
+    "afternoon_from": "2026-12-09",
+    "afternoon_orders": [4, 6],
 }
 
 CHANNELS = [("Telefon", 0.25), ("GelAl", 0.15), ("Yemeksepeti", 0.25), ("Getir", 0.2), ("Trendyol", 0.15)]
@@ -189,7 +192,34 @@ def build_day(cfg, company, weights, day):
                 if t0 >= closing:
                     delivery = True
         orders.append(make_delivery(rng, cfg, company, weights, t0) if delivery else make_table(rng, company, weights, t0.replace(microsecond=0), table, table_free))
+    orders += afternoon_orders(cfg, company, weights, day, orders)
     return orders
+
+
+def afternoon_orders(cfg, company, weights, day, orders):
+    """Öğle ile akşam arasına (14:30-18:30) birkaç sipariş ekler; yoksa ekran saatlerce boş kalır. Ana planın sonuna
+    eklenir ve ayrı tohum kullanır, böylece önceden yazılmış siparişlerin sırası (DemoOrderMarks.Slot) değişmez."""
+    since = cfg.get("afternoon_from")
+    if not since or day < dt.date.fromisoformat(since):
+        return []
+    rng = random.Random(f"demo-ogleden-sonra-{company['id']}-{day.isoformat()}")
+    lo, hi = cfg.get("afternoon_orders", [4, 6])
+    base = dt.datetime.combine(day, dt.time())
+    times = sorted(base + dt.timedelta(hours=rng.uniform(14.5, 18.5), seconds=rng.randint(0, 59)) for _ in range(rng.randint(lo, hi)))
+    busy = [(o["table"], o["created"], o["completed"] + dt.timedelta(minutes=8)) for o in orders if o["type"] == "Masa"]
+    out = []
+    for t0 in times:
+        t0 = t0.replace(microsecond=0)
+        until = t0 + dt.timedelta(hours=2)
+        free = [tb for tb in company["tables"] if not any(b[0] == tb and b[1] < until and b[2] > t0 for b in busy)]
+        if free and rng.random() >= cfg["delivery_share"]:
+            table = rng.choice(free)
+            o = make_table(rng, company, weights, t0, table, {})
+            busy.append((table, o["created"], o["completed"] + dt.timedelta(minutes=8)))
+        else:
+            o = make_delivery(rng, cfg, company, weights, t0)
+        out.append(o)
+    return out
 
 
 def make_table(rng, company, weights, t0, table, table_free):
