@@ -288,7 +288,7 @@ function lzCombo($selects) {
 }
 
 var costState = { data: null, ingredientMap: {}, productMap: {}, salesMap: {}, view: { filter: "all", sort: "attention", q: "" } };
-var FOOD_TARGET = 35;   // gıda maliyeti oranı hedefi (%); foodBadge ile aynı eşik
+var FOOD_TARGET = 35;   // gıda maliyeti oranı için sektör ölçüsü (%); yalnız bilgi, ürünü "dikkat isteyen" yapmaz
 var importState = { rows: [], productId: null };
 var recipeModal, ingredientModal, addToMenuModal;
 var editingRecipe = null;
@@ -395,7 +395,7 @@ function renderRecipes() {
     var counts = {
         all: rows.length,
         loss: rows.filter(function (x) { return x.losing; }).length,
-        high: rows.filter(function (x) { return x.highFood; }).length,
+        low: rows.filter(function (x) { return x.lowProfit; }).length,
         update: rows.filter(function (x) { return x.needsUpdate; }).length,
         offmenu: rows.filter(function (x) { return !x.product; }).length
     };
@@ -412,7 +412,7 @@ function renderRecipes() {
         '<div class="filter-chips">' +
         chip("all", "Tümü") +
         chip("loss", '<i class="fa-solid fa-circle-exclamation"></i>Zararda', "is-loss") +
-        chip("high", '<i class="fa-solid fa-scale-unbalanced"></i>Gıda maliyeti yüksek', "is-low") +
+        chip("low", '<i class="fa-solid fa-scale-unbalanced"></i>Kârı hedefin altında', "is-low") +
         chip("update", '<i class="fa-solid fa-arrow-trend-up"></i>Fiyatı güncellenmeli', "is-low") +
         chip("offmenu", '<i class="fa-regular fa-square-plus"></i>Menüde değil') +
         '</div>' +
@@ -428,7 +428,9 @@ function renderRecipes() {
         '</select></div></div>' +
         '<div id="recipeTableWrap"></div>' +
         '<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>Tutarlar porsiyon başınadır. Önerilen fiyat KDV dahildir ve yukarı yuvarlanmıştır. ' +
-        'Porsiyon kârı, menü fiyatından KDV ve her şey dahil maliyet düşüldükten sonra kalan tutardır. Gıda maliyeti hedefi %' + FOOD_TARGET + ' ve altıdır.</p>');
+        'Porsiyon kârı, menü fiyatından KDV ve her şey dahil maliyet düşüldükten sonra kalan tutardır. ' +
+        'Dikkat isteyen ürün: zararına satılan ya da kârı kartın kâr hedefinin altında kalan (fiyatı maliyetine çok yakın) üründür. ' +
+        'Gıda maliyeti oranı yalnız bilgi içindir; sektörde genelde %' + FOOD_TARGET + ' ve altı hedeflenir.</p>');
 
     costState.rows = rows;
     renderRecipeTable();
@@ -463,7 +465,9 @@ function recipeRowData(r) {
         recipe: r, res: res, product: p, at: at, sold: sold, worst: worst, foodCost: foodCost,
         monthly: at ? at.profit * sold : 0,
         losing: !!at && at.profit < 0,
-        highFood: !!at && at.foodCost > FOOD_TARGET,
+        // Dikkat: fiyat maliyete çok yakın. Kâr, kartın kâr hedefinin (maliyet × hedef %) altındaysa; zarardakiler ayrıca sayılır.
+        // Gıda maliyeti oranı yüksek olsa da kâr hedefi tutuyorsa ürün işaretlenmez.
+        lowProfit: !!at && at.profit >= 0 && at.profit < res.full * res.profitPercent / 100 - 0.005,
         needsUpdate: !!p && res.rounded > 0 && res.rounded > price + 0.009
     };
 }
@@ -478,7 +482,7 @@ function profitSummary(rows) {
         ? priced.reduce(function (s, x) { return s + x.foodCost * x.sold; }, 0) / soldTotal
         : priced.reduce(function (s, x) { return s + x.foodCost; }, 0) / priced.length;
     var losing = priced.filter(function (x) { return x.losing; }).length;
-    var high = priced.filter(function (x) { return x.highFood && !x.losing; }).length;
+    var low = priced.filter(function (x) { return x.lowProfit; }).length;
     var update = priced.filter(function (x) { return x.needsUpdate; }).length;
     var monthly = priced.reduce(function (s, x) { return s + x.monthly; }, 0);
     var best = priced.filter(function (x) { return x.sold > 0; }).sort(function (a, b) { return b.monthly - a.monthly; })[0];
@@ -488,13 +492,13 @@ function profitSummary(rows) {
             '<div class="min-w-0"><span class="profit-kpi-label">' + label + '</span><b class="profit-kpi-value">' + value + '</b>' +
             '<span class="profit-kpi-note">' + note + '</span></div></div>';
     };
-    var foodCls = avgFood <= FOOD_TARGET ? "is-ok" : avgFood <= 45 ? "is-low" : "is-loss";
+    var foodCls = avgFood <= FOOD_TARGET ? "is-ok" : "is-low";
 
     return '<div class="profit-kpis">' +
         kpi("fa-chart-pie", foodCls, "Ortalama gıda maliyeti", pct(avgFood),
-            (soldTotal > 0 ? "Satışa göre ağırlıklı · " : "") + "hedef %" + FOOD_TARGET + " ve altı") +
-        kpi("fa-triangle-exclamation", losing ? "is-loss" : high ? "is-low" : "is-ok", "Dikkat isteyen ürün", num(losing + high),
-            losing || high ? [losing ? losing + " zararda" : "", high ? high + " gıda maliyeti yüksek" : ""].filter(Boolean).join(", ") : "Hepsi hedefte") +
+            (soldTotal > 0 ? "Satışa göre ağırlıklı · " : "") + "sektörde genelde %" + FOOD_TARGET + " ve altı") +
+        kpi("fa-triangle-exclamation", losing ? "is-loss" : low ? "is-low" : "is-ok", "Dikkat isteyen ürün", num(losing + low),
+            losing || low ? [losing ? losing + " zararda" : "", low ? low + " kârı hedefin altında" : ""].filter(Boolean).join(", ") : "Hepsinin kârı hedefte") +
         kpi("fa-arrow-trend-up", update ? "is-low" : "is-ok", "Fiyatı güncellenmeli", num(update),
             update ? "Önerilen fiyat menü fiyatının üstünde" : "Menü fiyatları maliyetleri karşılıyor") +
         kpi("fa-sack-dollar", monthly < 0 ? "is-loss" : "is-brand", "Son " + costState.data.sales.days + " gün tahmini kâr", (monthly < 0 ? "−" : "") + money(Math.abs(monthly)),
@@ -510,7 +514,7 @@ function renderRecipeTable() {
             !(x.product && x.product.name.toLocaleLowerCase("tr-TR").indexOf(q) >= 0)) return false;
         switch (v.filter) {
             case "loss": return x.losing;
-            case "high": return x.highFood;
+            case "low": return x.lowProfit;
             case "update": return x.needsUpdate;
             case "offmenu": return !x.product;
             default: return true;
@@ -518,7 +522,7 @@ function renderRecipeTable() {
     });
 
     var byName = function (a, b) { return a.recipe.name.localeCompare(b.recipe.name, "tr"); };
-    var rank = function (x) { return x.losing ? 0 : x.highFood ? 1 : x.needsUpdate ? 2 : !x.product ? 4 : 3; };
+    var rank = function (x) { return x.losing ? 0 : x.lowProfit ? 1 : x.needsUpdate ? 2 : !x.product ? 4 : 3; };
     var sorters = {
         attention: function (a, b) { return rank(a) - rank(b) || byName(a, b); },
         name: byName,
@@ -545,7 +549,7 @@ function renderRecipeTable() {
 
 function recipeRowHtml(x, showChannels) {
     var r = x.recipe, res = x.res, p = x.product;
-    var flag = x.losing ? "is-loss" : x.highFood ? "is-low" : "";
+    var flag = x.losing ? "is-loss" : x.lowProfit ? "is-low" : "";
     var menuCell, profitCell, foodCell, channelCell = "", salesCell;
 
     if (p) {
@@ -614,9 +618,9 @@ function step(n, icon, title, text, done) {
         '<div><b><i class="fa-solid ' + icon + ' me-1"></i>' + title + '</b><p>' + text + '</p></div></div>';
 }
 
-// Gıda maliyeti oranı: %35'e kadar iyi, %45'e kadar dikkat, üstü yüksek
+// Gıda maliyeti oranı (bilgi): sektör ölçüsü %35'e kadar yeşil, üstü sarı. Kırmızı yok; ürünün durumu kâra göre belirlenir.
 function foodBadge(v) {
-    var cls = v <= FOOD_TARGET ? "is-ok" : v <= 45 ? "is-low" : "is-loss";
+    var cls = v <= FOOD_TARGET ? "is-ok" : "is-low";
     return '<span class="food-pill ' + cls + '">' + pct(v) + '</span>';
 }
 
