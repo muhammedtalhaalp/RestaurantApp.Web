@@ -32,22 +32,32 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
 }
 
-.table-clean thead th {
-    background-color: #f8fafc !important;
-    color: #475569 !important;
-    font-weight: 600 !important;
-    border-bottom: 2px solid #e2e8f0 !important;
-    padding: 14px 18px !important;
-    font-size: 0.88rem !important;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+/* Rapor tablosu */
+.kr-table tbody tr[data-id] { cursor: pointer; }
+    .kr-table tbody tr[data-id]:hover .kr-go { background: var(--lz-brand); color: #fff; }
+.lz-table.kr-table .kr-c-go { width: 56px; padding-left: 0; text-align: right; }
+.kr-time { font-weight: 700; color: var(--lz-text); width: 80px; }
+.kr-order { display: flex; align-items: center; gap: 12px; }
+    .kr-order small { display: block; color: var(--lz-muted); font-size: .8rem; }
+.kr-icon {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: #ecdff0; color: var(--lz-brand);
 }
+    .kr-icon.is-delivery { background: var(--lz-brand-gradient); color: #fff; }
+.kr-no { color: var(--lz-muted); font-size: .8rem; margin-left: 2px; }
+.kr-tag { margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; background: #ecdff0; color: var(--lz-brand); white-space: nowrap; }
+    .kr-tag.is-red { background: #fde8ea; color: #b42332; }
+.kr-item { display: inline-block; margin-right: 12px; color: var(--lz-text); }
+    .kr-item b { color: var(--lz-brand-400); font-weight: 700; }
+    .kr-item.is-returned { text-decoration: line-through; color: #b42332; }
+.kr-more { display: inline-block; font-size: .78rem; font-weight: 600; color: var(--lz-muted); }
+.kr-price { font-weight: 700; color: var(--lz-brand); font-size: .98rem; }
+.kr-go { width: 32px; height: 32px; border: 0; border-radius: 10px; background: #ecdff0; color: var(--lz-brand); font-size: .75rem; transition: background .15s, color .15s; }
+.kr-foot { background: #f5eef6 !important; border-top: 2px solid #dccbe2 !important; }
 
-.table-clean tbody td {
-    padding: 14px 18px !important;
-    color: #334155 !important;
-    font-size: 0.92rem !important;
-}
+@media (max-width: 991.98px) { .kr-table .kr-c-items { display: none; } }
+@media (max-width: 575.98px) { .kr-icon { display: none; } }
 
 /* Vurgu Butonları */
 .btn-purple-main {

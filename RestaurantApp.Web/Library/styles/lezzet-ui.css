@@ -201,6 +201,20 @@ h1, h2, h3, h4, h5, h6, .h4, .h5 {
 
 .table-responsive { border-radius: var(--lz-radius); }
 
+/* Liste tablosu (Mutfak Raporu, Kontrol Paneli): koyu mor başlık, bir beyaz bir açık lila satır */
+.lz-table-wrap { overflow-x: auto; }
+.lz-table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .lz-table th {
+        background: linear-gradient(180deg, #5d1f5f, #4a154b); color: #fff;
+        padding: 12px 18px; font-size: .82rem; font-weight: 600; text-align: left; white-space: nowrap;
+    }
+    .lz-table td { padding: 11px 18px; border-top: 1px solid var(--lz-border); vertical-align: middle; }
+    .lz-table tbody tr:nth-child(even) td { background: #faf6fb; }
+    .lz-table tbody tr:hover td { background: #f1e6f4; }
+    .lz-table .lz-n { text-align: right; white-space: nowrap; }
+
+@media (max-width: 575.98px) { .lz-table th, .lz-table td { padding: 10px; } }
+
 /* ---------- Modallar ---------- */
 .modal-backdrop.show { opacity: .4; }
 .modal-backdrop { background-color: #1d1525; }

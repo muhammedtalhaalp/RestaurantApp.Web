@@ -10,10 +10,28 @@ $.ajaxSetup({
 
 var rawReportData = [];
 
+function krMoney(v) {
+    return (Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+}
+
+// Satırdaki içerik özeti: ilk üç ürün, kalanı "+N ürün"
+function krItems(items) {
+    if (!items || !items.length) return '<span class="text-muted">-</span>';
+    var html = items.slice(0, 3).map(function (p) {
+        return '<span class="kr-item' + (p.isReturned ? " is-returned" : "") + '"><b>' + Number(p.quantity) + '×</b> ' + escapeHtml(p.productName) + '</span>';
+    }).join("");
+    return html + (items.length > 3 ? '<span class="kr-more">+' + (items.length - 3) + ' ürün</span>' : '');
+}
+
 $(document).ready(function () {
     console.log("Mutfak Raporu JS Yüklendi.");
 
     fetchKitchenReport();
+
+    // Satırın herhangi bir yerine basınca sipariş içeriği açılır
+    $("#tblKitchenReportBody").on("click", "tr[data-id]", function () {
+        showOrderDetailsModal(Number($(this).data("id")));
+    });
 
     $("#txtReportDate").on("change", function () {
         fetchKitchenReport();
@@ -159,7 +177,7 @@ function renderReportTable(dataList) {
                 </td>
             </tr>`);
         $("#lblReportSummary").text("Toplam 0 sipariş gösteriliyor.");
-        $("#lblDayTotalAmount").text("0.00 ₺");
+        $("#lblDayTotalAmount").text(krMoney(0));
         return;
     }
 
@@ -169,36 +187,31 @@ function renderReportTable(dataList) {
 
         var isMasa = order.orderType === "Masa";
 
-        var typeBadge = isMasa
-            ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-3"><i class="fa-solid fa-chair me-1"></i>${escapeHtml(order.title)}</span>`
-            : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 rounded-3"><i class="fa-solid fa-motorcycle me-1"></i>Paket Servis</span>`;
-
-        var subInfo = isMasa ? "" : `<div class="extra-small text-muted mt-1"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(order.deliveryAddress || 'Adres Girilmedi')}</div>`;
+        var tags = "";
+        if ((order.items || []).some(function (p) { return p.isReturned; })) tags += '<span class="kr-tag is-red">İade var</span>';
+        if (order.orderNote && order.orderNote.trim()) tags += '<span class="kr-tag"><i class="fa-solid fa-note-sticky me-1"></i>Not</span>';
 
         html += `
-            <tr>
-                <td class="fw-bold text-secondary">#${order.orderId}</td>
+            <tr data-id="${Number(order.orderId)}">
+                <td class="kr-time">${escapeHtml(order.orderTime)}</td>
                 <td>
-                    <span class="fw-semibold text-dark"><i class="fa-regular fa-clock me-1 text-muted"></i>${order.orderTime}</span>
+                    <div class="kr-order">
+                        <span class="kr-icon${isMasa ? "" : " is-delivery"}"><i class="fa-solid ${isMasa ? "fa-chair" : "fa-motorcycle"}"></i></span>
+                        <div class="kr-order-text">
+                            <div><b>${escapeHtml(order.title)}</b> <span class="kr-no">#${Number(order.orderId)}</span>${tags}</div>
+                            ${isMasa ? "" : `<small>${escapeHtml(order.deliveryAddress || "Adres girilmedi")}</small>`}
+                        </div>
+                    </div>
                 </td>
-                <td class="text-start">
-                    ${typeBadge}
-                    ${subInfo}
-                </td>
-                <td>
-                    <button type="button" class="btn btn-sm btn-light border text-dark rounded-pill px-3 shadow-sm" onclick="showOrderDetailsModal(${order.orderId})" title="İçeriği Göster">
-                        <i class="fa-solid fa-circle-info me-1" style="color: #4a154b;"></i>İçeriği Gör
-                    </button>
-                </td>
-                <td class="text-end pe-4 fw-bold" style="color: #4a154b; font-size: 0.98rem;">
-                    ${parseFloat(order.totalAmount || 0).toFixed(2)} ₺
-                </td>
+                <td class="kr-c-items">${krItems(order.items)}</td>
+                <td class="lz-n kr-price">${krMoney(order.totalAmount)}</td>
+                <td class="kr-c-go"><button type="button" class="kr-go" title="İçeriği gör" aria-label="Sipariş içeriğini gör"><i class="fa-solid fa-chevron-right"></i></button></td>
             </tr>`;
     });
 
     $tbody.html(html);
     $("#lblReportSummary").text(`Toplam ${dataList.length} sipariş gösteriliyor.`);
-    $("#lblDayTotalAmount").text(dayTotal.toFixed(2) + " ₺");
+    $("#lblDayTotalAmount").text(krMoney(dayTotal));
 }
 
 function showOrderDetailsModal(orderId) {
@@ -247,7 +260,7 @@ function showOrderDetailsModal(orderId) {
     }
 
     $("#modalOrderInfoBar").html(infoText);
-    $("#modalTotalAmount").text(parseFloat(order.totalAmount || 0).toFixed(2) + " ₺");
+    $("#modalTotalAmount").text(krMoney(order.totalAmount));
 
     var containerHtml = "";
     if (order.items && order.items.length > 0) {
@@ -272,10 +285,10 @@ function showOrderDetailsModal(orderId) {
                                 ${escapeHtml(item.productName)}
                                 ${returnedBadge}
                             </h6>
-                            <span class="text-muted extra-small">${item.quantity} Adet x ${parseFloat(item.unitPrice || 0).toFixed(2)} ₺</span>
+                            <span class="text-muted extra-small">${item.quantity} Adet x ${krMoney(item.unitPrice)}</span>
                         </div>
                         <span class="fw-bold ${isRet ? 'text-decoration-line-through text-muted' : ''}" style="${isRet ? '' : 'color: #4a154b;'}">
-                            ${parseFloat(item.totalLinePrice || 0).toFixed(2)} ₺
+                            ${krMoney(item.totalLinePrice)}
                         </span>
                     </div>
                     ${reasonHtml}

@@ -15,6 +15,7 @@ function productDescriptionText(description) {
 const STATE_SAVE_KEY = 'lezzetpos_menu_filters';
 let rawProductsList = [];
 let rawCategoriesList = [];
+let productsLoaded = false;
 
 $(document).ready(function () {
     restoreFilterState();
@@ -28,6 +29,10 @@ $(document).ready(function () {
 
     $('#editFileImage').on('change', function () {
         handleImagePreview(this, '#editImgPreview', '#editImgPreviewWrapper');
+    });
+
+    $('#menuChips').on('click', '.menu-chip', function () {
+        $('#filterCategory').val($(this).data('cat')).trigger('change');
     });
 
     $('#filterSearch, #filterCategory, #filterStatus').on('input change', function () {
@@ -108,13 +113,9 @@ function loadCategories() {
 
             let ddlAdd = $('#ddlCategories');
             let ddlEdit = $('#editDdlCategories');
-            let ddlFilter = $('#filterCategory');
-
-            let savedCat = $('#filterCategory').val();
 
             ddlAdd.empty().append('<option value="">-- Kategori Seçin --</option>');
             ddlEdit.empty().append('<option value="">-- Kategori Seçin --</option>');
-            ddlFilter.empty().append('<option value="">Tüm Kategoriler</option>');
 
             $.each(rawCategoriesList, function (i, cat) {
                 let isPassive = !cat.IsActive;
@@ -124,12 +125,10 @@ function loadCategories() {
 
                 ddlAdd.append(opt);
                 ddlEdit.append(opt);
-                ddlFilter.append(`<option value="${cat.CategoryId}">${escapeHtml(cat.CategoryName)}${statusTag}</option>`);
             });
 
-            if (savedCat) {
-                ddlFilter.val(savedCat);
-            }
+            // Ürünler kategorilerden önce gelmişse sıralama ve başlıklar şimdi doğru kurulur
+            if (productsLoaded) renderProductsTable();
         }
     });
 }
@@ -443,18 +442,36 @@ function loadProducts() {
     $.get('/Admin/GetProducts', function (res) {
         if (res && res.success) {
             rawProductsList = res.data || [];
+            productsLoaded = true;
             renderProductsTable();
         }
     });
 }
 
+// Kategori düğmeleri (ürün sayılarıyla). Seçili kategori artık yoksa "Tümü"ne dönülür.
+function renderMenuChips() {
+    let selected = String($('#filterCategory').val() || '');
+    let cats = rawCategoriesList.filter(c => rawProductsList.some(p => p.CategoryId === c.CategoryId));
+    if (selected && rawCategoriesList.length && !cats.some(c => String(c.CategoryId) === selected)) {
+        selected = '';
+        $('#filterCategory').val('');
+        saveFilterState();
+    }
+    let chip = (id, name, count, passive) =>
+        `<button type="button" class="menu-chip ${String(id) === selected ? 'is-active' : ''}" data-cat="${id}" aria-pressed="${String(id) === selected}">${passive ? '<i class="fa-solid fa-snowflake me-1"></i>' : ''}${escapeHtml(name)}<span>${count}</span></button>`;
+    $('#menuChips').html(chip('', 'Tümü', rawProductsList.length, false) + cats.map(c =>
+        chip(c.CategoryId, c.CategoryName, rawProductsList.filter(p => p.CategoryId === c.CategoryId).length, !c.IsActive)).join(''));
+}
+
 function renderProductsTable() {
+    renderMenuChips();
     let tbody = $('#tblProductList');
     tbody.empty();
 
     let searchText = ($('#filterSearch').val() || '').toLowerCase().trim();
     let selectedCat = $('#filterCategory').val();
     let selectedStatus = $('#filterStatus').val();
+    $('#btnClearFilters').toggleClass('d-none', !searchText && !selectedCat && !selectedStatus);
 
     let filteredList = rawProductsList.filter(function (p) {
         let matchesSearch = true;
@@ -480,7 +497,8 @@ function renderProductsTable() {
     });
 
     if (filteredList.length === 0) {
-        tbody.append('<tr><td colspan="6" class="text-center py-4 text-muted"><i class="fa-solid fa-magnifying-glass me-2"></i>Aramanıza uygun ürün bulunamadı.</td></tr>');
+        tbody.append('<tr><td colspan="4" class="text-center py-5 text-muted"><i class="fa-solid fa-magnifying-glass me-2"></i>' +
+            (rawProductsList.length ? 'Aramanıza uygun ürün bulunamadı.' : 'Menüde henüz ürün yok. “Ürün Ekle” ile başlayın.') + '</td></tr>');
         return;
     }
 
@@ -511,54 +529,57 @@ function renderProductsTable() {
         return (a.ProductName || '').toLowerCase().localeCompare((b.ProductName || '').toLowerCase(), 'tr');
     });
 
-    $.each(filteredList, function (i, p) {
-        let parentCat = rawCategoriesList.find(c => c.CategoryId === p.CategoryId);
-        let isCategoryPassive = parentCat ? !parentCat.IsActive : false;
-        let isOutOfStock = p.IsAvailable === false;
+    // Her kategorinin başına bir başlık satırı; satışta olmayanlar (pasif kategori ya da tükenen) en altta ayrı grupta
+    let groupOf = function (p) {
+        let cat = rawCategoriesList.find(c => c.CategoryId === p.CategoryId);
+        return (cat && !cat.IsActive) || p.IsAvailable === false ? 'Satışta olmayanlar' : (p.CategoryName || 'Kategorisiz');
+    };
+    let counts = {};
+    filteredList.forEach(function (p) { let g = groupOf(p); counts[g] = (counts[g] || 0) + 1; });
 
-        let isRowPassive = isCategoryPassive || isOutOfStock;
+    let html = '', lastGroup = null;
+    filteredList.forEach(function (p) {
+        let cat = rawCategoriesList.find(c => c.CategoryId === p.CategoryId);
+        let catPassive = !!cat && !cat.IsActive;
+        let out = p.IsAvailable === false;
+        let group = groupOf(p);
+        if (group !== lastGroup) {
+            html += `<tr class="menu-group"><td colspan="4">${escapeHtml(group)} <span>${counts[group]} ürün</span></td></tr>`;
+            lastGroup = group;
+        }
 
-        let statusBadge = p.IsAvailable
-            ? '<span class="badge bg-success px-2 py-1">Stokta Var</span>'
-            : '<span class="badge bg-danger px-2 py-1">Tükendi</span>';
+        let name = escapeHtml(p.ProductName || '');
+        let desc = productDescriptionText(p.Description);
+        // Kategori, başlıkta yazmadığı grupta ürünün yanında gösterilir
+        let catTag = catPassive || out
+            ? `<span class="menu-tag">${catPassive ? '<i class="fa-solid fa-snowflake me-1"></i>' : ''}${escapeHtml(p.CategoryName || 'Kategorisiz')}${catPassive ? ' (Pasif)' : ''}</span>` : '';
+        let price = (Number(p.Price) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-        let categoryBadge = isCategoryPassive
-            ? `<span class="badge bg-secondary text-white border px-2 py-1"><i class="fa-solid fa-snowflake me-1"></i>${escapeHtml(p.CategoryName || 'Kategorisiz')} (Pasif)</span>`
-            : `<span class="badge bg-light text-dark border px-2 py-1">${escapeHtml(p.CategoryName || 'Kategorisiz')}</span>`;
-
-        // Pasif veya Tükenmiş ürün satırına silikleşme sınıfı atanır
-        let rowClass = isRowPassive ? 'table-passive-row' : '';
-
-        let priceVal = (p.Price != null && !isNaN(p.Price)) ? parseFloat(p.Price).toFixed(2) : '0.00';
-
-        let row = `
-            <tr class="${rowClass}">
+        html += `
+            <tr class="${catPassive || out ? 'is-off' : ''}">
                 <td>
-                    <img src="${p.ImageUrl || '/Content/images/default-food.png'}" style="width: 46px; height: 46px; object-fit: cover;" class="rounded-3 border shadow-sm">
-                </td>
-                <td style="max-width: 280px;">
-                    <strong class="text-dark d-block mb-1">${escapeHtml(p.ProductName || '')}</strong>
-                    <small class="text-muted text-truncate-2" style="font-size: 0.8rem;" title="${productDescriptionText(p.Description)}">${productDescriptionText(p.Description)}</small>
-                </td>
-                <td>${categoryBadge}</td>
-                <td class="fw-bold text-dark">${priceVal} ₺</td>
-                <td>${statusBadge}</td>
-                <td class="text-center">
-                    <div class="d-flex justify-content-center gap-2">
-                        <button class="btn-action-icon btn-action-edit" title="Düzenle" onclick="openEditModal(${p.ProductId})">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                        </button>
-                        <button class="btn-action-icon btn-action-status" title="Stok Durumunu Değiştir" onclick="toggleStatus(${p.ProductId})">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                        </button>
-                        <button class="btn-action-icon btn-action-delete" title="Sil" onclick="deleteProduct(${p.ProductId})">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
+                    <div class="menu-product">
+                        <img src="${escapeHtml(p.ImageUrl || '/Content/images/default-food.png')}" alt="" loading="lazy">
+                        <div class="menu-product-text">
+                            <div><b>${name}</b>${catTag}</div>
+                            ${desc ? `<small>${desc}</small>` : ''}
+                        </div>
                     </div>
                 </td>
+                <td class="lz-n menu-price">${price} ₺</td>
+                <td class="menu-c-stock">
+                    <label class="form-check form-switch menu-stock ${out ? 'is-out' : ''}">
+                        <input type="checkbox" class="form-check-input" role="switch" ${out ? '' : 'checked'} onchange="this.disabled = true; toggleStatus(${p.ProductId})">
+                        <span>${out ? 'Tükendi' : 'Stokta var'}</span>
+                    </label>
+                </td>
+                <td class="menu-c-act">
+                    <button type="button" class="btn-action-icon" title="Düzenle" aria-label="${name} düzenle" onclick="openEditModal(${p.ProductId})"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="btn-action-icon is-delete" title="Sil" aria-label="${name} sil" onclick="deleteProduct(${p.ProductId})"><i class="fa-solid fa-trash-can"></i></button>
+                </td>
             </tr>`;
-        tbody.append(row);
     });
+    tbody.html(html);
 }
 
 function addProduct() {
@@ -750,7 +771,11 @@ function toggleStatus(id) {
         if (res && res.success) {
             loadProducts();
         } else {
+            renderProductsTable();   // anahtar eski yerine dönsün
             Swal.fire('Hata', res ? res.message : 'İşlem başarısız.', 'error');
         }
+    }).fail(function () {
+        renderProductsTable();
+        Swal.fire('Hata', 'Stok durumu değiştirilemedi.', 'error');
     });
 }

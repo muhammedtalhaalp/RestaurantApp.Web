@@ -9,14 +9,14 @@
 
 <div class="container-fluid mt-2">
     <!-- Sayfa Başlığı ve Üst Butonlar -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
         <div>
             <h4 class="fw-bold text-dark mb-1">
                 <i class="fa-solid fa-sliders me-2" style="color: #4a154b;"></i>Kontrol Paneli
             </h4>
             <p class="text-muted small mb-0">Restoran kategorilerini ve ürünlerini tek bir ekrandan yönetin.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <!-- Kar ikonu kaldırıldı, tüm butonlar mor çizgiye çekildi -->
             <button type="button" class="btn btn-outline-purple btn-top-action rounded-3 fw-bold shadow-sm" onclick="openCategoryManagementModal()">
                 <i class="fa-solid fa-layer-group me-1"></i>Kategoriler
@@ -30,65 +30,39 @@
         </div>
     </div>
 
-    <!-- Mevcut Menü Listesi Kartı -->
-    <div class="card card-clean border-0 shadow-sm rounded-4">
-        <div class="card-header-clean d-flex justify-content-between align-items-center">
-            <span><i class="fa-solid fa-utensils me-2" style="color: #4a154b;"></i>Restoran Menüsü</span>
-            <button class="btn btn-sm btn-outline-secondary px-3 rounded-2" onclick="loadProducts()">
-                <i class="fa-solid fa-rotate me-1"></i>Yenile
-            </button>
-        </div>
-
-        <!-- DETAYLI FİLTRELEME ÇUBUĞU -->
-        <div class="p-3 border-bottom bg-light">
-            <div class="row g-2 align-items-center">
-                <div class="col-md-5">
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                        <input type="text" id="filterSearch" class="form-control border-start-0 input-clean" placeholder="Ürün adı veya açıklama ara...">
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <select id="filterCategory" class="form-select form-select-sm input-clean">
-                        <option value="">Tüm Kategoriler</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <select id="filterStatus" class="form-select form-select-sm input-clean">
-                        <option value="">Tüm Stok Durumları</option>
-                        <option value="available">Stokta Var</option>
-                        <option value="out">Tükendi</option>
-                    </select>
-                </div>
-                <div class="col-md-1 text-end">
-                    <button type="button" class="btn btn-sm btn-outline-danger w-100" id="btnClearFilters" title="Filtreleri Temizle">
-                        <i class="fa-solid fa-filter-circle-xmark"></i>
-                    </button>
-                </div>
+    <!-- Menü listesi -->
+    <div class="card menu-card">
+        <div class="menu-bar">
+            <div class="menu-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="filterSearch" class="form-control" placeholder="Ürün adı veya açıklama ara..." aria-label="Ürün ara">
             </div>
+            <select id="filterStatus" class="form-select menu-status" aria-label="Stok durumu">
+                <option value="">Tüm stok durumları</option>
+                <option value="available">Stokta var</option>
+                <option value="out">Tükendi</option>
+            </select>
+            <button type="button" class="btn btn-light border d-none" id="btnClearFilters"><i class="fa-solid fa-xmark me-1"></i>Temizle</button>
+            <button type="button" class="btn btn-light border" onclick="loadProducts()" title="Listeyi yenile" aria-label="Listeyi yenile"><i class="fa-solid fa-rotate"></i></button>
+            <!-- Seçili kategori; düğmeler (menuChips) bunu değiştirir -->
+            <input type="hidden" id="filterCategory" value="" />
         </div>
+        <div class="menu-chips" id="menuChips"></div>
 
-        <!-- TABLO ALANI -->
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-clean table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Görsel</th>
-                            <th>Ürün Adı</th>
-                            <th>Kategori</th>
-                            <th>Fiyat</th>
-                            <th>Durum</th>
-                            <th class="text-center">İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tblProductList">
-                        <tr>
-                            <td colspan="6" class="text-center py-4 text-muted">Menüde henüz ürün yok.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="lz-table-wrap">
+            <table class="lz-table menu-table">
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th class="lz-n">Fiyat</th>
+                        <th class="menu-c-stock">Stok</th>
+                        <th class="menu-c-act"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody id="tblProductList">
+                    <tr><td colspan="4" class="text-center py-4"><div class="lz-loader" role="status"><span class="lz-loader-mark"><i><span class="lz-logo"></span></i></span><span class="lz-loader-text">Menü yükleniyor…</span></div></td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

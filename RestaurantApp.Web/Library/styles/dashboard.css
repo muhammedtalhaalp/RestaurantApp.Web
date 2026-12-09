@@ -23,18 +23,6 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Sade Kart Başlıkları */
-.card-header-clean {
-    background: #ffffff !important;
-    border-bottom: 1px solid #edf2f7 !important;
-    padding: 18px 22px !important;
-    font-weight: 700 !important;
-    font-size: 1.05rem !important;
-    color: #2d3748 !important;
-    border-top-left-radius: 14px !important;
-    border-top-right-radius: 14px !important;
-}
-
 /* SAĞ ÜST AKSİYON BUTONLARI ORTAK STİLİ */
 .btn-top-action {
     padding: 9px 16px !important;
@@ -119,38 +107,47 @@
         box-shadow: 0 0 0 3px rgba(74, 21, 75, 0.12) !important;
     }
 
-/* SÜTUN VE SATIR RENK AYRIMLARI */
-.table-clean thead th {
-    background-color: #f1f5f9 !important;
-    color: var(--brand-purple) !important;
-    font-weight: 700 !important;
-    border-bottom: 2px solid #e2e8f0 !important;
-    padding: 14px 18px !important;
+/* Menü listesi (tablonun temel görünümü lezzet-ui.css'te: .lz-table) */
+.menu-card { overflow: hidden; }
+.menu-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 18px 18px 12px; }
+.menu-search { position: relative; flex: 1 1 260px; }
+    .menu-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--lz-brand-400); pointer-events: none; }
+    .menu-search .form-control { padding-left: 40px; }
+.menu-status { flex: 0 1 210px; width: auto; }
+.menu-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
+.menu-chip {
+    padding: 6px 8px 6px 14px; border-radius: 999px; font-size: .84rem; font-weight: 600;
+    background: #fff; color: var(--lz-muted); border: 1px solid #dccbe2;
 }
+    .menu-chip span { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px; background: #ecdff0; color: var(--lz-brand); font-size: .74rem; font-weight: 700; text-align: center; }
+    .menu-chip:hover { border-color: var(--lz-brand-400); color: var(--lz-brand); }
+    .menu-chip.is-active { background: var(--lz-brand); border-color: var(--lz-brand); color: #fff; }
+        .menu-chip.is-active span { background: rgba(255, 255, 255, .2); color: #fff; }
 
-.table-clean tbody tr:nth-child(even) {
-    background-color: #f8fafc !important;
-}
+.lz-table.menu-table tr.menu-group td { background: #ecdff0; color: var(--lz-brand); font-weight: 700; padding-top: 8px; padding-bottom: 8px; }
+    .menu-group td span { margin-left: 6px; font-weight: 500; font-size: .78rem; color: var(--lz-muted); }
+.menu-product { display: flex; align-items: center; gap: 14px; min-width: 200px; }
+    .menu-product img { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; object-fit: cover; background: #fff; border: 1px solid var(--lz-border); }
+    .menu-product b { font-size: .96rem; }
+    .menu-product small {
+        display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+        max-width: 520px; color: var(--lz-muted); font-size: .8rem;
+    }
+.menu-tag { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #ecdff0; color: var(--lz-brand); font-size: .7rem; font-weight: 700; white-space: nowrap; }
+.menu-price { font-weight: 700; font-size: .98rem; color: var(--lz-brand); }
+.menu-c-stock { width: 190px; padding-left: 40px !important; }
+.menu-c-act { width: 120px; text-align: right !important; white-space: nowrap; }
+.menu-stock { display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 0; cursor: pointer; white-space: nowrap; font-size: .84rem; font-weight: 600; color: #1f7a45; }
+    .menu-stock .form-check-input { margin-top: 0; cursor: pointer; }
+        .menu-stock .form-check-input:checked { background-color: #1f9d57; border-color: #1f9d57; }
+    .menu-stock.is-out { color: #b42332; }
+.menu-table tr.is-off .menu-product { opacity: .6; filter: grayscale(50%); }
+.menu-table tr.is-off .menu-price { opacity: .6; }
 
-.table-clean tbody tr:nth-child(odd) {
-    background-color: #ffffff !important;
-}
-
-.table-clean tbody tr:hover {
-    background-color: #f1e8f3 !important;
-    transition: background-color 0.2s ease;
-}
-
-.table-clean tbody td {
-    padding: 14px 18px !important;
-    color: #2d3748 !important;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.table img {
-    border-radius: 10px;
-    border: 1px solid #cbd5e0;
-    object-fit: cover;
+@media (max-width: 575.98px) {
+    .menu-c-stock { width: auto; padding-left: 10px !important; }
+    .menu-stock span, .menu-product img { display: none; }
+    .menu-product { min-width: 110px; }
 }
 
 /* TABLO İŞLEM BUTONLARI (MOR TEMA UYUMLU) */
@@ -177,42 +174,10 @@
         box-shadow: 0 4px 10px rgba(74, 21, 75, 0.2);
     }
 
-.btn-action-edit {
-    background-color: #f3ecf8;
-    color: var(--brand-purple);
-    border-color: #e2d2e9;
+.btn-action-icon.is-delete:hover {
+    background-color: #b42332 !important;
+    border-color: #b42332 !important;
 }
-
-.btn-action-status {
-    background-color: #f3ecf8;
-    color: var(--brand-purple);
-    border-color: #e2d2e9;
-}
-
-.btn-action-delete {
-    background-color: #f3ecf8;
-    color: var(--brand-purple);
-    border-color: #e2d2e9;
-}
-
-/* Dashboard Pasif Kategori Satır Stili */
-.table-passive-category-row {
-    opacity: 0.55 !important;
-    background-color: #f8fafc !important;
-}
-
-/* Dashboard Tablosunda Pasif veya Tükenmiş Ürün Satırı Sönük Görünümü */
-.table-passive-row {
-    opacity: 0.50 !important;
-    background-color: #f8fafc !important;
-    filter: grayscale(40%);
-    transition: opacity 0.3s ease, filter 0.3s ease;
-}
-
-    .table-passive-row:hover {
-        opacity: 0.85 !important;
-        filter: grayscale(0%);
-    }
 
 /* Kategoriler penceresi: sıralanabilir liste (dashboard.js, renderCategoryList) */
 .cat-help {
