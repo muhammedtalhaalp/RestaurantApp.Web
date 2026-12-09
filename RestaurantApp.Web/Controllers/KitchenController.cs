@@ -280,7 +280,8 @@ namespace RestaurantApp.Web.Controllers
                     int hour = o.CreatedDate.Hour;
                     if (hourlyDurations.ContainsKey(hour)) hourlyDurations[hour].Add(duration);
 
-                    totalPortions += o.AppOrderDetails.Where(d => !d.IsReturned).Sum(d => d.Quantity);
+                    // İçecek gibi adetle satılan ürünler mutfaktan porsiyon olarak çıkmaz
+                    totalPortions += o.AppOrderDetails.Where(d => !d.IsReturned && !d.AppProducts.AppCategories.SoldByPiece).Sum(d => d.Quantity);
                 }
 
                 double avgPrepTime = totalOrders > 0 ? Math.Round(totalDurationMinutes / totalOrders, 1) : 0;
@@ -296,7 +297,8 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 var topProducts = db.AppOrderDetails
-                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= startDate && !d.IsReturned)
+                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= startDate && !d.IsReturned
+                             && !d.AppProducts.AppCategories.SoldByPiece)
                     .GroupBy(d => d.AppProducts.ProductName)
                     .Select(g => new
                     {

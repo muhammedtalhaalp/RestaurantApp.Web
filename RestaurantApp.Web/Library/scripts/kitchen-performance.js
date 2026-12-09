@@ -126,7 +126,7 @@ function renderTopProductsTable(products) {
                     ${escapeHtml(p.productName)}
                 </td>
                 <td class="text-center">
-                    <span class="badge bg-light text-dark border px-2 py-1 fw-bold">${p.totalCount} Adet</span>
+                    <span class="badge bg-light text-dark border px-2 py-1 fw-bold">${p.totalCount} Porsiyon</span>
                 </td>
                 <td class="text-end fw-bold text-success">
                     ${parseFloat(p.totalAmount).toFixed(2)} ₺

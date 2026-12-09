@@ -231,7 +231,8 @@ namespace RestaurantApp.Web.Controllers
                 decimal avgOrderAmount = todayOrderCount > 0 ? (todayRevenue / todayOrderCount) : 0;
 
                 var topProductToday = db.AppOrderDetails
-                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= startOfToday && d.AppOrders.CreatedDate <= endOfToday && d.AppOrders.Status != "İptal")
+                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= startOfToday && d.AppOrders.CreatedDate <= endOfToday && d.AppOrders.Status != "İptal"
+                             && !d.AppProducts.AppCategories.SoldByPiece)   // içecek gibi adetle satılanlar "en çok satan" sayılmaz
                     .GroupBy(d => d.AppProducts.ProductName)
                     .Select(g => new { ProductName = g.Key, TotalQty = g.Sum(x => x.Quantity) })
                     .OrderByDescending(x => x.TotalQty)
@@ -307,7 +308,8 @@ namespace RestaurantApp.Web.Controllers
 
                 DateTime thirtyDaysAgo = now.AddDays(-30);
                 var top5Products = db.AppOrderDetails
-                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= thirtyDaysAgo && d.AppOrders.Status != "İptal")
+                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= thirtyDaysAgo && d.AppOrders.Status != "İptal"
+                             && !d.AppProducts.AppCategories.SoldByPiece)
                     .GroupBy(d => d.AppProducts.ProductName)
                     .Select(g => new
                     {

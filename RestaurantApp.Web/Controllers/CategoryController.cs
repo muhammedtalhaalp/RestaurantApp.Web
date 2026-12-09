@@ -31,6 +31,8 @@ namespace RestaurantApp.Web.Controllers
                         c.CompanyId,
                         c.IsActive,
                         c.SortOrder,
+                        // İçecek gibi adetle satılan kategori: en çok satanlara ve porsiyon sayılarına girmez
+                        c.SoldByPiece,
                         // Kategoriye bağlı bütün ürünler (satışa kapalı olanlar dahil); ürünü olan kategori silinemez
                         productCount = c.AppProducts.Count()
                     }).ToList();
@@ -96,7 +98,9 @@ namespace RestaurantApp.Web.Controllers
                 CategoryName = categoryName,
                 CompanyId = targetCompanyId,
                 IsActive = true,
-                SortOrder = nextOrder
+                SortOrder = nextOrder,
+                // Adında "içecek" geçen kategori baştan adetle satılan olarak işaretlenir; Kategoriler penceresinden değiştirilebilir
+                SoldByPiece = LooksLikeDrinks(categoryName)
             };
 
             db.AppCategories.Add(category);
@@ -105,6 +109,43 @@ namespace RestaurantApp.Web.Controllers
             CacheHelper.Remove("AllCategories");
 
             return Json(new { success = true, message = "Kategori başarıyla eklendi.", categoryId = category.CategoryId });
+        }
+
+        // Kategorinin ürünleri tane olarak mı satılır (içecek, paketli ürün)? Bu ürünler "en çok satan" listelerine
+        // ve porsiyon sayılarına girmez, satış tahmininde "adet" olarak görünür.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult SetSoldByPiece(int categoryId, bool soldByPiece)
+        {
+            try
+            {
+                int companyId = CurrentCompanyId;
+                var category = db.AppCategories.FirstOrDefault(c => c.CategoryId == categoryId && c.CompanyId == companyId);
+                if (category == null) return Json(new { success = false, message = "Kategori bulunamadı." });
+
+                category.SoldByPiece = soldByPiece;
+                db.SaveChanges();
+
+                CacheHelper.Remove("AllCategories");
+                CacheHelper.Remove($"Company_Products_{companyId}");
+
+                return Json(new
+                {
+                    success = true,
+                    soldByPiece,
+                    message = soldByPiece ? "Bu kategorinin ürünleri artık adetle sayılacak." : "Bu kategorinin ürünleri artık porsiyon olarak sayılacak."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Kategori güncellenirken hata: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        private static bool LooksLikeDrinks(string name)
+        {
+            string n = (name ?? "").ToLower(new System.Globalization.CultureInfo("tr-TR"));
+            return n.Contains("içecek") || n.Contains("icecek");
         }
 
         // Kategori adını değiştirir. Ürünler kategoriye id ile bağlı olduğu için her ekranda yeni ad görünür.

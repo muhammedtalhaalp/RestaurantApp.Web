@@ -175,7 +175,11 @@ function renderCategoryList(list) {
                         <button type="button" class="btn btn-purple btn-sm cat-rename-save" title="Kaydet"><i class="fa-solid fa-check"></i></button>
                         <button type="button" class="btn btn-light btn-sm cat-rename-cancel" title="Vazgeç"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div class="cat-meta">${count} ürün · ${status}</div>
+                    <div class="cat-meta">${count} ürün · ${status}
+                        <label class="cat-piece" title="İçecek ve paketli ürünler gibi tane olarak satılanlar: en çok satanlara ve porsiyon sayılarına girmez">
+                            <input type="checkbox" class="form-check-input cat-piece-input" ${cat.SoldByPiece ? 'checked' : ''} /> Adetle satılır (içecek)
+                        </label>
+                    </div>
                 </div>
                 <div class="cat-actions">
                     <button class="btn btn-sm ${cat.IsActive ? 'btn-outline-warning' : 'btn-outline-success'} rounded-2 fw-semibold" onclick="toggleCategoryStatus(${cat.CategoryId})">
@@ -221,7 +225,7 @@ let catDrag = null;
 
 $(document).on('pointerdown', '#categoryList .cat-row', function (e) {
     if (e.button !== 0) return;
-    if ($(e.target).closest('button, input, a, .cat-name-edit').length) return;
+    if ($(e.target).closest('button, input, label, a, .cat-name-edit').length) return;
     let onGrip = $(e.target).closest('.cat-grip').length > 0;
     if (e.pointerType !== 'mouse' && !onGrip) return;
 
@@ -327,6 +331,24 @@ function saveCategoryRename($row) {
         Swal.fire('Hata', 'Kategori adı değiştirilemedi.', 'error');
     });
 }
+
+// İçecek gibi tane olarak satılan kategori: "en çok satan" listelerine ve porsiyon sayılarına girmez
+$(document).on('change', '#categoryList .cat-piece-input', function () {
+    let $input = $(this).prop('disabled', true);
+    let checked = $input.is(':checked');
+    $.post('/Category/SetSoldByPiece', { categoryId: $input.closest('.cat-row').data('id'), soldByPiece: checked }, function (res) {
+        $input.prop('disabled', false);
+        if (res && res.success) {
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 1800 });
+        } else {
+            $input.prop('checked', !checked);
+            Swal.fire('Hata', res ? res.message : 'İşlem başarısız.', 'error');
+        }
+    }).fail(function () {
+        $input.prop('disabled', false).prop('checked', !checked);
+        Swal.fire('Hata', 'Kategori güncellenemedi.', 'error');
+    });
+});
 
 function toggleCategoryStatus(categoryId) {
     $.post('/Category/ToggleCategoryStatus', { categoryId: categoryId }, function (res) {

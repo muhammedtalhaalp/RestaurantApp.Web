@@ -100,6 +100,7 @@ erDiagram
         nvarchar CategoryName
         bit IsActive
         int SortOrder
+        bit SoldByPiece
     }
     AppProducts {
         int ProductId PK
@@ -213,6 +214,7 @@ Tip kısaltmaları: `nvarchar(n)`, `decimal(p,s)`. **Z** = zorunlu (NOT NULL).
 | CategoryName | nvarchar(100) | ✔ | Restoran içinde tekil (kodda denetlenir) |
 | IsActive | bit | ✔ | Pasif kategorinin ürünleri sipariş edilemez |
 | SortOrder | int | ✔ | Menüdeki sıra; tüm listeler bu sırayı kullanır |
+| SoldByPiece | bit | ✔ | Adetle satılır (içecek, paketli ürün): en çok satanlara ve porsiyon sayılarına girmez, tahminde adet olarak gösterilir |
 
 ### 4.4 `AppProducts`
 | Alan | Tip | Z | Açıklama |

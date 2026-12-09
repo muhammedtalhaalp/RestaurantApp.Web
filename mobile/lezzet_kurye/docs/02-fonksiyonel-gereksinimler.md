@@ -46,6 +46,7 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 | FIN-04 | Saatlere göre satış grafiği gösterilir. | A | 🔜 |
 | FIN-05 | Satış kanallarına göre (masa, telefon, gel-al, platformlar) brüt tutar, platform komisyonu ve net tutar listelenir. | A | 🔜 |
 | FIN-06 | Ekranlar aşağı çekilerek yenilenir; tüm değerler sunucuda hesaplanır, mobil yalnızca gösterir. | A | 🔜 |
+| FIN-07 | En çok satan ürünler yalnız mutfakta hazırlanan ürünlerden (porsiyon) oluşur; "adetle satılır" kategorideki içecekler bu listeye girmez. | A | 🔜 |
 
 ## 4. Gün sonu (EOD)
 
@@ -60,8 +61,8 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
-| FCST-01 | Tahmin günü için beklenen toplam porsiyon ve ciro gösterilir. | A | 🔜 |
-| FCST-02 | En çok satılması beklenen ürünler porsiyonlarıyla listelenir; tümü açılabilir. | A | 🔜 |
+| FCST-01 | Tahmin günü için beklenen toplam porsiyon (içecekler hariç), içecek adedi ve ciro gösterilir. | A | 🔜 |
+| FCST-02 | En çok satılması beklenen yemekler porsiyonlarıyla listelenir; tümü açılabilir. İçecek ve paketli ürünler ayrı bölümde adet olarak gösterilir. | A | 🔜 |
 | FCST-03 | Tahminin güvenilirlik etiketi ve geçen haftanın gerçekleşen değeri gösterilir. | A | 🔜 |
 | FCST-04 | Maliyet kartlarından hesaplanan malzeme ihtiyacı listelenir. | A | 🔜 |
 | FCST-05 | Henüz tahmin yoksa ya da veri yetersizse bunun nedeni açıklanır. Tahmin sunucuda üretilir; mobil yalnızca gösterir. | A | 🔜 |
@@ -151,7 +152,7 @@ sunucudaki ortak action'a eklenecek; böylece web de korunmuş olur (NFR-02, NFR
 | 13 | Teslimatlarım | Ku | DLV-01…04 | ✅ |
 | 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
 | 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | 🔜 |
-| 16 | Ciro | A | FIN-02…06 | 🔜 |
+| 16 | Ciro | A | FIN-02…07 | 🔜 |
 | 17 | Gün sonu | A | EOD-01…04 | 🔜 |
 | 18 | Satış tahmini | A | FCST-01…05 | 🔜 |
 | 19 | Mutfak performansı | A | KIT-01, 02 | 🔜 |

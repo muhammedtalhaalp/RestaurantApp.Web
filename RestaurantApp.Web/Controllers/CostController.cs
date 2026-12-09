@@ -55,8 +55,8 @@ namespace RestaurantApp.Web.Controllers
                 var soldLines = db.AppOrderDetails
                     .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.Status != "İptal"
                              && !d.IsReturned && d.CreatedDate >= since)
-                    .GroupBy(d => d.ProductId)
-                    .Select(g => new { productId = g.Key, quantity = g.Sum(x => x.Quantity) })
+                    .GroupBy(d => new { d.ProductId, d.AppProducts.AppCategories.SoldByPiece })
+                    .Select(g => new { productId = g.Key.ProductId, quantity = g.Sum(x => x.Quantity), byPiece = g.Key.SoldByPiece })
                     .ToList();
 
                 var ingredients = db.CostIngredients.Where(i => i.CompanyId == companyId).OrderBy(i => i.Name).ToList();
@@ -112,7 +112,8 @@ namespace RestaurantApp.Web.Controllers
                         sales = new
                         {
                             days = SalesDays,
-                            totalPortions = soldLines.Sum(s => s.quantity),
+                            // Gider payı porsiyona bölünür; içecek gibi adetle satılanlar porsiyon sayılmaz
+                            totalPortions = soldLines.Where(s => !s.byPiece).Sum(s => s.quantity),
                             byProduct = soldLines
                         },
                         expenses = db.CostExpenses.Where(e => e.CompanyId == companyId)

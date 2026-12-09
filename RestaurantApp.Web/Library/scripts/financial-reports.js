@@ -137,7 +137,7 @@ function initEmptyCharts() {
         }
     });
 
-    // 2. En çok satan 5 ürün: yatay çubuk, adet çubuk ucunda (5 çubuk; eksen gerekmez)
+    // 2. En çok satan 5 ürün (içecekler hariç, sunucu ayıklar): yatay çubuk, porsiyon çubuk ucunda (5 çubuk; eksen gerekmez)
     topProductsChartInstance = new Chart(document.getElementById("topProductsChart"), {
         type: "bar",
         data: { labels: [], datasets: [{ label: "Satış adedi", data: [], backgroundColor: C.accent }] },
@@ -147,10 +147,10 @@ function initEmptyCharts() {
             layout: { padding: { right: 36 } },
             interaction: { mode: "index", intersect: false, axis: "y" },
             plugins: {
-                lzValueLabels: { indices: [], format: function (v) { return LzCharts.count(v) + " adet"; } },
+                lzValueLabels: { indices: [], format: function (v) { return LzCharts.count(v) + " porsiyon"; } },
                 tooltip: {
                     callbacks: {
-                        title: function (items) { return LzCharts.count(items[0].parsed.x) + " adet"; },
+                        title: function (items) { return LzCharts.count(items[0].parsed.x) + " porsiyon"; },
                         label: function (item) { return item.label; }
                     }
                 }
@@ -206,7 +206,7 @@ function renderStatTiles(d) {
     $("#lblTodayOrderCount").text(LzCharts.count(d.todayOrderCount));
     $("#lblAvgOrderAmount").text(LzCharts.money(d.avgOrderAmount));
     $("#lblTopSellingProduct").text(d.topSellingProduct || "–").attr("title", d.topSellingProduct || "");
-    $("#lblTopSellingQuantity").text(d.topSellingQuantity ? "Bugün " + LzCharts.count(d.topSellingQuantity) + " adet satıldı" : "Bugün henüz satış yok");
+    $("#lblTopSellingQuantity").text(d.topSellingQuantity ? "Bugün " + LzCharts.count(d.topSellingQuantity) + " porsiyon satıldı" : "Bugün henüz satış yok");
 
     LzCharts.delta("#deltaRevenue", d.todayRevenue, cmp.revenue, period, true);
     LzCharts.delta("#deltaOrders", d.todayOrderCount, cmp.orderCount, period, true);
@@ -245,7 +245,7 @@ function renderTopProducts(chart) {
     c.options.plugins.lzValueLabels.indices = chart.data.map(function (_, i) { return i; });
     c.update();
     $("#topProductsChart").attr("aria-label", "En çok satan ürünler (son 30 gün): " + chart.labels.map(function (l, i) {
-        return l + " " + chart.data[i] + " adet";
+        return l + " " + chart.data[i] + " porsiyon";
     }).join(", "));
 }
 

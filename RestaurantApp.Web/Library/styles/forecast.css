@@ -41,6 +41,11 @@
 .fc-row-bar { height: 8px; border-radius: 999px; background: var(--lz-brand-soft); overflow: hidden; }
     .fc-row-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lz-brand-gradient); }
 .fc-row-num { text-align: right; }
+.fc-sub-title { display: flex; align-items: center; font-weight: 700; font-size: .9rem; color: var(--lz-text); margin: 18px 0 2px; padding-top: 12px; border-top: 1px dashed var(--lz-border, #e6e1ea); }
+    .fc-sub-title i { color: var(--lz-brand-400); }
+    .fc-sub-title small { margin-left: 8px; font-weight: 600; color: var(--lz-muted); }
+.fc-hero-extra { font-size: .9rem; color: var(--lz-muted); margin-top: 2px; }
+    .fc-hero-extra b { color: var(--lz-text); }
     .fc-row-num b { font-size: 1.2rem; color: var(--lz-brand-400); }
     .fc-row-num small { margin-left: 4px; font-size: .72rem; color: var(--lz-muted); }
 .fc-row-last { text-align: right; font-size: .88rem; color: var(--lz-muted); white-space: nowrap; }

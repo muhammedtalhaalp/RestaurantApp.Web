@@ -253,6 +253,8 @@ body.cat-dragging, body.cat-dragging * { cursor: grabbing !important; }
 .cat-meta { font-size: .76rem; color: var(--lz-muted, #6b6475); margin-top: 2px; }
 .cat-status { display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; font-weight: 700; background: #ecebef; color: #5f5868; }
     .cat-status.is-active { background: #e8f6ee; color: #1f7a45; }
+.cat-piece { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; cursor: pointer; user-select: none; white-space: nowrap; }
+    .cat-piece .form-check-input { margin: 0; width: 1em; height: 1em; cursor: pointer; }
 .cat-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
 @media (max-width: 575.98px) {

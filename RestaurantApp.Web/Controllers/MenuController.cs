@@ -98,7 +98,7 @@ namespace RestaurantApp.Web.Controllers
 
             var bestSellers = db.AppOrderDetails
                 .Where(d => !d.IsReturned && d.AppOrders.CompanyId == companyId && d.AppOrders.Status != "İptal" && d.CreatedDate >= since
-                            && availableIds.Contains(d.ProductId))
+                            && availableIds.Contains(d.ProductId) && !d.AppProducts.AppCategories.SoldByPiece)
                 .GroupBy(d => d.ProductId)
                 .Select(g => new { productId = g.Key, quantity = g.Sum(d => d.Quantity) })
                 .OrderByDescending(x => x.quantity)

@@ -353,7 +353,7 @@ function renderStats() {
     $("#statExpensesNote").text(d.expenses.length ? d.expenses.length + " gider kalemi" : "Henüz gider girilmedi");
     $("#statPortions").text(portions.value > 0 ? num(portions.value) : "–");
     $("#statPortionsNote").text(portions.source === "manual" ? "Elle girildi"
-        : portions.source === "sales" ? "Son " + d.sales.days + " günün gerçek satışı" : "Satış yok, ayarlardan girin");
+        : portions.source === "sales" ? "Son " + d.sales.days + " günün satışı (içecekler hariç)" : "Satış yok, ayarlardan girin");
     $("#statOverhead").text(portions.value > 0 ? money(CostCalc.overheadPerPortion(d)) : "–");
 
     var losing = 0;

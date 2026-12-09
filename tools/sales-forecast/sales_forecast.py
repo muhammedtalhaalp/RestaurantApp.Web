@@ -61,7 +61,7 @@ DEFAULTS = {
 class History:
     """Takvim günleri × ürünler satış matrisi ve işaretler."""
 
-    def __init__(self, dates, product_ids, names, sales, unavailable, closed, active_now, available_now):
+    def __init__(self, dates, product_ids, names, sales, unavailable, closed, active_now, available_now, by_piece=None):
         self.dates = dates                    # [date], son tamamlanmış güne kadar
         self.product_ids = product_ids        # [int]
         self.names = names                    # {id: ad}
@@ -70,6 +70,8 @@ class History:
         self.closed = closed                  # N bool: işletme kapalı (hiç satış yok)
         self.active_now = active_now          # {id: menüde aktif mi}
         self.available_now = available_now    # {id: şu an satışta mı}
+        # İçecek gibi adetle satılan ürünler (kategori "Adetle satılır"): porsiyon toplamlarına girmez, ayrıca adet olarak ölçülür
+        self.by_piece = set(by_piece or ())   # {id}
         # Kullanılabilir günlerin önek toplamları: hareketli ortalama ve geçmiş ortalaması O(1)
         P, N = sales.shape
         self.U = (~np.isnan(sales)) & (~unavailable) & (~closed[None, :]) if N else np.zeros((P, 0), dtype=bool)
@@ -88,7 +90,7 @@ class History:
 
 
 def build_history(products, sales_rows, stock_events, last_day, history_days):
-    """products: [{productId,name,isActive,isAvailable}], sales_rows: [(date, productId, qty)],
+    """products: [{productId,name,isActive,isAvailable,byPiece}], sales_rows: [(date, productId, qty)],
     stock_events: [(datetime, productId, isAvailable)]."""
     first_day = last_day - dt.timedelta(days=history_days - 1)
     sales_rows = [r for r in sales_rows if first_day <= r[0] <= last_day]
@@ -100,6 +102,7 @@ def build_history(products, sales_rows, stock_events, last_day, history_days):
     names = {p["productId"]: p["name"] for p in products}
     active_now = {p["productId"]: bool(p.get("isActive", True)) for p in products}
     available_now = {p["productId"]: bool(p.get("isAvailable", True)) for p in products}
+    by_piece = {p["productId"] for p in products if p.get("byPiece")}
     sold_ids = sorted({r[1] for r in sales_rows})
     product_ids = sorted(set(sold_ids) | {p["productId"] for p in products if active_now[p["productId"]]})
     pidx = {pid: k for k, pid in enumerate(product_ids)}
@@ -140,7 +143,7 @@ def build_history(products, sales_rows, stock_events, last_day, history_days):
             unavail[p, k] = off
 
     closed = np.array([np.nansum(Y[:, k]) == 0 for k in range(N)], dtype=bool) if N else np.zeros(0, dtype=bool)
-    return History(dates, product_ids, names, Y, unavail, closed, active_now, available_now)
+    return History(dates, product_ids, names, Y, unavail, closed, active_now, available_now, by_piece)
 
 
 # ---------------------------------------------------------------- yöntemler (i gününü yalnız i'den önceki verilerle tahmin eder)
@@ -255,21 +258,30 @@ def evaluate(h, pts, preds_by_method):
     result["mapeSeries"] = len({p for p, _ in mape_pts})
     for m, preds in preds_by_method.items():
         result["mape"][m] = round(float(np.mean([abs(preds[pt] - h.Y[pt]) / h.Y[pt] * 100 for pt in mape_pts])), 2) if mape_pts else None
-    # Günlük toplam: o gün bütün ürünlerin toplam satışı ile toplam tahmin (sayfadaki "tahmin ne kadar güvenilir" için)
-    by_day = defaultdict(list)
-    for p, i in pts:
-        by_day[i].append((p, i))
-    if by_day:
-        result["dailyTotal"] = {
+    # Günlük toplam: o gün ürünlerin toplam satışı ile toplam tahmin (sayfadaki "tahmin ne kadar güvenilir" için).
+    # Porsiyon (mutfakta hazırlanan) ve adet (içecek gibi) ayrı toplanır; ikisi toplanırsa birim karışır.
+    def daily_total(points):
+        by_day = defaultdict(list)
+        for p, i in points:
+            by_day[i].append((p, i))
+        if not by_day:
+            return None
+        return {
             "days": len(by_day),
             "meanActual": round(float(np.mean([sum(h.Y[x] for x in lst) for lst in by_day.values()])), 2),
             "mae": {m: round(float(np.mean([abs(sum(preds[x] for x in lst) - sum(h.Y[x] for x in lst)) for lst in by_day.values()])), 3)
                     for m, preds in preds_by_method.items()},
         }
+    portion_total = daily_total([pt for pt in pts if h.product_ids[pt[0]] not in h.by_piece])
+    piece_total = daily_total([pt for pt in pts if h.product_ids[pt[0]] in h.by_piece])
+    if portion_total:
+        result["dailyTotal"] = portion_total
+    if piece_total:
+        result["dailyTotalPieces"] = piece_total
     for p, lst in sorted(by_p.items(), key=lambda kv: -sum(h.Y[x] for x in kv[1])):
         pid = h.product_ids[p]
         result["perProduct"].append({
-            "productId": pid, "name": h.names.get(pid, str(pid)), "points": len(lst),
+            "productId": pid, "name": h.names.get(pid, str(pid)), "byPiece": pid in h.by_piece, "points": len(lst),
             "actualTotal": int(sum(h.Y[x] for x in lst)),
             "mae": {m: round(mae(h, lst, preds), 3) for m, preds in preds_by_method.items()},
         })
@@ -305,7 +317,9 @@ def run(h, cfg, forecast_date, stock_log_since=None):
     seed = cfg["random_seed"]
     notes = []
     active_days = int((~h.closed).sum()) if h.n else 0
-    total = int(np.nansum(h.Y)) if h.n else 0
+    piece_rows = [k for k, pid in enumerate(h.product_ids) if pid in h.by_piece]
+    pieces = int(np.nansum(h.Y[piece_rows])) if h.n and piece_rows else 0
+    total = int(np.nansum(h.Y)) - pieces if h.n else 0   # porsiyon: içecekler hariç
     report = {
         "version": 1,
         "generatedAt": dt.datetime.now().isoformat(timespec="seconds"),
@@ -316,6 +330,7 @@ def run(h, cfg, forecast_date, stock_log_since=None):
         "activeDays": active_days,
         "closedDays": int(h.closed.sum()) if h.n else 0,
         "totalPortions": total,
+        "totalPieces": pieces,
         "productCount": len([p for p in range(len(h.product_ids)) if h.n and not np.all(np.isnan(h.Y[p]))]),
         "stockOutProductDays": int(h.unavail.sum()) if h.n else 0,
         "stockLogSince": stock_log_since,
@@ -519,10 +534,10 @@ def from_csv(path, cfg):
     return h, last_day + dt.timedelta(days=1), None
 
 
-def print_report(report, forecast, names):
+def print_report(report, forecast, names, by_piece=()):
     lab = METHOD_LABELS
     print(f"\nGeçmiş: {report['historyStart']} – {report['historyEnd']} | açık gün {report['activeDays']}, kapalı gün {report['closedDays']}, "
-          f"{report['totalPortions']} porsiyon, {report['productCount']} ürün")
+          f"{report['totalPortions']} porsiyon + {report.get('totalPieces', 0)} adet (içecek), {report['productCount']} ürün")
     print(f"Veri düzeyi: {report['dataLevel']} | önerilen yöntem: {lab.get(report['recommendedMethod'], '-')}")
     for n in report["notes"]:
         print("  not:", n)
@@ -547,7 +562,8 @@ def print_report(report, forecast, names):
     rows = sorted({f["ProductId"] for f in forecast}, key=lambda pid: -max([f["Predicted"] for f in forecast if f["ProductId"] == pid and f["Method"] == rec] or [0]))
     for pid in rows[:15]:
         vals = {f["Method"]: f["Predicted"] for f in forecast if f["ProductId"] == pid}
-        print(f"  {names.get(pid, pid)[:28]:<28} " + "  ".join(f"{m}={vals[m]:.1f}" for m in METHODS if m in vals))
+        print(f"  {names.get(pid, pid)[:28]:<28} " + "  ".join(f"{m}={vals[m]:.1f}" for m in METHODS if m in vals)
+              + ("  (adet)" if pid in by_piece else ""))
 
 
 def load_config(path):
@@ -591,7 +607,7 @@ def main():
         h, forecast_date, stock_since = from_server(api, cfg)
 
     level, recommended, report, forecast = run(h, cfg, forecast_date, stock_since)
-    print_report(report, forecast, h.names)
+    print_report(report, forecast, h.names, h.by_piece)
 
     log_dir = os.path.join(here, cfg["log_dir"])
     os.makedirs(log_dir, exist_ok=True)

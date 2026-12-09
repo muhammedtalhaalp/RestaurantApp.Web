@@ -45,7 +45,7 @@ namespace RestaurantApp.Web.Controllers
             public List<ForecastItemModel> Items { get; set; }
         }
 
-        // Tahmin aracı için: ürün bazında günlük satılan porsiyon (iptal ve iade hariç), ürünler ve stok kayıtları.
+        // Tahmin aracı için: ürün bazında günlük satılan porsiyon / adet (iptal ve iade hariç), ürünler ve stok kayıtları.
         // Gün, ürünün siparişe eklendiği andır (AppOrderDetails.CreatedDate).
         [HttpGet]
         public JsonResult GetSalesHistory(int days = 730)
@@ -67,7 +67,9 @@ namespace RestaurantApp.Web.Controllers
 
                 var products = db.AppProducts
                     .Where(p => p.CompanyId == companyId)
-                    .Select(p => new { productId = p.ProductId, name = p.ProductName, isActive = p.IsActive, isAvailable = p.IsAvailable, category = p.AppCategories.CategoryName })
+                    .Select(p => new { productId = p.ProductId, name = p.ProductName, isActive = p.IsActive, isAvailable = p.IsAvailable, category = p.AppCategories.CategoryName,
+                                     // İçecek gibi adetle satılan: tahmin aracı porsiyon toplamına katmaz, ayrıca adet olarak ölçer
+                                     byPiece = p.AppCategories.SoldByPiece })
                     .ToList();
 
                 var stockEvents = db.ProductStockEvents
@@ -189,7 +191,7 @@ namespace RestaurantApp.Web.Controllers
                 var productIds = rows.Select(r => r.ProductId).Distinct().ToList();
                 var products = db.AppProducts
                     .Where(p => p.CompanyId == companyId && productIds.Contains(p.ProductId))
-                    .Select(p => new { p.ProductId, p.ProductName, p.Price, p.IsActive, p.IsAvailable, Category = p.AppCategories.CategoryName })
+                    .Select(p => new { p.ProductId, p.ProductName, p.Price, p.IsActive, p.IsAvailable, Category = p.AppCategories.CategoryName, ByPiece = p.AppCategories.SoldByPiece })
                     .ToList()
                     .ToDictionary(p => p.ProductId);
 
@@ -219,6 +221,7 @@ namespace RestaurantApp.Web.Controllers
                             productId = p.ProductId,
                             name = p.ProductName,
                             category = p.Category,
+                            byPiece = p.ByPiece,   // içecek gibi: "adet" gösterilir, porsiyon toplamına girmez
                             price = p.Price,
                             isActive = p.IsActive,
                             isAvailable = p.IsAvailable,

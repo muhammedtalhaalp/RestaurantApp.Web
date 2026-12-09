@@ -15,7 +15,7 @@ Yöntem TÜBİTAK 2209-A araştırma önerisindeki M4 tanımına göre kuruldu:
 | Karşılaştırma | Bütün yöntemler aynı ürün ve günlerde ölçülür |
 | İşaretli günler | İşletmenin kapalı olduğu günler (hiç satış yok) ve ürünün satışta olmadığı / tükendiği günler (stok kaydı, `ProductStockEvents`) eğitimde ve değerlendirmede kullanılmaz |
 | GBDT kaybı | Yalnız ortalamayı tahmin eden kayıplar (poisson, kare hata). Medyan kaybı (absolute_error) ürün bazında MAE'yi düşürse de az satılan ürünlerde günlük toplamı sürekli eksik tahmin ettiği için aday değildir |
-| Günlük toplam | Raporda ayrıca günlük toplam satışın sapması (`dailyTotal`) verilir; sayfadaki "Tahmin ne kadar güvenilir?" bunu gösterir |
+| Günlük toplam | Raporda ayrıca günlük toplam porsiyonun sapması (`dailyTotal`) verilir; sayfadaki "Tahmin ne kadar güvenilir?" bunu gösterir. "Adetle satılır" kategorideki ürünler (içecekler; sunucu `byPiece` gönderir) porsiyona katılmaz, ayrıca `dailyTotalPieces` ve `totalPieces` olarak adet ölçülür. Ürün bazında tahmin ve MAE her ürün için aynıdır |
 | Yetersiz geçmiş | 21 açık günden az: başarım raporlanmaz. 21–83 gün: yalnız temel yöntemler. 84 gün ve üstü: GBDT de |
 
 Sonuçlar yalnızca o işletmenin verisiyle sınırlıdır; kısa geçmişte mevsimsel etkilerin öğrenildiği söylenemez.
