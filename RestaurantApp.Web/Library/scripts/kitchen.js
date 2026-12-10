@@ -463,6 +463,41 @@ function kitchenActionFailed(message) {
     Swal.fire("Hata", message || "İşlem sırasında sunucu hatası oluştu.", "error");
 }
 
+// Hazır denenler bir süre "Geri al" ile mutfağa döndürülebilir; süre dolunca kutu kaybolur (KitchenController.UndoReady)
+function addKitchenUndo(res) {
+    if (!res.undoToken) { kitchenToast("Hazır."); return; }
+    var total = res.undoSeconds * 1000, until = Date.now() + total;
+    var place = res.orderType === "Masa" ? (/^\d+$/.test(res.tableName) ? "Masa " + res.tableName : res.tableName) : "Paket #" + res.orderId;
+    var $box = $(`<div class="kt-undo">
+            <i class="fa-solid fa-circle-check"></i>
+            <div><b>${escapeHtml(place)} hazır</b><small>${escapeHtml(res.readyItemsSummary)}</small></div>
+            <button type="button">Geri al <span></span></button>
+            <em></em>
+        </div>`);
+    var timer;
+    var close = function () { clearInterval(timer); $box.remove(); };
+    var tick = function () {
+        var left = until - Date.now();
+        if (left <= 0) { close(); return; }
+        $box.find("button span").text(Math.ceil(left / 1000));
+        $box.find("em").css("width", (100 * left / total) + "%");
+    };
+
+    $box.find("button").on("click", function () {
+        $(this).prop("disabled", true);
+        $.post("/Kitchen/UndoReady", { token: res.undoToken }).done(function (r) {
+            close();
+            if (!r.success) { Swal.fire("Geri alınamadı", r.message, "warning"); return; }
+            kitchenToast(r.message);
+            loadKitchenOrders();
+        }).fail(function () { $box.find("button").prop("disabled", false); Swal.fire("Hata", "Sunucuya ulaşılamadı.", "error"); });
+    });
+
+    $("#kitchenUndo").append($box);
+    tick();
+    timer = setInterval(tick, 500);
+}
+
 function sendItemsToWaiter(orderId, orderDetailIds) {
     $.ajax({
         url: "/Kitchen/MarkItemsAsReady",
@@ -471,7 +506,7 @@ function sendItemsToWaiter(orderId, orderDetailIds) {
         data: { orderId: orderId, orderDetailIds: orderDetailIds },
         success: function (res) {
             if (!res.success) { kitchenActionFailed(res.message); return; }
-            kitchenToast("Seçilen ürünler hazır.");
+            addKitchenUndo(res);
             kitchenLastHtml = null;
             loadKitchenOrders();
         },
@@ -486,7 +521,7 @@ function markSingleOrderAllReady(orderId) {
         data: { orderId: orderId },
         success: function (res) {
             if (!res.success) { kitchenActionFailed(res.message); return; }
-            kitchenToast("Sipariş hazır.");
+            addKitchenUndo(res);
             kitchenLastHtml = null;
             $(`#order-card-${orderId}`).fadeOut(250, loadKitchenOrders);
         },

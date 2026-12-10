@@ -6,6 +6,7 @@ using RestaurantApp.Web.Hubs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Caching;
 using System.Web.Mvc;
 
 namespace RestaurantApp.Web.Controllers
@@ -117,6 +118,7 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = "Lütfen hazır olan en az bir ürün seçiniz." });
 
                 bool wasReady = DeliveryOptions.IsKitchenReady(order);
+                var previousReadyDate = order.ReadyDate;
 
                 var targetDetails = db.AppOrderDetails
                     .Where(d => d.OrderId == orderId && orderDetailIds.Contains(d.OrderDetailId) && !d.IsReturned)
@@ -125,6 +127,7 @@ namespace RestaurantApp.Web.Controllers
                 List<string> readyProductNames = new List<string>();
                 List<int> processedIds = new List<int>();
 
+                var undoIds = targetDetails.Where(d => d.ReturnReason == null).Select(d => d.OrderDetailId).ToList();
                 foreach (var detail in targetDetails)
                 {
                     detail.ReturnReason = "Hazır";
@@ -165,12 +168,76 @@ namespace RestaurantApp.Web.Controllers
                     address = order.DeliveryAddress,
                     readyItemsSummary = string.Join(", ", readyProductNames),
                     readyDetailIds = processedIds,
-                    isAllOrderReady = isAllOrderReady
+                    isAllOrderReady = isAllOrderReady,
+                    undoToken = RememberReady(order, undoIds, previousReadyDate),
+                    undoSeconds = ReadyUndoSeconds
                 });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        // HAZIRI GERİ ALMA: yanlışlıkla "hazır" denen ürünler ReadyUndoSeconds saniye içinde mutfağa geri döner.
+        // Bilgi yalnızca bellekte tutulur; süre dolunca (ya da sunucu yeniden başlayınca) geri alma kalmaz.
+        private const int ReadyUndoSeconds = 60;
+
+        private class ReadyUndo
+        {
+            public int CompanyId;
+            public int OrderId;
+            public List<int> DetailIds;
+            public DateTime? PreviousReadyDate;
+        }
+
+        private static string UndoKey(string token) => "ReadyUndo_" + token;
+
+        private static string RememberReady(AppOrders order, List<int> detailIds, DateTime? previousReadyDate)
+        {
+            if (!detailIds.Any()) return null;
+            string token = Guid.NewGuid().ToString("N");
+            // Ağ gecikmesi için ekrandaki süreden birkaç saniye uzun
+            MemoryCache.Default.Set(UndoKey(token),
+                new ReadyUndo { CompanyId = order.CompanyId, OrderId = order.OrderId, DetailIds = detailIds, PreviousReadyDate = previousReadyDate },
+                DateTimeOffset.Now.AddSeconds(ReadyUndoSeconds + 5));
+            return token;
+        }
+
+        [HttpPost]
+        public JsonResult UndoReady(string token)
+        {
+            try
+            {
+                int companyId = CurrentCompanyId;
+                var undo = MemoryCache.Default.Get(UndoKey(token)) as ReadyUndo;
+                if (undo == null || undo.CompanyId != companyId)
+                    return Json(new { success = false, message = "Geri alma süresi doldu." });
+
+                var order = db.AppOrders.FirstOrDefault(o => o.OrderId == undo.OrderId && o.CompanyId == companyId);
+                if (order == null || order.Status == "Tamamlandı" || order.Status == "İptal" || order.Status == "Yolda")
+                    return Json(new { success = false, message = "Sipariş yola çıkmış ya da kapanmış, geri alınamaz." });
+
+                var details = db.AppOrderDetails.Where(d => d.OrderId == order.OrderId && undo.DetailIds.Contains(d.OrderDetailId)).ToList();
+                if (details.Count != undo.DetailIds.Count || details.Any(d => d.IsReturned || d.ReturnReason != "Hazır"))
+                    return Json(new { success = false, message = "Ürünler servis edilmiş ya da değişmiş, geri alınamaz." });
+
+                foreach (var detail in details) detail.ReturnReason = null;
+                order.Status = "Hazırlanıyor";
+                order.ReadyDate = undo.PreviousReadyDate;
+                db.SaveChanges();
+                MemoryCache.Default.Remove(UndoKey(token));
+
+                // "Hazır" haberi gitmişti: garsonun ya da kuryenin telefonuna düzeltme gider, açık listeler yenilenir
+                if (order.OrderType == "PaketServis") CourierNotifications.NotReady(order);
+                else WaiterNotifications.NotReady(db, order);
+                GlobalHost.ConnectionManager.GetHubContext<OrderHub>().Clients.Group(OrderHub.CompanyGroup(companyId)).onOrderDelivered(order.OrderId);
+
+                return Json(new { success = true, message = "Geri alındı, yeniden hazırlanıyor." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Geri alınamadı: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -194,10 +261,12 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = "Sipariş bulunamadı." });
 
                 bool wasReady = DeliveryOptions.IsKitchenReady(order);
+                var previousReadyDate = order.ReadyDate;
                 var details = db.AppOrderDetails.Where(d => d.OrderId == orderId && !d.IsReturned && d.ReturnReason != "Servis Edildi").ToList();
                 List<string> readyProductNames = new List<string>();
                 List<int> detailIds = new List<int>();
 
+                var undoIds = details.Where(d => d.ReturnReason == null).Select(d => d.OrderDetailId).ToList();
                 foreach (var detail in details)
                 {
                     detail.ReturnReason = "Hazır";
@@ -229,7 +298,9 @@ namespace RestaurantApp.Web.Controllers
                     address = order.DeliveryAddress,
                     readyItemsSummary = string.Join(", ", readyProductNames),
                     readyDetailIds = detailIds,
-                    isAllOrderReady = true
+                    isAllOrderReady = true,
+                    undoToken = RememberReady(order, undoIds, previousReadyDate),
+                    undoSeconds = ReadyUndoSeconds
                 });
             }
             catch (Exception ex)

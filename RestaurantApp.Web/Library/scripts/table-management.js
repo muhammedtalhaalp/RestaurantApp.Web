@@ -24,6 +24,7 @@
         return (a || "").toLocaleLowerCase("tr-TR") === (b || "").toLocaleLowerCase("tr-TR");
     }
 
+    BillActions.changeBox("adminSplitPaymentModal", "#numAdminCashPay");
     loadTables();
 
     // Dağılım inputları kontrolü
@@ -544,6 +545,7 @@
     }
 
     function calculateAdminRemainingPayment() {
+        BillActions.showChange();
         var cash = parseFloat($("#numAdminCashPay").val()) || 0;
         var credit = parseFloat($("#numAdminCreditPay").val()) || 0;
         var meal = parseFloat($("#numAdminMealPay").val()) || 0;

@@ -15,6 +15,7 @@ var allTargetTablesData = [];
 
 $(document).ready(function () {
     console.log("Masa Kontrol JS Yüklendi.");
+    BillActions.changeBox("splitPaymentModal", "#numCashPay");
     loadOccupiedTables();
 
     // Dağılım inputları değiştikçe
@@ -307,6 +308,7 @@ function updatePayTargetDisplay() {
 }
 
 function calculateRemainingDistribution() {
+    BillActions.showChange();
     var cash = parseFloat($("#numCashPay").val()) || 0;
     var credit = parseFloat($("#numCreditPay").val()) || 0;
     var meal = parseFloat($("#numMealPay").val()) || 0;

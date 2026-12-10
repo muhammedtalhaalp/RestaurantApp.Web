@@ -148,5 +148,52 @@ var BillActions = (function () {
         }).then(function (d) { return d && d.reason; });
     }
 
-    return { button: button, badge: badge, setBill: setBill, askDeleteReason: askDeleteReason };
+    // ---------------------------------------------------------------- para üstü
+
+    // Nakit ödemede para üstü hesabı; yalnızca kasiyere yardımcıdır, kaydedilmez.
+    // cashInput: pencerenin "Nakit" alanı. Alan değiştikçe showChange yeniden çağrılır.
+    var change = { input: null, given: 0 };
+
+    function changeBox(modalId, cashInput) {
+        $("#" + modalId).on("show.bs.modal", function (e) {
+            if (e.target.id !== modalId) return;
+            change.input = cashInput;
+            change.given = 0;
+            if (!$("#baChange").length) $(this).find(".modal-body").append('<div id="baChange" class="ba-change"></div>');
+            showChange();
+        });
+    }
+
+    function showChange() {
+        if (!change.input) return;
+        var cash = Math.round((parseFloat($(change.input).val()) || 0) * 100) / 100;
+        var $box = $("#baChange");
+        if (change.cash !== cash) change.given = 0; // tutar değişti, verilen para yeniden seçilir
+        change.cash = cash;
+        if (cash <= 0) { $box.empty().hide(); return; }
+
+        // Müşterinin verebileceği yuvarlak tutarlar (ör. 585 → 600, 700, 800, 1000)
+        var notes = [];
+        [10, 50, 100, 200, 500, 1000].forEach(function (n) {
+            var v = Math.ceil(cash / n) * n;
+            if (v > cash && notes.indexOf(v) < 0) notes.push(v);
+        });
+        $box.show().html('<label for="baGiven">Müşterinin verdiği nakit</label><div class="ba-change-row">' +
+            '<input id="baGiven" type="number" min="0" step="0.01" inputmode="decimal" class="form-control" placeholder="Verilen tutar">' +
+            notes.sort(function (a, b) { return a - b; }).slice(0, 4).map(function (v) { return '<button type="button" class="btn btn-outline-purple ba-note" data-v="' + v + '">' + v.toLocaleString("tr-TR") + " ₺</button>"; }).join("") +
+            '</div><div id="baChangeResult" aria-live="polite"></div>');
+        if (change.given) $("#baGiven").val(change.given);
+        renderChange();
+    }
+
+    function renderChange() {
+        var diff = Math.round((change.given - change.cash) * 100) / 100;
+        $("#baChangeResult").toggleClass("is-short", change.given > 0 && diff < 0).html(!change.given ? ""
+            : diff < 0 ? "Eksik <b>" + money(-diff) + "</b>" : diff === 0 ? "<span>Tam para, para üstü yok</span>" : "Para üstü <b>" + money(diff) + "</b>");
+    }
+
+    $(document).on("input", "#baGiven", function () { change.given = parseFloat(this.value) || 0; renderChange(); });
+    $(document).on("click", ".ba-note", function () { change.given = Number($(this).data("v")); $("#baGiven").val(change.given); renderChange(); });
+
+    return { changeBox: changeBox, showChange: showChange, button: button, badge: badge, setBill: setBill, askDeleteReason: askDeleteReason };
 })();

@@ -30,6 +30,14 @@ namespace RestaurantApp.Web.Helpers
                 "Restorandan alıp yola çıkabilirsiniz. " + Join(order.CustomerName, order.DeliveryAddress), Data("ready", order));
         }
 
+        // Mutfak "hazır"ı geri aldı (KitchenController.UndoReady)
+        public static void NotReady(AppOrders order)
+        {
+            if (!order.CourierId.HasValue) return;
+            PushNotifier.NotifyUser(order.CourierId.Value, $"Henüz hazır değil: #{order.OrderId}",
+                "Mutfak hazır bildirimini geri aldı, lütfen bekleyin.", Data("notReady", order));
+        }
+
         public static void Cancelled(AppOrders order)
         {
             if (!order.CourierId.HasValue) return;

@@ -18,6 +18,19 @@ namespace RestaurantApp.Web.Helpers
             string body = string.Join(", ", readyItems);
             if (body.Length > 140) body = body.Substring(0, 140) + "…";
 
+            Notify(db, order, $"{table}: sipariş hazır", body);
+        }
+
+        // Mutfak "hazır"ı geri aldı (KitchenController.UndoReady)
+        public static void NotReady(RestaurantAppDBEntities db, AppOrders order)
+        {
+            if (order.OrderType != "Masa") return;
+            string table = order.AppTables != null ? order.AppTables.TableNumber : "Masa";
+            Notify(db, order, $"{table}: henüz hazır değil", "Mutfak hazır bildirimini geri aldı.");
+        }
+
+        private static void Notify(RestaurantAppDBEntities db, AppOrders order, string title, string body)
+        {
             var data = new Dictionary<string, string>
             {
                 { "type", "itemsReady" },
@@ -32,7 +45,7 @@ namespace RestaurantApp.Web.Helpers
 
             foreach (int waiterId in waiterIds)
             {
-                PushNotifier.NotifyUser(waiterId, $"{table}: sipariş hazır", body, data, PushNotifier.TableChannelId);
+                PushNotifier.NotifyUser(waiterId, title, body, data, PushNotifier.TableChannelId);
             }
         }
     }

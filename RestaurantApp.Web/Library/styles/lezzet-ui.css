@@ -512,3 +512,14 @@ main > * { animation: lz-fade-in .35s ease-out both; }
         .lz-trial-bar a:hover { text-decoration: underline; }
     .lz-trial-bar.is-urgent { background: #fff7e6; border-color: #f5d08a; }
         .lz-trial-bar.is-urgent > i { color: #b7791f; }
+
+/* Ödeme penceresinde para üstü (bill-actions.js) */
+.ba-change { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #f5eef8; }
+    .ba-change label { font-size: .85rem; font-weight: 600; color: var(--lz-brand); margin-bottom: 6px; }
+.ba-change-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ba-change-row input { flex: 1 1 130px; max-width: 200px; font-weight: 700; }
+    .ba-change-row .btn { background: #fff; font-weight: 600; }
+#baChangeResult { margin-top: 8px; font-weight: 600; color: #146c43; }
+    #baChangeResult b { font-size: 1.6rem; margin-left: 6px; }
+    #baChangeResult.is-short { color: #b42332; }
+    #baChangeResult:empty { display: none; }

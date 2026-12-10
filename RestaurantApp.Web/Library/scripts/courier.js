@@ -32,7 +32,7 @@ function initCourierSignalR() {
     var hub = $.connection.orderHub;
     hub.client.onDeliveryUpdated = function () { loadMyOrders(); };
     hub.client.onOrderReady = function () { loadMyOrders(); };
-    hub.client.onOrderDelivered = function () { };
+    hub.client.onOrderDelivered = function () { loadMyOrders(); };
 
     $.connection.hub.qs = { access_token: getAuthToken() };
     $.connection.hub.start()
