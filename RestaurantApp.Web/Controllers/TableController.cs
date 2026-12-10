@@ -263,6 +263,171 @@ namespace RestaurantApp.Web.Controllers
 
         #endregion
 
+        #region İKRAM VE İNDİRİM (yalnızca Admin ve Kasiyer)
+
+        // İkram edilen satırın birim fiyatı 0 olur; eski fiyat işlem kaydında durur. İndirim ise kalan borçtan düşülür.
+        // Her ikisi de TotalAmount'u yalnızca artırıp azaltır (yeniden hesaplamaz) ve OrderActionLogs'a yazılır.
+
+        private AppOrders OpenOrderOf(AppOrderDetails detail)
+        {
+            int companyId = CurrentCompanyId;
+            return db.AppOrders.FirstOrDefault(o => o.OrderId == detail.OrderId && o.CompanyId == companyId
+                && o.OrderType == "Masa" && o.Status != "Tamamlandı" && o.Status != "İptal");
+        }
+
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin, Kasiyer")]
+        public JsonResult MakeComplimentary(int orderDetailId, int quantity, string reason)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(reason)) return Json(new { success = false, message = "Lütfen ikram sebebini seçin." });
+
+                var detail = db.AppOrderDetails.FirstOrDefault(d => d.OrderDetailId == orderDetailId);
+                var order = detail == null ? null : OpenOrderOf(detail);
+                if (order == null || detail.IsReturned) return Json(new { success = false, message = "Ürün açık adisyonda bulunamadı." });
+                if (detail.UnitPrice <= 0) return Json(new { success = false, message = "Bu ürün zaten ikram edilmiş." });
+                if (detail.PaidQuantity > 0) return Json(new { success = false, message = "Ödemesi alınmış ürün ikram edilemez." });
+                if (quantity < 1 || quantity > detail.Quantity) return Json(new { success = false, message = "Geçerli bir adet girin." });
+
+                decimal amount = quantity * detail.UnitPrice;
+                if (amount > order.TotalAmount)
+                    return Json(new { success = false, message = $"Ürünün tutarı ({amount:N2} ₺) kalan hesaptan ({order.TotalAmount:N2} ₺) fazla. Ödeme alınmış ya da indirim yapılmış hesapta bu ürün ikram edilemez." });
+
+                using (var tx = db.Database.BeginTransaction())
+                {
+                    // Satırın yalnızca bir kısmı ikram edilirse o kadarı ayrı satıra geçer
+                    var target = detail;
+                    if (quantity < detail.Quantity)
+                    {
+                        detail.Quantity -= quantity;
+                        target = new AppOrderDetails
+                        {
+                            OrderId = detail.OrderId,
+                            ProductId = detail.ProductId,
+                            Quantity = quantity,
+                            UnitPrice = detail.UnitPrice,
+                            IsReturned = false,
+                            ReturnReason = detail.ReturnReason,
+                            PaidQuantity = 0,
+                            CreatedDate = detail.CreatedDate
+                        };
+                        db.AppOrderDetails.Add(target);
+                        db.SaveChanges();
+                    }
+
+                    ActionLog.Add(db, order, CurrentCompanyId, CurrentUserId, ActionLog.Complimentary, amount, reason, target, quantity);
+                    target.UnitPrice = 0;
+                    order.TotalAmount -= amount;
+                    db.SaveChanges();
+                    tx.Commit();
+                }
+                return Json(new { success = true, message = $"İkram edildi, hesaptan {amount:N2} ₺ düşüldü." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "İkram kaydedilemedi: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin, Kasiyer")]
+        public JsonResult UndoComplimentary(int orderDetailId)
+        {
+            try
+            {
+                int companyId = CurrentCompanyId;
+                var detail = db.AppOrderDetails.FirstOrDefault(d => d.OrderDetailId == orderDetailId);
+                var order = detail == null ? null : OpenOrderOf(detail);
+                if (order == null || detail.IsReturned) return Json(new { success = false, message = "Ürün açık adisyonda bulunamadı." });
+
+                var log = db.OrderActionLogs.FirstOrDefault(l => l.CompanyId == companyId && l.OrderDetailId == orderDetailId && l.Kind == ActionLog.Complimentary && !l.IsUndone);
+                if (log == null || detail.UnitPrice != 0) return Json(new { success = false, message = "Geri alınacak ikram bulunamadı." });
+                if (detail.PaidQuantity > 0) return Json(new { success = false, message = "Ödemesi kapatılmış ikram geri alınamaz." });
+
+                detail.UnitPrice = log.UnitPrice;
+                decimal amount = detail.Quantity * detail.UnitPrice;
+                order.TotalAmount += amount;
+                log.IsUndone = true;
+                ActionLog.Add(db, order, companyId, CurrentUserId, ActionLog.ComplimentaryUndone, amount, null, detail, detail.Quantity);
+                db.SaveChanges();
+                return Json(new { success = true, message = "İkram geri alındı." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "İkram geri alınamadı: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        // isPercent: kalan hesabın yüzdesi; değilse doğrudan tutar. İndirim açık siparişlere en eskiden başlayarak dağıtılır.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin, Kasiyer")]
+        public JsonResult ApplyDiscount(int tableId, bool isPercent, decimal value, string reason)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(reason)) return Json(new { success = false, message = "Lütfen indirim sebebini seçin." });
+
+                var orders = GetActiveOrders(tableId).Where(o => o.TotalAmount > 0).ToList();
+                decimal remaining = orders.Sum(o => o.TotalAmount);
+                if (remaining <= 0) return Json(new { success = false, message = "Bu masanın ödenecek hesabı yok." });
+                if (value <= 0 || (isPercent && value > 100)) return Json(new { success = false, message = "Geçerli bir indirim girin." });
+
+                decimal discount = isPercent ? remaining * value / 100 : value;
+                if (discount > remaining) return Json(new { success = false, message = $"İndirim, kalan hesaptan ({remaining:N2} ₺) fazla olamaz." });
+                discount = Math.Round(discount, 2, MidpointRounding.AwayFromZero);
+                if (discount <= 0) return Json(new { success = false, message = "Geçerli bir indirim girin." });
+
+                string note = isPercent ? $"%{value:0.##} · {reason.Trim()}" : reason;
+                decimal left = discount;
+                foreach (var order in orders)
+                {
+                    decimal part = Math.Min(left, order.TotalAmount);
+                    if (part <= 0) break;
+                    order.TotalAmount -= part;
+                    left -= part;
+                    ActionLog.Add(db, order, CurrentCompanyId, CurrentUserId, ActionLog.Discount, part, note);
+                }
+                db.SaveChanges();
+                return Json(new { success = true, message = $"{discount:N2} ₺ indirim yapıldı." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "İndirim kaydedilemedi: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin, Kasiyer")]
+        public JsonResult RemoveDiscount(int tableId)
+        {
+            try
+            {
+                int companyId = CurrentCompanyId;
+                var orders = GetActiveOrders(tableId);
+                var ids = orders.Select(o => o.OrderId).ToList();
+                var logs = db.OrderActionLogs.Where(l => l.CompanyId == companyId && ids.Contains(l.OrderId) && l.Kind == ActionLog.Discount && !l.IsUndone).ToList();
+                if (!logs.Any()) return Json(new { success = false, message = "Kaldırılacak indirim bulunamadı." });
+
+                foreach (var group in logs.GroupBy(l => l.OrderId))
+                {
+                    var order = orders.First(o => o.OrderId == group.Key);
+                    decimal amount = group.Sum(l => l.Amount);
+                    order.TotalAmount += amount;
+                    foreach (var log in group) log.IsUndone = true;
+                    ActionLog.Add(db, order, companyId, CurrentUserId, ActionLog.DiscountUndone, amount, null);
+                }
+                db.SaveChanges();
+                return Json(new { success = true, message = "İndirim kaldırıldı." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "İndirim kaldırılamadı: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        #endregion
+
         #region MASA TAŞIMA VE BİRLEŞTİRME
 
         [HttpPost]
@@ -331,6 +496,9 @@ namespace RestaurantApp.Web.Controllers
 
                     targetOrder.TotalAmount += sourceOrder.TotalAmount;
                     if (sourceOrder.IsPriority) targetOrder.IsPriority = true;
+
+                    // İndirim ve ikram kayıtları da adisyonla birlikte taşınır (geri alınabilsinler)
+                    foreach (var log in db.OrderActionLogs.Where(l => l.OrderId == sourceOrder.OrderId).ToList()) log.OrderId = targetOrder.OrderId;
 
                     sourceOrder.Status = "İptal";
                     sourceOrder.TotalAmount = 0;

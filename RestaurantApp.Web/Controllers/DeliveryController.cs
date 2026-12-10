@@ -299,6 +299,7 @@ namespace RestaurantApp.Web.Controllers
                 order.Status = "İptal";
                 order.CancelReason = reason.Length > 250 ? reason.Substring(0, 250) : reason;
                 order.CompletedDate = DateTime.Now;
+                ActionLog.Add(db, order, CurrentCompanyId, CurrentUserId, ActionLog.OrderCancelled, OrderAmounts.Value(order), reason);
                 db.SaveChanges();
 
                 NotifyDeliveryChanged();

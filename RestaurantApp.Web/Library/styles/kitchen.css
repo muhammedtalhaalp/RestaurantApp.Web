@@ -32,273 +32,40 @@
     align-items: center !important;
 }
 
-/* KOMPAKT VE DARALTILMIŞ KART KOLONU */
-#kitchen-orders-grid .kitchen-card-col {
-    min-height: 150px;
-}
-
-/* KART GENEL STİLİ - DAR VE DERLİ TOPLU */
-#kitchen-orders-grid .kitchen-fixed-card {
-    border: 2px solid var(--brand-purple) !important;
-    border-radius: 16px !important;
-    background-color: #ffffff !important;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04) !important;
-    position: relative;
-}
-
-    #kitchen-orders-grid .kitchen-fixed-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 22px rgba(74, 21, 75, 0.18) !important;
-    }
-
-/* KART BAŞLIĞI */
-.kitchen-card-header {
-    background-color: var(--brand-purple) !important;
-    color: #ffffff !important;
-    padding: 9px 14px;
-    flex-shrink: 0;
-    border: none !important;
-}
-
-    .kitchen-card-header .badge {
-        font-weight: 600;
-        font-size: 0.78rem;
-        padding: 5px 8px;
-        border-radius: 6px;
-    }
-
-/* KART GÖVDESİ */
-.kitchen-card-body-fixed {
-    padding: 10px 14px 6px 14px;
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background-color: #ffffff !important;
-}
-
-/* METİN KISITLAMALARI */
-.text-ellipsis-1 {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: block;
-}
-
-.text-ellipsis-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* =================================================== */
-/* ACİL / VIP SİPARİŞ KARTLARI (RUSH ORDER)            */
-/* =================================================== */
-.card-order-priority {
-    border: 3px solid #dc3545 !important;
-    animation: pulsePriorityFlame 1.2s infinite alternate ease-in-out !important;
-}
-
-    .card-order-priority .kitchen-card-header {
-        background: linear-gradient(135deg, #b02a37 0%, #dc3545 100%) !important;
-        color: #ffffff !important;
-    }
-
-@keyframes pulsePriorityFlame {
-    0% {
-        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.85);
-        border-color: #dc3545;
-    }
-
-    100% {
-        box-shadow: 0 0 16px 6px rgba(220, 53, 69, 0.45);
-        border-color: #ff001e;
-    }
-}
-
-.priority-flame-badge {
-    background-color: #ffffff !important;
-    color: #dc3545 !important;
-    font-weight: 800 !important;
-    border: 1px solid #dc3545 !important;
-    animation: flameShake 0.8s infinite alternate ease-in-out;
-}
-
-@keyframes flameShake {
-    0% {
-        transform: scale(1);
-    }
-
-    100% {
-        transform: scale(1.08);
-    }
-}
-
-/* GECİKEN SİPARİŞ KARTLARI */
-.card-order-delayed {
-    border: 2.5px solid #dc3545 !important;
-    animation: pulseBorderRed 1.5s infinite alternate ease-in-out;
-}
-
-    .card-order-delayed .kitchen-card-header {
-        background-color: #dc3545 !important;
-        color: #ffffff !important;
-    }
-
-@keyframes pulseBorderRed {
-    0% {
-        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
-        border-color: #dc3545;
-    }
-
-    100% {
-        box-shadow: 0 0 12px 4px rgba(220, 53, 69, 0.3);
-        border-color: #b02a37;
-    }
-}
-
-.delay-pulse-badge {
-    animation: blinkBadge 1s infinite alternate;
-}
-
-@keyframes blinkBadge {
-    0% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0.6;
-    }
-}
-
-/* GENEL SİPARİŞ NOTU KUTUSU */
-.kitchen-general-note-box {
-    background-color: #ffffff !important;
-    border: 1.5px solid var(--brand-purple) !important;
-    color: var(--brand-purple) !important;
-    border-radius: 8px !important;
-    font-weight: 600;
-    font-size: 0.78rem;
-    padding: 5px 8px;
-    margin-bottom: 6px;
-    flex-shrink: 0;
-}
-
-/* SADE DETAY LİNKİ */
-.order-detail-link-text {
-    font-size: 0.76rem;
-    color: #64748b;
-    text-decoration: underline;
-    cursor: pointer;
-    font-weight: 600;
-    transition: color 0.2s ease;
-}
-
-    .order-detail-link-text:hover {
-        color: var(--brand-purple);
-    }
-
-/* FOOTER VE DÜĞME */
-.kitchen-card-footer {
-    padding: 6px 12px 10px 12px;
-    background: #ffffff !important;
-    border-top: none !important;
-    flex-shrink: 0;
-}
-
-#kitchen-orders-grid .btn-success {
-    background-color: #198754 !important;
-    border: none !important;
-    font-weight: 700 !important;
-    font-size: 0.85rem;
-}
-
-    #kitchen-orders-grid .btn-success:hover {
-        background-color: #146c43 !important;
-    }
-
-/* =================================================== */
-/* MODAL ÖZEL CSS SINIFLARI & TAŞMAYI ENGELLEYEN YAPI */
-/* =================================================== */
-.kitchen-modal-header {
-    background-color: var(--brand-purple) !important;
-}
-
-.kitchen-modal-header-priority {
-    background: linear-gradient(135deg, #b02a37 0%, #dc3545 100%) !important;
-}
-
-.modal-items-scroll-list {
-    max-height: 220px !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding-right: 4px;
-}
-
-    .modal-items-scroll-list::-webkit-scrollbar {
-        width: 5px;
-    }
-
-    .modal-items-scroll-list::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 10px;
-    }
-
-    .modal-items-scroll-list::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 10px;
-    }
-
-.kitchen-modal-item {
-    border: 1px solid #e2e8f0;
-    background-color: #ffffff;
-    transition: background-color 0.2s ease;
-}
-
-.kitchen-modal-item-delayed {
-    background-color: #fef2f2 !important;
-    border-left: 4px solid #dc3545 !important;
-}
-
-.item-qty-badge-purple {
-    background-color: var(--brand-purple) !important;
-    color: #ffffff;
-}
-
-.chk-custom-ready {
-    cursor: pointer;
-    width: 1.25rem;
-    height: 1.25rem;
-}
-
-#modalKitchenFooterAction {
-    background-color: #f8fafc !important;
-    border-top: 1px solid #e2e8f0 !important;
-    padding: 10px 16px !important;
-    width: 100% !important;
-}
-
-.btn-purple-kitchen {
-    background-color: var(--brand-purple) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border: 1px solid var(--brand-purple) !important;
-    transition: all 0.2s ease-in-out !important;
-}
-
-    .btn-purple-kitchen:hover {
-        background-color: var(--brand-purple-hover) !important;
-        color: #ffffff !important;
-        box-shadow: 0 4px 10px rgba(74, 21, 75, 0.25) !important;
-    }
+/* ===== SİPARİŞ KARTLARI ===== */
+.kt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; margin-bottom: 16px; border-radius: 16px; background: #fff; box-shadow: var(--lz-shadow-sm); }
+    .kt-summary.d-none { display: none !important; }
+    .kt-summary b { margin-right: 6px; color: var(--lz-brand); font-size: .9rem; }
+    .kt-summary span { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 5px; border-radius: 999px; background: #f5eef8; font-weight: 600; font-size: .88rem; }
+    .kt-summary i { min-width: 26px; padding: 0 7px; line-height: 26px; border-radius: 999px; background: var(--lz-brand); color: #fff; font-style: normal; text-align: center; }
+.kt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 18px; align-items: start; }
+.kt-empty { grid-column: 1 / -1; padding: 70px 10px; text-align: center; font-size: 1.1rem; color: var(--lz-muted); }
+    .kt-empty > i { display: block; font-size: 2.4rem; color: #c9b3d1; margin-bottom: 14px; }
+.kt-card { --kt: var(--lz-brand-gradient); background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--lz-shadow); }
+    .kt-card.is-soon { --kt: linear-gradient(135deg, #b87205, #8f5500); }
+    .kt-card.is-late, .kt-card.is-urgent { --kt: linear-gradient(135deg, #c8313f, #931b27); }
+    .kt-card header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--kt); color: #fff; }
+        .kt-card header div { flex: 1; min-width: 0; }
+        .kt-card header b { display: block; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+        .kt-card header small { opacity: .9; }
+.kt-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 13px; background: rgba(255, 255, 255, .18); display: flex; align-items: center; justify-content: center; }
+.kt-time { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--lz-text); font-weight: 700; font-size: .92rem; white-space: nowrap; }
+.kt-flag { display: flex; align-items: center; gap: 8px; padding: 7px 16px; background: #fdecee; color: #a51f2d; font-weight: 700; font-size: .88rem; }
+.kt-note { display: flex; gap: 10px; margin: 12px 14px 0; padding: 10px 12px; border-radius: 12px; background: #fff4d6; color: #5b3d00; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
+    .kt-note i { margin-top: 3px; }
+.kt-items { padding: 8px 14px; }
+.kt-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 2px; border: 0; border-bottom: 1px solid #f0e8f3; background: none; text-align: left; color: var(--lz-text); }
+    .kt-item:last-child { border-bottom: 0; }
+    .kt-item:focus-visible { outline: 3px solid var(--lz-brand-400); border-radius: 10px; }
+.kt-qty { flex: 0 0 auto; min-width: 36px; padding: 0 8px; line-height: 36px; border-radius: 11px; background: #ecdff0; color: var(--lz-brand); font-size: 1.1rem; font-weight: 800; text-align: center; }
+.kt-name { flex: 1; font-size: 1.05rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.kt-check { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #cfbcd6; color: transparent; display: flex; align-items: center; justify-content: center; font-size: .8rem; }
+.kt-item.is-done .kt-check { background: #198754; border-color: #198754; color: #fff; }
+.kt-item.is-done .kt-name { color: #756a7c; text-decoration: line-through; }
+.kt-card footer { padding: 4px 14px 14px; }
+.kt-card .kt-send { width: 100%; padding: 12px; border: 0; border-radius: 14px; background: #198754; color: #fff; font-weight: 700; }
+    .kt-card .kt-send:hover { background: #146c43; color: #fff; }
+    .kt-card .kt-send.is-part { background: var(--lz-brand); }
 
 .stock-product-img {
     width: 38px;

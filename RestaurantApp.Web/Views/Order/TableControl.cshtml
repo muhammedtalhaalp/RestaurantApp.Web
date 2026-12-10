@@ -67,7 +67,7 @@
                                 <th class="text-center">Adet</th>
                                 <th class="text-end">B.Fiyat</th>
                                 <th class="text-end">Tutar</th>
-                                <th class="text-center" style="width: 110px;">İşlem</th>
+                                <th class="text-center" style="width: 210px;">İşlem</th>
                             </tr>
                         </thead>
                         <tbody id="waiterCheckoutItemsBody">
@@ -75,6 +75,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                <div id="billDiscount" class="d-flex align-items-center gap-3 mb-3 d-none"></div>
 
                 <!-- Toplam Tutar Göstergesi -->
                 <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
@@ -229,5 +231,7 @@
 </div>
 
 @section scripts {
+    <script>window.canDiscountBill = @((Session["UserRole"] as string == "Admin" || Session["UserRole"] as string == "Kasiyer") ? "true" : "false");</script>
+    <script src="~/Library/scripts/bill-actions.js?v=@DateTime.Now.Ticks"></script>
     <script src="~/Library/scripts/table-control.js?v=@DateTime.Now.Ticks"></script>
 }

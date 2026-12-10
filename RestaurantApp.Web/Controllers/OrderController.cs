@@ -452,12 +452,13 @@ namespace RestaurantApp.Web.Controllers
                 // TotalAmount kalan borçtur; iade tutarı kalan borçtan büyükse ödenmiş paradan iade gerekir
                 if (lineAmount > order.TotalAmount)
                 {
-                    return Json(new { success = false, message = $"Bu ürünün tutarı ({lineAmount:N2} ₺) masanın kalan borcundan ({order.TotalAmount:N2} ₺) fazla. Ödeme alınmış hesapta bu iade yapılamaz." });
+                    return Json(new { success = false, message = $"Bu ürünün tutarı ({lineAmount:N2} ₺) masanın kalan borcundan ({order.TotalAmount:N2} ₺) fazla. Ödeme alınmış ya da indirim yapılmış hesapta bu iade yapılamaz." });
                 }
 
                 detail.IsReturned = true;
                 detail.ReturnReason = reason.Trim();
                 order.TotalAmount -= lineAmount;
+                ActionLog.Add(db, order, CurrentCompanyId, CurrentUserId, ActionLog.Return, lineAmount, reason, detail, detail.Quantity);
 
                 db.SaveChanges();
 

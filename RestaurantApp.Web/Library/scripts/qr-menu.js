@@ -136,6 +136,7 @@ function productCardHtml(p) {
             <div class="body">
                 <div class="name">${escapeHtml(p.productName)}</div>
                 ${p.description ? `<div class="desc">${escapeHtml(p.description)}</div>` : ""}
+                ${p.allergens && p.allergens.length ? `<div class="allergens"><i class="fa-solid fa-wheat-awn"></i> ${escapeHtml(p.allergens.join(", "))}</div>` : ""}
                 <div class="bottom">
                     <span class="price">${formatPrice(p.price)}</span>
                     ${p.isAvailable ? "" : '<span class="sold-out"><i class="fa-solid fa-ban me-1"></i>Tükendi</span>'}
@@ -201,6 +202,10 @@ function openProduct(productId) {
     $("#sheetCategory").text(category ? category.categoryName : "");
     $("#sheetTitle").text(p.productName);
     $("#sheetDesc").text(p.description || "");
+    // allergens: null = restoran henüz bilgi girmedi, boş = kontrol edildi ve yok
+    $("#sheetAllergens").html(p.allergens && p.allergens.length
+        ? "<b>Alerjenler</b>" + p.allergens.map(function (a) { return "<span>" + escapeHtml(a) + "</span>"; }).join("")
+        : "<b>Alerjenler</b>" + (p.allergens ? "Bilinen alerjen içermez." : "Bilgi için personelimize danışın."));
     $("#sheetPrice").text(formatPrice(p.price));
     $("#sheetSoldOut").toggleClass("d-none", p.isAvailable);
 

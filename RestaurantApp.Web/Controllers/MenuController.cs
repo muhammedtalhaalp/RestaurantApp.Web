@@ -67,6 +67,8 @@ namespace RestaurantApp.Web.Controllers
                         productName = p.ProductName,
                         price = p.Price,
                         description = ProductDescription.Text(p.Description),
+                        // null: henüz kontrol edilmedi; boş liste: kontrol edildi, alerjen yok
+                        allergens = p.Allergens == null ? null : Allergens.Labels(p.Allergens),
                         imageUrl = string.IsNullOrEmpty(p.ImageUrl) ? DefaultImage : p.ImageUrl,
                         isAvailable = p.IsAvailable
                     })

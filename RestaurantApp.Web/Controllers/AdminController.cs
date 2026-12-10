@@ -810,10 +810,15 @@ namespace RestaurantApp.Web.Controllers
 
         [HttpPost]
         [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
-        public JsonResult DeleteOrderItem(int orderDetailId)
+        public JsonResult DeleteOrderItem(int orderDetailId, string reason)
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(reason))
+                {
+                    return Json(new { success = false, message = "Lütfen silme sebebini seçin." });
+                }
+
                 var detail = db.AppOrderDetails.FirstOrDefault(d => d.OrderDetailId == orderDetailId);
                 if (detail == null)
                 {
@@ -840,9 +845,10 @@ namespace RestaurantApp.Web.Controllers
                 // TotalAmount kalan borçtur: yeniden hesaplanmaz, silinen ürün tutarı kadar düşülür
                 if (detail.UnitPrice > order.TotalAmount)
                 {
-                    return Json(new { success = false, message = "Bu ürünün tutarı masanın kalan borcundan fazla. Ödeme alınmış hesapta ürün silinemez." });
+                    return Json(new { success = false, message = "Bu ürünün tutarı masanın kalan borcundan fazla. Ödeme alınmış ya da indirim yapılmış hesapta ürün silinemez." });
                 }
 
+                ActionLog.Add(db, order, CurrentCompanyId, CurrentUserId, ActionLog.ItemDeleted, detail.UnitPrice, reason, detail, 1);
                 order.TotalAmount -= detail.UnitPrice;
 
                 if (detail.Quantity > 1)
@@ -1121,6 +1127,49 @@ namespace RestaurantApp.Web.Controllers
             }
         }
 
+        // Alerjen bilgisi: bütün ürünler, kayıtlı alerjenleri ve reçeteden çıkan öneriler (Menü Yönetimi > Alerjenler)
+        [HttpGet]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult GetAllergens()
+        {
+            int companyId = CurrentCompanyId;
+            var products = db.AppProducts
+                .Where(p => p.CompanyId == companyId && p.IsActive)
+                .OrderBy(p => p.AppCategories.SortOrder).ThenBy(p => p.CategoryId).ThenBy(p => p.ProductName)
+                .ToList()
+                .Select(p => new
+                {
+                    productId = p.ProductId,
+                    productName = p.ProductName,
+                    categoryName = p.AppCategories.CategoryName,
+                    isChecked = p.Allergens != null,
+                    allergens = Allergens.Parse(p.Allergens),
+                    suggested = Allergens.Suggest(p.ProductName, ProductDescription.Ingredients(p.Description)),
+                    hasRecipe = ProductDescription.Ingredients(p.Description) != null
+                }).ToList();
+            return Json(new { success = true, all = Allergens.All, data = products }, JsonRequestBehavior.AllowGet);
+        }
+
+        // isChecked = false: bilgi onaysız duruma döner ve QR menüde gösterilmez
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult SaveAllergens(int productId, string allergens, bool isChecked)
+        {
+            try
+            {
+                int companyId = CurrentCompanyId;
+                var product = db.AppProducts.FirstOrDefault(p => p.ProductId == productId && p.CompanyId == companyId);
+                if (product == null) return Json(new { success = false, message = "Ürün bulunamadı." });
+                product.Allergens = isChecked ? string.Join(",", Allergens.Parse(allergens)) : null;
+                db.SaveChanges();
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Alerjen bilgisi kaydedilemedi: " + ErrorLog.Hide(ex) });
+            }
+        }
+
         [HttpPost]
         [JwtAuthorize(Roles = "Admin")]
         public JsonResult ToggleProductStatus(int productId)
@@ -1173,14 +1222,22 @@ namespace RestaurantApp.Web.Controllers
                         quantity = d.Quantity,
                         paidQuantity = d.PaidQuantity,
                         unitPrice = d.UnitPrice,
+                        isComplimentary = d.UnitPrice == 0,
                         isReturned = d.IsReturned,
                         returnReason = d.ReturnReason
                     }).ToList();
 
+                // Adisyona yapılmış, kaldırılmamış indirimlerin toplamı
+                var activeIds = activeOrders.Select(o => o.OrderId).ToList();
+                int companyId = CurrentCompanyId;
+                decimal discountTotal = db.OrderActionLogs
+                    .Where(l => l.CompanyId == companyId && activeIds.Contains(l.OrderId) && l.Kind == ActionLog.Discount && !l.IsUndone)
+                    .Sum(l => (decimal?)l.Amount) ?? 0;
+
                 // Masadaki siparişlerin gerçek kalan toplam borcu
                 decimal remainingTotal = activeOrders.Sum(o => (decimal?)o.TotalAmount) ?? 0;
 
-                return Json(new { success = true, data = allItems, remainingTotal = remainingTotal }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = true, data = allItems, remainingTotal = remainingTotal, discountTotal = discountTotal }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {

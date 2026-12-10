@@ -88,6 +88,7 @@
                 returnsCard(r) +
                 ordersCard(r);
         }
+        html += actionsCard(r);
         $("#drMain").html(html);
         $("#drCash").html(cashCard(r));
         bindOrderFilters();
@@ -176,6 +177,24 @@
             (ret ? '<div class="dr-subtitle">İade edilen ürünler · ' + money(r.returns.amount) + '</div><div class="table-responsive"><table class="table table-sm dr-mini"><tbody>' + ret + "</tbody></table></div>" : "") +
             (can ? '<div class="dr-subtitle">İptal edilen siparişler · ' + money(r.cancellations.amount) + '</div><div class="table-responsive"><table class="table table-sm dr-mini mb-0"><tbody>' + can + "</tbody></table></div>" : "") +
             "</div></div>";
+    }
+
+    // Adisyonu düşüren işlemler: kim, ne zaman, neden
+    function actionsCard(r) {
+        var a = r.actions;
+        if (!a.items.length) return "";
+        var sums = [];
+        if (a.discountTotal > 0) sums.push("İndirim " + money(a.discountTotal));
+        if (a.complimentaryTotal > 0) sums.push("İkram " + money(a.complimentaryTotal));
+        var rows = a.items.map(function (x) {
+            var what = x.product ? (x.quantity > 1 ? x.quantity + "× " : "") + x.product : "";
+            return "<tr><td>" + esc(x.time) + "</td><td><b>" + esc(x.kind) + "</b>" + (x.isUndone ? ' <small class="text-muted">(geri alındı)</small>' : "") +
+                '<small class="d-block text-muted">' + esc(x.place) + (what ? " · " + esc(what) : "") + "</small></td>" +
+                "<td>" + esc(x.user) + (x.reason ? '<small class="d-block text-muted">' + esc(x.reason) + "</small>" : "") + '</td><td class="text-end text-nowrap">' + money(x.amount) + "</td></tr>";
+        }).join("");
+        return '<div class="card card-clean dr-card mt-3"><div class="card-body"><div class="dr-title"><i class="fa-solid fa-clipboard-list me-2"></i>İşlem kaydı</div>' +
+            (sums.length ? '<div class="dr-subtitle">' + sums.join(" · ") + "</div>" : "") +
+            '<div class="table-responsive"><table class="table table-sm dr-mini mb-0"><thead><tr><th>Saat</th><th>İşlem</th><th>Yapan ve sebebi</th><th class="text-end">Tutar</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></div>";
     }
 
     function ordersCard(r) {

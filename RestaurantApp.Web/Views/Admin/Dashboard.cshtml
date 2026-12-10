@@ -21,6 +21,9 @@
             <button type="button" class="btn btn-outline-purple btn-top-action rounded-3 fw-bold shadow-sm" onclick="openCategoryManagementModal()">
                 <i class="fa-solid fa-layer-group me-1"></i>Kategoriler
             </button>
+            <button type="button" class="btn btn-outline-purple btn-top-action rounded-3 fw-bold shadow-sm" onclick="openAllergenModal()">
+                <i class="fa-solid fa-wheat-awn me-1"></i>Alerjenler
+            </button>
             <button type="button" class="btn btn-outline-purple btn-top-action rounded-3 fw-bold shadow-sm" onclick="openAddCategoryModal()">
                 <i class="fa-solid fa-folder-plus me-1"></i>Kategori Ekle
             </button>
@@ -227,6 +230,27 @@
     </div>
 </div>
 
+<!-- ALERJENLER: QR menüde müşteriye gösterilen bilgi (allergens.js) -->
+<div class="modal fade" id="allergenModal" tabindex="-1" aria-labelledby="allergenTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom p-3">
+                <h5 class="modal-title fw-bold text-dark" id="allergenTitle"><i class="fa-solid fa-wheat-awn me-2" style="color: #4a154b;"></i>Alerjenler</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-3">
+                <p class="small mb-2">Öneriler reçetedeki malzemelerden çıkarılır ve eksik olabilir. Kontrol edip onayladığınız bilgi QR menüde müşteriye gösterilir.</p>
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                    <b id="allergenCount"></b>
+                    <label class="form-check m-0"><input type="checkbox" class="form-check-input" id="allergenPending"> Yalnızca onay bekleyenler</label>
+                </div>
+                <div id="allergenList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section scripts {
     <script src="~/Library/scripts/dashboard.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/Library/scripts/allergens.js?v=@DateTime.Now.Ticks"></script>
 }

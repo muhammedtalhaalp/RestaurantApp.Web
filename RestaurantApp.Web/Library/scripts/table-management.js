@@ -373,14 +373,6 @@
         $("#checkoutTableId").val(tableId);
         $("#checkoutModalTitle").html(`<i class="fa-solid fa-receipt me-2" style="color: #4a154b;"></i>${escapeHtml(tableNumber)} - Adisyon & İade Detayı`);
 
-        if (isPaid) {
-            $("#btnOpenAdminPaymentModal").addClass("d-none");
-            $("#btnVacateAdminTable").removeClass("d-none");
-        } else {
-            $("#btnOpenAdminPaymentModal").removeClass("d-none");
-            $("#btnVacateAdminTable").addClass("d-none");
-        }
-
         cancelReturnInput();
         openCheckoutModal(tableId, isPaid);
     });
@@ -400,6 +392,13 @@
                 Swal.close();
                 if (res.success && res.data) {
                     rawAdminTableItems = res.data;
+                    isPaid = res.remainingTotal <= 0;
+                    $("#btnOpenAdminPaymentModal").toggleClass("d-none", isPaid);
+                    $("#btnVacateAdminTable").toggleClass("d-none", !isPaid);
+                    BillActions.setBill(tableId, res, function () {
+                        openCheckoutModal(tableId, false);
+                        loadTables();
+                    });
                     renderCheckoutItems(res.data, isPaid, res.remainingTotal);
                     var modalEl = document.getElementById('tableCheckoutModal');
                     bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -450,14 +449,14 @@
             var row = `
                 <tr ${rowStyle}>
                     <td class="fw-semibold text-dark">
-                        ${escapeHtml(item.productName)}
+                        ${escapeHtml(item.productName)}${BillActions.badge(item)}
                         ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none !important;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}
                         ${(!isReturned && paidQty > 0) ? `<br><small class="text-success fw-normal"><i class="fa-solid fa-check me-1"></i>${paidQty >= item.quantity ? 'Ödendi' : `${paidQty} adet ödendi`}</small>` : ''}
                     </td>
                     <td class="text-center fw-bold">${item.quantity}</td>
                     <td class="text-end">${parseFloat(item.unitPrice).toFixed(2)} ₺</td>
                     <td class="text-end fw-bold text-dark">${lineTotal.toFixed(2)} ₺</td>
-                    <td class="text-center">${returnBtnHtml}</td>
+                    <td class="text-center text-nowrap">${BillActions.button(item)}${item.isComplimentary ? "" : returnBtnHtml}</td>
                 </tr>`;
 
             $tbody.append(row);
@@ -478,7 +477,7 @@
         var $itemsTbody = $("#adminSplitPayItemsTableBody").empty();
 
         // Sadece ödenmemiş adetler seçilebilir
-        var activeItems = rawAdminTableItems.filter(x => !x.isReturned && (x.quantity - (x.paidQuantity || 0)) > 0);
+        var activeItems = rawAdminTableItems.filter(x => !x.isReturned && x.unitPrice > 0 && (x.quantity - (x.paidQuantity || 0)) > 0);
         $.each(activeItems, function (i, item) {
             var unpaidQty = item.quantity - (item.paidQuantity || 0);
             var row = `
@@ -530,7 +529,8 @@
             total += (obj.quantity * obj.unitPrice);
         });
 
-        currentAdminPayTargetAmount = total;
+        // İndirim yapılmışsa ürünlerin toplamı kalan hesabı aşabilir
+        currentAdminPayTargetAmount = Math.min(total, currentAdminTableTotal);
         updateAdminPayTargetDisplay();
     }
 

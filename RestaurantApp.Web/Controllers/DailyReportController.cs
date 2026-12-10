@@ -186,6 +186,12 @@ namespace RestaurantApp.Web.Controllers
                 decimal gross = valid.Sum(o => OrderAmounts.Value(o));
                 var cash = Cash(companyId, period, orders);
 
+                // İşlem kaydı: bu dönemde yapılan indirim, ikram, iade, silme ve iptaller
+                DateTime from = period.Start, to = period.End;
+                var actions = db.OrderActionLogs
+                    .Where(l => l.CompanyId == companyId && l.CreatedDate >= from && l.CreatedDate < to)
+                    .OrderBy(l => l.CreatedDate).ToList();
+
                 var returns = details.Where(d => d.IsReturned).ToList();
                 var closing = period.Closing;
                 decimal liveExpected = (closing?.OpeningCash ?? 0) + cash.ExpectedWithoutOpening;
@@ -253,6 +259,23 @@ namespace RestaurantApp.Web.Controllers
                             type = OrderTypeLabel(o),
                             amount = details.Where(d => d.OrderId == o.OrderId && !d.IsReturned).Sum(d => d.Quantity * d.UnitPrice),
                             reason = o.CancelReason
+                        }).ToList()
+                    },
+                    actions = new
+                    {
+                        discountTotal = actions.Where(l => l.Kind == ActionLog.Discount && !l.IsUndone).Sum(l => l.Amount),
+                        complimentaryTotal = actions.Where(l => l.Kind == ActionLog.Complimentary && !l.IsUndone).Sum(l => l.Amount),
+                        items = actions.Select(l => new
+                        {
+                            time = l.CreatedDate.ToString("HH:mm"),
+                            kind = l.Kind,
+                            place = l.Place,
+                            product = l.ProductName,
+                            quantity = l.Quantity,
+                            amount = l.Amount,
+                            reason = l.Reason,
+                            user = l.UserName,
+                            isUndone = l.IsUndone
                         }).ToList()
                     },
                     orders = orders.OrderBy(o => o.CreatedDate).Select(o => new

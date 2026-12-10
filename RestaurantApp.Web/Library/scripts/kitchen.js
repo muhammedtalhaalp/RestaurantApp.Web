@@ -11,6 +11,9 @@ var orderHubProxy = null;
 var audioCtx = null;
 var selectedKitchenSound = localStorage.getItem("KitchenSelectedSound") || "chime";
 var currentActiveOrdersData = [];
+var kitchenCheckedItems = new Set(); // Hazır diye işaretlenmiş, henüz gönderilmemiş ürünler (orderDetailId)
+var kitchenLastHtml = null;
+var KITCHEN_SOON_MINUTES = 10, KITCHEN_LATE_MINUTES = 15;
 var kitchenStockProductsData = [];
 
 $(document).ready(function () {
@@ -24,13 +27,23 @@ $(document).ready(function () {
     loadKitchenOrders();
     loadHygieneViolations();
 
-    setInterval(updateDelayedOrdersState, 15000);
-    setInterval(loadKitchenOrders, 20000);
-});
+    setInterval(loadKitchenOrders, 15000);
 
-function escapeHtml(text) {
-    return $("<div>").text(text == null ? "" : String(text)).html();
-}
+    // Yemeğe dokununca hazır diye işaretlenir; alttaki düğme işaretlileri garsona gönderir
+    $("#kitchen-orders-grid").on("click", ".kt-item", function () {
+        var id = Number($(this).data("id"));
+        if (kitchenCheckedItems.has(id)) kitchenCheckedItems.delete(id);
+        else kitchenCheckedItems.add(id);
+        renderKitchenOrders();
+    }).on("click", ".kt-send", function () {
+        var order = currentActiveOrdersData.find(x => x.orderId === Number($(this).data("order")));
+        if (!order) return;
+        var checked = order.items.filter(i => kitchenCheckedItems.has(i.orderDetailId)).map(i => i.orderDetailId);
+        $(this).prop("disabled", true);
+        if (checked.length && checked.length < order.items.length) sendItemsToWaiter(order.orderId, checked);
+        else markSingleOrderAllReady(order.orderId);
+    });
+});
 
 // Paket siparişin kart başlığı: kanal + platform sipariş no (ör. "Yemeksepeti #48213")
 function kitchenDeliveryTitle(order) {
@@ -347,222 +360,122 @@ function loadKitchenOrders() {
         type: "GET",
         cache: false,
         success: function (res) {
-            var $grid = $("#kitchen-orders-grid");
-            $grid.empty();
-
-            if (res.success && res.data && res.data.length > 0) {
-                currentActiveOrdersData = res.data;
-
-                $.each(res.data, function (i, order) {
-                    var isMasa = order.orderType === "Masa";
-                    var isPriority = order.isPriority === true;
-                    var rawTableName = order.tableName || '';
-                    var tableNameFormatted = rawTableName.toLowerCase().startsWith('masa') ? rawTableName : `Masa ${rawTableName}`;
-                    var headerTitle = isMasa ? escapeHtml(tableNameFormatted) : kitchenDeliveryTitle(order);
-                    var subInfo = isMasa ? "" : (order.channel === "GelAl"
-                        ? `<div class="small text-muted mb-1 text-ellipsis-1"><i class="fa-solid fa-bag-shopping me-1"></i>Gel-Al (restorandan teslim)</div>`
-                        : `<div class="small text-muted mb-1 text-ellipsis-1"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(order.deliveryAddress || 'Adres Girilmedi')}</div>`);
-
-                    var elapsedMinutes = calculateElapsedMinutes(order.orderFullDate);
-                    var isOrderDelayed = elapsedMinutes >= 15;
-
-                    var totalItemCount = 0;
-                    $.each(order.items, function (j, item) {
-                        totalItemCount += item.quantity;
-                    });
-
-                    var generalNoteHtml = order.orderNote
-                        ? `<div class="kitchen-general-note-box text-ellipsis-1" title="Sipariş Notu: ${escapeHtml(order.orderNote)}"><i class="fa-solid fa-note-sticky me-1"></i>Not: "${escapeHtml(order.orderNote)}"</div>`
-                        : '';
-
-                    var cardClass = "";
-                    if (isPriority) {
-                        cardClass = "card-order-priority";
-                    } else if (isOrderDelayed) {
-                        cardClass = "card-order-delayed";
-                    }
-
-                    var badgeHtml = "";
-                    if (isPriority) {
-                        badgeHtml = `<span class="badge priority-flame-badge ms-1"><i class="fa-solid fa-fire me-1 text-danger"></i>ACİL / VIP</span>`;
-                    } else if (isOrderDelayed) {
-                        badgeHtml = `<span class="badge bg-danger text-white ms-1 delay-pulse-badge"><i class="fa-solid fa-triangle-exclamation me-1"></i>Gecikti (${elapsedMinutes} dk)</span>`;
-                    } else {
-                        badgeHtml = `<span class="badge bg-white text-dark elapsed-time-badge" data-time="${order.orderDate}"><i class="fa-regular fa-clock me-1"></i>${order.orderDate} (${elapsedMinutes} dk)</span>`;
-                    }
-
-                    var cardHtml = `
-                        <div class="col-6 col-md-4 col-lg-3 kitchen-card-col mb-2" id="order-card-${order.orderId}" data-order-date="${order.orderDate}">
-                            <div class="kitchen-fixed-card ${cardClass}" onclick="openKitchenOrderDetailModal(${order.orderId})">
-                                <div class="kitchen-card-header d-flex justify-content-between align-items-center">
-                                    <h6 class="mb-0 fw-bold text-ellipsis-1">
-                                        <i class="fa-solid ${isPriority ? 'fa-fire text-warning' : (isMasa ? 'fa-chair' : 'fa-motorcycle')} me-2"></i>${headerTitle}
-                                    </h6>
-                                    ${badgeHtml}
-                                </div>
-                                <div class="kitchen-card-body-fixed text-center">
-                                    ${subInfo}
-                                    ${generalNoteHtml}
-                                    <div class="d-flex align-items-center justify-content-center gap-2 py-1">
-                                        <span class="badge bg-light text-dark border px-3 py-1 fw-bold rounded-pill">
-                                            <i class="fa-solid fa-layer-group me-1 text-purple-main"></i>${order.items.length} Kalem (${totalItemCount} Adet)
-                                        </span>
-                                    </div>
-                                    <div class="mt-1">
-                                        <span class="order-detail-link-text">Detaylar için tıklayınız</span>
-                                    </div>
-                                </div>
-                                <div class="kitchen-card-footer">
-                                    <button class="btn btn-success w-100 py-2 rounded-3 shadow-sm" onclick="event.stopPropagation(); markSingleOrderAllReady(${order.orderId})">
-                                        <i class="fa-solid fa-check-double me-1"></i>Tümünü Hazırla
-                                    </button>
-                                </div>
-                            </div>
-                        </div>`;
-
-                    $grid.append(cardHtml);
-                });
-            } else {
-                $grid.html(`
-                    <div class="col-12 text-center py-5 text-muted">
-                        <i class="fa-solid fa-utensils fs-1 mb-3 opacity-25"></i>
-                        <h5>Şu an bekleyen mutfak siparişi bulunmuyor.</h5>
-                    </div>`);
+            if (!res.success) {
+                kitchenLoadFailed();
+                return;
             }
+            currentActiveOrdersData = res.data || [];
+            var waiting = new Set();
+            currentActiveOrdersData.forEach(o => o.items.forEach(i => waiting.add(i.orderDetailId)));
+            kitchenCheckedItems.forEach(id => { if (!waiting.has(id)) kitchenCheckedItems.delete(id); });
+            renderKitchenOrders();
         },
-        error: function () {
-            $("#kitchen-orders-grid").html('<div class="col-12 text-center text-danger py-4">Siparişler yüklenirken bir sunucu hatası oluştu.</div>');
-        }
+        error: kitchenLoadFailed
     });
 }
 
-function openKitchenOrderDetailModal(orderId) {
-    var order = currentActiveOrdersData.find(x => x.orderId === orderId);
-    if (!order) return;
-
-    var isMasa = order.orderType === "Masa";
-    var isPriority = order.isPriority === true;
-    var rawTableName = order.tableName || '';
-    var tableNameFormatted = rawTableName.toLowerCase().startsWith('masa') ? rawTableName : `Masa ${rawTableName}`;
-    var headerTitle = isMasa ? escapeHtml(tableNameFormatted) : kitchenDeliveryTitle(order);
-
-    if (isPriority) {
-        $("#modalKitchenHeader").addClass("kitchen-modal-header-priority");
-        $("#modalKitchenTitle").html(`<i class="fa-solid fa-fire me-2 text-warning"></i>${headerTitle} Ürün Detayı (ACİL / VIP)`);
-    } else {
-        $("#modalKitchenHeader").removeClass("kitchen-modal-header-priority");
-        $("#modalKitchenTitle").html(`<i class="fa-solid ${isMasa ? 'fa-chair' : 'fa-motorcycle'} me-2"></i>${headerTitle} Ürün Detayı`);
-    }
-
-    var subInfoHtml = `
-        <div class="d-flex justify-content-between text-muted small pb-2 border-bottom">
-            <span>Sipariş Saati: <b>${order.orderDate}</b></span>
-            <span>Tür: <b>${order.orderType === "PaketServis" ? escapeHtml(order.channelLabel || "Paket Servis") : "Masa"}</b></span>
-        </div>`;
-
-    if (!isMasa && order.deliveryAddress) {
-        subInfoHtml += `<div class="small text-muted mt-2"><i class="fa-solid fa-location-dot me-1 text-danger"></i><b>Adres:</b> ${escapeHtml(order.deliveryAddress)}</div>`;
-    }
-
-    $("#modalKitchenSubInfo").html(subInfoHtml);
-
-    if (order.orderNote) {
-        $("#modalKitchenNoteBox").html(`
-            <div class="alert alert-warning border-warning p-2 rounded-3 mt-2 mb-3 extra-small">
-                <i class="fa-solid fa-note-sticky me-1"></i><b>Sipariş Notu:</b> "${escapeHtml(order.orderNote)}"
-            </div>
-        `);
-    } else {
-        $("#modalKitchenNoteBox").empty();
-    }
-
-    var elapsedMinutes = calculateElapsedMinutes(order.orderFullDate);
-    var isOrderDelayed = elapsedMinutes >= 15;
-
-    var itemsHtml = "";
-    $.each(order.items, function (i, item) {
-        var itemDelayedClass = isOrderDelayed ? "kitchen-modal-item-delayed" : "";
-        var delayBadgeHtml = isOrderDelayed ? `<span class="badge bg-danger ms-2 extra-small"><i class="fa-solid fa-triangle-exclamation me-1"></i>Gecikti</span>` : "";
-
-        itemsHtml += `
-            <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3 rounded-3 mb-2 kitchen-modal-item ${itemDelayedClass}">
-                <div class="d-flex align-items-center">
-                    <span class="fw-bold text-dark fs-6">${escapeHtml(item.productName)}</span>
-                    <span class="badge rounded-pill item-qty-badge-purple ms-2">x${item.quantity}</span>
-                    ${delayBadgeHtml}
-                </div>
-                <div>
-                    <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
-                        <input class="form-check-input chk-ready-item chk-custom-ready" type="checkbox" value="${item.orderDetailId}" id="chkItem-${item.orderDetailId}">
-                        <label class="form-check-label fw-bold text-success small user-select-none" for="chkItem-${item.orderDetailId}" style="cursor:pointer;">Hazır</label>
-                    </div>
-                </div>
-            </li>`;
-    });
-
-    $("#modalKitchenItemsList").html(itemsHtml);
-
-    var actionBtnHtml = `
-        <button type="button" class="btn btn-purple-kitchen flex-grow-1 py-2 fw-bold rounded-3 shadow-sm" onclick="sendSelectedItemsToWaiter(${order.orderId})">
-            <i class="fa-solid fa-paper-plane me-1"></i>Seçilenleri Garsona Gönder
-        </button>
-        <button type="button" class="btn btn-success flex-grow-1 py-2 fw-bold rounded-3 shadow-sm" onclick="markSingleOrderAllReady(${order.orderId}); bootstrap.Modal.getInstance(document.getElementById('modalKitchenOrderDetail')).hide();">
-            <i class="fa-solid fa-check-double me-1"></i>Tümünü Hazırla
-        </button>
-    `;
-    $("#modalKitchenFooterAction").html(actionBtnHtml);
-
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalKitchenOrderDetail')).show();
+// Ekranda sipariş varsa silinmez; bağlantı gelince kendiliğinden yenilenir
+function kitchenLoadFailed() {
+    if (!currentActiveOrdersData.length) kitchenMessage("Siparişler yüklenemedi. Birazdan yeniden denenecek.");
 }
 
-function sendSelectedItemsToWaiter(orderId) {
-    var selectedDetailIds = [];
-    $("#modalKitchenItemsList .chk-ready-item:checked").each(function () {
-        selectedDetailIds.push(parseInt($(this).val()));
-    });
+function kitchenMessage(text) {
+    kitchenLastHtml = null;
+    $("#kitchenSummary").addClass("d-none");
+    $("#kitchen-orders-grid").html(`<div class="kt-empty"><i class="fa-solid fa-utensils"></i>${escapeHtml(text)}</div>`);
+}
 
-    if (selectedDetailIds.length === 0) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Ürün Seçilmedi',
-            text: 'Lütfen hazır olan en az bir ürünün kutucuğunu işaretleyiniz.',
-            confirmButtonColor: '#4a154b'
-        });
+function kitchenElapsedText(minutes) {
+    if (minutes < 60) return minutes + " dk";
+    if (minutes < 1440) return Math.floor(minutes / 60) + " sa " + (minutes % 60) + " dk";
+    return Math.floor(minutes / 1440) + " gün";
+}
+
+function renderKitchenOrders() {
+    renderKitchenSummary();
+    if (!currentActiveOrdersData.length) {
+        kitchenMessage("Şu an bekleyen sipariş yok.");
         return;
     }
+    var html = currentActiveOrdersData.map(kitchenCardHtml).join("");
+    if (html === kitchenLastHtml) return; // değişiklik yoksa ekran titremesin
+    kitchenLastHtml = html;
+    $("#kitchen-orders-grid").html(html);
+}
 
+// Siparişin yemekleri doğrudan kartta; sipariş notu kısaltılmadan gösterilir
+function kitchenCardHtml(order) {
+    var isMasa = order.orderType === "Masa";
+    var rawName = order.tableName || "";
+    var title = isMasa ? escapeHtml(/^\d+$/.test(rawName) ? "Masa " + rawName : rawName) : kitchenDeliveryTitle(order);
+    var minutes = calculateElapsedMinutes(order.orderFullDate);
+    var isLate = minutes >= KITCHEN_LATE_MINUTES;
+    var state = order.isPriority ? "is-urgent" : isLate ? "is-late" : minutes >= KITCHEN_SOON_MINUTES ? "is-soon" : "";
+    var checkedCount = order.items.filter(i => kitchenCheckedItems.has(i.orderDetailId)).length;
+    var isPart = checkedCount > 0 && checkedCount < order.items.length;
+    var flags = [order.isPriority ? "Acil sipariş" : "", isLate ? "Gecikti" : ""].filter(Boolean).join(" · ");
+
+    var items = order.items.map(function (i) {
+        var on = kitchenCheckedItems.has(i.orderDetailId);
+        return `<button type="button" class="kt-item ${on ? "is-done" : ""}" data-id="${i.orderDetailId}" aria-pressed="${on}">
+                    <span class="kt-qty">${i.quantity}</span><span class="kt-name">${escapeHtml(i.productName)}</span>
+                    <span class="kt-check"><i class="fa-solid fa-check"></i></span>
+                </button>`;
+    }).join("");
+
+    return `
+        <article class="kt-card ${state}" id="order-card-${order.orderId}">
+            <header>
+                <span class="kt-icon"><i class="fa-solid ${isMasa ? "fa-chair" : order.channel === "GelAl" ? "fa-bag-shopping" : "fa-motorcycle"}"></i></span>
+                <div><b>${title}</b><small>${order.orderDate}${isMasa ? "" : order.channel === "GelAl" ? " · müşteri alacak" : " · paket"}</small></div>
+                <span class="kt-time"><i class="fa-regular fa-clock"></i>${kitchenElapsedText(minutes)}</span>
+            </header>
+            ${flags ? `<div class="kt-flag"><i class="fa-solid ${order.isPriority ? "fa-fire" : "fa-triangle-exclamation"}"></i>${flags}</div>` : ""}
+            ${order.orderNote ? `<div class="kt-note"><i class="fa-solid fa-note-sticky"></i><span>${escapeHtml(order.orderNote)}</span></div>` : ""}
+            <div class="kt-items">${items}</div>
+            <footer><button type="button" class="btn kt-send ${isPart ? "is-part" : ""}" data-order="${order.orderId}">
+                <i class="fa-solid ${isPart ? "fa-check" : "fa-check-double"} me-2"></i>${isPart ? `Seçilen ${checkedCount} çeşit hazır` : "Hepsi hazır"}
+            </button></footer>
+        </article>`;
+}
+
+// Aynı yemek birden çok siparişte varsa toplamı: aşçı birlikte hazırlayabilsin
+function renderKitchenSummary() {
+    var totals = {};
+    currentActiveOrdersData.forEach(o => o.items.forEach(function (i) {
+        var t = totals[i.productName] || (totals[i.productName] = { qty: 0, orders: new Set() });
+        t.qty += i.quantity;
+        t.orders.add(o.orderId);
+    }));
+    var shared = Object.keys(totals).filter(n => totals[n].orders.size > 1).sort((a, b) => totals[b].qty - totals[a].qty);
+    $("#kitchenSummary").toggleClass("d-none", !shared.length).html("<b>Birlikte hazırlanabilir</b>" +
+        shared.map(n => `<span><i>${totals[n].qty}</i>${escapeHtml(n)}</span>`).join(""));
+}
+
+function kitchenToast(title) {
+    Swal.fire({ toast: true, position: "top-end", icon: "success", title: title, showConfirmButton: false, timer: 1500 });
+}
+
+// İşlem başarısızsa düğme yeniden kullanılabilsin
+function kitchenActionFailed(message) {
+    kitchenLastHtml = null;
+    renderKitchenOrders();
+    Swal.fire("Hata", message || "İşlem sırasında sunucu hatası oluştu.", "error");
+}
+
+function sendItemsToWaiter(orderId, orderDetailIds) {
     $.ajax({
         url: "/Kitchen/MarkItemsAsReady",
         type: "POST",
         traditional: true,
-        data: {
-            orderId: orderId,
-            orderDetailIds: selectedDetailIds
-        },
+        data: { orderId: orderId, orderDetailIds: orderDetailIds },
         success: function (res) {
-            if (res.success) {
-
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: 'Seçilen ürünler garsona iletildi!',
-                    showConfirmButton: false,
-                    timer: 1500
-                });
-
-                var modalEl = document.getElementById('modalKitchenOrderDetail');
-                var modalInstance = bootstrap.Modal.getInstance(modalEl);
-                if (modalInstance) modalInstance.hide();
-
-                loadKitchenOrders();
-            } else {
-                Swal.fire("Hata", res.message, "error");
-            }
+            if (!res.success) { kitchenActionFailed(res.message); return; }
+            kitchenToast("Seçilen ürünler hazır.");
+            kitchenLastHtml = null;
+            loadKitchenOrders();
         },
-        error: function () {
-            Swal.fire("Hata", "İşlem sırasında sunucu hatası oluştu.", "error");
-        }
+        error: function () { kitchenActionFailed(); }
     });
 }
 
@@ -572,27 +485,12 @@ function markSingleOrderAllReady(orderId) {
         type: "POST",
         data: { orderId: orderId },
         success: function (res) {
-            if (res.success) {
-
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: 'Tüm sipariş hazırlandı!',
-                    showConfirmButton: false,
-                    timer: 1500
-                });
-
-                $(`#order-card-${orderId}`).fadeOut(300, function () {
-                    $(this).remove();
-                    if ($("#kitchen-orders-grid").children().length === 0) {
-                        loadKitchenOrders();
-                    }
-                });
-            } else {
-                Swal.fire("Hata", res.message, "error");
-            }
-        }
+            if (!res.success) { kitchenActionFailed(res.message); return; }
+            kitchenToast("Sipariş hazır.");
+            kitchenLastHtml = null;
+            $(`#order-card-${orderId}`).fadeOut(250, loadKitchenOrders);
+        },
+        error: function () { kitchenActionFailed(); }
     });
 }
 
@@ -605,10 +503,6 @@ function calculateElapsedMinutes(fullDateStr) {
 
     var diffMs = new Date() - orderTime;
     return diffMs > 0 ? Math.floor(diffMs / 60000) : 0;
-}
-
-function updateDelayedOrdersState() {
-    loadKitchenOrders();
 }
 
 // ===================================================

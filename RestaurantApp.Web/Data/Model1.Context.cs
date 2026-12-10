@@ -42,6 +42,7 @@ namespace RestaurantApp.Web.Data
         public virtual DbSet<CostRecipeItems> CostRecipeItems { get; set; }
         public virtual DbSet<CostExpenses> CostExpenses { get; set; }
         public virtual DbSet<CostSettings> CostSettings { get; set; }
+        public virtual DbSet<OrderActionLogs> OrderActionLogs { get; set; }
         public virtual DbSet<DailyClosings> DailyClosings { get; set; }
         public virtual DbSet<ProductStockEvents> ProductStockEvents { get; set; }
         public virtual DbSet<ForecastRuns> ForecastRuns { get; set; }

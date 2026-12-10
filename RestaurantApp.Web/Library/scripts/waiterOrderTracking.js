@@ -296,10 +296,16 @@ function openWaiterOrderDetailsModal(orderId) {
 }
 
 function deleteWaiterOrderItem(orderDetailId, orderId) {
+    BillActions.askDeleteReason().then(function (reason) {
+        if (reason) sendDeleteWaiterOrderItem(orderDetailId, orderId, reason);
+    });
+}
+
+function sendDeleteWaiterOrderItem(orderDetailId, orderId, reason) {
     $.ajax({
         url: "/Admin/DeleteOrderItem",
         type: "POST",
-        data: { orderDetailId: orderDetailId },
+        data: { orderDetailId: orderDetailId, reason: reason },
         success: function (res) {
             if (res.success) {
                 Swal.fire({

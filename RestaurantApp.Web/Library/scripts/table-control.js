@@ -130,20 +130,10 @@ function loadOccupiedTables() {
 
 // ADİSYON DETAY MODALINI AÇMA
 function openWaiterCheckoutModal(tableId, tableName, isPaid) {
-    $("#waiterCheckoutTableId").val(tableId);
+    $("#waiterCheckoutTableId").val(tableId).data("name", tableName);
     $("#waiterIsPaidState").val(isPaid ? "true" : "false");
     $("#waiterCheckoutModalTitle").html(`<i class="fa-solid fa-receipt me-2" style="color: #4a154b;"></i>${escapeHtml(tableName)} - Adisyon & İade Detayı`);
     cancelWaiterReturnInput();
-
-    if (isPaid) {
-        $("#btnOpenPaymentModal").addClass("d-none");
-        $("#btnVacateTableAction").removeClass("d-none");
-        $("#waiterModalPaidStatusBadge").removeClass("d-none");
-    } else {
-        $("#btnOpenPaymentModal").removeClass("d-none");
-        $("#btnVacateTableAction").addClass("d-none");
-        $("#waiterModalPaidStatusBadge").addClass("d-none");
-    }
 
     Swal.fire({ title: 'Adisyon Yükleniyor...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
@@ -155,7 +145,15 @@ function openWaiterCheckoutModal(tableId, tableName, isPaid) {
             Swal.close();
             if (res.success && res.data) {
                 rawTableItems = res.data;
-                var remainingTotal = res.remainingTotal !== undefined ? res.remainingTotal : undefined;
+                var remainingTotal = res.remainingTotal;
+                isPaid = remainingTotal <= 0;
+                $("#waiterIsPaidState").val(isPaid ? "true" : "false");
+                $("#btnOpenPaymentModal").toggleClass("d-none", isPaid);
+                $("#btnVacateTableAction, #waiterModalPaidStatusBadge").toggleClass("d-none", !isPaid);
+                BillActions.setBill(tableId, res, function () {
+                    openWaiterCheckoutModal(tableId, tableName, false);
+                    loadOccupiedTables();
+                });
                 renderWaiterCheckoutItems(res.data, isPaid, remainingTotal);
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('waiterTableCheckoutModal')).show();
             } else {
@@ -209,11 +207,11 @@ function renderWaiterCheckoutItems(items, isPaid, remainingTotal) {
 
         var row = `
             <tr ${rowStyle}>
-                <td class="fw-semibold text-dark">${escapeHtml(item.productName)} ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}${paidInfoHtml}</td>
+                <td class="fw-semibold text-dark">${escapeHtml(item.productName)}${BillActions.badge(item)} ${isReturned ? `<br><small class="text-danger fw-normal" style="text-decoration:none;">(İade Nedeni: ${escapeHtml(item.returnReason)})</small>` : ''}${paidInfoHtml}</td>
                 <td class="text-center fw-bold">${item.quantity}</td>
                 <td class="text-end">${parseFloat(item.unitPrice).toFixed(2)} ₺</td>
                 <td class="text-end fw-bold text-dark">${lineTotal.toFixed(2)} ₺</td>
-                <td class="text-center">${returnBtnHtml}</td>
+                <td class="text-center text-nowrap">${BillActions.button(item)}${item.isComplimentary ? "" : returnBtnHtml}</td>
             </tr>`;
 
         $tbody.append(row);
@@ -232,7 +230,7 @@ $(document).on("click", "#btnOpenPaymentModal", function () {
     var $itemsTbody = $("#splitPayItemsTableBody").empty();
 
     // Sadece ödenmemiş adetler seçilebilir
-    var activeItems = rawTableItems.filter(x => !x.isReturned && (x.quantity - (x.paidQuantity || 0)) > 0);
+    var activeItems = rawTableItems.filter(x => !x.isReturned && x.unitPrice > 0 && (x.quantity - (x.paidQuantity || 0)) > 0);
     $.each(activeItems, function (i, item) {
         var unpaidQty = item.quantity - (item.paidQuantity || 0);
         var row = `
@@ -339,36 +337,15 @@ $(document).on("click", "#btnFinalizeSplitPayment", function () {
 
     if (isItemsMode) {
         var itemsList = [];
-        var rawSelectedSum = 0;
 
         $.each(selectedItemsForPay, function (id, obj) {
             if (obj.quantity > 0) {
                 itemsList.push({ OrderDetailId: parseInt(id), Quantity: obj.quantity });
-                rawSelectedSum += (obj.quantity * obj.unitPrice);
             }
         });
 
         if (itemsList.length === 0) {
             Swal.fire("Uyarı", "Lütfen ödenecek en az bir ürün seçiniz.", "warning");
-            return;
-        }
-
-        // SEÇİLEN ÜRÜNLERİN TUTARI KALAN BORCU AŞIYORSA UYARI ÇIKAR
-        if (rawSelectedSum > currentTableTotal && currentTableTotal > 0) {
-            Swal.fire({
-                title: "Kalan Hesap Aşımı!",
-                html: `Seçtiğiniz ürünlerin toplamı <b>${rawSelectedSum.toFixed(2)} ₺</b> tutmaktadır.<br><br>Ancak masanın kalan hesap borcu <b>${currentTableTotal.toFixed(2)} ₺</b>'dir.<br><br>Kalan <b>${currentTableTotal.toFixed(2)} ₺</b> tahsil edilip masa adisyonu kapatılsın mı?`,
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#4a154b",
-                cancelButtonColor: "#6c757d",
-                confirmButtonText: "Evet, Kalanı Tahsil Et ve Kapat",
-                cancelButtonText: "İptal"
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    processItemsPayment(tableId, itemsList, currentTableTotal, 0, 0, "Parçalı Ödeme");
-                }
-            });
             return;
         }
 
@@ -489,7 +466,7 @@ $(document).on("click", "#btnConfirmWaiterReturnAction", function () {
     $.post("/Order/ReturnOrderItem", { orderDetailId: detailId, reason: reason }, function (res) {
         if (res.success) {
             cancelWaiterReturnInput();
-            openWaiterCheckoutModal($("#waiterCheckoutTableId").val(), "Masa", false);
+            openWaiterCheckoutModal($("#waiterCheckoutTableId").val(), $("#waiterCheckoutTableId").data("name"), false);
             loadOccupiedTables();
         } else {
             Swal.fire("Hata", res.message, "error");

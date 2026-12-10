@@ -29,6 +29,7 @@ namespace RestaurantApp.Web.Data
         public Nullable<int> CompanyId { get; set; }
         public bool IsAvailable { get; set; }
         public string Description { get; set; }
+        public string Allergens { get; set; }
     
         public virtual AppCategories AppCategories { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

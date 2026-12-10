@@ -9,23 +9,23 @@
 
 <div class="container-fluid px-3 py-2 h-100 d-flex flex-column">
     <!-- ÜST BAŞLIK BAR -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <h4 class="fw-bold text-dark mb-0">
                 <i class="fa-solid fa-fire-burner me-2 style-purple-icon"></i>Mutfak Sipariş Ekranı
             </h4>
-            <p class="text-muted small mb-0">Siparişleri takip edebilir, karta tıklayarak ürün bazlı hazırlık yapabilirsiniz.</p>
+            <p class="text-muted small mb-0">Hazır olan yemeğe dokunup işaretleyin ya da siparişin tamamını tek düğmeyle hazırlayın.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <!-- Hijyen Kamerası İhlal Geçmişi Butonu (rozet: bugünkü çözülmemiş ihlal sayısı) -->
-            <button class="btn btn-outline-warning text-dark btn-sm rounded-3 px-3 h-38 fw-semibold position-relative" type="button" onclick="openHygieneViolationsModal()">
+            <button class="btn btn-outline-purple btn-sm rounded-3 px-3 h-38 fw-semibold position-relative" type="button" onclick="openHygieneViolationsModal()">
                 <i class="fa-solid fa-shield-virus me-1"></i> Hijyen İhlalleri
                 <span id="hygieneUnresolvedBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">0</span>
             </button>
 
             <!-- 86 List / Stok Durumu Butonu -->
-            <button class="btn btn-outline-danger btn-sm rounded-3 px-3 h-38 fw-semibold" type="button" onclick="openKitchenStockModal()">
-                <i class="fa-solid fa-ban me-1"></i> Tükendi / Stok (86)
+            <button class="btn btn-outline-purple btn-sm rounded-3 px-3 h-38 fw-semibold" type="button" onclick="openKitchenStockModal()">
+                <i class="fa-solid fa-ban me-1"></i> Tükenen ürünler
             </button>
 
             <!-- Bildirim Sesi Dropdown Menüsü -->
@@ -49,36 +49,13 @@
         </div>
     </div>
 
-    <!-- Sipariş Kartları Izgarası -->
-    <div class="row g-3 flex-grow-1 align-content-start" id="kitchen-orders-grid">
-        <div class="col-12 py-5">
+    <!-- Birden çok siparişte geçen yemeklerin toplamı -->
+    <div class="kt-summary d-none" id="kitchenSummary"></div>
+
+    <!-- Sipariş kartları -->
+    <div class="kt-grid" id="kitchen-orders-grid">
+        <div class="kt-empty">
             <div class="lz-loader" role="status"><span class="lz-loader-mark"><i><span class="lz-logo"></span></i></span><span class="lz-loader-text">Siparişler yükleniyor…</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 1. SİPARİŞ DETAY MODALI -->
-<div class="modal fade" id="modalKitchenOrderDetail" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-            <div class="modal-header border-bottom p-3 kitchen-modal-header" id="modalKitchenHeader">
-                <h5 class="modal-title fw-bold text-white mb-0 d-flex align-items-center" id="modalKitchenTitle">
-                    <i class="fa-solid fa-utensils me-2"></i>Sipariş Detayı
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-3">
-                <div id="modalKitchenSubInfo" class="mb-2"></div>
-                <div id="modalKitchenNoteBox"></div>
-
-                <h6 class="fw-bold text-dark border-bottom pb-2 mb-2">Ürün Listesi</h6>
-                <ul class="list-group list-group-flush modal-items-scroll-list" id="modalKitchenItemsList">
-                    <!-- JS Dolduracak -->
-                </ul>
-            </div>
-            <div class="modal-footer p-2 bg-light border-top d-flex gap-2" id="modalKitchenFooterAction">
-                <!-- JS Butonları Buraya Basacak -->
-            </div>
         </div>
     </div>
 </div>

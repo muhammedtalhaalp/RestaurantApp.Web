@@ -17,9 +17,23 @@ var defaultLat = 38.7205;
 var defaultLng = 35.4826;
 var posTablesData = [];
 var currentRawProducts = [];
-var currentViewMode = "grid";
+var currentViewMode = localStorage.getItem("posProductView") === "table" ? "table" : "grid";
 var activeCategoryId = 0;
 var isTargetConfirmed = false;
+var pendingProductId = null; // Masa seçilmeden dokunulan ürün; seçim yapılınca sepete eklenir
+var posTablesLoaded = false;
+var submitButtonBusy = false;
+var posCategories = [];
+
+// 1.250,00 ₺
+function posMoney(value) {
+    return (Number(value) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+}
+
+// Arama anahtarı: büyük/küçük harf ve Türkçe karakter farkı gözetmez
+function posSearchKey(text) {
+    return String(text || "").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+}
 
 // Varsayılan Hızlı Not Şablonları
 var defaultQuickNotes = ["Acısız", "Soğansız", "İyi Pişmiş", "Az Pişmiş", "Sos Yanında", "Buzsuz", "Tuzsuz", "Acılı"];
@@ -133,19 +147,39 @@ $(document).ready(function () {
         openInitialModal();
     }
 
-    $("#btnGridView").on("click", function () {
-        currentViewMode = "grid";
-        $("#btnTableView").removeClass("active btn-purple-main text-white").addClass("btn-outline-secondary");
-        $(this).removeClass("btn-outline-secondary").addClass("active btn-purple-main text-white");
-        renderProductsView();
+    // Ürünlere yer açmak için kenar menü bu sayfada dar başlar
+    if (window.innerWidth >= 992 && !$("#sidebar").hasClass("collapsed")) $("#sidebarToggle").trigger("click");
+
+    setProductView(currentViewMode);
+    $("#btnGridView").on("click", function () { setProductView("grid"); });
+    $("#btnTableView").on("click", function () { setProductView("table"); });
+
+    $("#txtPosSearch").on("input", renderProductsView).on("keydown", function (e) {
+        if (e.key === "Escape") { $(this).val(""); renderProductsView(); }
+        if (e.key === "Enter") {
+            e.preventDefault();
+            // Enter, listede tek ürün kaldıysa onu ekler
+            var $only = $("#product-list .pos-product:not(.is-out)");
+            if ($(this).val().trim() && $only.length === 1) {
+                addToCart($only.data("id"));
+                $(this).val("");
+                renderProductsView();
+            }
+        }
     });
 
-    $("#btnTableView").on("click", function () {
-        currentViewMode = "table";
-        $("#btnGridView").removeClass("active btn-purple-main text-white").addClass("btn-outline-secondary");
-        $(this).removeClass("btn-outline-secondary").addClass("active btn-purple-main text-white");
-        renderProductsView();
-    });
+    $("#category-list").on("click", ".lz-chip", function () { filterCategory($(this).data("id")); });
+    $("#product-list").on("click", ".pos-product-add", function () { addToCart($(this).closest(".pos-product").data("id")); })
+        .on("click", ".pos-product-info", function () { openProductDetailModal($(this).closest(".pos-product").data("id")); });
+    $("#cart-items").on("click", "[data-qty]", function () { updateQuantity($(this).data("id"), $(this).data("qty")); })
+        .on("click", "[data-remove]", function () { removeFromCart($(this).data("remove")); });
+
+    $("#btnPosPaket").on("click", function () { selectInitialOrderType("PaketServis"); });
+    $("#posMobileBar").on("click", function () { document.getElementById("posCart").scrollIntoView({ behavior: "smooth" }); });
+    // Sepet ekrandayken "Sepete git" çubuğu gereksizdir
+    new IntersectionObserver(function (entries) { $("#posMobileBar").toggleClass("is-off", entries[0].isIntersecting); })
+        .observe(document.getElementById("posCart"));
+    renderCart();
 
     $(document).on("click", "#posSectionTabs .nav-link", function () {
         posTableSection = $(this).data("section");
@@ -172,25 +206,20 @@ $(document).ready(function () {
     });
 });
 
-function openInitialModal() {
-    var initModalElem = document.getElementById('initialOrderTypeModal');
-    if (initModalElem) {
-        var initModal = bootstrap.Modal.getOrCreateInstance(initModalElem);
-        initModal.show();
-    }
+// Masa seçim penceresi. productId verilirse (masa seçilmeden ürüne dokunuldu) seçimden sonra sepete eklenir.
+function openInitialModal(productId) {
+    pendingProductId = productId || null;
+    $("#orderType").val("Masa");
+    loadTables();
+    openPosTableSelection();
 }
 
 function selectInitialOrderType(type) {
-    var initModalElem = document.getElementById('initialOrderTypeModal');
-    var initModalInstance = bootstrap.Modal.getInstance(initModalElem);
-    if (initModalInstance) initModalInstance.hide();
-
     if (type === "Masa") {
-        $("#orderType").val("Masa");
-        openPosTableSelection();
+        openInitialModal();
     } else if (type === "PaketServis") {
-        $("#orderType").val("PaketServis");
-        $("#tableId").val("");
+        var tableModal = bootstrap.Modal.getInstance(document.getElementById('posTableMapModal'));
+        if (tableModal) tableModal.hide();
         resetPaketForm();
         var paketModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('posPaketModal'));
         paketModal.show();
@@ -317,30 +346,39 @@ function confirmPaketServisModal() {
         + (deliveryInfo.externalOrderNo ? ` #${deliveryInfo.externalOrderNo}` : "")
         + (deliveryInfo.customerName ? ` · ${deliveryInfo.customerName}` : "")
         + (!isPickup && !deliveryInfo.customerName ? ` · ${address.length > 20 ? address.substring(0, 20) + "..." : address}` : "");
-    cart = [];
-    existingCart = [];
+    $("#orderType").val("PaketServis");
+    $("#tableId").val("");
+    startNewCart();
     confirmTargetSession(targetText);
+    addPendingProduct();
 }
 
 function confirmTargetSession(targetText) {
     isTargetConfirmed = true;
-
     $("#lblSelectedTargetName").text(targetText);
-    $("#targetSelectedBadge").removeClass("d-none");
-
-    $("#stepTargetSelectionPanel").slideUp();
-    $("#stepCartPanel").attr("style", "display: flex !important;").hide().slideDown();
-
-    Swal.fire({
-        toast: true,
-        position: 'top-end',
-        icon: 'success',
-        title: targetText + ' için sipariş oturumu açıldı.',
-        showConfirmButton: false,
-        timer: 1500
-    });
+    $("#posTargetIcon").attr("class", "fa-solid " + ($("#orderType").val() === "PaketServis" ? "fa-motorcycle" : "fa-chair"));
+    $("#stepTargetSelectionPanel").addClass("d-none");
+    $("#stepCartPanel").removeClass("d-none");
+    renderCart();
 }
 
+// Yeni hedef seçildi: önceki masanın sepeti, notu ve adisyonu taşınmaz
+function startNewCart() {
+    cart = [];
+    existingCart = [];
+    $("#txtOrderGeneralNote").val("");
+    $("#chkIsPriorityOrder").prop("checked", false);
+    renderExistingOrders();
+    renderCart();
+}
+
+function addPendingProduct() {
+    var id = pendingProductId;
+    pendingProductId = null;
+    if (id) addToCart(id);
+}
+
+// Dolu masanın önceki siparişleri. Yanıt gelene kadar eklenen yeni ürünler korunur.
 function loadTableActiveOrder(tableId) {
     $.ajax({
         url: "/Admin/GetActiveOrderByTableId",
@@ -348,76 +386,43 @@ function loadTableActiveOrder(tableId) {
         data: { tableId: tableId },
         cache: false,
         success: function (res) {
-            cart = [];
-            existingCart = [];
-            if (res.success && res.data && res.data.length > 0) {
-                existingCart = res.data.map(item => ({
-                    id: item.productId,
-                    name: item.productName,
-                    price: item.unitPrice,
-                    quantity: item.quantity
-                }));
-            }
+            if ($("#tableId").val() != tableId || !isTargetConfirmed) return; // bu arada başka masa seçildi
+            existingCart = res.success && res.data ? res.data.map(item => ({
+                id: item.productId,
+                name: item.productName,
+                price: item.unitPrice,
+                quantity: item.quantity
+            })) : [];
             renderExistingOrders();
             renderCart();
         },
         error: function () {
-            cart = [];
-            existingCart = [];
-            renderExistingOrders();
-            renderCart();
+            Swal.fire("Uyarı", "Masanın önceki siparişleri yüklenemedi. Yeni ürün ekleyebilirsiniz.", "warning");
         }
     });
 }
 
 function renderExistingOrders() {
-    var $wrapper = $("#existingOrdersWrapper");
-    var $tbody = $("#existing-items-body");
-    $tbody.empty();
-
-    if (!existingCart || existingCart.length === 0) {
-        $wrapper.addClass("d-none");
-        return;
-    }
-
-    $wrapper.removeClass("d-none");
-    var existingTotal = 0;
-
-    $.each(existingCart, function (i, item) {
-        var lineTotal = item.price * item.quantity;
-        existingTotal += lineTotal;
-
-        var row = `
-            <tr>
-                <td class="text-dark fw-semibold">${escapeHtml(item.name)}</td>
-                <td class="text-center text-muted fw-bold">${item.quantity} Adet</td>
-                <td class="text-end text-secondary fw-bold">${lineTotal.toFixed(2)} ₺</td>
-            </tr>`;
-        $tbody.append(row);
-    });
-
-    $("#lblExistingTotal").text(existingTotal.toFixed(2) + " ₺");
+    $("#existingOrdersWrapper").toggleClass("d-none", !existingCart.length);
+    $("#existing-items-body").html(existingCart.map(item =>
+        `<div><span>${item.quantity} × ${escapeHtml(item.name)}</span><span>${posMoney(item.price * item.quantity)}</span></div>`).join(""));
+    $("#lblExistingTotal").text(posMoney(calculateExistingTotal()));
 }
 
 function resetTargetSelection() {
-    if (cart.length > 0 || existingCart.length > 0) {
+    if (cart.length > 0) {
         Swal.fire({
-            title: "Masa / Adres Değiştirilsin mi?",
-            text: "Hedef değiştirilirse sepetinizdeki yeni ürünler temizlenecektir!",
+            title: "Masa değiştirilsin mi?",
+            text: "Sepete eklediğiniz ama henüz göndermediğiniz ürünler silinecek.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#d33",
+            confirmButtonColor: "#4a154b",
             cancelButtonColor: "#6c757d",
-            confirmButtonText: "Evet, Değiştir",
+            confirmButtonText: "Evet, değiştir",
             cancelButtonText: "Vazgeç"
         }).then((result) => {
             if (result.isConfirmed) {
-                cart = [];
-                existingCart = [];
-                $("#txtOrderGeneralNote").val("");
-                $("#chkIsPriorityOrder").prop("checked", false);
-                renderExistingOrders();
-                renderCart();
+                startNewCart();
                 executeResetTargetUI();
                 openInitialModal();
             }
@@ -430,11 +435,11 @@ function resetTargetSelection() {
 
 function executeResetTargetUI() {
     isTargetConfirmed = false;
-    $("#targetSelectedBadge").addClass("d-none");
-
-    $("#stepCartPanel").slideUp(function () {
-        $("#stepTargetSelectionPanel").slideDown();
-    });
+    $("#orderType").val("Masa");
+    $("#tableId").val("");
+    startNewCart();
+    $("#stepCartPanel").addClass("d-none");
+    $("#stepTargetSelectionPanel").removeClass("d-none");
 
     if (typeof renderRoleSidebar === "function") {
         renderRoleSidebar();
@@ -474,8 +479,8 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
     };
     var submittedDelivery = isDelivery ? Object.assign({}, deliveryInfo) : null;
 
-    var $btn = $("#btn-submit-order");
-    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin me-2"></i>Gönderiliyor...');
+    submitButtonBusy = true;
+    renderSubmitButton();
 
     $.ajax({
         url: "/Order/CreateOrder",
@@ -483,7 +488,8 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
         data: JSON.stringify(orderData),
         contentType: "application/json",
         success: function (response) {
-            $btn.prop("disabled", false).html('<i class="fa-solid fa-check me-2"></i>Siparişi Onayla');
+            submitButtonBusy = false;
+            renderSubmitButton();
             if (response.success) {
                 Swal.fire({
                     title: 'Sipariş Mutfağa İletildi!',
@@ -501,12 +507,7 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
                         printOrderReceipt(orderType, tableId, address, generalNote, isPriority, submittedDelivery, response.orderId);
                     }
 
-                    cart = [];
-                    existingCart = [];
-                    $("#txtOrderGeneralNote").val("");
-                    $("#chkIsPriorityOrder").prop("checked", false);
-                    renderExistingOrders();
-                    renderCart();
+                    startNewCart();
                     $("#txtDeliveryAddress").val("");
                     deliveryInfo = null;
                     loadTables();
@@ -517,7 +518,8 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
             }
         },
         error: function () {
-            $btn.prop("disabled", false).html('<i class="fa-solid fa-check me-2"></i>Siparişi Onayla');
+            submitButtonBusy = false;
+            renderSubmitButton();
             Swal.fire("Hata", "Sipariş gönderilirken sunucu hatası oluştu.", "error");
         }
     });
@@ -659,25 +661,14 @@ function loadTables() {
         type: "GET",
         cache: false,
         success: function (res) {
-            if (res.success && res.data && res.data.length > 0) {
-                posTablesData = res.data;
-                var html = '<option value="">Masa Seçiniz...</option>';
-                $.each(res.data, function (i, t) {
-                    var currentAmt = parseFloat(t.currentAmount || 0);
-                    var isOccupied = (t.status && t.status.toLowerCase() === "dolu") || currentAmt > 0;
-                    var amountVal = currentAmt.toFixed(2);
-                    var statusBadge = isOccupied ? ` (Dolu - ${amountVal} ₺)` : " (Boş)";
-                    html += `<option value="${t.tableId}">${escapeHtml(t.tableName)}${statusBadge}</option>`;
-                });
-                $("#tableId").html(html);
-            } else {
-                posTablesData = [];
-                $("#tableId").html('<option value="">Kayıtlı Aktif Masa Bulunamadı</option>');
-            }
+            posTablesLoaded = true;
+            posTablesData = res.success && res.data ? res.data : [];
+            // Açık duran masa penceresi yeni bilgiyle yenilenir
+            if (posTableView === "cards" && bootstrap.Modal.getInstance(document.getElementById("posTableMapModal"))) renderPosTableSelection(true);
         },
         error: function () {
-            posTablesData = [];
-            $("#tableId").html('<option value="">Masa Yükleme Hatası</option>');
+            posTablesLoaded = true;
+            if (posTableView === "cards") $("#posTableCardGrid").html('<div class="text-center text-danger py-4">Masalar yüklenemedi.</div>');
         }
     });
 }
@@ -686,8 +677,8 @@ function renderPosTableCards(sectionFilter) {
     var $grid = $("#posTableCardGrid");
     $grid.empty();
 
-    if (!posTablesData || posTablesData.length === 0) {
-        $grid.html('<div class="col-12 text-center py-4 text-muted">Kayıtlı masa bulunamadı.</div>');
+    if (!posTablesData.length) {
+        $grid.html('<div class="pos-empty">' + (posTablesLoaded ? "Kayıtlı masa bulunamadı." : lzLoader("Masalar yükleniyor…")) + '</div>');
         return;
     }
 
@@ -696,71 +687,35 @@ function renderPosTableCards(sectionFilter) {
         : posTablesData.filter(t => (t.section || "Salon").toLowerCase() === sectionFilter.toLowerCase());
 
     if (filtered.length === 0) {
-        $grid.html('<div class="col-12 text-center py-4 text-muted">Bu alanda masa bulunmamaktadır.</div>');
+        $grid.html('<div class="pos-empty">Bu alanda masa bulunmuyor.</div>');
         return;
     }
 
-    $.each(filtered, function (i, t) {
-        var currentAmt = parseFloat(t.currentAmount || 0);
-        var isOccupied = (t.status && t.status.toLowerCase() === "dolu") || currentAmt > 0;
-        var cardClass = isOccupied ? "table-card-occupied" : "table-card-empty";
-        var badgeClass = isOccupied ? "bg-danger text-white" : "bg-success text-white";
-        var amountVal = currentAmt.toFixed(2);
-        var statusText = isOccupied ? `Dolu (${amountVal} ₺)` : "Boş";
-
-        var cardHtml = `
-            <div class="col-md-3 col-sm-6">
-                <div class="pos-table-card ${cardClass}" data-id="${t.tableId}" data-name="${escapeHtml(t.tableNumber)}" data-status="${isOccupied ? 'Dolu' : 'Bos'}">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold fs-6">${escapeHtml(t.tableNumber)}</span>
-                        <span class="badge ${badgeClass} rounded-pill">${statusText}</span>
-                    </div>
-                    <div class="small text-muted mb-2"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(t.section || 'Salon')}</div>
-                    <div class="text-end">
-                        <i class="fa-solid fa-chair fs-4 opacity-50"></i>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        var $card = $(cardHtml);
-
-        $card.find(".pos-table-card").on("click", function () {
-            selectPosTable($(this).data("id"), $(this).data("name"), $(this).data("status"));
-        });
-
-        $grid.append($card);
+    filtered.forEach(function (t) {
+        var amount = parseFloat(t.currentAmount || 0);
+        var isOccupied = (t.status || "").toLowerCase() === "dolu" || amount > 0;
+        $(`<button type="button" class="pos-table ${isOccupied ? "is-busy" : ""}">
+                <span class="pos-table-name"><b>${escapeHtml(t.tableNumber)}</b><i class="fa-solid fa-chair"></i></span>
+                <small>${escapeHtml(t.section || "Salon")}</small>
+                <span class="pos-table-state">${isOccupied ? (amount > 0 ? posMoney(amount) : "Dolu · ödendi") : "Boş"}</span>
+            </button>`)
+            .on("click", function () { selectPosTable(t.tableId, t.tableNumber, isOccupied ? "Dolu" : "Bos"); })
+            .appendTo($grid);
     });
 }
 
 function loadCategories() {
     $.get("/Category/GetCategories", function (res) {
         if (res.success && res.data) {
-            var html = `<button class="btn btn-primary category-btn active" onclick="filterCategory(0, this)">Tüm Ürünler</button>`;
-
-            $.each(res.data, function (i, item) {
-                var isFrozen = !item.IsActive;
-
-                if (isFrozen) {
-                    html += `
-                        <button class="btn btn-outline-secondary category-btn opacity-50" 
-                                disabled 
-                                style="cursor: not-allowed;" 
-                                title="Bu kategori dondurulmuştur.">
-                            ${escapeHtml(item.CategoryName)} (Pasif)
-                        </button>`;
-                } else {
-                    html += `
-                        <button class="btn btn-outline-primary category-btn" 
-                                onclick="filterCategory(${item.CategoryId}, this)">
-                            ${escapeHtml(item.CategoryName)}
-                        </button>`;
-                }
-            });
-
-            $("#category-list").html(html);
+            posCategories = res.data.filter(c => c.IsActive);
+            renderCategoryChips();
         }
     });
+}
+
+function renderCategoryChips() {
+    var chip = (id, name) => `<button type="button" class="lz-chip ${id == activeCategoryId ? "is-active" : ""}" data-id="${id}" aria-pressed="${id == activeCategoryId}">${escapeHtml(name)}</button>`;
+    $("#category-list").html(chip(0, "Tüm ürünler") + posCategories.map(c => chip(c.CategoryId, c.CategoryName)).join(""));
 }
 
 function loadProducts(categoryId) {
@@ -770,122 +725,59 @@ function loadProducts(categoryId) {
             currentRawProducts = res.data;
             renderProductsView();
         }
+    }).fail(function () {
+        if (!currentRawProducts.length) $("#product-list").html('<div class="pos-empty text-danger">Ürünler yüklenemedi. Sayfayı yenileyin.</div>');
     });
 }
 
+function setProductView(mode) {
+    currentViewMode = mode;
+    try { localStorage.setItem("posProductView", mode); } catch (e) { }
+    $("#btnGridView").toggleClass("active", mode === "grid");
+    $("#btnTableView").toggleClass("active", mode === "table");
+    $("#product-list").toggleClass("is-compact", mode === "table");
+}
+
+// Ürün kartları: karta dokununca sepete eklenir, köşede sepetteki adet görünür.
+// Arama yazılınca kategoriye bakılmaz, bütün ürünlerde aranır.
 function renderProductsView() {
-    if (!currentRawProducts || currentRawProducts.length === 0) return;
+    var query = posSearchKey($("#txtPosSearch").val()).trim();
+    var list = currentRawProducts.filter(p => p.IsCategoryActive !== false)
+        .filter(p => query ? posSearchKey(p.ProductName).indexOf(query) !== -1 : (activeCategoryId == 0 || p.CategoryId == activeCategoryId));
 
-    var validCategoryProducts = currentRawProducts.filter(p => p.IsCategoryActive !== false);
-
-    var filtered = activeCategoryId == 0
-        ? validCategoryProducts
-        : validCategoryProducts.filter(p => p.CategoryId == activeCategoryId);
-
-    var $container = $("#product-list");
-    $container.empty();
-
-    if (filtered.length === 0) {
-        $container.html('<div class="col-12 text-center py-4 text-muted"><i class="fa-solid fa-utensils me-2"></i>Bu kategoride gösterilecek ürün bulunamadı.</div>');
+    if (!list.length) {
+        $("#product-list").html('<div class="pos-empty"><i class="fa-solid fa-utensils me-2"></i>' + (query ? "Aramanıza uygun ürün yok." : "Bu kategoride ürün yok.") + '</div>');
         return;
     }
 
-    if (currentViewMode === "grid") {
-        var html = "";
-        $.each(filtered, function (i, p) {
-            var imgUrl = p.ImageUrl || '/Content/images/default-food.png';
-            var safeName = p.ProductName.replace(/'/g, "\\'");
-            var isAvailable = p.IsAvailable !== false;
-
-            var outOfStockBadge = !isAvailable
-                ? `<span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm rounded-pill"><i class="fa-solid fa-ban me-1"></i>Tükendi</span>`
-                : '';
-
-            var cardOpacityStyle = !isAvailable ? 'style="opacity: 0.55; filter: grayscale(40%);"' : '';
-
-            var addBtnHtml = isAvailable
-                ? `<button class="btn btn-sm btn-add-product w-100 rounded-3 fw-semibold py-1.5 mt-auto" onclick="addToCart(${p.ProductId}, '${safeName}', ${p.Price})"><i class="fa-solid fa-plus me-1"></i>Ekle</button>`
-                : `<button class="btn btn-sm btn-secondary w-100 rounded-3 fw-bold py-1.5 mt-auto" disabled><i class="fa-solid fa-ban me-1"></i>Tükendi</button>`;
-
-            html += `
-                <div class="col-md-4 mb-3">
-                    <div class="card product-card p-2 shadow-sm border-0 h-100 position-relative" ${cardOpacityStyle}>
-                        ${outOfStockBadge}
-                        <button class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle shadow-sm p-1" 
-                                style="width: 30px; height: 30px; z-index: 5;" 
-                                onclick="openProductDetailModal(${p.ProductId})" 
-                                title="Ayrıntıları Gör">
-                            <i class="fa-solid fa-circle-info text-secondary"></i>
-                        </button>
-
-                        <img src="${imgUrl}" class="card-img-top rounded-3 mb-2" style="height: 105px; object-fit: cover;">
-                        
-                        <div class="card-body p-1 d-flex flex-column justify-content-between">
-                            <div class="text-center mb-2">
-                                <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.88rem;">${escapeHtml(p.ProductName)}</h6>
-                                <span class="fw-bold fs-6" style="color: #4a154b;">${parseFloat(p.Price).toFixed(2)} ₺</span>
-                            </div>
-                            
-                            ${addBtnHtml}
-                        </div>
-                    </div>
-                </div>`;
-        });
-        $container.html(html);
-    } else {
-        var tableHtml = `
-            <div class="col-12">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="ps-3">Ürün Adı</th>
-                                    <th>Kategori</th>
-                                    <th class="text-end">Fiyat</th>
-                                    <th class="text-end pe-3" style="width: 140px;">İşlem</th>
-                                </tr>
-                            </thead>
-                            <tbody>`;
-
-        $.each(filtered, function (i, p) {
-            var safeName = p.ProductName.replace(/'/g, "\\'");
-            var isAvailable = p.IsAvailable !== false;
-            var rowOpacityStyle = !isAvailable ? 'style="opacity: 0.55; background-color: #f8fafc;"' : '';
-
-            var actionBtn = isAvailable
-                ? `<button class="btn btn-sm btn-add-product rounded-3 fw-semibold px-3" onclick="addToCart(${p.ProductId}, '${safeName}', ${p.Price})"><i class="fa-solid fa-plus me-1"></i>Ekle</button>`
-                : `<span class="badge bg-danger rounded-pill px-3 py-1.5"><i class="fa-solid fa-ban me-1"></i>Tükendi</span>`;
-
-            tableHtml += `
-                <tr ${rowOpacityStyle}>
-                    <td class="ps-3 fw-semibold text-dark">
-                        ${escapeHtml(p.ProductName)}
-                        ${!isAvailable ? '<span class="badge bg-danger ms-1 extra-small">Tükendi</span>' : ''}
-                        <i class="fa-solid fa-circle-info ms-1 text-muted cursor-pointer" style="font-size: 0.8rem;" onclick="openProductDetailModal(${p.ProductId})" title="Detay"></i>
-                    </td>
-                    <td><span class="badge bg-light text-dark border">${escapeHtml(p.CategoryName || 'Genel')}</span></td>
-                    <td class="text-end fw-bold" style="color: #4a154b;">${parseFloat(p.Price).toFixed(2)} ₺</td>
-                    <td class="text-end pe-3">
-                        ${actionBtn}
-                    </td>
-                </tr>`;
-        });
-
-        tableHtml += `
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    $("#product-list").html(list.map(function (p) {
+        var out = p.IsAvailable === false;
+        var name = escapeHtml(p.ProductName);
+        return `
+            <div class="pos-product ${out ? "is-out" : ""}" data-id="${p.ProductId}">
+                <button type="button" class="pos-product-add" ${out ? "disabled" : ""}>
+                    <img src="${escapeHtml(p.ImageUrl || "/Content/images/default-food.png")}" alt="" loading="lazy">
+                    <span class="pos-product-name">${name}</span>
+                    <span class="pos-product-price">${out ? "Tükendi" : posMoney(p.Price)}</span>
+                </button>
+                <button type="button" class="pos-product-info" title="Ürün bilgisi" aria-label="${name} bilgisi"><i class="fa-solid fa-info"></i></button>
+                <span class="pos-product-qty"></span>
             </div>`;
-        $container.html(tableHtml);
-    }
+    }).join(""));
+    updateProductQuantities();
+}
+
+function updateProductQuantities() {
+    $("#product-list .pos-product").each(function () {
+        var id = $(this).data("id");
+        var item = cart.find(x => x.id == id);
+        $(this).toggleClass("in-cart", !!item).find(".pos-product-qty").text(item ? item.quantity : "");
+    });
 }
 
 function openProductDetailModal(productId) {
     var product = currentRawProducts.find(p => p.ProductId == productId);
     if (product) {
-        var safeName = product.ProductName.replace(/'/g, "\\'");
         var isAvailable = product.IsAvailable !== false;
 
         var displayDescription = "Bu ürün için detaylı açıklama girilmemiştir.";
@@ -913,13 +805,13 @@ function openProductDetailModal(productId) {
         $("#modalProductImage").attr("src", product.ImageUrl || '/Content/images/default-food.png');
         $("#modalProductCategory").text(product.CategoryName || 'Genel');
         $("#modalProductDescription").text(displayDescription);
-        $("#modalProductPrice").text(parseFloat(product.Price).toFixed(2) + " ₺");
+        $("#modalProductPrice").text(posMoney(product.Price));
 
         var $addBtn = $("#btnModalAddToCart");
         if (isAvailable) {
             $addBtn.prop("disabled", false).removeClass("btn-secondary").addClass("btn-purple-main").html('<i class="fa-solid fa-plus me-1"></i>Sepete Ekle');
             $addBtn.off("click").on("click", function () {
-                addToCart(product.ProductId, safeName, product.Price);
+                addToCart(product.ProductId);
                 var modalElem = document.getElementById('productDetailModal');
                 var modalInstance = bootstrap.Modal.getInstance(modalElem);
                 if (modalInstance) modalInstance.hide();
@@ -933,45 +825,29 @@ function openProductDetailModal(productId) {
     }
 }
 
-function filterCategory(catId, btn) {
-    $(".category-btn").removeClass("active btn-primary").addClass("btn-outline-primary");
-    $(btn).removeClass("btn-outline-primary").addClass("active btn-primary");
-    loadProducts(catId);
+function filterCategory(catId) {
+    activeCategoryId = catId;
+    $("#txtPosSearch").val("");
+    renderCategoryChips();
+    renderProductsView();
+    loadProducts(catId); // stok durumu güncellensin
 }
 
-function addToCart(id, name, price) {
+function addToCart(id) {
+    var product = currentRawProducts.find(x => x.ProductId == id);
+    if (!product || product.IsAvailable === false) return;
     if (!isTargetConfirmed) {
-        openInitialModal();
-        return;
-    }
-
-    var prod = currentRawProducts.find(x => x.ProductId == id);
-    if (prod && prod.IsAvailable === false) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Ürün Tükendi!',
-            text: `"${name}" mutfakta tükenmiştir, siparişe eklenemez.`,
-            confirmButtonColor: '#4a154b'
-        });
+        openInitialModal(id);
         return;
     }
 
     var item = cart.find(x => x.id === id);
-    if (item) {
-        item.quantity += 1;
-    } else {
-        cart.push({ id: id, name: name, price: price, quantity: 1 });
-    }
+    if (item) item.quantity += 1;
+    else cart.push({ id: id, name: product.ProductName, price: product.Price, quantity: 1 });
     renderCart();
 
-    Swal.fire({
-        toast: true,
-        position: 'top-end',
-        icon: 'success',
-        title: name + ' eklendi',
-        showConfirmButton: false,
-        timer: 1000
-    });
+    var $card = $(`#product-list .pos-product[data-id="${id}"]`).removeClass("just-added");
+    if ($card.length) { void $card[0].offsetWidth; $card.addClass("just-added"); }
 }
 
 function updateQuantity(id, change) {
@@ -992,35 +868,34 @@ function removeFromCart(id) {
 }
 
 function renderCart() {
-    var html = "";
-    $.each(cart, function (i, item) {
-        html += `
-            <tr>
-                <td class="fw-semibold text-dark small">${escapeHtml(item.name)}</td>
-                <td>
-                    <div class="d-flex align-items-center gap-1">
-                        <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="updateQuantity(${item.id}, -1)">-</button>
-                        <span class="fw-bold px-1 small">${item.quantity}</span>
-                        <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="updateQuantity(${item.id}, 1)">+</button>
-                    </div>
-                </td>
-                <td class="fw-bold text-end small">${(item.price * item.quantity).toFixed(2)} ₺</td>
-                <td class="text-center">
-                    <button class="btn btn-sm text-danger p-0 border-0" onclick="removeFromCart(${item.id})" title="Sepetten Çıkar">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </td>
-            </tr>`;
-    });
+    $("#cart-items").html(cart.length ? cart.map(item => `
+        <div class="pos-line">
+            <div class="pos-line-name"><b>${escapeHtml(item.name)}</b><small>${posMoney(item.price)}</small></div>
+            <div class="pos-qty">
+                <button type="button" data-id="${item.id}" data-qty="-1" aria-label="Azalt">−</button>
+                <span>${item.quantity}</span>
+                <button type="button" data-id="${item.id}" data-qty="1" aria-label="Artır">+</button>
+            </div>
+            <span class="pos-line-total">${posMoney(item.price * item.quantity)}</span>
+            <button type="button" class="pos-line-remove" data-remove="${item.id}" aria-label="Sepetten çıkar"><i class="fa-solid fa-xmark"></i></button>
+        </div>`).join("")
+        : '<div class="pos-cart-empty"><i class="fa-solid fa-hand-pointer"></i>Eklemek için ürüne dokunun.</div>');
 
-    if (cart.length === 0) {
-        html = '<tr><td colspan="4" class="text-center py-4 text-muted">Henüz yeni ürün eklenmedi.</td></tr>';
-    }
+    var total = calculateExistingTotal() + calculateNewCartTotal();
+    var count = cart.reduce((sum, x) => sum + x.quantity, 0);
+    $("#lblCartTotalTitle").text(existingCart.length ? "Masanın toplamı" : "Toplam");
+    $("#total-price").text(posMoney(total));
+    $("#posMobileBar").toggleClass("d-none", !count);
+    $("#posMobileCount").text(count + " ürün");
+    $("#posMobileTotal").text(posMoney(calculateNewCartTotal()));
+    renderSubmitButton();
+    updateProductQuantities();
+}
 
-    $("#cart-items").html(html);
-
-    var grandTotal = calculateExistingTotal() + calculateNewCartTotal();
-    $("#total-price").text(grandTotal.toFixed(2) + " ₺");
+function renderSubmitButton() {
+    $("#btn-submit-order").prop("disabled", submitButtonBusy || !cart.length).html(submitButtonBusy
+        ? '<i class="fa-solid fa-spinner fa-spin me-2"></i>Gönderiliyor…'
+        : '<i class="fa-solid fa-paper-plane me-2"></i>Mutfağa gönder' + (cart.length ? " · " + posMoney(calculateNewCartTotal()) : ""));
 }
 
 function calculateExistingTotal() {
@@ -1062,10 +937,9 @@ function renderQuickNotes() {
     $wrapper.empty();
 
     $.each(currentQuickNotes, function (i, noteText) {
-        var safeText = noteText.replace(/'/g, "\\'");
         var tagHtml = `
-            <span class="btn-quick-tag" onclick="appendQuickNoteToTextarea('${safeText}')">
-                <span>${noteText}</span>
+            <span class="btn-quick-tag" onclick="appendQuickNoteToTextarea(currentQuickNotes[${i}])">
+                <span>${escapeHtml(noteText)}</span>
                 <i class="fa-solid fa-xmark tag-delete-btn" onclick="event.stopPropagation(); deleteQuickNote(${i})" title="Şablonu Sil"></i>
             </span>
         `;
@@ -1367,16 +1241,9 @@ function selectPosTable(selectedId, selectedName, status) {
     var modalInstance = bootstrap.Modal.getInstance(document.getElementById('posTableMapModal'));
     if (modalInstance) modalInstance.hide();
 
+    $("#orderType").val("Masa");
+    startNewCart();
     confirmTargetSession(selectedName);
-
-    if (status === "Dolu") {
-        loadTableActiveOrder(selectedId);
-    } else {
-        cart = [];
-        existingCart = [];
-        $("#txtOrderGeneralNote").val("");
-        $("#chkIsPriorityOrder").prop("checked", false);
-        renderExistingOrders();
-        renderCart();
-    }
+    if (status === "Dolu") loadTableActiveOrder(selectedId);
+    addPendingProduct();
 }

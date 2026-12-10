@@ -136,3 +136,11 @@
         border-color: #4a154b !important;
         box-shadow: 0 0 0 0.2rem rgba(74, 21, 75, 0.15) !important;
     }
+
+/* Telefonda adisyon: birim fiyat gizlenir, satır düğmeleri alt alta durur */
+@media (max-width: 575.98px) {
+    #waiterTableCheckoutModal .modal-body { padding: 16px !important; }
+    #waiterTableCheckoutModal th:nth-child(3), #waiterCheckoutItemsBody td:nth-child(3) { display: none; }
+    #waiterTableCheckoutModal th, #waiterTableCheckoutModal td { padding-left: 5px; padding-right: 5px; width: auto !important; }
+    #waiterCheckoutItemsBody td:last-child .btn { display: block; width: 100%; margin: 3px 0 !important; }
+}

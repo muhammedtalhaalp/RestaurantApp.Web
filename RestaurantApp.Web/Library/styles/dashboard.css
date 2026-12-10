@@ -186,3 +186,15 @@ body.cat-dragging, body.cat-dragging * { cursor: grabbing !important; }
     .cat-actions { grid-area: actions; justify-content: flex-start; }
 }
 .cat-name-input { user-select: text; }
+
+/* Alerjenler penceresi */
+.al-cat { margin: 18px 0 8px; color: var(--lz-brand); font-weight: 700; }
+.al-row { padding: 12px 14px; margin-bottom: 10px; border: 1px solid #e6dbea; border-radius: 14px; }
+    .al-row.is-ok { background: #faf6fb; }
+.al-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .al-head small { display: block; color: var(--lz-muted); }
+    .al-head small.al-warn { color: #8f5500; font-weight: 600; }
+    .al-head .btn { flex: 0 0 auto; }
+.al-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .al-chips .lz-chip { padding: 5px 12px; font-size: .82rem; }
+.al-tag { padding: 3px 12px; border-radius: 999px; background: #ecdff0; color: var(--lz-brand); font-size: .82rem; font-weight: 600; }
