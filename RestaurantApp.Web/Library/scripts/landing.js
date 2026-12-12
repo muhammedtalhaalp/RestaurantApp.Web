@@ -409,4 +409,136 @@
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTrack);
         layoutTrack();
     }
+
+    // =====================================================================
+    // Kaydırmaya bağlı sahneler. Hepsi tek bir kaydırma dinleyicisinden, kare başına bir kez güncellenir.
+    // =====================================================================
+    var scrollJobs = [];
+    var jobsRaf = null;
+    function runJobs() { jobsRaf = null; scrollJobs.forEach(function (fn) { fn(); }); }
+    function requestJobs() { if (!jobsRaf) jobsRaf = requestAnimationFrame(runJobs); }
+    window.addEventListener("scroll", requestJobs, { passive: true });
+    window.addEventListener("resize", requestJobs);
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    // Yapışkan bölümün ilerlemesi: 0 = bölüm tepede, 1 = sahne bitti
+    function pinProgress(el) {
+        var r = el.getBoundingClientRect(), len = r.height - window.innerHeight;
+        return len > 0 ? clamp01(-r.top / len) : 0;
+    }
+    function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+    // ---------- Üstte kaydırma ilerleme çizgisi ----------
+    var progressBar = document.getElementById("lpProgress");
+    if (progressBar) {
+        scrollJobs.push(function () {
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            progressBar.style.transform = "scaleX(" + (max > 0 ? clamp01(window.scrollY / max) : 0).toFixed(4) + ")";
+        });
+    }
+
+    // ---------- Açılış: kapak kalkınca başlık kaybolur, alttaki yazı belirir (3D kısım landing-3d.js'te) ----------
+    var intro = document.getElementById("lpIntro");
+    if (intro && getComputedStyle(intro).display !== "none") {
+        scrollJobs.push(function () {
+            var p = pinProgress(intro);
+            intro.style.setProperty("--p", p.toFixed(4));
+            intro.style.setProperty("--k", easeInOut(clamp01((p - 0.32) / 0.45)).toFixed(4));
+            intro.classList.toggle("is-open", p > 0.62);
+        });
+    }
+
+    // ---------- Bir siparişin yolculuğu ----------
+    var journey = document.getElementById("lpJourney");
+    if (journey) {
+        var jSteps = journey.querySelectorAll(".lp-journey-steps li");
+        var jScreens = journey.querySelectorAll(".lp-js-screen");
+        var jChip = document.getElementById("lpJourneyChip");
+        var jLine = journey.querySelector(".lp-journey-line span");
+        var chipTexts = ["Sipariş alındı", "Mutfakta hazırlanıyor", "Hazır, garsona haber gitti", "Ödendi", "Gün sonu raporunda"];
+        var jLast = -1;
+
+        scrollJobs.push(function () {
+            var p = pinProgress(journey), n = jScreens.length;
+            var pos = Math.min(n - 0.0001, p * n), idx = Math.floor(pos), k = pos - idx;
+            jLine.style.transform = "scaleY(" + p.toFixed(4) + ")";
+
+            if (idx !== jLast) {
+                jLast = idx;
+                jSteps.forEach(function (li, i) {
+                    li.classList.toggle("is-active", i === idx);
+                    li.classList.toggle("is-done", i < idx);
+                });
+                jScreens.forEach(function (sc, i) {
+                    sc.classList.toggle("is-active", i === idx);
+                    sc.classList.toggle("is-past", i < idx);
+                });
+                jChip.textContent = chipTexts[idx];
+                restartAnim(jChip.parentNode, "is-ping");
+            }
+            // Ekrandaki parçalar sahnenin kendi ilerlemesine göre sırayla belirir; geçmiş ekranlar tam kalır
+            jScreens.forEach(function (sc, i) {
+                var local = i < idx ? 1 : i > idx ? 0 : k;
+                sc.querySelectorAll("[data-at]").forEach(function (el) {
+                    el.classList.toggle("is-on", local >= parseFloat(el.getAttribute("data-at")));
+                });
+            });
+        });
+    }
+
+    // ---------- Dönen cihaz üçlüsü: bölüm ekrandan geçerken döner, fareye de hafifçe uyar ----------
+    var devices = document.getElementById("lpDevices");
+    if (devices) {
+        var devMouse = { x: 0, y: 0 };
+        var applyDevices = function () {
+            var r = devices.getBoundingClientRect(), vh = window.innerHeight;
+            var q = clamp01((vh - r.top) / (vh + r.height));       // 0: alttan giriyor, 1: üstten çıkıyor
+            devices.style.setProperty("--ry", ((0.5 - q) * 44 + devMouse.x * 10).toFixed(2) + "deg");
+            devices.style.setProperty("--rx", (12 - q * 10 - devMouse.y * 6).toFixed(2) + "deg");
+            devices.style.setProperty("--q", q.toFixed(3));
+        };
+        scrollJobs.push(applyDevices);
+        if (finePointer) {
+            devices.addEventListener("pointermove", function (e) {
+                var r = devices.getBoundingClientRect();
+                devMouse.x = (e.clientX - r.left) / r.width - 0.5;
+                devMouse.y = (e.clientY - r.top) / r.height - 0.5;
+                requestJobs();
+            });
+            devices.addEventListener("pointerleave", function () { devMouse.x = devMouse.y = 0; requestJobs(); });
+        }
+    }
+
+    requestJobs();
+
+    // ---------- Başlıklar kelime kelime aşağıdan yükselir ----------
+    document.querySelectorAll("main h2").forEach(function (h) {
+        if (h.children.length || !h.closest(".lp-reveal") || h.closest(".lp-intro")) return;
+        var words = h.textContent.trim().split(/\s+/);
+        h.setAttribute("aria-label", words.join(" "));
+        h.textContent = "";
+        words.forEach(function (w, i) {
+            var outer = document.createElement("span"), inner = document.createElement("span");
+            outer.className = "lp-w";
+            outer.setAttribute("aria-hidden", "true");
+            inner.textContent = w;
+            inner.style.transitionDelay = (120 + i * 55) + "ms";
+            outer.appendChild(inner);
+            h.appendChild(outer);
+            if (i < words.length - 1) h.appendChild(document.createTextNode(" "));
+        });
+        h.classList.add("lp-split");
+    });
+
+    // ---------- Yumuşak kaydırma (yalnız fareli ekranlarda; dokunmatikte telefonun kendi kaydırması kalır) ----------
+    if (finePointer) {
+        var lenisScript = document.createElement("script");
+        lenisScript.src = "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js";
+        lenisScript.async = true;
+        lenisScript.onload = function () {
+            if (!window.Lenis) return;
+            window.lpLenis = new window.Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: -84 } });
+        };
+        document.head.appendChild(lenisScript);
+    }
 })();

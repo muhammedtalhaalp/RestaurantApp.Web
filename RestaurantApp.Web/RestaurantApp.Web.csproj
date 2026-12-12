@@ -306,6 +306,7 @@
     <Content Include="Library\scripts\lz-charts.js" />
     <Content Include="Library\scripts\lz-otp.js" />
     <Content Include="Library\scripts\landing.js" />
+    <Content Include="Library\scripts\landing-3d.js" />
     <Content Include="Library\scripts\kitchen-recipes.js" />
     <Content Include="Library\scripts\kitchen-report.js" />
     <Content Include="Library\scripts\kitchen.js" />

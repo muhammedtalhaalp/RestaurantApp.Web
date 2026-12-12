@@ -16,6 +16,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     <link href="~/Library/styles/landing.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+    <script>
+        // Sayfa çizilmeden önce: hareket açıksa kaydırmalı sahneler (lp-motion), tarayıcı 3D çizebiliyorsa 3D sahneler (lp-webgl).
+        // JS yoksa ya da "hareketi azalt" seçiliyse bu sınıflar eklenmez ve sayfa durağan hâliyle açılır.
+        (function () {
+            var d = document.documentElement;
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            d.className += " lp-motion";
+            try {
+                var c = document.createElement("canvas");
+                if (window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))) d.className += " lp-webgl";
+            } catch (e) { }
+        })();
+    </script>
 </head>
 <body class="landing">
     <div class="lp-glow lp-glow-1"></div>
@@ -52,9 +65,25 @@
                 </button>
             </div>
         </div>
+        <div class="lp-progress" id="lpProgress" aria-hidden="true"></div>
     </header>
 
     <main>
+        <!-- AÇILIŞ: kaydırınca kalkan servis kapağı (landing-3d.js). Yalnızca hareket açıkken görünür. -->
+        <section class="lp-intro" id="lpIntro" aria-hidden="true">
+            <div class="lp-intro-stage">
+                <div class="lp-intro-poster"><span class="lz-logo"></span></div>
+                <canvas class="lp-intro-canvas" id="lpClocheCanvas"></canvas>
+                <div class="lp-intro-title">
+                    <span class="lp-kicker">LezzetPOS</span>
+                    <p>Restoranınız <span class="lp-grad">servise hazır.</span></p>
+                </div>
+                <div class="lp-intro-tags" id="lpIntroTags"></div>
+                <p class="lp-intro-reveal">Masalar, mutfak, kasa ve garson <b>tek tabakta</b>: hepsi aynı sistemde, aynı anda.</p>
+                <div class="lp-intro-hint"><span>Kaydırın</span><i class="fa-solid fa-chevron-down"></i></div>
+            </div>
+        </section>
+
         <!-- KARŞILAMA -->
         <section class="lp-hero">
             <div class="lp-container lp-hero-grid">
@@ -154,6 +183,100 @@
             </div>
         </section>
 
+        <!-- BİR SİPARİŞİN YOLCULUĞU: kaydırdıkça aynı sipariş ekrandan ekrana geçer (landing.js) -->
+        <section class="lp-section lp-journey" id="yolculuk">
+            <div class="lp-container">
+                <div class="lp-head lp-reveal">
+                    <span class="lp-kicker">Bir siparişin yolculuğu</span>
+                    <h2>Masadan gün sonuna, tek bir akış</h2>
+                    <p>Aynı siparişi takip edin: kimse kâğıt taşımaz, kimse "hazır mı" diye sormaz.</p>
+                </div>
+            </div>
+            <div class="lp-journey-track" id="lpJourney">
+                <div class="lp-journey-stage">
+                    <div class="lp-container lp-journey-grid">
+                        <div class="lp-journey-side">
+                            <ol class="lp-journey-steps">
+                                <li class="is-active"><span class="n">1</span><div><b>Sipariş alınır</b><small>Garson masadan, kasiyer POS'tan girer; sipariş mutfağa anında düşer.</small></div></li>
+                                <li><span class="n">2</span><div><b>Mutfak hazırlar</b><small>Kart mutfak ekranında belirir, bekleme süresi görünür. Hazır olan ürün tek dokunuşla işaretlenir.</small></div></li>
+                                <li><span class="n">3</span><div><b>Garsona haber gider</b><small>Hazır olunca garsonun telefonuna bildirim gelir; servis edilen ürün masada işaretlenir.</small></div></li>
+                                <li><span class="n">4</span><div><b>Hesap ödenir</b><small>Nakit, kart ya da bölerek ödeme. Verilen parayı girin, para üstünü sistem söylesin.</small></div></li>
+                                <li><span class="n">5</span><div><b>Gün sonunda raporda</b><small>Ciro, ödeme türleri, iptal ve iadeler, kasa sayımı; hepsi kendiliğinden hesaplanır.</small></div></li>
+                            </ol>
+                            <div class="lp-journey-line" aria-hidden="true"><span></span></div>
+                        </div>
+
+                        <div class="lp-journey-screens" aria-hidden="true">
+                            <div class="lp-js-chip"><i class="fa-solid fa-receipt"></i>Masa 4 · <b id="lpJourneyChip">Sipariş alındı</b></div>
+
+                            <div class="lp-js-screen is-active">
+                                <div class="lp-mock-bar"><span></span><span></span><span></span><b>POS · Masa 4</b></div>
+                                <div class="lp-js-body">
+                                    <div class="lp-js-row" data-at=".05"><span>2× Adana Kebap</span><b>640 ₺</b></div>
+                                    <div class="lp-js-row" data-at=".25"><span>2× Ayran</span><b>90 ₺</b></div>
+                                    <div class="lp-js-row" data-at=".45"><span>1× Künefe</span><b>195 ₺</b></div>
+                                    <div class="lp-js-total" data-at=".45"><span>Toplam</span><b>925 ₺</b></div>
+                                    <div class="lp-js-btn" data-at=".7"><i class="fa-solid fa-paper-plane"></i>Mutfağa gönderildi</div>
+                                </div>
+                            </div>
+
+                            <div class="lp-js-screen">
+                                <div class="lp-mock-bar"><span></span><span></span><span></span><b>Mutfak ekranı</b></div>
+                                <div class="lp-js-body">
+                                    <div class="lp-js-kcard">
+                                        <div class="h"><b>Masa 4</b><span><i class="fa-regular fa-clock"></i> 6 dk</span></div>
+                                        <div class="lp-js-item" data-at=".2"><i class="fa-solid fa-check"></i>2× Adana Kebap</div>
+                                        <div class="lp-js-item" data-at=".4"><i class="fa-solid fa-check"></i>2× Ayran</div>
+                                        <div class="lp-js-item" data-at=".6"><i class="fa-solid fa-check"></i>1× Künefe</div>
+                                    </div>
+                                    <div class="lp-js-btn is-teal" data-at=".8"><i class="fa-solid fa-bell"></i>Hazır · garsona iletildi</div>
+                                </div>
+                            </div>
+
+                            <div class="lp-js-screen is-phone-screen">
+                                <div class="lp-js-phone">
+                                    <div class="lp-js-notch"></div>
+                                    <div class="lp-js-time">21:48</div>
+                                    <div class="lp-js-notif" data-at=".1"><span class="lp-js-app"><span class="lz-logo"></span></span><div><b>LezzetPOS</b><small>Masa 4: sipariş hazır</small></div></div>
+                                    <div class="lp-js-pitems">
+                                        <div data-at=".45"><span>2× Adana Kebap</span><em>Servis edildi</em></div>
+                                        <div data-at=".55"><span>2× Ayran</span><em>Servis edildi</em></div>
+                                        <div data-at=".65"><span>1× Künefe</span><em>Servis edildi</em></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lp-js-screen">
+                                <div class="lp-mock-bar"><span></span><span></span><span></span><b>Ödeme · Masa 4</b></div>
+                                <div class="lp-js-body">
+                                    <div class="lp-js-pay"><span>Kalan</span><b>925 ₺</b></div>
+                                    <div class="lp-js-notes"><span>500 ₺</span><span class="is-pick" data-at=".25">1.000 ₺</span><span>Tam</span></div>
+                                    <div class="lp-js-change" data-at=".45"><span>Para üstü</span><b>75 ₺</b></div>
+                                    <div class="lp-js-btn is-teal" data-at=".75"><i class="fa-solid fa-check"></i>Ödendi · masa boşaldı</div>
+                                </div>
+                            </div>
+
+                            <div class="lp-js-screen">
+                                <div class="lp-mock-bar"><span></span><span></span><span></span><b>Gün sonu</b></div>
+                                <div class="lp-js-body">
+                                    <div class="lp-js-tiles">
+                                        <div><small>Ciro</small><b>18.450 ₺</b></div>
+                                        <div><small>Sipariş</small><b>64</b></div>
+                                    </div>
+                                    <div class="lp-js-bars">
+                                        <div data-at=".15"><span>Nakit</span><i style="--w:.46"></i><b>8.480 ₺</b></div>
+                                        <div data-at=".3"><span>Kart</span><i style="--w:.38"></i><b>6.990 ₺</b></div>
+                                        <div data-at=".45"><span>Online</span><i style="--w:.16"></i><b>2.980 ₺</b></div>
+                                    </div>
+                                    <div class="lp-js-btn is-teal" data-at=".7"><i class="fa-solid fa-lock"></i>Kasa farkı 0 ₺ · gün kapandı</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- MALİYET HESAPLAMA -->
         <section class="lp-section lp-costsec" id="maliyet">
             <div class="lp-container lp-ai-grid">
@@ -199,6 +322,21 @@
             </div>
         </section>
 
+        <!-- SALON KROKİSİ: kaydırdıkça kamera 3D salonun üstünde süzülür (landing-3d.js). Yalnızca 3D çizilebiliyorsa görünür. -->
+        <section class="lp-salon" id="salon" aria-hidden="true">
+            <div class="lp-salon-stage">
+                <canvas class="lp-salon-canvas" id="lpSalonCanvas"></canvas>
+                <div class="lp-salon-tags" id="lpSalonTags"></div>
+                <div class="lp-container lp-salon-caps">
+                    <div class="lp-salon-cap is-on"><span class="lp-kicker">Salon krokisi</span><h3>Salonunuzu olduğu gibi çizin</h3><p>Katlar, masalar, mutfak ve kasa; kroki işletmenizin gerçek yerleşimiyle aynı.</p></div>
+                    <div class="lp-salon-cap"><span class="lp-kicker">Canlı durum</span><h3>Sipariş girilen masa anında dolu görünür</h3><p>Hangi masada ne kadar hesap açık, krokiye bakınca görürsünüz.</p></div>
+                    <div class="lp-salon-cap"><span class="lp-kicker">Mutfak · garson</span><h3>Hazır olan masa yeşile döner</h3><p>Mutfak "hazır" dediği an garsonun telefonuna bildirim gider.</p></div>
+                    <div class="lp-salon-cap"><span class="lp-kicker">Yapay zekâ · pilot</span><h3>Kamera, gözden kaçanı söyler</h3><p>Müşteri oturdu ama sipariş açılmadıysa ya da masa toplanacaksa kasa uyarılır.</p></div>
+                </div>
+                <div class="lp-salon-dots"><i class="is-on"></i><i></i><i></i><i></i></div>
+            </div>
+        </section>
+
         <!-- YAPAY ZEKÂ -->
         <section class="lp-section lp-ai" id="yapay-zeka">
             <div class="lp-container lp-ai-grid">
@@ -226,6 +364,54 @@
                         <div class="lp-cam-alert"><i class="fa-solid fa-triangle-exclamation"></i><span>M4: müşteri oturdu, sipariş açılmadı</span></div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- CİHAZLAR: kaydırdıkça dönen tablet, mutfak ekranı ve telefon (landing.js) -->
+        <section class="lp-section lp-devices" id="ekranlar">
+            <div class="lp-container">
+                <div class="lp-head lp-reveal">
+                    <span class="lp-kicker">Her role kendi ekranı</span>
+                    <h2>Kasada tablet, mutfakta ekran, garsonun cebinde telefon</h2>
+                    <p>Hepsi aynı sistemde: biri bir şeyi değiştirdiğinde diğerleri anında görür.</p>
+                </div>
+                <div class="lp-devices-view" id="lpDevices" aria-hidden="true">
+                    <div class="lp-devices-rig">
+                        <div class="lp-dev lp-dev-monitor">
+                            <div class="lp-dev-screen">
+                                <div class="lp-dev-top"><b>Mutfak</b><span>3 sipariş</span></div>
+                                <div class="lp-dev-kgrid">
+                                    <div class="k is-late"><b>Masa 2</b><small>14 dk</small><i>1× Kuzu Tandır</i><i>2× Pilav</i></div>
+                                    <div class="k"><b>Paket #131</b><small>5 dk</small><i>2× Lahmacun</i><i>1× Ayran</i></div>
+                                    <div class="k is-ready"><b>Masa 4</b><small>Hazır</small><i>2× Adana Kebap</i><i>1× Künefe</i></div>
+                                </div>
+                            </div>
+                            <span class="lp-dev-stand"></span>
+                        </div>
+                        <div class="lp-dev lp-dev-tablet">
+                            <div class="lp-dev-screen">
+                                <div class="lp-dev-top"><b>Masa Seçimi</b><span>Salon</span></div>
+                                <div class="lp-dev-tables">
+                                    <i class="is-busy">M1</i><i>M2</i><i class="is-busy">M3</i><i class="is-ready">M4</i>
+                                    <i>M5</i><i class="is-busy">M6</i><i>B1</i><i class="is-busy">B2</i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lp-dev lp-dev-phone">
+                            <div class="lp-dev-screen">
+                                <div class="lp-dev-notch"></div>
+                                <div class="lp-dev-top"><b>Masalar</b></div>
+                                <div class="lp-dev-notif"><i class="fa-solid fa-bell"></i><span>Masa 4: sipariş hazır</span></div>
+                                <div class="lp-dev-list"><span>M1 <em>1.245 ₺</em></span><span>M3 <em>380 ₺</em></span><span>M6 <em>760 ₺</em></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <ul class="lp-devices-legend">
+                    <li class="lp-reveal"><i class="fa-solid fa-tablet-screen-button"></i><div><b>Kasa · tablet ya da bilgisayar</b><small>Sipariş, ödeme, paket servis ve raporlar.</small></div></li>
+                    <li class="lp-reveal"><i class="fa-solid fa-display"></i><div><b>Mutfak ekranı</b><small>Siparişler bekleme süresiyle; hazır olanı tek dokunuşla bildirir.</small></div></li>
+                    <li class="lp-reveal"><i class="fa-solid fa-mobile-screen-button"></i><div><b>Garson ve kurye · telefon</b><small>Masadan sipariş, hazır bildirimi, teslimat listesi.</small></div></li>
+                </ul>
             </div>
         </section>
 
@@ -361,5 +547,6 @@
     }
 
     <script src="~/Library/scripts/landing.js?v=@DateTime.Now.Ticks"></script>
+    <script type="module" src="~/Library/scripts/landing-3d.js?v=@DateTime.Now.Ticks"></script>
 </body>
 </html>

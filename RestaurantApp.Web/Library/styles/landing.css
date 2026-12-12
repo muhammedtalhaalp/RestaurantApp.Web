@@ -662,6 +662,286 @@ main, .lp-nav, .lp-footer { position: relative; z-index: 1; }
     .lp-steps .n { filter: none; }
 }
 
+/* =====================================================================
+   Kaydırmalı sahneler (landing.js + landing-3d.js).
+   Index.cshtml'in başındaki betik hareket açıksa <html>'e lp-motion, tarayıcı 3D çizebiliyorsa lp-webgl ekler.
+   Bu sınıflar yoksa (JS kapalı ya da "hareketi azalt") her bölüm durağan, normal akışta görünür.
+   ===================================================================== */
+
+/* --- Üst menünün altında kaydırma ilerleme çizgisi --- */
+.lp-progress {
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, #7b2d7e, #d9a6e3 60%, #2dd4bf);
+    transform-origin: left center; transform: scaleX(0); pointer-events: none;
+}
+html:not(.lp-motion) .lp-progress { display: none; }
+
+/* --- Yumuşak kaydırma (Lenis) --- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* --- Başlıklar kelime kelime yükselir --- */
+.lp-split .lp-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+    .lp-split .lp-w > span { display: inline-block; transform: translateY(112%); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.is-visible .lp-split .lp-w > span { transform: none; }
+
+/* --- Açılış: servis kapağı --- */
+.lp-intro { display: none; }
+.lp-motion .lp-intro { display: block; position: relative; height: 240vh; margin-top: -72px; }   /* üst menünün altından başlar */
+.lp-intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .lp-intro-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 24vh; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(14, 9, 17, 0), var(--lp-bg)); }
+    .lp-intro-hint { z-index: 2; }
+.lp-intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+    .lp-intro.is-3d .lp-intro-canvas { opacity: 1; }
+
+/* 3D yüklenene kadar (ya da yüklenemezse) ortada logo durur, kaydırınca yukarı kalkar */
+.lp-intro-poster {
+    position: absolute; left: 50%; top: 56%; width: 170px; height: 170px; padding: 32px;
+    border-radius: 46px; background: var(--lp-grad);
+    box-shadow: 0 30px 80px rgba(123, 45, 126, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    transform: translate(-50%, -50%) translateY(calc(var(--p, 0) * -45vh)) rotate(calc(var(--p, 0) * -18deg));
+    opacity: calc(1 - var(--p, 0) * 2.2);
+}
+    .lp-intro.is-3d .lp-intro-poster { opacity: 0; transition: opacity .8s; }
+
+.lp-intro-title {
+    position: absolute; left: 0; right: 0; top: calc(72px + 5vh); padding: 0 20px; text-align: center;
+    opacity: calc(1 - var(--p, 0) * 3.2); transform: translateY(calc(var(--p, 0) * -70px));
+}
+    .lp-intro-title p { margin: 10px 0 0; font-size: clamp(2.2rem, 5.4vw, 4.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+
+/* Tabaktaki minik restoranın etiketleri (konumlarını landing-3d.js verir; görünümü salon etiketleriyle aynı) */
+.lp-intro-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* Kapak açılınca üstte (başlığın boşalttığı yerde) beliren açıklama; tabağın üstüne binmez */
+.lp-intro-reveal {
+    position: absolute; left: 50%; top: calc(72px + 2.5vh); z-index: 2; width: min(860px, 90vw); margin: 0;
+    text-align: center; font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 600; color: var(--lp-muted);
+    opacity: var(--k, 0); transform: translate(-50%, calc((1 - var(--k, 0)) * -16px));
+}
+    .lp-intro-reveal b { color: var(--lp-text); }
+
+.lp-intro-hint {
+    position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--lp-muted);
+    opacity: calc(1 - var(--p, 0) * 6);
+}
+    .lp-intro-hint i { animation: lp-bob 1.8s ease-in-out infinite; color: var(--lp-accent); }
+
+/* --- Bir siparişin yolculuğu --- */
+.lp-journey { padding-bottom: 40px; }
+.lp-journey-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: center; }
+.lp-journey-side { position: relative; }
+.lp-journey-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; position: relative; z-index: 1; }
+    .lp-journey-steps li { display: flex; gap: 16px; padding: 14px 16px; border-radius: 18px; border: 1px solid transparent; transition: background .45s, border-color .45s, opacity .45s; }
+    .lp-journey-steps .n {
+        width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; font-weight: 800;
+        background: var(--lp-grad); color: #fff; box-shadow: 0 8px 20px rgba(123, 45, 126, 0.4);
+        transition: background .45s, color .45s, box-shadow .45s, transform .45s;
+    }
+    .lp-journey-steps b { display: block; font-size: 1.05rem; margin: 6px 0 3px; }
+    .lp-journey-steps small { display: block; color: var(--lp-muted); font-size: .9rem; }
+.lp-journey-line { display: none; }
+/* Durağan hâl (JS yok ya da "hareketi azalt"): adımlar solda sabit durur, ekranlar alt alta, hepsi tamamlanmış görünür */
+html:not(.lp-motion) .lp-journey-grid { align-items: start; }
+html:not(.lp-motion) .lp-journey-side { position: sticky; top: 96px; }
+html:not(.lp-motion) .lp-js-item i { background: var(--lp-teal); border-color: var(--lp-teal); color: #062a26; }
+html:not(.lp-motion) .lp-js-notes .is-pick { background: rgba(176, 106, 179, 0.25); border-color: var(--lp-accent); }
+
+.lp-journey-screens { position: relative; display: grid; gap: 16px; }
+.lp-js-chip { display: none; }
+.lp-js-screen { border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, #1c1322, #150e19); border: 1px solid var(--lp-line); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5); }
+.lp-js-body { padding: 18px; display: grid; gap: 10px; font-size: .9rem; }
+.lp-js-row { display: flex; justify-content: space-between; padding: 9px 0; color: var(--lp-muted); border-bottom: 1px dashed rgba(255, 255, 255, 0.08); }
+    .lp-js-row b { color: var(--lp-text); }
+.lp-js-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; padding-top: 4px; }
+.lp-js-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; font-weight: 700; background: var(--lp-grad); box-shadow: 0 12px 28px rgba(123, 45, 126, 0.35); }
+    .lp-js-btn.is-teal { background: linear-gradient(135deg, #2dd4bf, #0f9f8f); color: #062a26; box-shadow: 0 12px 28px rgba(45, 212, 191, 0.25); }
+.lp-js-kcard { border-radius: 16px; overflow: hidden; border: 1px solid var(--lp-line); background: var(--lp-surface); }
+    .lp-js-kcard .h { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: linear-gradient(135deg, #7b2d7e, #4a154b); font-size: .88rem; }
+        .lp-js-kcard .h span { font-size: .78rem; opacity: .85; }
+.lp-js-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--lp-line); transition: color .3s; }
+    .lp-js-item i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .65rem; color: transparent; border: 1.5px solid rgba(255, 255, 255, 0.25); transition: background .3s, color .3s, border-color .3s; }
+    .lp-js-item.is-on { color: var(--lp-muted); }
+        .lp-js-item.is-on i { background: var(--lp-teal); border-color: var(--lp-teal); color: #062a26; }
+.lp-js-pay { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0 4px; }
+    .lp-js-pay b { font-size: 1.8rem; letter-spacing: -0.02em; }
+.lp-js-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .lp-js-notes span { text-align: center; padding: 10px 0; border-radius: 12px; background: var(--lp-surface); border: 1px solid var(--lp-line); font-weight: 700; transition: background .3s, border-color .3s, transform .3s; }
+    .lp-js-notes .is-pick.is-on { background: rgba(176, 106, 179, 0.25); border-color: var(--lp-accent); transform: scale(1.04); }
+.lp-js-change { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 14px; background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.3); color: #ccfbf1; }
+    .lp-js-change b { font-size: 1.3rem; }
+.lp-js-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lp-js-tiles div { padding: 12px 14px; border-radius: 14px; background: var(--lp-surface); border: 1px solid var(--lp-line); }
+    .lp-js-tiles small { display: block; color: var(--lp-muted); font-size: .76rem; }
+    .lp-js-tiles b { font-size: 1.35rem; letter-spacing: -0.02em; }
+.lp-js-bars { display: grid; gap: 10px; }
+    .lp-js-bars div { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; font-size: .82rem; color: var(--lp-muted); }
+    .lp-js-bars i { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); position: relative; overflow: hidden; }
+        .lp-js-bars i::after { content: ""; position: absolute; inset: 0; width: calc(var(--w) * 200%); max-width: 100%; border-radius: inherit; background: linear-gradient(90deg, #7b2d7e, #d9a6e3); transform-origin: left; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+    .lp-js-bars b { color: var(--lp-text); font-variant-numeric: tabular-nums; }
+
+/* Garson telefonu */
+.lp-js-screen.is-phone-screen { bottom: 0; background: none; border: 0; box-shadow: none; display: grid; place-items: center; overflow: visible; }
+.lp-js-phone { position: relative; width: 230px; height: 430px; border-radius: 38px; padding: 46px 14px 14px; background: linear-gradient(180deg, #1f1526, #120b15); border: 8px solid #0a060c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 80px rgba(0, 0, 0, 0.6); }
+.lp-js-notch { position: absolute; top: 10px; left: 50%; width: 80px; height: 20px; border-radius: 12px; transform: translateX(-50%); background: #0a060c; }
+.lp-js-time { position: absolute; top: 12px; left: 18px; font-size: .72rem; font-weight: 700; color: var(--lp-muted); }
+.lp-js-notif { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: .8rem; }
+    .lp-js-notif b { display: block; font-size: .78rem; }
+    .lp-js-notif small { color: #e6dcea; }
+.lp-js-app { width: 34px; height: 34px; flex-shrink: 0; padding: 6px; border-radius: 10px; background: var(--lp-grad); }
+.lp-js-pitems { margin-top: 16px; display: grid; gap: 8px; }
+    .lp-js-pitems div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--lp-surface); border: 1px solid var(--lp-line); font-size: .8rem; }
+    .lp-js-pitems em { font-style: normal; font-size: .72rem; color: var(--lp-teal); }
+
+/* Hareketli hâl: bölüm ekrana sabitlenir, kaydırdıkça ekranlar 3D dönerek değişir */
+.lp-motion .lp-journey-track { position: relative; height: 460vh; }
+.lp-motion .lp-journey-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding-top: 56px; }
+.lp-motion .lp-journey-steps li { opacity: .42; }
+    .lp-motion .lp-journey-steps li.is-done { opacity: .7; }
+    .lp-motion .lp-journey-steps li.is-active { opacity: 1; background: var(--lp-surface); border-color: var(--lp-line); }
+    .lp-motion .lp-journey-steps li .n { background: #24182a; color: var(--lp-muted); box-shadow: none; }
+    .lp-motion .lp-journey-steps li.is-done .n, .lp-motion .lp-journey-steps li.is-active .n { background: var(--lp-grad); color: #fff; box-shadow: 0 8px 20px rgba(123, 45, 126, 0.4); }
+    .lp-motion .lp-journey-steps li.is-active .n { transform: scale(1.08); }
+.lp-motion .lp-journey-line { display: block; position: absolute; left: 33px; top: 32px; bottom: 32px; width: 2px; background: rgba(255, 255, 255, 0.08); }
+    .lp-journey-line span { position: absolute; inset: 0; background: linear-gradient(180deg, #b06ab3, #d9a6e3); box-shadow: 0 0 10px rgba(217, 166, 227, 0.5); transform-origin: top; transform: scaleY(0); }
+
+.lp-motion .lp-journey-screens { display: block; height: 440px; perspective: 1400px; }
+.lp-motion .lp-js-chip {
+    display: inline-flex; align-items: center; gap: 8px; position: absolute; top: -58px; left: 50%; transform: translateX(-50%); z-index: 5;
+    padding: 8px 16px; border-radius: 999px; white-space: nowrap; font-size: .85rem;
+    background: rgba(28, 19, 34, 0.9); border: 1px solid rgba(217, 166, 227, 0.3); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+    .lp-js-chip i { color: var(--lp-accent); }
+    .lp-js-chip b { color: var(--lp-accent); }
+    .lp-js-chip.is-ping { animation: lp-chip .6s ease; }
+@keyframes lp-chip { 40% { box-shadow: 0 0 0 8px rgba(217, 166, 227, 0.15), 0 12px 30px rgba(0, 0, 0, 0.4); } }
+.lp-motion .lp-js-screen {
+    position: absolute; top: 0; left: 0; right: 0; opacity: 0; pointer-events: none;
+    transform: translateX(18%) rotateY(-30deg) translateZ(-140px);
+    transition: opacity .55s ease, transform .85s cubic-bezier(.2, .8, .2, 1);
+}
+    .lp-motion .lp-js-screen.is-past { transform: translateX(-18%) rotateY(30deg) translateZ(-160px); }
+    .lp-motion .lp-js-screen.is-active { opacity: 1; transform: none; }
+.lp-motion .lp-js-screen [data-at] { opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s, background .3s, border-color .3s; }
+    .lp-motion .lp-js-screen [data-at].is-on { opacity: 1; transform: none; }
+/* Bunlar hep görünür; yalnızca işaretlenir */
+.lp-motion .lp-js-screen .lp-js-item[data-at], .lp-motion .lp-js-screen .lp-js-notes [data-at], .lp-motion .lp-js-screen .lp-js-bars [data-at] { opacity: 1; transform: none; }
+.lp-motion .lp-js-bars [data-at] i::after { transform: scaleX(0); }
+.lp-motion .lp-js-bars [data-at].is-on i::after { transform: scaleX(1); }
+
+/* --- Salon krokisi (3D) --- */
+.lp-salon { display: none; }
+.lp-motion.lp-webgl .lp-salon { display: block; position: relative; height: 420vh; }
+.lp-no3d .lp-salon { display: none !important; }
+.lp-salon-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .lp-salon-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(180deg, var(--lp-bg) 0%, transparent 16%, transparent 78%, rgba(14, 9, 17, 0.9) 100%); }
+.lp-salon-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lp-salon-tags { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.lp-salon-tag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; padding: 7px 12px; border-radius: 12px;
+    font-size: .8rem; font-weight: 700; color: var(--lp-text);
+    background: rgba(28, 19, 34, 0.9); border: 1px solid rgba(217, 166, 227, 0.4); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0; transition: opacity .3s;
+}
+    .lp-salon-tag.is-on { opacity: 1; }
+    .lp-salon-tag.is-teal { border-color: rgba(45, 212, 191, 0.6); color: #ccfbf1; }
+    .lp-salon-tag.is-amber { border-color: rgba(245, 177, 76, 0.65); color: #fde68a; }
+    .lp-salon-tag i { margin-right: 4px; }
+.lp-salon-caps { position: absolute; left: 0; right: 0; bottom: 8vh; z-index: 3; pointer-events: none; }
+.lp-salon-cap {
+    position: absolute; left: 20px; bottom: 0; max-width: 440px; padding: 22px 24px; border-radius: 22px;
+    background: rgba(20, 13, 24, 0.78); border: 1px solid var(--lp-line);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .5s;
+}
+    .lp-salon-cap.is-on { opacity: 1; transform: none; }
+    .lp-salon-cap h3 { margin: 8px 0 6px; font-size: clamp(1.25rem, 2.4vw, 1.8rem); letter-spacing: -0.02em; line-height: 1.15; }
+    .lp-salon-cap p { margin: 0; color: var(--lp-muted); font-size: .95rem; }
+.lp-salon-dots { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 3; }
+    .lp-salon-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); transition: background .3s, transform .3s; }
+    .lp-salon-dots i.is-on { background: var(--lp-accent); transform: scale(1.25); }
+
+/* --- Dönen cihaz üçlüsü --- */
+.lp-devices-view { --rx: 8deg; --ry: 0deg; --q: .5; --s: 1; position: relative; height: calc(560px * var(--s)); display: flex; justify-content: center; perspective: 1800px; margin: 10px 0 30px; }
+    .lp-devices-view::before { content: ""; position: absolute; left: 15%; right: 15%; bottom: 0; height: 30%; background: radial-gradient(ellipse at center, rgba(123, 45, 126, 0.45), transparent 70%); filter: blur(10px); }
+.lp-devices-rig {
+    position: relative; width: 1000px; height: 560px; flex-shrink: 0; transform-style: preserve-3d;
+    transform-origin: 50% 0; transform: scale(var(--s)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .3s ease-out;
+}
+.lp-dev { position: absolute; background: #0b070d; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 50px 90px rgba(0, 0, 0, 0.6); }
+    .lp-dev::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.08) 48%, transparent 60%) no-repeat; background-size: 260% 100%; background-position: calc(var(--q) * 100%) 0; }
+.lp-dev-screen { position: absolute; inset: 10px; overflow: hidden; background: linear-gradient(180deg, #1d1424, #140d18); font-size: .8rem; }
+.lp-dev-monitor { left: 270px; top: 20px; width: 540px; height: 330px; border-radius: 16px; transform: translateZ(-90px); }
+    .lp-dev-monitor .lp-dev-screen { border-radius: 8px; }
+.lp-dev-stand { position: absolute; left: 50%; bottom: -72px; width: 150px; height: 72px; transform: translateX(-50%); background: linear-gradient(180deg, #2a1d30, #120b15); clip-path: polygon(38% 0, 62% 0, 66% 80%, 100% 86%, 100% 100%, 0 100%, 0 86%, 34% 80%); }
+.lp-dev-tablet { left: 0; top: 215px; width: 400px; height: 280px; border-radius: 26px; transform: translateZ(80px) rotateY(18deg); }
+    .lp-dev-tablet .lp-dev-screen { inset: 14px; border-radius: 14px; }
+.lp-dev-phone { left: 820px; top: 170px; width: 186px; height: 370px; border-radius: 32px; transform: translateZ(170px) rotateY(-16deg); }
+    .lp-dev-phone .lp-dev-screen { inset: 7px; border-radius: 26px; padding-top: 26px; }
+.lp-dev-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--lp-line); }
+    .lp-dev-top span { color: var(--lp-muted); font-size: .72rem; }
+.lp-dev-kgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }
+    .lp-dev-kgrid .k { border-radius: 12px; overflow: hidden; background: var(--lp-surface); border: 1px solid var(--lp-line); border-top: 4px solid #7b2d7e; padding: 9px 10px; }
+        .lp-dev-kgrid .k.is-late { border-top-color: #ef4444; }
+        .lp-dev-kgrid .k.is-ready { border-top-color: var(--lp-teal); }
+    .lp-dev-kgrid b { display: block; font-size: .82rem; }
+    .lp-dev-kgrid small { display: block; color: var(--lp-muted); font-size: .7rem; margin-bottom: 6px; }
+    .lp-dev-kgrid .k.is-ready small { color: var(--lp-teal); }
+    .lp-dev-kgrid i { display: block; font-style: normal; font-size: .74rem; padding: 4px 0; border-top: 1px dashed var(--lp-line); }
+.lp-dev-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 14px; }
+    .lp-dev-tables i { aspect-ratio: 1.15; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-weight: 700; background: var(--lp-surface); border: 1px solid var(--lp-line); }
+    .lp-dev-tables i.is-busy { background: rgba(176, 106, 179, 0.18); border-color: rgba(217, 166, 227, 0.4); }
+    .lp-dev-tables i.is-ready { background: rgba(45, 212, 191, 0.14); border-color: rgba(45, 212, 191, 0.45); color: #ccfbf1; }
+.lp-dev-notch { position: absolute; top: 8px; left: 50%; width: 64px; height: 16px; border-radius: 10px; transform: translateX(-50%); background: #0a060c; }
+.lp-dev-notif { display: flex; gap: 8px; align-items: center; margin: 10px; padding: 9px 10px; border-radius: 12px; font-size: .72rem; background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.35); color: #ccfbf1; }
+.lp-dev-list { display: grid; gap: 6px; padding: 0 10px; }
+    .lp-dev-list span { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--lp-surface); font-weight: 700; font-size: .74rem; }
+    .lp-dev-list em { font-style: normal; color: var(--lp-accent); }
+
+.lp-devices-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .lp-devices-legend li { display: flex; gap: 14px; padding: 18px; border-radius: 18px; background: var(--lp-surface); border: 1px solid var(--lp-line); }
+    .lp-devices-legend li > i { width: 42px; height: 42px; flex-shrink: 0; border-radius: 13px; display: grid; place-items: center; color: var(--lp-accent); background: rgba(176, 106, 179, 0.14); border: 1px solid rgba(217, 166, 227, 0.2); }
+    .lp-devices-legend b { display: block; margin-bottom: 3px; }
+    .lp-devices-legend small { color: var(--lp-muted); font-size: .88rem; }
+
+@media (max-width: 1100px) {
+    .lp-devices-view { --s: .84; }
+}
+
+@media (max-width: 900px) {
+    .lp-journey-grid { grid-template-columns: 1fr; gap: 28px; }
+    html:not(.lp-motion) .lp-journey-side { position: static; }
+    .lp-devices-view { --s: .66; }
+    .lp-devices-legend { grid-template-columns: 1fr; }
+    /* Telefonda yolculuk: üstte ekran, altında yalnızca o anki adım */
+    .lp-motion .lp-journey-track { height: 420vh; }
+    .lp-motion .lp-journey-grid { gap: 18px; }
+    .lp-motion .lp-journey-stage { padding-top: 140px; align-items: flex-start; }
+    .lp-motion .lp-journey-side { order: 2; }
+    .lp-motion .lp-journey-steps li { display: none; }
+        .lp-motion .lp-journey-steps li.is-active { display: flex; }
+    .lp-motion .lp-journey-line { display: none; }
+    .lp-motion .lp-journey-screens { height: 380px; }
+    .lp-js-phone { height: 380px; width: 210px; padding-top: 40px; }
+    .lp-salon-dots { right: 12px; }
+}
+
+@media (max-width: 640px) {
+    .lp-devices-view { --s: .5; }
+    .lp-salon-cap { right: 20px; max-width: none; padding: 16px 18px; }
+        .lp-salon-cap p { font-size: .88rem; }
+    .lp-salon-tag { font-size: .7rem; padding: 5px 9px; }
+}
+
+@media (max-width: 430px) {
+    .lp-devices-view { --s: .33; }
+    .lp-motion .lp-journey-screens { height: 360px; }
+    .lp-js-body { padding: 14px; gap: 8px; }
+}
+
 /* ---------- Deneme süresi doldu (Views/Subscription/Expired.cshtml) ---------- */
 .lp-expired { padding-top: 48px; }
 
