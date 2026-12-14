@@ -23,10 +23,6 @@ $(document).ready(function () {
     setInterval(loadMyOrders, 20000);
 });
 
-function escapeHtml(text) {
-    return $("<div>").text(text == null ? "" : String(text)).html();
-}
-
 function initCourierSignalR() {
     if (!($.connection && $.connection.orderHub)) return;
     var hub = $.connection.orderHub;

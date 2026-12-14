@@ -15,6 +15,17 @@ namespace RestaurantApp.Web.Controllers
     {
         private RestaurantAppDBEntities db = new RestaurantAppDBEntities();
         private const int MaxProductImageBytes = 5 * 1024 * 1024;
+
+        // Ürün fotoğrafı yalnızca UploadProductImage'ın verdiği adres ya da varsayılan resim olabilir.
+        // İstemcinin yazdığı başka bir adres (dış site, "javascript:", tırnaklı metin) kaydedilmez.
+        private const string DefaultProductImage = "/Content/images/default-food.png";
+        private static readonly System.Text.RegularExpressions.Regex ProductImagePath =
+            new System.Text.RegularExpressions.Regex(@"^/Content/images/products/[A-Za-z0-9-]+\.(jpg|jpeg|png|gif|webp|jfif)$");
+
+        private static bool IsValidProductImage(string url)
+        {
+            return url == DefaultProductImage || (url != null && ProductImagePath.IsMatch(url));
+        }
         private const decimal MaxProductPrice = 1000000m;
 
         
@@ -50,31 +61,33 @@ namespace RestaurantApp.Web.Controllers
             return View();
         }
 
-        [JwtAuthorize(Roles = "Admin")]
+        // Eski adres; sayfa garson ve kasiyerle ortak oldu (Order/OrderTracking)
         public ActionResult OrderTracking()
         {
-            return View();
+            return RedirectToAction("OrderTracking", "Order");
         }
 
         #region PERSONEL İŞLEMLERİ
 
         [HttpGet]
         [JwtAuthorize(Roles = "Admin")]
-        public JsonResult GetStaffList()
+        public JsonResult GetStaffList(bool includeInactive = false)
         {
             try
             {
                 int companyId = CurrentCompanyId;
                 var allowedRoles = StaffRoles;
 
+                // Varsayılan yalnız aktif personel; "Pasifleri göster" seçilince pasife alınanlar da gelir
                 var staffList = db.AppUsers
-                    .Where(u => u.CompanyId == companyId && u.IsActive && allowedRoles.Contains(u.Role))
+                    .Where(u => u.CompanyId == companyId && (u.IsActive || includeInactive) && allowedRoles.Contains(u.Role))
                     .Select(u => new
                     {
                         id = u.UserId,
                         fullName = u.FullName,
                         email = u.Email,
-                        role = u.Role
+                        role = u.Role,
+                        isActive = u.IsActive
                     }).ToList();
 
                 return Json(new { success = true, data = staffList }, JsonRequestBehavior.AllowGet);
@@ -155,6 +168,97 @@ namespace RestaurantApp.Web.Controllers
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Personel eklenirken hata oluştu: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        // Personelin adı, e-postası ve rolü. Yalnız personel rolleri (StaffRoles) düzenlenir: Admin hesapları bu
+        // action'la bulunmaz, kimse Admin yapılamaz ve Admin kendi rolünü değiştiremez.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult UpdateStaff(int id, string FullName, string Email, string Role)
+        {
+            try
+            {
+                FullName = (FullName ?? "").Trim();
+                Email = (Email ?? "").Trim();
+                if (FullName.Length == 0 || Email.Length == 0 || string.IsNullOrWhiteSpace(Role))
+                {
+                    return Json(new { success = false, message = "Lütfen tüm alanları eksiksiz doldurun." });
+                }
+                if (FullName.Length > 100 || Email.Length > 150 || !System.Text.RegularExpressions.Regex.IsMatch(Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                {
+                    return Json(new { success = false, message = "Ad soyad ya da e-posta geçersiz." });
+                }
+                if (!StaffRoles.Contains(Role))
+                {
+                    return Json(new { success = false, message = "Geçersiz personel rolü." });
+                }
+
+                var staff = db.AppUsers.FirstOrDefault(u => u.UserId == id && u.CompanyId == CurrentCompanyId && StaffRoles.Contains(u.Role));
+                if (staff == null)
+                {
+                    return Json(new { success = false, message = "Personel bulunamadı." });
+                }
+
+                bool emailTaken = db.AppUsers.Any(u => u.UserId != staff.UserId && (u.Email == Email || u.Username == Email));
+                if (emailTaken)
+                {
+                    return Json(new { success = false, message = "Bu e-posta adresi başka bir hesapta kullanılıyor." });
+                }
+
+                bool roleChanged = staff.Role != Role;
+                // Kullanıcı adı e-postayla açılmışsa (AddStaff) birlikte değişir; giriş yeni e-postayla yapılır
+                if (string.Equals(staff.Username, staff.Email, StringComparison.OrdinalIgnoreCase))
+                {
+                    staff.Username = Email;
+                }
+                staff.FullName = FullName;
+                staff.Email = Email;
+                staff.Role = Role;
+                db.SaveChanges();
+
+                // Rol değişince elindeki token en geç bir sonraki istekte geçersiz olur; yeni rolle yeniden giriş yapar
+                UserStatus.Forget(staff.UserId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = roleChanged
+                        ? "Personel güncellendi. Rolü değiştiği için uygulamadan çıkış yapılacak; yeni rolüyle tekrar giriş yapmalı."
+                        : "Personel bilgileri güncellendi."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Personel güncellenirken hata oluştu: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        // Pasife alınmış personeli yeniden etkinleştirir (DeleteStaff geçmiş siparişi olanı silmez, pasife alır)
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult ActivateStaff(int id)
+        {
+            try
+            {
+                var staff = db.AppUsers.FirstOrDefault(u => u.UserId == id && u.CompanyId == CurrentCompanyId && StaffRoles.Contains(u.Role));
+                if (staff == null)
+                {
+                    return Json(new { success = false, message = "Personel bulunamadı." });
+                }
+                if (staff.IsActive)
+                {
+                    return Json(new { success = true, message = "Personel zaten aktif." });
+                }
+
+                staff.IsActive = true;
+                db.SaveChanges();
+                UserStatus.Forget(staff.UserId);
+                return Json(new { success = true, message = "Personel yeniden aktif; eski şifresiyle giriş yapabilir." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Personel etkinleştirilirken hata oluştu: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -425,7 +529,7 @@ namespace RestaurantApp.Web.Controllers
         }
 
         [HttpGet]
-        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
+        [JwtAuthorize(Roles = "Admin")]   // yalnız Admin'in Mutfak Raporu sayfası kullanır; günün cirosunu içerir
         public JsonResult GetKitchenReportByDate(string reportDate)
         {
             try
@@ -983,7 +1087,11 @@ namespace RestaurantApp.Web.Controllers
 
                 if (string.IsNullOrWhiteSpace(product.ImageUrl))
                 {
-                    product.ImageUrl = "/Content/images/default-food.png";
+                    product.ImageUrl = DefaultProductImage;
+                }
+                else if (!IsValidProductImage(product.ImageUrl))
+                {
+                    return Json(new { success = false, message = "Geçersiz ürün fotoğrafı. Fotoğrafı yeniden yükleyin." });
                 }
 
                 product.IsActive = true;
@@ -1033,6 +1141,10 @@ namespace RestaurantApp.Web.Controllers
 
                 if (!string.IsNullOrEmpty(updatedProduct.ImageUrl))
                 {
+                    if (!IsValidProductImage(updatedProduct.ImageUrl))
+                    {
+                        return Json(new { success = false, message = "Geçersiz ürün fotoğrafı. Fotoğrafı yeniden yükleyin." });
+                    }
                     product.ImageUrl = updatedProduct.ImageUrl;
                 }
 

@@ -15,12 +15,13 @@ STF-01…05.
 
 | İşlem | Uç nokta | Durum |
 |---|---|---|
-| Liste | `/Admin/GetStaffList` | Var; yalnız aktif personeli döndürüyor (YT-03) |
+| Liste | `/Admin/GetStaffList` (`includeInactive=true` pasifleri de getirir) | Var; cevapta `isActive` |
 | Ekleme | `/Admin/AddStaff` (form: `FullName`, `Email`, `Role`) | Var; 6 haneli geçici şifre üretir, e-postayla gönderir, `MustChangePassword` koyar |
 | Pasif yapma / silme | `/Admin/DeleteStaff` (form: `id`) | Var; siparişi olan personel pasif yapılır, olmayan silinir |
-| Düzenleme | — | **Yok (YT-02).** Eklenecek ortak action: `/Admin/UpdateStaff(id, FullName, Email, Role)` |
+| Düzenleme | `/Admin/UpdateStaff` (form: `id`, `FullName`, `Email`, `Role`) | Var (2026-12-14); web Personel Yönetimi de kullanır |
+| Yeniden etkinleştirme | `/Admin/ActivateStaff` (form: `id`) | Var (2026-12-14) |
 
-**Sunucuya eklenecekler (modül yazılırken, web de kullanır):**
+**Sunucudaki kurallar (2026-12-14'te eklendi, web ve mobil ortak):**
 1. `UpdateStaff`: `[JwtAuthorize(Roles = "Admin")]`; personel `UserId == id && CompanyId == CurrentCompanyId`
    ve personel rollerinden biri olmalı (Admin hesabı bu action'la değiştirilemez, STF-05); e-posta başka bir
    hesapta kullanılıyorsa reddedilir; rol değişirse `UserStatus.Forget(id)` (eski token 30 sn içinde düşer).

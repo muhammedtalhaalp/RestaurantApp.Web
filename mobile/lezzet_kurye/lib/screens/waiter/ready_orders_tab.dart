@@ -8,7 +8,7 @@ import 'waiter_widgets.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/gradient_button.dart';
 
-/// Mutfaktaki ve servise hazır masa siparişleri. Web karşılığı: "Sipariş Takip" (waiterOrderTracking.js).
+/// Mutfaktaki ve servise hazır masa siparişleri. Web karşılığı: "Sipariş Takip" (order-tracking.js).
 class ReadyOrdersTab extends StatelessWidget {
   const ReadyOrdersTab({super.key, required this.orders, required this.error, required this.onRefresh});
 

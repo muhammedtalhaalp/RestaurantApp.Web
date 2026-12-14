@@ -1,0 +1,87 @@
+﻿@{
+    ViewBag.Title = "Sipariş Takip";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/order-tracking.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="container-fluid mt-2">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="fa-solid fa-bell-concierge me-2" style="color: #4a154b;"></i>Sipariş Takip
+            </h4>
+            <p class="text-muted small mb-0">Masaların mutfaktaki siparişleri. Hazır ürünü olan masa öne çıkar; servis edince "Teslim aldım"a basın.</p>
+        </div>
+        <div class="ot-head-actions">
+            <span class="ot-counter" id="otCounter" aria-live="polite">Yükleniyor…</span>
+            <div class="dropdown">
+                <button class="btn btn-outline-purple dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ürün hazır olunca çalan ses">
+                    <i class="fa-solid fa-volume-high me-2"></i><span id="otSoundLabel">Zil</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" id="otSoundMenu"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card lz-list-card">
+        <div class="lz-toolbar">
+            <div class="lz-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="otSearch" class="form-control" placeholder="Masa ara..." aria-label="Masa ara">
+            </div>
+        </div>
+        <div class="lz-chips" id="otChips"></div>
+        <div class="ot-grid" id="otGrid">
+            <div class="ot-empty">
+                <div class="lz-loader" role="status"><span class="lz-loader-mark"><i><span class="lz-logo"></span></i></span><span class="lz-loader-text">Siparişler yükleniyor…</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="otToastContainer" aria-live="polite"></div>
+
+<div class="modal fade" id="otDetailsModal" tabindex="-1" aria-labelledby="otModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-receipt me-2 text-purple-main"></i><span id="otModalTitle">Sipariş</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <div class="ot-modal-meta">
+                    <span>Sipariş saati: <strong id="otModalTime">--:--</strong></span>
+                </div>
+                <div class="lz-table-wrap">
+                    <table class="table lz-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Ürün</th>
+                                <th class="lz-n">Adet</th>
+                                <th>Durum</th>
+                                <th class="lz-n">Tutar</th>
+                                <th><span class="visually-hidden">İşlem</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="otItemsBody"></tbody>
+                    </table>
+                </div>
+                <div class="ot-modal-total">
+                    <span>Kalan hesap</span>
+                    <span id="otModalTotal">0,00 ₺</span>
+                </div>
+            </div>
+            <div class="modal-footer" id="otModalFooter"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script src="~/Library/scripts/bill-actions.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/Library/scripts/order-tracking.js?v=@DateTime.Now.Ticks"></script>
+}

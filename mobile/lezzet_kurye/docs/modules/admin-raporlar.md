@@ -37,9 +37,8 @@ Cevap alanları ekran yazılırken action okunarak `models/report_models.dart`'a
 - **Mobilde:** hiçbir toplam, yüzde ya da kâr mobilde yeniden hesaplanmaz, cevapta yoksa gösterilmez; para
   `formatMoney`, yemekler "porsiyon", içecekler "adet"; rapor ekranları kendiliğinden yenilenmez, aşağı
   çekilince yenilenir; gün kapatma, ayar değiştirme ve menü işlemleri mobilde yoktur.
-- **Yetki:** bu ekranlar yalnız Admin ana ekranından açılır. YT-01 (`../06-kimlik-yetki.md`): mutfak raporu
-  uç noktası Garson ve Kasiyer'e de açık; ekran 20 yazılırken `[JwtAuthorize(Roles = "Admin")]` olarak
-  daraltılacak ve YS-03 benzeri bir test eklenecek.
+- **Yetki:** bu ekranlar yalnız Admin ana ekranından açılır. Mutfak raporu uç noktası yalnız Admin'e açıktır
+  (YT-01 çözüldü; sunucu tarafı `tests/api/yetki_testi.py` ile denetlenir).
 
 ## 5. Dosyalar (planlı)
 `services/report_service.dart`, `models/report_models.dart`, `screens/admin/admin_home_screen.dart`,
@@ -57,4 +56,4 @@ Cevap alanları ekran yazılırken action okunarak `models/report_models.dart`'a
 | AR-05 | Tahmin hiç üretilmemiş restoran | Nedenini anlatan boş durum |
 | AR-06 | En çok satanlar | İçecek yok |
 | AR-07 | Garson token'ıyla `/Admin/GetFinancialData` | 403 |
-| AR-08 | Garson token'ıyla `/Admin/GetKitchenReportByDate` (daraltmadan sonra) | 403 |
+| AR-08 | Garson token'ıyla `/Admin/GetKitchenReportByDate` | 403 |

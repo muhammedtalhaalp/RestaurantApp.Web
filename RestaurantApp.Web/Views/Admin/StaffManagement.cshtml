@@ -28,6 +28,10 @@
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="search" id="filterStaffSearch" class="form-control" placeholder="Ad soyad veya e-posta ara..." aria-label="Personel ara">
             </div>
+            <div class="form-check form-switch mb-0 staff-inactive-toggle">
+                <input class="form-check-input" type="checkbox" role="switch" id="chkShowInactive">
+                <label class="form-check-label small" for="chkShowInactive">Pasifleri göster</label>
+            </div>
             <button type="button" class="btn btn-light border d-none" id="btnClearStaffFilters"><i class="fa-solid fa-xmark me-1"></i>Temizle</button>
             <button type="button" class="btn btn-outline-success" id="btnExportStaffExcel"><i class="fa-solid fa-file-excel me-1"></i>Excel'e Aktar</button>
             <!-- Seçili rol; düğmeler (staffChips) bunu değiştirir -->
@@ -104,7 +108,50 @@
     </div>
 </div>
 
+<!-- PERSONEL DÜZENLEME MODALI -->
+<div class="modal fade" id="modalEditStaff" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom p-3">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="fa-solid fa-user-pen me-2" style="color: #4a154b;"></i> Personeli Düzenle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form id="formEditStaff">
+                <input type="hidden" id="hdnEditStaffId" />
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary small" for="txtEditStaffFullName">Ad Soyad</label>
+                        <input type="text" id="txtEditStaffFullName" class="form-control input-clean" maxlength="100" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary small" for="txtEditStaffEmail">E-Posta Adresi</label>
+                        <input type="email" id="txtEditStaffEmail" class="form-control input-clean" maxlength="150" required />
+                        <div class="form-text">Personel bundan sonra bu adresle giriş yapar.</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold text-secondary small" for="ddlEditStaffRole">Sistem Rolü</label>
+                        <select id="ddlEditStaffRole" class="form-select input-clean" required>
+                            <option value="Mutfak Şefi">Mutfak Şefi</option>
+                            <option value="Mutfak">Mutfak (ör. hijyen kamerası hesabı)</option>
+                            <option value="Kasiyer">Kasiyer</option>
+                            <option value="Garson">Garson</option>
+                            <option value="Kurye">Kurye</option>
+                        </select>
+                        <div class="form-text" id="editRoleHint">Rol değişirse personelin açık oturumu kapanır, yeni rolüyle tekrar giriş yapar.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3">
+                    <button type="button" class="btn btn-light px-3" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-purple-main px-4"><i class="fa-solid fa-check me-1"></i>Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section scripts {
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
     <script src="~/Library/scripts/staffManagement.js?v=@DateTime.Now.Ticks"></script>
 }

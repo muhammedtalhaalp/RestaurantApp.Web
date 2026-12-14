@@ -1,79 +1,92 @@
-﻿/* Admin Sipariş Takip Paneli Stilleri - Mor & Yeşil Vurgulu Tema */
+﻿/* SİPARİŞ TAKİP (Views/Order/OrderTracking.cshtml). Ortak görünüm lezzet-ui.css'tedir; burada yalnız bu sayfanın kartları var. */
 
-.pending-order-card {
-    background: #ffffff;
-    border-radius: 14px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    border: 1px solid #e2e8f0 !important;
+.ot-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.ot-counter {
+    padding: 8px 14px; border-radius: 999px; font-size: .86rem;
+    background: var(--lz-brand-soft); color: var(--lz-muted); border: 1px solid var(--lz-border);
+}
+    .ot-counter strong { color: var(--lz-brand); }
+    .ot-counter.has-ready { background: #e6f6f3; border-color: #b8e4dc; }
+        .ot-counter.has-ready strong { color: #0f766e; }
+
+.ot-grid {
+    display: grid; gap: 14px; padding: 0 18px 18px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 }
 
-    .pending-order-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(74, 21, 75, 0.12) !important;
-    }
+.ot-card {
+    display: flex; flex-direction: column; gap: 10px; padding: 16px;
+    background: var(--lz-surface); border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm);
+    box-shadow: var(--lz-shadow-sm); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+    .ot-card:hover { transform: translateY(-2px); box-shadow: var(--lz-shadow); border-color: #dccbe2; }
+    .ot-card:focus-visible { outline: 3px solid var(--lz-brand-ring); outline-offset: 2px; }
 
-.card-clean {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 16px !important;
+    /* Servise hazır: kroki ve mutfaktaki "hazır" rengi (teal) */
+    .ot-card.is-ready { border-color: #8fd3c7; box-shadow: 0 0 0 3px rgba(15, 118, 110, .10), var(--lz-shadow-sm); }
+
+.ot-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ot-table { font-weight: 700; color: var(--lz-text); font-size: 1rem; }
+    .ot-table i { color: var(--lz-brand-400); margin-right: 8px; }
+.ot-time { font-size: .8rem; color: var(--lz-muted); white-space: nowrap; }
+    .ot-time i { margin-right: 4px; }
+
+.ot-state { font-size: .86rem; color: var(--lz-muted); }
+    .ot-state i { width: 18px; color: var(--lz-accent); }
+.ot-card.is-ready .ot-state { color: #0f766e; font-weight: 600; }
+    .ot-card.is-ready .ot-state i { color: #0f766e; }
+
+.ot-card-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--lz-border);
+}
+.ot-amount { font-weight: 700; color: var(--lz-brand); }
+    .ot-amount small { display: block; font-size: .7rem; font-weight: 600; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; }
+.ot-detail-link { font-size: .84rem; font-weight: 600; color: var(--lz-brand-400); }
+    .ot-detail-link i { margin-left: 6px; font-size: .7rem; }
+
+.ot-empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--lz-muted); }
+    .ot-empty i { font-size: 2rem; color: var(--lz-accent); opacity: .7; margin-bottom: 10px; }
+    .ot-empty p { margin: 0; font-weight: 600; color: var(--lz-text); }
+    .ot-empty span { font-size: .86rem; }
+
+/* Ayrıntı penceresindeki ürün durumu */
+.ot-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: .78rem; font-weight: 600; background: var(--lz-brand-soft); color: var(--lz-brand-400);
+}
+    .ot-pill.is-ready { background: #e6f6f3; color: #0f766e; }
+    .ot-pill.is-served { background: #f1f0f3; color: var(--lz-muted); }
+
+.ot-modal-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: var(--lz-muted); font-size: .88rem; }
+    .ot-modal-meta strong { color: var(--lz-text); }
+.ot-modal-total { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-weight: 700; }
+    .ot-modal-total span:last-child { color: var(--lz-brand); font-size: 1.15rem; }
+
+/* Sol altta "hazır" bildirimi */
+#otToastContainer { position: fixed; left: 20px; bottom: 20px; z-index: 1080; display: flex; flex-direction: column; gap: 10px; width: 320px; max-width: calc(100vw - 40px); }
+.ot-toast {
+    position: relative; overflow: hidden; padding: 14px; background: #fff; border-radius: var(--lz-radius-sm);
+    border: 1px solid #b8e4dc; box-shadow: var(--lz-shadow-lg); animation: otToastIn .25s ease-out;
+}
+    .ot-toast p { margin: 8px 0 10px; font-size: .84rem; color: var(--lz-muted); }
+.ot-toast-head { display: flex; align-items: flex-start; gap: 10px; }
+    .ot-toast-head > div { flex: 1; }
+    .ot-toast-head strong { display: block; font-size: .92rem; color: var(--lz-text); }
+    .ot-toast-head small { color: var(--lz-muted); }
+.ot-toast-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e6f6f3; color: #0f766e; }
+.ot-toast .btn-brand { margin-top: 10px; }
+.ot-toast-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #0f766e; transform-origin: left; animation: otToastBar 20s linear forwards; }
+
+@keyframes otToastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes otToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@media (max-width: 575.98px) {
+    .ot-grid { grid-template-columns: 1fr; padding: 0 12px 12px; }
+    #otToastContainer { left: 10px; right: 10px; bottom: 10px; width: auto; }
 }
 
-.cursor-pointer {
-    cursor: pointer !important;
-}
-
-.text-purple-main {
-    color: #4a154b !important;
-}
-
-/* Rozet ve Vurgu Stilleri */
-.badge-purple-light {
-    background-color: #f3e8ff !important;
-    color: #4a154b !important;
-    border: 1px solid #e9d5ff !important;
-}
-
-.badge-purple-main {
-    background-color: #4a154b !important;
-    color: #ffffff !important;
-}
-
-/* Ürün Durum Rozetleri */
-.badge-item-ready {
-    background-color: #d1e7dd !important;
-    color: #0f5132 !important;
-    border: 1px solid #a3cfbb !important;
-    font-weight: 700 !important;
-    padding: 4px 8px !important;
-}
-
-.badge-item-cooking {
-    background-color: #cff4fc !important;
-    color: #055160 !important;
-    border: 1px solid #9eeaf9 !important;
-    font-weight: 600 !important;
-    padding: 4px 8px !important;
-}
-
-.badge-item-delivered {
-    background-color: #e2e8f0 !important;
-    color: #64748b !important;
-    font-weight: 500 !important;
-    padding: 4px 8px !important;
-}
-
-/* Hazır Olan Kartlar İçin Vurgu Animasyonu */
-.admin-card-pulse {
-    animation: adminPulse 1.5s infinite alternate;
-}
-
-@keyframes adminPulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.6);
-    }
-
-    100% {
-        box-shadow: 0 0 12px 4px rgba(25, 135, 84, 0.3);
-    }
+@media (prefers-reduced-motion: reduce) {
+    .ot-card, .ot-toast { transition: none; animation: none; }
 }

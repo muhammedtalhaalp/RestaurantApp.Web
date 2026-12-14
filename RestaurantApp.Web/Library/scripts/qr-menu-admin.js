@@ -177,6 +177,3 @@ function safeFileName(text) {
     return (text || "menu").toString().trim().replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g, "-");
 }
 
-function escapeHtml(text) {
-    return $("<div>").text(text == null ? "" : String(text)).html();
-}

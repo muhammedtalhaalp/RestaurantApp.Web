@@ -45,11 +45,12 @@ function loadKitchenPerformanceData() {
 }
 
 function renderKPIs(data) {
-    $("#kpiAvgPrepTime").text(data.avgPrepTimeMinutes);
+    $("#kpiAvgPrepTime").text((Number(data.avgPrepTimeMinutes) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
     $("#kpiTotalPortions").text(data.totalPortions);
     $("#kpiTotalOrders").text(data.totalOrders);
-    $("#kpiOnTimeRate").text("%" + data.onTimeSuccessRate);
-    $("#kpiDelayedOrders").text(data.delayedOrdersCount);
+    $("#kpiOnTimeRate").text("%" + (Number(data.onTimeSuccessRate) || 0).toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+    // Geciken yoksa sayı kırmızı görünmesin
+    $("#kpiDelayedOrders").text(data.delayedOrdersCount).toggleClass("text-danger", data.delayedOrdersCount > 0).toggleClass("text-dark", !(data.delayedOrdersCount > 0));
 }
 
 function renderPerformanceChart(labels, values) {
@@ -128,8 +129,8 @@ function renderTopProductsTable(products) {
                 <td class="text-center">
                     <span class="badge bg-light text-dark border px-2 py-1 fw-bold">${p.totalCount} Porsiyon</span>
                 </td>
-                <td class="text-end fw-bold text-success">
-                    ${parseFloat(p.totalAmount).toFixed(2)} ₺
+                <td class="text-end fw-bold text-dark">
+                    ${(Number(p.totalAmount) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺
                 </td>
             </tr>`;
         $tbody.append(row);

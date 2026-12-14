@@ -26,9 +26,17 @@ namespace RestaurantApp.Web.Controllers
             return View();
         }
 
-        public ActionResult WaiterOrderTracking()
+        // Sipariş Takip: Admin, Garson ve Kasiyer'in ortak sayfası
+        [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
+        public ActionResult OrderTracking()
         {
             return View();
+        }
+
+        // Eski adres (yer imleri için)
+        public ActionResult WaiterOrderTracking()
+        {
+            return RedirectToAction("OrderTracking");
         }
 
         [HttpGet]

@@ -14,12 +14,6 @@
     var LEGACY_SECTIONS_KEY = "custom_restaurant_sections";
     var LEGACY_DEFAULTS = ["salon", "bahçe", "balkon", "teras", "üst kat"];
 
-    function escapeHtml(value) {
-        return String(value == null ? "" : value)
-            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    }
-
     function sameSection(a, b) {
         return (a || "").toLocaleLowerCase("tr-TR") === (b || "").toLocaleLowerCase("tr-TR");
     }
@@ -320,8 +314,8 @@
                 : "Boş Masa";
 
             var priceHtml = isOccupied
-                ? `<div class="table-card-price fw-bold fs-5 mt-1">${amountVal.toFixed(2)} ₺</div>`
-                : `<div class="table-card-price fw-bold fs-5 mt-1 opacity-50">0.00 ₺</div>`;
+                ? `<div class="table-card-price fw-bold fs-5 mt-1">${tmMoney(amountVal)}</div>`
+                : `<div class="table-card-price fw-bold fs-5 mt-1 opacity-50">${tmMoney(0)}</div>`;
 
             var timeDetailHtml = "";
             if (isOccupied) {
@@ -772,3 +766,7 @@
         });
     });
 });
+// Kart üzerindeki tutar: 1.234,50 ₺
+function tmMoney(v) {
+    return (Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+}

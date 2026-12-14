@@ -402,3 +402,10 @@ tools/sales-forecast/*.csv
 tools/demo-orders/config.json
 tools/demo-orders/logs/
 tools/demo-orders/__pycache__/
+
+# Restoranların yüklediği ürün fotoğrafları (kullanıcı verisi): depoya girmez, sunucuda kalır
+RestaurantApp.Web/Content/images/products/*
+!RestaurantApp.Web/Content/images/products/.gitkeep
+
+# Veritabanı yedek aracının günlükleri
+tools/db-backup/logs/

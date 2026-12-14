@@ -25,10 +25,6 @@ var FloorPlan = (function () {
     // İnce öğelerde (kapı, pencere, duvar) yazı gösterilmez
     var NO_TEXT = { pencere: true, duvar: true, kolon: true };
 
-    function escapeHtml(text) {
-        return $("<div>").text(text == null ? "" : String(text)).html();
-    }
-
     function money(value) {
         return Number(value || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
     }

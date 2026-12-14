@@ -370,12 +370,6 @@ function toggleCategoryStatus(categoryId) {
     });
 }
 
-function escapeHtml(value) {
-    return String(value == null ? "" : value)
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 // Kategori silme: yalnızca boş kategori silinir (CategoryController.Delete)
 $(document).on("click", ".btn-delete-category", function () {
     let id = $(this).data("id");

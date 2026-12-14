@@ -300,7 +300,6 @@ function num(v, digits) {
     return (Number(v) || 0).toLocaleString("tr-TR", { maximumFractionDigits: digits === undefined ? 0 : digits });
 }
 function pct(v) { return "%" + num(v, 1); }
-function escapeHtml(s) { return $("<div>").text(s === null || s === undefined ? "" : String(s)).html(); }
 function toast(icon, title) {
     Swal.fire({ toast: true, position: "top-end", icon: icon, title: title, showConfirmButton: false, timer: 2200 });
 }

@@ -534,6 +534,8 @@
     if (finePointer) {
         var lenisScript = document.createElement("script");
         lenisScript.src = "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js";
+        lenisScript.integrity = "sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj";
+        lenisScript.crossOrigin = "anonymous";
         lenisScript.async = true;
         lenisScript.onload = function () {
             if (!window.Lenis) return;

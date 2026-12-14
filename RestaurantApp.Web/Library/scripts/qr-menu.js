@@ -234,10 +234,13 @@ function searchKey(text) {
     return (text || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
+// Tırnaklar da kaçırılır: metin hem içerikte hem öznitelikte (alt="…") güvenle kullanılabilir
 function escapeHtml(text) {
-    return $("<div>").text(text == null ? "" : String(text)).html();
+    return String(text == null ? "" : text)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function escapeAttr(text) {
-    return escapeHtml(text).replace(/"/g, "&quot;");
+    return escapeHtml(text);
 }

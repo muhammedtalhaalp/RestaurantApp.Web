@@ -1,296 +1,344 @@
-﻿$.ajaxSetup({
-    beforeSend: function (xhr) {
-        var token = localStorage.getItem("JWToken");
-        if (token) {
-            xhr.setRequestHeader("Authorization", "Bearer " + token);
-        }
-    }
+﻿// SİPARİŞ TAKİP (Views/Order/OrderTracking.cshtml) — Admin, Garson ve Kasiyer'in ortak sayfası.
+// Masadaki açık siparişler: mutfakta olanlar ve servise hazır ürünü olanlar. Hazır ürünler teslim alınınca
+// "Servis Edildi" olur (/Order/ApproveOrderDelivery). Paket servis siparişleri burada değil, Paket Servis panosundadır.
+
+var OrderTracking = {
+    orders: [],
+    filter: "all",
+    query: "",
+    sound: localStorage.getItem("WaiterSelectedSound") || "chime",
+    audio: null
+};
+
+var OT_SOUNDS = {
+    "chime": "Zil (klasik)",
+    "double-beep": "Çift bip",
+    "melody": "Melodik (üçlü)",
+    "alarm": "Yüksek alarm",
+    "whistle": "Mutfak düdüğü",
+    "digital": "Dijital bip",
+    "off": "Sessiz"
+};
+
+$(function () {
+    // Tarayıcı, kullanıcı sayfayla etkileşmeden ses çalmaya izin vermez
+    $(document).one("click keydown touchstart", otAudioContext);
+
+    renderSoundMenu();
+    $("#otSoundMenu").on("click", "[data-sound]", function () {
+        OrderTracking.sound = $(this).data("sound");
+        localStorage.setItem("WaiterSelectedSound", OrderTracking.sound);
+        renderSoundMenu();
+        playReadySound();
+    });
+
+    $("#otChips").on("click", ".lz-chip", function () {
+        OrderTracking.filter = $(this).data("filter");
+        renderOrders();
+    });
+    $("#otSearch").on("input", function () {
+        OrderTracking.query = $(this).val();
+        renderOrders();
+    });
+
+    $("#otGrid").on("click", "[data-ot-deliver]", function (e) {
+        e.stopPropagation();
+        approveDelivery($(this).data("ot-deliver"));
+    });
+    $("#otGrid").on("click", ".ot-card", function () {
+        openOrderDetails($(this).data("order"));
+    });
+    $("#otGrid").on("keydown", ".ot-card", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openOrderDetails($(this).data("order")); }
+    });
+
+    loadOrders();
+    setInterval(loadOrders, 8000);
+    initSignalR();
 });
 
-$(document).ready(function () {
-    console.log("Admin Sipariş Takip JS Yüklendi.");
+function initSignalR() {
+    if (!($.connection && $.connection.orderHub)) return;
+    var hub = $.connection.orderHub;
 
-    loadAdminPendingOrders();
-    setInterval(loadAdminPendingOrders, 8000);
-    initAdminSignalR();
-});
+    hub.client.onOrderReady = function (orderId, tableName, orderType, address, readyItemsSummary) {
+        playReadySound();
+        showReadyToast(orderId, tableTitle(tableName), readyItemsSummary);
+        loadOrders();
+    };
+    hub.client.onOrderDelivered = loadOrders;
+    hub.client.onNewOrderCreated = loadOrders;
 
-function initAdminSignalR() {
-    if ($.connection && $.connection.orderHub) {
-        var orderHubProxy = $.connection.orderHub;
-
-        orderHubProxy.client.onOrderReady = function () {
-            loadAdminPendingOrders();
-        };
-
-        orderHubProxy.client.onOrderDelivered = function () {
-            loadAdminPendingOrders();
-        };
-
-        orderHubProxy.client.onNewOrderCreated = function () {
-            loadAdminPendingOrders();
-        };
-
-        // Token, bağlantının restoranın bildirim grubuna eklenmesi için gönderilir
-        $.connection.hub.qs = { access_token: getAuthToken() };
-        $.connection.hub.start().done(function () {
-            console.log("Admin Sipariş Takip SignalR Bağlantısı Başarılı.");
-        }).fail(function (err) {
-            console.error("SignalR Bağlantı Hatası: ", err);
-        });
-    }
+    // Token, bağlantının restoranın bildirim grubuna eklenmesi için gönderilir
+    $.connection.hub.qs = { access_token: getAuthToken() };
+    $.connection.hub.start();
 }
 
-function loadAdminPendingOrders() {
+function tableTitle(name) {
+    name = name || "";
+    return name.toLocaleLowerCase("tr-TR").indexOf("masa") === 0 ? name : "Masa " + name;
+}
+
+function otMoney(v) {
+    return (Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+}
+
+function loadOrders() {
     $.ajax({
         url: "/Admin/GetPendingDeliveryOrders",
         type: "GET",
         cache: false,
         success: function (res) {
-            var $container = $("#adminPendingOrdersContainer");
-            var $badge = $("#pendingOrdersCountBadge");
-
-            if (res.success && res.data && res.data.length > 0) {
-                var readyCount = res.data.filter(o => o.status === "Hazır").length;
-
-                $badge.text(`${res.data.length} Aktif Sipariş (${readyCount} Servise Hazır)`)
-                    .removeClass("bg-success text-white")
-                    .addClass("badge-purple-main");
-
-                var html = "";
-
-                $.each(res.data, function (i, order) {
-                    var isMasa = order.orderType === "Masa";
-                    var isReady = order.status === "Hazır";
-                    var icon = isMasa ? "fa-chair" : "fa-motorcycle";
-
-                    var rawTableName = order.tableName || '';
-                    var title = isMasa
-                        ? (rawTableName.toLowerCase().startsWith('masa') ? rawTableName : `Masa ${rawTableName}`)
-                        : "Paket Servis";
-
-                    var subText = isReady
-                        ? "<strong class='text-success'><i class='fa-solid fa-circle-check me-1'></i>Hazır ürün(ler) var, servise çık!</strong>"
-                        : "<span class='text-muted'><i class='fa-solid fa-fire-burner me-1 text-info'></i>Mutfakta hazırlanıyor...</span>";
-
-                    var statusBadge = isReady
-                        ? `<span class="badge bg-success text-white"><i class="fa-solid fa-bell-concierge me-1"></i>Servise Hazır</span>`
-                        : `<span class="badge bg-info text-dark"><i class="fa-solid fa-spinner fa-spin me-1"></i>Hazırlanıyor</span>`;
-
-                    var buttonHtml = isReady
-                        ? `<button class="btn btn-success text-white w-100 fw-bold py-2 rounded-3 border-0 shadow-sm mt-2" onclick="event.stopPropagation(); deliverAdminOrder(${order.orderId});">
-                               <i class="fa-solid fa-circle-check me-2"></i>Hazırları Teslim Aldım
-                           </button>`
-                        : `<button class="btn btn-light w-100 fw-bold py-2 rounded-3 text-muted border opacity-75 mt-2" onclick="event.stopPropagation(); openOrderDetailsModal(${order.orderId});">
-                               <i class="fa-solid fa-eye me-2 text-info"></i>Sipariş Detayını Gör
-                           </button>`;
-
-                    var cardBorder = isReady ? "border-left: 5px solid #198754 !important;" : "border-left: 5px solid #0dcaf0 !important;";
-                    var pulseClass = isReady ? "admin-card-pulse" : "";
-
-                    html += `
-                        <div class="col-md-4 col-lg-3 d-flex align-items-stretch">
-                            <div class="pending-order-card p-3 border shadow-sm rounded-4 w-100 d-flex flex-column justify-content-between h-100 cursor-pointer ${pulseClass}" style="${cardBorder}" onclick="openOrderDetailsModal(${order.orderId})">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid ${icon} me-2" style="color: #4a154b;"></i>${escapeHtml(title)}</h6>
-                                        <span class="badge bg-light text-dark border"><i class="fa-regular fa-clock me-1"></i>${order.orderDate}</span>
-                                    </div>
-                                    <p class="small mb-2">${subText}</p>
-                                </div>
-                                <div class="mt-auto">
-                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mb-1">
-                                        <span class="fw-bold fs-6" style="color: #4a154b;">${parseFloat(order.totalAmount || 0).toFixed(2)} ₺</span>
-                                        ${statusBadge}
-                                    </div>
-                                    ${buttonHtml}
-                                </div>
-                            </div>
-                        </div>`;
-                });
-
-                $container.html(html);
-            } else {
-                $badge.text("0 Aktif Sipariş")
-                    .removeClass("badge-purple-main")
-                    .addClass("bg-success text-white");
-
-                $container.html(`
-                    <div class="col-12 text-center py-5 text-muted">
-                        <i class="fa-solid fa-circle-check text-success fs-1 mb-3 opacity-50 d-block"></i>
-                        <h5>Şu an aktif veya teslimat bekleyen sipariş bulunmuyor.</h5>
-                    </div>`);
+            if (!res.success) {
+                showLoadError(res.message);
+                return;
             }
+            OrderTracking.orders = res.data || [];
+            renderOrders();
         },
-        error: function (xhr) {
-            console.error("Admin Sipariş Takip Yükleme Hatası: ", xhr);
-        }
+        error: function () { showLoadError(); }
     });
 }
 
-function openOrderDetailsModal(orderId) {
-    $("#tblOrderItemsBody").html(`
-        <tr>
-            <td colspan="6" class="py-4">${lzLoader("Ürünler yükleniyor…", true)}</td>
-        </tr>
-    `);
+function showLoadError(message) {
+    // Önceki liste ekranda kalır; yalnız ilk yüklemede hata gösterilir
+    if (OrderTracking.orders.length) return;
+    $("#otGrid").html(`<div class="ot-empty"><i class="fa-solid fa-triangle-exclamation"></i><p>${escapeHtml(message || "Siparişler yüklenemedi. Bağlantınızı kontrol edin.")}</p></div>`);
+}
 
-    $("#modalFooterActions").empty();
+function renderOrders() {
+    var all = OrderTracking.orders;
+    var ready = all.filter(function (o) { return o.status === "Hazır"; });
 
-    var modalEl = document.getElementById('orderDetailsModal');
-    var modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
-    modalInstance.show();
+    $("#otCounter").html(all.length
+        ? `<strong>${all.length}</strong> açık sipariş · <strong>${ready.length}</strong> servise hazır`
+        : "Açık sipariş yok");
+    $("#otCounter").toggleClass("has-ready", ready.length > 0);
+
+    var chips = [
+        ["all", "Tümü", all.length],
+        ["ready", "Servise hazır", ready.length],
+        ["cooking", "Mutfakta", all.length - ready.length]
+    ];
+    $("#otChips").html(chips.map(function (c) {
+        return `<button type="button" class="lz-chip ${c[0] === OrderTracking.filter ? "is-active" : ""}" data-filter="${c[0]}" aria-pressed="${c[0] === OrderTracking.filter}">${c[1]}<span>${c[2]}</span></button>`;
+    }).join(""));
+
+    var q = OrderTracking.query.trim().toLocaleLowerCase("tr-TR");
+    var list = all.filter(function (o) {
+        if (OrderTracking.filter === "ready" && o.status !== "Hazır") return false;
+        if (OrderTracking.filter === "cooking" && o.status === "Hazır") return false;
+        return !q || tableTitle(o.tableName).toLocaleLowerCase("tr-TR").indexOf(q) >= 0;
+    });
+    // Servise hazır olanlar önce, sonra en eski sipariş
+    list.sort(function (a, b) {
+        return (b.status === "Hazır") - (a.status === "Hazır") || String(a.orderDate).localeCompare(String(b.orderDate));
+    });
+
+    if (!all.length) {
+        $("#otGrid").html(`<div class="ot-empty"><i class="fa-solid fa-circle-check"></i><p>Şu an takip edilecek sipariş yok.</p><span>Mutfak bir ürünü hazırladığında burada görünür ve ses çalar.</span></div>`);
+        return;
+    }
+    if (!list.length) {
+        $("#otGrid").html(`<div class="ot-empty"><i class="fa-solid fa-filter"></i><p>Bu filtreye uyan sipariş yok.</p></div>`);
+        return;
+    }
+
+    $("#otGrid").html(list.map(function (o) {
+        var isReady = o.status === "Hazır";
+        return `
+            <div class="ot-card ${isReady ? "is-ready" : ""}" role="button" tabindex="0" data-order="${o.orderId}" aria-label="${escapeHtml(tableTitle(o.tableName))} siparişinin ayrıntıları">
+                <div class="ot-card-head">
+                    <span class="ot-table"><i class="fa-solid fa-chair"></i>${escapeHtml(tableTitle(o.tableName))}</span>
+                    <span class="ot-time"><i class="fa-regular fa-clock"></i>${escapeHtml(o.orderDate)}</span>
+                </div>
+                <div class="ot-state">
+                    ${isReady
+                        ? `<i class="fa-solid fa-bell-concierge"></i>Hazır ürün var, servise çıkın`
+                        : `<i class="fa-solid fa-fire-burner"></i>Mutfakta hazırlanıyor`}
+                </div>
+                <div class="ot-card-foot">
+                    <span class="ot-amount"><small>Kalan hesap</small>${otMoney(o.totalAmount)}</span>
+                    ${isReady
+                        ? `<button type="button" class="btn btn-brand btn-sm" data-ot-deliver="${o.orderId}"><i class="fa-solid fa-check me-1"></i>Teslim aldım</button>`
+                        : `<span class="ot-detail-link">Ayrıntılar<i class="fa-solid fa-chevron-right"></i></span>`}
+                </div>
+            </div>`;
+    }).join(""));
+}
+
+function openOrderDetails(orderId) {
+    $("#otItemsBody").html(`<tr><td colspan="5" class="py-4">${lzLoader("Ürünler yükleniyor…", true)}</td></tr>`);
+    $("#otModalFooter").empty();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("otDetailsModal")).show();
 
     $.ajax({
         url: "/Admin/GetOrderDetails",
         type: "GET",
+        cache: false,
         data: { orderId: orderId },
         success: function (res) {
-            if (res.success && res.data) {
-                var d = res.data;
-
-                $("#modalOrderTitle").html(`<i class="fa-solid fa-receipt me-2"></i>${escapeHtml(d.tableName)} Detayı`);
-                $("#lblOrderTime").text(d.orderTime);
-                $("#lblOrderTotalAmount").text(parseFloat(d.totalAmount || 0).toFixed(2) + " ₺");
-
-                var badgeClass = d.status === "Hazır" ? "bg-success text-white" : (d.status === "Servis Edildi" ? "bg-secondary text-white" : "bg-info text-dark");
-                $("#lblOrderStatusBadge").attr("class", `badge ${badgeClass}`).text(d.status);
-
-                var rowsHtml = "";
-                var hasReadyItem = false;
-
-                if (d.items && d.items.length > 0) {
-                    $.each(d.items, function (i, item) {
-                        var statusBadge = "";
-                        if (item.itemStatus === "Hazır") {
-                            hasReadyItem = true;
-                            statusBadge = `<span class="badge badge-item-ready rounded-pill"><i class="fa-solid fa-circle-check me-1"></i>Hazırlandı / Servise Çık</span>`;
-                        } else if (item.itemStatus === "Servis Edildi") {
-                            statusBadge = `<span class="badge badge-item-delivered rounded-pill"><i class="fa-solid fa-check me-1"></i>Servis Edildi</span>`;
-                        } else {
-                            statusBadge = `<span class="badge badge-item-cooking rounded-pill"><i class="fa-solid fa-spinner fa-spin me-1"></i>Mutfakta Hazırlanıyor</span>`;
-                        }
-
-                        var deleteBtnHtml = item.itemStatus === "Hazırlanıyor"
-                            ? `<button class="btn btn-sm btn-outline-danger rounded-circle border-0 py-1 px-2" onclick="deleteAdminOrderItem(${item.orderDetailId}, ${d.orderId})" title="Ürünü İptal Et/Sil">
-                                   <i class="fa-solid fa-trash-can"></i>
-                               </button>`
-                            : `<span class="text-muted">-</span>`;
-
-                        rowsHtml += `
-                            <tr>
-                                <td class="py-2 px-3 fw-semibold text-dark">${escapeHtml(item.productName)}</td>
-                                <td class="py-2 px-3 text-center fw-bold">${item.quantity}</td>
-                                <td class="py-2 px-3 text-center">${statusBadge}</td>
-                                <td class="py-2 px-3 text-end text-muted">${parseFloat(item.unitPrice || 0).toFixed(2)} ₺</td>
-                                <td class="py-2 px-3 text-end fw-bold text-dark">${parseFloat(item.totalPrice || 0).toFixed(2)} ₺</td>
-                                <td class="py-2 px-3 text-center">${deleteBtnHtml}</td>
-                            </tr>
-                        `;
-                    });
-                } else {
-                    rowsHtml = `<tr><td colspan="6" class="text-center py-3 text-muted">Bu siparişte ürün bulunamadı.</td></tr>`;
-                }
-
-                $("#tblOrderItemsBody").html(rowsHtml);
-
-                var footerBtns = `<button type="button" class="btn btn-secondary rounded-3 fw-bold px-4" data-bs-dismiss="modal">Kapat</button>`;
-                if (hasReadyItem) {
-                    footerBtns += `
-                        <button type="button" class="btn btn-success text-white fw-bold px-4 shadow-sm" onclick="deliverAdminOrder(${d.orderId}); $('#orderDetailsModal').modal('hide');">
-                            <i class="fa-solid fa-circle-check me-2"></i>Hazır Ürünleri Teslim Aldım
-                        </button>`;
-                }
-                $("#modalFooterActions").html(footerBtns);
-            } else {
-                Swal.fire("Hata", res.message || "Sipariş detayları çekilemedi.", "error");
+            if (!res.success || !res.data) {
+                Swal.fire("Hata", res.message || "Sipariş ayrıntıları alınamadı.", "error");
+                return;
             }
+            var d = res.data;
+            $("#otModalTitle").text(tableTitle(d.tableName));
+            $("#otModalTime").text(d.orderTime || "");
+            $("#otModalTotal").text(otMoney(d.totalAmount));
+
+            var hasReady = false;
+            var rows = (d.items || []).map(function (item) {
+                var state;
+                if (item.itemStatus === "Hazır") {
+                    hasReady = true;
+                    state = `<span class="ot-pill is-ready"><i class="fa-solid fa-bell-concierge"></i>Hazır</span>`;
+                } else if (item.itemStatus === "Servis Edildi") {
+                    state = `<span class="ot-pill is-served"><i class="fa-solid fa-check"></i>Servis edildi</span>`;
+                } else {
+                    state = `<span class="ot-pill"><i class="fa-solid fa-fire-burner"></i>Mutfakta</span>`;
+                }
+                var del = item.itemStatus === "Hazırlanıyor"
+                    ? `<button type="button" class="btn-action-icon is-delete" title="Ürünü iptal et" aria-label="Ürünü iptal et" onclick="deleteOrderItem(${item.orderDetailId}, ${d.orderId})"><i class="fa-solid fa-trash-can"></i></button>`
+                    : "";
+                return `
+                    <tr>
+                        <td class="fw-semibold">${escapeHtml(item.productName)}</td>
+                        <td class="lz-n">${item.quantity}</td>
+                        <td>${state}</td>
+                        <td class="lz-n fw-bold">${otMoney(item.totalPrice)}</td>
+                        <td class="text-end">${del}</td>
+                    </tr>`;
+            }).join("");
+
+            $("#otItemsBody").html(rows || `<tr><td colspan="5" class="text-center text-muted py-3">Bu siparişte ürün yok.</td></tr>`);
+
+            var footer = `<button type="button" class="btn btn-light border" data-bs-dismiss="modal">Kapat</button>`;
+            if (hasReady) {
+                footer += `<button type="button" class="btn btn-brand" onclick="approveDelivery(${d.orderId}, true)"><i class="fa-solid fa-check me-2"></i>Hazır ürünleri teslim aldım</button>`;
+            }
+            $("#otModalFooter").html(footer);
         },
         error: function () {
-            Swal.fire("Hata", "Sunucudan veriler çekilirken hata oluştu.", "error");
+            Swal.fire("Hata", "Sunucuya ulaşılamadı.", "error");
         }
     });
 }
 
-function deleteAdminOrderItem(orderDetailId, orderId) {
+function deleteOrderItem(orderDetailId, orderId) {
     BillActions.askDeleteReason().then(function (reason) {
-        if (reason) sendDeleteAdminOrderItem(orderDetailId, orderId, reason);
-    });
-}
-
-function sendDeleteAdminOrderItem(orderDetailId, orderId, reason) {
-    $.ajax({
-        url: "/Admin/DeleteOrderItem",
-        type: "POST",
-        data: { orderDetailId: orderDetailId, reason: reason },
-        success: function (res) {
-            if (res.success) {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: res.message || 'Ürün 1 adet eksiltildi.',
-                    showConfirmButton: false,
-                    timer: 1200
-                });
-
-                if (res.isOrderCancelled) {
-                    var modalEl = document.getElementById('orderDetailsModal');
-                    var modalInstance = bootstrap.Modal.getInstance(modalEl);
-                    if (modalInstance) modalInstance.hide();
-                } else {
-                    openOrderDetailsModal(orderId);
+        if (!reason) return;
+        $.ajax({
+            url: "/Admin/DeleteOrderItem",
+            type: "POST",
+            data: { orderDetailId: orderDetailId, reason: reason },
+            success: function (res) {
+                if (!res.success) {
+                    otToast("error", res.message || "Ürün iptal edilemedi.");
+                    return;
                 }
-
-                loadAdminPendingOrders();
-            } else {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'error',
-                    title: res.message || 'Hata oluştu.',
-                    showConfirmButton: false,
-                    timer: 2000
-                });
-            }
-        },
-        error: function () {
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'error',
-                title: 'Sunucu hatası oluştu.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        }
+                otToast("success", res.message || "Ürün 1 adet eksiltildi.");
+                if (res.isOrderCancelled) {
+                    var modal = bootstrap.Modal.getInstance(document.getElementById("otDetailsModal"));
+                    if (modal) modal.hide();
+                } else {
+                    openOrderDetails(orderId);
+                }
+                loadOrders();
+            },
+            error: function () { otToast("error", "Sunucuya ulaşılamadı."); }
+        });
     });
 }
 
-function deliverAdminOrder(orderId) {
+function approveDelivery(orderId, closeModal) {
     $.ajax({
         url: "/Order/ApproveOrderDelivery",
         type: "POST",
         data: { orderId: orderId },
         success: function (res) {
-            if (res.success) {
-
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: 'Hazır ürünlerin teslimatı onaylandı!',
-                    showConfirmButton: false,
-                    timer: 1500
-                });
-
-                loadAdminPendingOrders();
-            } else {
-                Swal.fire("Hata", res.message, "error");
+            if (!res.success) {
+                Swal.fire("Hata", res.message || "Teslim alınamadı.", "error");
+                return;
             }
+            otToast("success", "Hazır ürünler servis edildi olarak işaretlendi.");
+            if (closeModal) {
+                var modal = bootstrap.Modal.getInstance(document.getElementById("otDetailsModal"));
+                if (modal) modal.hide();
+            }
+            $("#ot-toast-" + orderId).remove();
+            loadOrders();
         },
         error: function () {
-            Swal.fire("Hata", "İşlem gerçekleştirilirken sunucu hatası oluştu.", "error");
+            Swal.fire("Hata", "Sunucuya ulaşılamadı.", "error");
         }
     });
+}
+
+function otToast(icon, title) {
+    Swal.fire({ toast: true, position: "top-end", icon: icon, title: title, showConfirmButton: false, timer: icon === "error" ? 2500 : 1500 });
+}
+
+// Mutfaktan "hazır" bildirimi gelince sol altta 20 sn kalan kart
+function showReadyToast(orderId, title, summary) {
+    var id = "ot-toast-" + orderId;
+    $("#" + id).remove();
+    var time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    var $t = $(`
+        <div class="ot-toast" id="${id}" role="status">
+            <div class="ot-toast-head">
+                <span class="ot-toast-icon"><i class="fa-solid fa-bell-concierge"></i></span>
+                <div><strong>${escapeHtml(title)}: ürün hazır</strong><small>${time}</small></div>
+                <button type="button" class="btn-close btn-close-sm" aria-label="Kapat"></button>
+            </div>
+            ${summary ? `<p>${escapeHtml(summary)}</p>` : ""}
+            <button type="button" class="btn btn-brand btn-sm w-100"><i class="fa-solid fa-check me-1"></i>Teslim aldım</button>
+            <div class="ot-toast-bar"></div>
+        </div>`);
+    $t.find(".btn-close").on("click", function () { $t.remove(); });
+    $t.find(".btn-brand").on("click", function () { approveDelivery(orderId); });
+    $("#otToastContainer").append($t);
+    setTimeout(function () { $t.fadeOut(300, function () { $t.remove(); }); }, 20000);
+}
+
+function renderSoundMenu() {
+    $("#otSoundLabel").text(OT_SOUNDS[OrderTracking.sound] || OT_SOUNDS.chime);
+    $("#otSoundMenu").html(Object.keys(OT_SOUNDS).map(function (k) {
+        var active = k === OrderTracking.sound;
+        return `<li><button type="button" class="dropdown-item d-flex justify-content-between align-items-center ${active ? "active" : ""}" data-sound="${k}">${OT_SOUNDS[k]}${active ? '<i class="fa-solid fa-check ms-3"></i>' : ""}</button></li>`;
+    }).join(""));
+}
+
+function otAudioContext() {
+    if (!OrderTracking.audio) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        OrderTracking.audio = new Ctx();
+    }
+    if (OrderTracking.audio.state === "suspended") OrderTracking.audio.resume();
+    return OrderTracking.audio;
+}
+
+function playReadySound() {
+    var key = OrderTracking.sound;
+    if (key === "off") return;
+    var ctx = otAudioContext();
+    if (!ctx) return;
+    var tone = function (freq, start, duration, vol, type) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + duration);
+    };
+    if (key === "double-beep") { tone(800, 0, 0.15, 0.3); tone(800, 0.2, 0.15, 0.3); }
+    else if (key === "melody") { tone(587, 0, 0.15, 0.2); tone(659, 0.15, 0.15, 0.2); tone(880, 0.3, 0.25, 0.3); }
+    else if (key === "alarm") { tone(1300, 0, 0.2, 0.5, "sawtooth"); tone(1300, 0.25, 0.2, 0.5, "sawtooth"); }
+    else if (key === "whistle") { tone(1500, 0, 0.4, 0.2, "triangle"); }
+    else if (key === "digital") { tone(1000, 0, 0.1, 0.2, "square"); tone(1500, 0.12, 0.15, 0.2, "square"); }
+    else { tone(900, 0, 0.3, 0.3); tone(1200, 0.2, 0.4, 0.4); }
 }

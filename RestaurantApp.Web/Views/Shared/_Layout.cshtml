@@ -10,11 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
-    <link href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous" />
+    <link href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet" integrity="sha384-vIQIPaHJRqkO8xhnLxSZ0rHF6LyiWXbLF3grsa9pv9yDFyOPGrE1teHOuRNMJoZs" crossorigin="anonymous" />
 
-    <link href="~/Library/styles/my-site.css" rel="stylesheet" />
 
     <style>
         :root {
@@ -398,8 +397,8 @@
                         <li class="@(currentController == "Admin" && currentAction == "StaffManagement" ? "active" : "")">
                             <a href="/Admin/StaffManagement"><i class="fa-solid fa-users-gear"></i><span class="link-text">Personel Yönetimi</span></a>
                         </li>
-                        <li class="@(currentController == "Admin" && currentAction == "OrderTracking" ? "active" : "")">
-                            <a href="/Admin/OrderTracking"><i class="fa-solid fa-clock-rotate-left"></i><span class="link-text">Sipariş Takip</span></a>
+                        <li class="@(currentController == "Order" && currentAction == "OrderTracking" ? "active" : "")">
+                            <a href="/Order/OrderTracking"><i class="fa-solid fa-bell-concierge"></i><span class="link-text">Sipariş Takip</span></a>
                         </li>
                         <li class="@(currentController == "Delivery" ? "active" : "")">
                             <a href="/Delivery/Index"><i class="fa-solid fa-motorcycle"></i><span class="link-text">Paket Servis</span></a>
@@ -466,8 +465,8 @@
                         <li class="@(currentController == "Order" && (currentAction == "POS" || currentAction == "Pos") ? "active" : "")">
                             <a href="/Order/POS"><i class="fa-solid fa-utensils me-2"></i><span class="link-text">Sipariş Yönetimi</span></a>
                         </li>
-                        <li class="@(currentController == "Order" && currentAction == "WaiterOrderTracking" ? "active" : "")">
-                            <a href="/Order/WaiterOrderTracking"><i class="fa-solid fa-bell-concierge me-2"></i><span class="link-text">Sipariş Takip</span></a>
+                        <li class="@(currentController == "Order" && currentAction == "OrderTracking" ? "active" : "")">
+                            <a href="/Order/OrderTracking"><i class="fa-solid fa-bell-concierge me-2"></i><span class="link-text">Sipariş Takip</span></a>
                         </li>
                         <li class="@(currentController == "Delivery" ? "active" : "")">
                             <a href="/Delivery/Index"><i class="fa-solid fa-motorcycle me-2"></i><span class="link-text">Paket Servis</span></a>
@@ -574,9 +573,9 @@
         </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js" integrity="sha384-UG8ao2jwOWB7/oDdObZc6ItJmwUkR/PfMyt9Qs5AwX7PsnYn1CRKCTWyncPTWvaS" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js" integrity="sha384-4D3G3GikQs6hLlLZGdz5wLFzuqE9v4yVGAcOH86y23JqBDPzj9viv0EqyfIa6YUL" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26" integrity="sha384-YSynQEAHJheMtXcWX0UbcX9moVoO5lqUapIunmQ0nJIYuYW3CdpHh4ckF/Loiasx" crossorigin="anonymous"></script>
 
     <script>
@@ -586,7 +585,7 @@
 
         // Personelin yazdığı metin (sipariş notu, iade sebebi, ad, adres, reçete…) HTML'e her zaman bununla
         // eklenir; yoksa metindeki <script>/<img onerror> başka bir kullanıcının ekranında çalışır.
-        // Sayfa JS'lerindeki aynı adlı yerel tanımlar bununla aynı işi yapar.
+        // Tek tanım budur; layout'u olmayan sayfalar (QR menü) kendi kopyasını taşır. Tırnakları da kaçırır.
         function escapeHtml(value) {
             return String(value === null || value === undefined ? "" : value)
                 .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -629,9 +628,7 @@
                         $badge.text(readyOrders.length).show();
                         $countText.text(`${readyOrders.length} Sipariş`);
 
-                        var targetUrl = (serverRole === 'Admin' || localRole === 'Admin')
-                            ? '/Admin/OrderTracking'
-                            : '/Order/WaiterOrderTracking';
+                        var targetUrl = '/Order/OrderTracking';
 
                         var html = "";
                         $.each(readyOrders, function (i, order) {

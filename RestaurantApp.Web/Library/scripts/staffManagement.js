@@ -29,6 +29,28 @@ $(document).ready(function () {
         exportStaffToExcel();
     });
 
+    $('#chkShowInactive').on('change', function () {
+        saveStaffFilterState();
+        loadStaffList();
+    });
+
+    $('#tblStaffList').on('click', '[data-staff-edit]', function () {
+        openEditStaff(Number($(this).data('staff-edit')));
+    });
+    $('#tblStaffList').on('click', '[data-staff-activate]', function () {
+        activateStaff(Number($(this).data('staff-activate')));
+    });
+
+    $('#ddlEditStaffRole').on('change', function () {
+        let staff = rawStaffList.find(s => s.id === Number($('#hdnEditStaffId').val()));
+        $('#editRoleHint').toggleClass('text-warning fw-semibold', !!staff && staff.role !== $(this).val());
+    });
+
+    $('#formEditStaff').on('submit', function (e) {
+        e.preventDefault();
+        saveEditedStaff($(this).find("button[type='submit']"));
+    });
+
     // Yeni Personel Kayıt Formu Gönderimi
     $("#formAddStaff").on("submit", function (e) {
         e.preventDefault();
@@ -82,7 +104,8 @@ $(document).ready(function () {
 function saveStaffFilterState() {
     let state = {
         search: $('#filterStaffSearch').val() || '',
-        role: $('#filterStaffRole').val() || ''
+        role: $('#filterStaffRole').val() || '',
+        inactive: $('#chkShowInactive').is(':checked')
     };
     localStorage.setItem(STAFF_STATE_KEY, JSON.stringify(state));
 }
@@ -94,6 +117,7 @@ function restoreStaffFilterState() {
             let state = JSON.parse(savedState);
             $('#filterStaffSearch').val(state.search || '');
             $('#filterStaffRole').val(state.role || '');
+            $('#chkShowInactive').prop('checked', !!state.inactive);
         } catch (e) {
             console.log('Filtre okuma hatası:', e);
         }
@@ -114,6 +138,7 @@ function loadStaffList() {
     $.ajax({
         url: "/Admin/GetStaffList",
         type: "GET",
+        data: { includeInactive: $('#chkShowInactive').is(':checked') },
         success: function (response) {
             if (response.success && response.data) {
                 rawStaffList = response.data;
@@ -187,18 +212,22 @@ function renderStaffTable() {
     $tbody.html(list.map(function (staff) {
         let role = STAFF_ROLES.find(r => r[0] === staff.role);
         let name = escapeHtml(staff.fullName || '');
+        let id = Number(staff.id);
+        let inactive = staff.isActive === false;
+        let actions = inactive
+            ? `<button type="button" class="btn-action-icon" data-staff-activate="${id}" title="Yeniden etkinleştir" aria-label="${name} yeniden etkinleştir"><i class="fa-solid fa-user-check"></i></button>`
+            : `<button type="button" class="btn-action-icon" data-staff-edit="${id}" title="Düzenle" aria-label="${name} düzenle"><i class="fa-solid fa-pen"></i></button>` +
+              `<button type="button" class="btn-action-icon is-delete" onclick="deleteStaff(${id})" title="Sil" aria-label="${name} sil"><i class="fa-solid fa-trash-can"></i></button>`;
         return `
-            <tr>
+            <tr class="${inactive ? 'is-inactive' : ''}">
                 <td>
                     <div class="staff-person">
                         <span class="staff-avatar" aria-hidden="true">${escapeHtml(staffInitials(staff.fullName))}</span>
-                        <div><b>${name}</b><small>${escapeHtml(staff.email || '')}</small></div>
+                        <div><b>${name}${inactive ? '<span class="staff-pasif">Pasif</span>' : ''}</b><small>${escapeHtml(staff.email || '')}</small></div>
                     </div>
                 </td>
                 <td><span class="staff-role"><i class="fa-solid ${role ? role[1] : 'fa-user'}"></i>${escapeHtml(staff.role || '-')}</span></td>
-                <td class="staff-c-act">
-                    <button type="button" class="btn-action-icon is-delete" onclick="deleteStaff(${Number(staff.id)})" title="Sil" aria-label="${name} sil"><i class="fa-solid fa-trash-can"></i></button>
-                </td>
+                <td class="staff-c-act">${actions}</td>
             </tr>`;
     }).join(''));
 }
@@ -216,7 +245,8 @@ function exportStaffToExcel() {
             "No": index + 1,
             "Ad Soyad": staff.fullName || "",
             "E-Posta / Kullanıcı Adı": staff.email || "",
-            "Rol": staff.role || ""
+            "Rol": staff.role || "",
+            "Durum": staff.isActive === false ? "Pasif" : "Aktif"
         };
     });
 
@@ -228,7 +258,8 @@ function exportStaffToExcel() {
         { wch: 6 },
         { wch: 25 },
         { wch: 30 },
-        { wch: 20 }
+        { wch: 20 },
+        { wch: 10 }
     ];
 
     let fileName = `Personel_Listesi_${new Date().toISOString().slice(0, 10)}.xlsx`;
@@ -238,7 +269,7 @@ function exportStaffToExcel() {
 function deleteStaff(staffId) {
     Swal.fire({
         title: "Emin misiniz?",
-        text: "Bu personeli silmek istediğinize emin misiniz?",
+        text: "Geçmiş siparişi olan personel silinmez, pasife alınır: giriş yapamaz ama raporlarda adı kalır. Gerekirse “Pasifleri göster” ile yeniden etkinleştirebilirsiniz.",
         icon: "warning",
         showCancelButton: true,
         confirmColor: "#e53e3e",
@@ -270,5 +301,65 @@ function deleteStaff(staffId) {
                 }
             });
         }
+    });
+}
+
+function openEditStaff(id) {
+    let staff = rawStaffList.find(s => s.id === id);
+    if (!staff) return;
+    $('#hdnEditStaffId').val(staff.id);
+    $('#txtEditStaffFullName').val(staff.fullName || '');
+    $('#txtEditStaffEmail').val(staff.email || '');
+    $('#ddlEditStaffRole').val(staff.role);
+    $('#editRoleHint').removeClass('text-warning fw-semibold');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditStaff')).show();
+}
+
+function saveEditedStaff($btn) {
+    let data = {
+        id: Number($('#hdnEditStaffId').val()),
+        FullName: $('#txtEditStaffFullName').val().trim(),
+        Email: $('#txtEditStaffEmail').val().trim(),
+        Role: $('#ddlEditStaffRole').val()
+    };
+    if (!data.FullName || !data.Email || !data.Role) {
+        Swal.fire("Uyarı", "Lütfen tüm alanları eksiksiz doldurun.", "warning");
+        return;
+    }
+    let label = $btn.html();
+    $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Kaydediliyor...');
+    $.post('/Admin/UpdateStaff', data).done(function (res) {
+        if (res.success) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditStaff')).hide();
+            Swal.fire({ icon: 'success', title: 'Kaydedildi', text: res.message, confirmButtonColor: '#4a154b' });
+            loadStaffList();
+        } else {
+            Swal.fire('Kaydedilemedi', res.message || 'İşlem yapılamadı.', 'warning');
+        }
+    }).fail(function () {
+        Swal.fire('Hata', 'Sunucuya ulaşılamadı.', 'error');
+    }).always(function () {
+        $btn.prop('disabled', false).html(label);
+    });
+}
+
+function activateStaff(id) {
+    let staff = rawStaffList.find(s => s.id === id);
+    Swal.fire({
+        title: 'Yeniden etkinleştirilsin mi?',
+        text: (staff ? staff.fullName + ' ' : '') + 'tekrar giriş yapabilecek.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Etkinleştir',
+        cancelButtonText: 'Vazgeç',
+        confirmButtonColor: '#4a154b'
+    }).then(function (r) {
+        if (!r.isConfirmed) return;
+        $.post('/Admin/ActivateStaff', { id: id }).done(function (res) {
+            Swal.fire({ icon: res.success ? 'success' : 'warning', title: res.success ? 'Etkinleştirildi' : 'Yapılamadı', text: res.message, confirmButtonColor: '#4a154b' });
+            if (res.success) loadStaffList();
+        }).fail(function () {
+            Swal.fire('Hata', 'Sunucuya ulaşılamadı.', 'error');
+        });
     });
 }

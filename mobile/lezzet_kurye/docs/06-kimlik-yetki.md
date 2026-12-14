@@ -140,11 +140,11 @@ kasiyer paket servis panosunu web'de (`/Delivery/*`) kullanır.
 | Gün sonu raporu, ay listesi | `/DailyReport/GetReport`, `GetMonth` | ✅ | ✗ | ✗ | Admin, Kasiyer |
 | Satış tahmini | `/Forecast/GetLatest` | ✅ | ✗ | ✗ | `ForecastController`: yalnız Admin |
 | Mutfak performansı | `/Kitchen/GetKitchenPerformanceData` | ✅ | ✗ | ✗ | Admin, Mutfak Şefi, Mutfak |
-| Mutfak raporu | `/Admin/GetKitchenReportByDate` | ✅ | ✅ (!) | ✗ | Admin, Garson, Kasiyer (bkz. YT-01) |
-| Personel listesi | `/Admin/GetStaffList` | ✅ | ✗ | ✗ | yalnız Admin |
+| Mutfak raporu | `/Admin/GetKitchenReportByDate` | ✅ | ✗ | ✗ | yalnız Admin (YT-01 çözüldü, 2026-12-14) |
+| Personel listesi | `/Admin/GetStaffList` | ✅ | ✗ | ✗ | yalnız Admin; `includeInactive=true` pasifleri de getirir |
 | Personel ekleme | `/Admin/AddStaff` | ✅ | ✗ | ✗ | yalnız Admin |
 | Personel silme / pasif yapma | `/Admin/DeleteStaff` | ✅ | ✗ | ✗ | yalnız Admin; Admin hesapları bu action'la değiştirilemez |
-| Personel düzenleme | — | 🔜 | ✗ | ✗ | Sunucuda henüz action yok (bkz. `modules/personel.md`) |
+| Personel düzenleme / yeniden etkinleştirme | `/Admin/UpdateStaff`, `/Admin/ActivateStaff` | ✅ | ✗ | ✗ | yalnız Admin; Admin hesapları ve Admin rolü hariç |
 
 Mobil Admin ekranları yalnızca bu uç noktaları okur. Gün kapatma (`/DailyReport/CloseDay`), ürün ve menü
 işlemleri web'de kalır.
@@ -156,9 +156,9 @@ nerede ele alınacağı yazılıdır.
 
 | No | Bulgu | Etki | Nerede ele alınacak |
 |---|---|---|---|
-| YT-01 | `/Admin/GetKitchenReportByDate` Garson ve Kasiyer'e de açık, ama bu veriyi kullanan tek sayfa (`/Admin/KitchenReport`) yalnız Admin'e açık. | Garson token'ıyla günün siparişleri ve tutarları okunabiliyor. Uç noktanın Admin'e daraltılması önerilir; web'de onu kullanan başka sayfa olmadığı için web kırılmaz. | Mutfak raporu ekranı yazılırken (`modules/admin-raporlar.md`) |
-| YT-02 | Personel adı, e-postası ve rolünü güncelleyen bir action yok (web'de de yok). | STF-03 için sunucuya **ortak** bir action eklenmesi gerekir; web Personel Yönetimi de kullanabilir. | `modules/personel.md` |
-| YT-03 | `GetStaffList` yalnız aktif personeli döndürüyor. | STF-01'deki "aktiflik durumu" için pasifleri de isteğe bağlı döndüren bir parametre gerekir. | `modules/personel.md` |
+| YT-01 | **Çözüldü (2026-12-14):** uç nokta yalnız Admin'e açık. Önceki durum: `/Admin/GetKitchenReportByDate` Garson ve Kasiyer'e de açıktı, ama bu veriyi kullanan tek sayfa (`/Admin/KitchenReport`) yalnız Admin'e açık. | Garson token'ıyla günün siparişleri ve tutarları okunabiliyor. Uç noktanın Admin'e daraltılması önerilir; web'de onu kullanan başka sayfa olmadığı için web kırılmaz. | Mutfak raporu ekranı yazılırken (`modules/admin-raporlar.md`) |
+| YT-02 | **Çözüldü (2026-12-14):** ortak `UpdateStaff` eklendi, web Personel Yönetimi kullanıyor. Önceki durum: personel adı, e-postası ve rolünü güncelleyen bir action yoktu. | STF-03 için sunucuya **ortak** bir action eklenmesi gerekir; web Personel Yönetimi de kullanabilir. | `modules/personel.md` |
+| YT-03 | **Çözüldü (2026-12-14):** `GetStaffList(includeInactive)` ve `ActivateStaff` eklendi. Önceki durum: `GetStaffList` yalnız aktif personeli döndürüyordu. | STF-01'deki "aktiflik durumu" için pasifleri de isteğe bağlı döndüren bir parametre gerekir. | `modules/personel.md` |
 | YT-04 | STF-05'in "kendini pasif yapamaz" kısmı sunucuda zaten sağlanıyor: `DeleteStaff` yalnız personel rollerini (Admin hariç) bulur. "Kendi rolünü değiştiremez" kısmı YT-02'deki yeni action'da denetlenecek. | `02`'deki STF notu buna göre düzeltildi. | — |
 | YT-05 | Deneme süresi dolan restoranda giriş başarılı olur, ama sonraki her istek 403 `trial_expired` alır. | Mobil şimdilik bu mesajı her ekranda hata olarak gösterir. Ayrı bir bilgi ekranı kapsam dışı. | — |
 

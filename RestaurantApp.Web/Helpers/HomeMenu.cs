@@ -72,7 +72,7 @@ namespace RestaurantApp.Web.Helpers
                         Title = "Siparişler", Icon = "fa-receipt",
                         Cards = new List<Card>
                         {
-                            new Card { Title = "Sipariş Takip", Url = "/Admin/OrderTracking", Icon = "fa-clock-rotate-left",
+                            new Card { Title = "Sipariş Takip", Url = "/Order/OrderTracking", Icon = "fa-bell-concierge",
                                 Description = "Mutfaktan çıkan ve servis bekleyen hazır siparişleri canlı izleyin." },
                             new Card { Title = "Paket Servis", Url = "/Delivery/Index", Icon = "fa-motorcycle",
                                 Description = "Telefon, gel-al ve platform siparişleri tek panoda; kurye ataması ve gün sonu kurye kasası." }
@@ -127,7 +127,7 @@ namespace RestaurantApp.Web.Helpers
                         {
                             new Card { Title = "Sipariş Yönetimi", Url = "/Order/POS", Icon = "fa-utensils",
                                 Description = "Masa seçin, ürünleri sepete ekleyin ve siparişi mutfağa gönderin; ödemeyi buradan alın." },
-                            new Card { Title = "Sipariş Takip", Url = "/Order/WaiterOrderTracking", Icon = "fa-bell-concierge",
+                            new Card { Title = "Sipariş Takip", Url = "/Order/OrderTracking", Icon = "fa-bell-concierge",
                                 Description = "Mutfaktan çıkan hazır siparişleri anlık izleyin, servis ettiklerinizi onaylayın." },
                             new Card { Title = "Paket Servis", Url = "/Delivery/Index", Icon = "fa-motorcycle",
                                 Description = "Telefon, gel-al ve platform siparişlerini takip edin; kurye atayın, teslimatı tamamlayın." }

@@ -1,0 +1,69 @@
+# Her push'ta ve pull request'te çalışan denetim (GitHub Actions).
+# Web: çözüm derlenir, birim testleri ve JS testleri çalışır, bütün sayfa betiklerinin sözdizimi denetlenir.
+# Mobil: flutter analyze.
+# Veritabanı ve sunucu gerektiren yetki testleri (tests/api) burada çalışmaz; geliştirme bilgisayarında çalıştırılır.
+name: Denetim
+
+on:
+  push:
+    branches: [master, guvenlik-duzeltmeleri]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web (derleme ve testler)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+      - uses: NuGet/setup-nuget@v2
+
+      - name: Paketleri indir
+        run: nuget restore RestaurantApp.Web.sln
+
+      - name: Derle (Release)
+        run: msbuild RestaurantApp.Web.sln -restore -p:Configuration=Release -v:minimal -nologo
+
+      - name: Birim testleri (C#)
+        run: dotnet test tests/RestaurantApp.Tests --no-build -c Release --logger "console;verbosity=normal"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sayfa betiklerinin sözdizimi
+        shell: pwsh
+        run: |
+          $hata = 0
+          Get-ChildItem RestaurantApp.Web/Library/scripts/*.js | Where-Object { $_.Name -ne 'landing-3d.js' } | ForEach-Object {
+            node --check $_.FullName; if ($LASTEXITCODE -ne 0) { $hata = 1 }
+          }
+          # landing-3d.js bir ES modülüdür
+          Get-Content RestaurantApp.Web/Library/scripts/landing-3d.js -Raw | node --input-type=module --check
+          if ($LASTEXITCODE -ne 0) { $hata = 1 }
+          exit $hata
+
+      - name: JS testleri (maliyet formülleri)
+        run: node --test "tests/js/*.test.mjs"
+
+  mobil:
+    name: Mobil (flutter analyze)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile/lezzet_kurye
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.8
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze

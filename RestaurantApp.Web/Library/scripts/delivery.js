@@ -26,10 +26,6 @@ $(document).ready(function () {
     setInterval(loadDeliveryBoard, 30000);
 });
 
-function escapeHtml(text) {
-    return $("<div>").text(text == null ? "" : String(text)).html();
-}
-
 // ===================================================
 // CANLI BİLDİRİMLER
 // ===================================================

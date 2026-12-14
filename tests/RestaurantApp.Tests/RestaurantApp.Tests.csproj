@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Birim testleri. Web projesi eski biçim (packages.config, IIS) olduğu için ona proje referansı verilmez;
+    iş kuralı taşıyan, web'e (System.Web) bağlı olmayan dosyalar buraya doğrudan derlenir.
+    Çalıştırma: dotnet test tests/RestaurantApp.Tests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>RestaurantApp.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Runtime.Caching" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Veri sınıfları (EDMX'ten üretilen) ve test edilen yardımcılar -->
+    <Compile Include="..\..\RestaurantApp.Web\Data\*.cs" Link="Web\Data\%(Filename)%(Extension)" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\OrderAmounts.cs" Link="Web\Helpers\OrderAmounts.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\DeliveryOptions.cs" Link="Web\Helpers\DeliveryOptions.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\DeliveryWorkflow.cs" Link="Web\Helpers\DeliveryWorkflow.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\PasswordHasher.cs" Link="Web\Helpers\PasswordHasher.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\ProductDescription.cs" Link="Web\Helpers\ProductDescription.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\Allergens.cs" Link="Web\Helpers\Allergens.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\ImageSignature.cs" Link="Web\Helpers\ImageSignature.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\LoginThrottle.cs" Link="Web\Helpers\LoginThrottle.cs" />
+  </ItemGroup>
+</Project>

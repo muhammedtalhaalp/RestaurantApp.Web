@@ -100,7 +100,7 @@ function renderRecipeCards(recipes) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-2.4 recipe-item-col mb-3" data-name="${escapeHtml(r.productName.toLowerCase())}">
                 <div class="card recipe-card h-100 shadow-sm" onclick="openRecipeDetailModal(${r.productId})">
                     <div class="position-relative">
-                        <img src="${imgUrl}" class="recipe-card-img" onerror="this.src='/Content/images/default-food.png'">
+                        <img src="${escapeHtml(imgUrl)}" class="recipe-card-img" onerror="this.src='/Content/images/default-food.png'">
                         ${statusBadge}
                     </div>
                     <div class="card-body p-2.5 d-flex flex-column justify-content-between">
@@ -171,7 +171,7 @@ function openRecipeDetailModal(productId) {
         var fullHtml = `
             <div class="row g-4">
                 <div class="col-md-5 text-center">
-                    <img src="${recipe.imageUrl || '/Content/images/default-food.png'}" class="img-fluid rounded-4 shadow-sm mb-3 w-100 object-fit-cover recipe-modal-main-img" onerror="this.src='/Content/images/default-food.png'">
+                    <img src="${escapeHtml(recipe.imageUrl || '/Content/images/default-food.png')}" class="img-fluid rounded-4 shadow-sm mb-3 w-100 object-fit-cover recipe-modal-main-img" onerror="this.src='/Content/images/default-food.png'">
                     <div class="p-3 bg-light rounded-3 border text-start">
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted small fw-bold"><i class="fa-solid fa-tags me-1 text-purple-main"></i>Kategori:</span>

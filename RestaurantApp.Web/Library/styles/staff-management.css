@@ -45,7 +45,15 @@
     display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
     background: #ecdff0; color: var(--lz-brand); font-size: .84rem; font-weight: 600; white-space: nowrap;
 }
-.staff-c-act { width: 80px; text-align: right !important; }
+.staff-c-act { width: 120px; text-align: right !important; white-space: nowrap; }
+.staff-c-act .btn-action-icon + .btn-action-icon { margin-left: 6px; }
+.staff-inactive-toggle { white-space: nowrap; }
+.staff-pasif {
+    display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: middle;
+    background: var(--lz-surface-2, #f1edf3); color: var(--lz-muted); font-size: .72rem; font-weight: 700;
+}
+tr.is-inactive .staff-avatar { background: #b9aebd; }
+tr.is-inactive .staff-person b, tr.is-inactive .staff-role { opacity: .6; }
 
 @media (max-width: 575.98px) { .staff-avatar { display: none; } }
 

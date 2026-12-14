@@ -319,7 +319,6 @@
     <Content Include="Library\scripts\staffManagement.js" />
     <Content Include="Library\scripts\table-control.js" />
     <Content Include="Library\scripts\table-management.js" />
-    <Content Include="Library\scripts\waiterOrderTracking.js" />
     <Content Include="Library\styles\home-cards.css" />
     <Content Include="Library\styles\dashboard.css" />
     <Content Include="Library\styles\delivery.css" />
@@ -332,7 +331,6 @@
     <Content Include="Library\styles\kitchen-recipes.css" />
     <Content Include="Library\styles\kitchen-report.css" />
     <Content Include="Library\styles\kitchen.css" />
-    <Content Include="Library\styles\my-site.css" />
     <Content Include="Library\styles\lezzet-ui.css" />
     <Content Include="Library\styles\lz-otp.css" />
     <Content Include="Library\styles\landing.css" />
@@ -359,7 +357,6 @@
     <Content Include="Library\styles\staff-management.css" />
     <Content Include="Library\styles\table-control.css" />
     <Content Include="Library\styles\table-management.css" />
-    <Content Include="Library\styles\waiter-order-tracking.css" />
     <EntityDeploy Include="Data\Model1.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model1.Designer.cs</LastGenOutput>
@@ -397,8 +394,7 @@
     <Content Include="Views\Kitchen\Index.cshtml" />
     <Content Include="Views\Delivery\Index.cshtml" />
     <Content Include="Views\Courier\Index.cshtml" />
-    <Content Include="Views\Admin\OrderTracking.cshtml" />
-    <Content Include="Views\Order\WaiterOrderTracking.cshtml" />
+    <Content Include="Views\Order\OrderTracking.cshtml" />
     <Content Include="Views\Admin\KitchenReport.cshtml" />
     <Content Include="Views\Order\TableControl.cshtml" />
     <Content Include="Views\Order\Index.cshtml" />
