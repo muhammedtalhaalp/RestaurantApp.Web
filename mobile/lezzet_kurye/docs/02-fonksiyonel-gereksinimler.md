@@ -85,8 +85,9 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 | STF-04 | Siparişlerde kaydı olan personel silinmez, pasif yapılır; pasif personel giriş yapamaz. | A | 🔜 |
 | STF-05 | Admin kendi hesabını pasif yapamaz ve kendi rolünü değiştiremez. | A | 🔜 |
 
-Not: Sunucu bugün STF-05'i denetlemiyor (yalnızca web arayüzü engelliyor). Personel modülü yazılırken kural
-sunucudaki ortak action'a eklenecek; böylece web de korunmuş olur (NFR-02, NFR-10).
+Not: STF-05'in "kendini pasif yapamaz" kısmını sunucu zaten sağlıyor: personel action'ları Admin hesaplarını
+bulmaz. Personel düzenleme action'ı sunucuda henüz yok; eklenirken aynı kural orada da uygulanacak (NFR-02,
+NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 
 ## 8. Masalar ve masa siparişleri (TBL, ORD)
 
