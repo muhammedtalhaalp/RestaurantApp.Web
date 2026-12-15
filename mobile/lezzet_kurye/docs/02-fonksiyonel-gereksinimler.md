@@ -14,15 +14,15 @@ Kasiyer ve mutfak rolleri web panelini kullanır.
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
 | AUTH-01 | Kullanıcı e-posta ve şifreyle giriş yapar. | H | ✅ |
-| AUTH-02 | Yalnızca mobilde desteklenen roller (Admin, Garson, Kurye) giriş yapabilir; diğer roller anlaşılır bir mesajla reddedilir. | H | ✅ (G, Ku) · 🔜 (A) |
+| AUTH-02 | Yalnızca mobilde desteklenen roller (Admin, Garson, Kurye) giriş yapabilir; diğer roller anlaşılır bir mesajla reddedilir. | H | ✅ |
 | AUTH-03 | Oturum (token, rol, ad) cihazda şifreli depoda saklanır; uygulama yeniden açıldığında tekrar giriş istenmez. | H | ✅ |
 | AUTH-04 | Personel geçici şifreyle ilk girişte kendi şifresini belirlemeden hiçbir ekrana geçemez. | H | ✅ |
 | AUTH-05 | Kullanıcı çıkış yapabilir; çıkışta token ve bildirim kaydı silinir. | A G Ku | ✅ |
 | AUTH-06 | Sunucu 401 döndürdüğünde (token süresi doldu, hesap pasif) kullanıcı giriş ekranına yönlendirilir. | A G Ku | ✅ |
-| AUTH-07 | Yeni restoran kaydı: restoran adı, ad soyad, e-posta, şifre; e-postaya gelen 6 haneli kodla doğrulanır. Doğrulamadan hesap açılmaz. Kayıt olan kişi restoranın Admin'i olur. | H | 🔜 |
-| AUTH-08 | Şifremi unuttum: e-posta → kod → yeni şifre. | H | 🔜 |
+| AUTH-07 | Yeni restoran kaydı: restoran adı, ad soyad, e-posta, şifre; e-postaya gelen 6 haneli kodla doğrulanır. Doğrulamadan hesap açılmaz. Kayıt olan kişi restoranın Admin'i olur. | H | ✅ |
+| AUTH-08 | Şifremi unuttum: e-posta → kod → yeni şifre. | H | ✅ |
 | AUTH-09 | Sunucu adresi giriş ekranından değiştirilebilir (geliştirme ve kurulum için). | H | ✅ |
-| AUTH-10 | Girişten sonra role göre ana ekran açılır: Admin → Admin ana ekranı, Garson → masalar, Kurye → teslimatlar. | A G Ku | ✅ (G, Ku) · 🔜 (A) |
+| AUTH-10 | Girişten sonra role göre ana ekran açılır: Admin → Admin ana ekranı, Garson → masalar, Kurye → teslimatlar. | A G Ku | ✅ |
 
 **Kabul ölçütleri (örnek):** Yanlış şifrede "E-posta veya şifre hatalı" gösterilir; 5 hatalı denemeden sonra
 sunucunun bekleme mesajı aynen gösterilir. Kod yanlışsa kod kutuları temizlenir ve tekrar denenebilir.
@@ -140,8 +140,8 @@ NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 |---|---|---|---|---|
 | 1 | Giriş | H | AUTH-01, 02, 09, 10 | ✅ |
 | 2 | İlk şifre belirleme | H | AUTH-04 | ✅ |
-| 3 | Kayıt + e-posta kodu | H | AUTH-07 | 🔜 |
-| 4 | Şifremi unuttum | H | AUTH-08 | 🔜 |
+| 3 | Kayıt + e-posta kodu | H | AUTH-07 | ✅ |
+| 4 | Şifremi unuttum | H | AUTH-08 | ✅ |
 | 5 | Profil | A G Ku | PROF-01, 02, AUTH-05 | ✅ |
 | 6 | Ayarlar | A G Ku | PROF-03 | 🔜 |
 | 7 | Bildirimler | A G Ku | NTF-03, 04 | 🔜 |
@@ -152,7 +152,7 @@ NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 | 12 | Hazır siparişler | G | ORD-03 | ✅ |
 | 13 | Teslimatlarım | Ku | DLV-01…04 | ✅ |
 | 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
-| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | 🔜 |
+| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | Kısmen (karşılama ✅, özet ve raporlar 🔜) |
 | 16 | Ciro | A | FIN-02…07 | 🔜 |
 | 17 | Gün sonu | A | EOD-01…04 | 🔜 |
 | 18 | Satış tahmini | A | FCST-01…05 | 🔜 |

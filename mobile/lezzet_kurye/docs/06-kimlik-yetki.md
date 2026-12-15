@@ -9,7 +9,7 @@ controller'lardaki `[JwtAuthorize(Roles = …)]` satırları) ve mobil koddan (`
 
 | Rol | Mobilde | Ana ekran | Not |
 |---|---|---|---|
-| Admin | 🔜 Giriş planlı (AUTH-02) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
+| Admin | ✅ (raporlar ve personel 🔜) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
 | Garson | ✅ | Masalar / Hazır siparişler | |
 | Kurye | ✅ | Teslimatlarım | Yalnızca kendisine atanmış siparişleri görür. |
 | Kasiyer, Mutfak Şefi, Mutfak | ✗ | — | Web panelini kullanır; mobil girişte reddedilir. |
@@ -34,7 +34,7 @@ sequenceDiagram
         API-->>App: token, fullName, role, mustChangePassword
         App->>App: rol mobilde destekleniyor mu?
         alt desteklenmiyor
-            App-->>U: "Bu uygulama garson ve kurye hesapları içindir…"
+            App-->>U: "Bu uygulama yönetici, garson ve kurye hesapları içindir…"
         else mustChangePassword
             App-->>U: İlk şifre belirleme ekranı (token yalnız bellekte)
         else
@@ -47,8 +47,6 @@ sequenceDiagram
 - Pasif hesap ile yanlış şifre aynı mesajı alır; hesabın var olup olmadığı belli edilmez.
 - Rol denetimi sunucu cevabından sonra mobilde yapılır; desteklenmeyen rolün token'ı saklanmaz ve hemen
   silinir. Bu bir kolaylıktır, asıl yetki sunucudadır (bölüm 5).
-- Admin desteği eklendiğinde (AUTH-02) yalnızca `mobileRoles` ve `homeForRole` değişir; sunucu Admin'e zaten
-  token verir.
 
 ## 3. Token ve oturum
 
@@ -84,8 +82,8 @@ geçersiz olur; personel bir sonraki istekte giriş ekranına düşer.
 |---|---|---|---|
 | İlk şifre (AUTH-04) | `/Auth/SetInitialPassword` | Admin'in eklediği personel geçici 6 haneli şifreyle girer; kendi şifresini belirleyene kadar sunucu diğer istekleri 403 ile reddeder. Yalnız bu uç nokta ve `/Device/*` açıktır. | ✅ |
 | Şifre değiştirme (PROF-02) | `/Auth/SendPasswordResetCode` → `/Auth/VerifyOtpCode` → `/Auth/ConfirmNewPassword` | Kod e-postaya gider, sunucu oturumunda tutulur (çerez gerekir). | ✅ |
-| Şifremi unuttum (AUTH-08) | `/Auth/ForgotPasswordSendCode` → `/Auth/ForgotPasswordReset` | Oturum açmadan. Kayıtlı olsun olmasın aynı cevap; kod 6 hane, 5 yanlışta iptal; aynı hesaba dakikada 1, saatte 5 kod. | 🔜 |
-| Kayıt (AUTH-07) | `/Auth/ApiRegister` → `/Auth/RegisterVerify` (+ `/Auth/RegisterResendCode`) | Bilgiler kod doğrulanana kadar sunucu oturumunda bekler (10 dk, 5 yanlış, 3 yeniden gönderim); IP başına saatte 5 kayıt. Kayıt olan kişi yeni restoranın Admin'i olur, 14 gün deneme başlar. | 🔜 |
+| Şifremi unuttum (AUTH-08) | `/Auth/ForgotPasswordSendCode` → `/Auth/ForgotPasswordReset` | Oturum açmadan. Kayıtlı olsun olmasın aynı cevap; kod 6 hane, 5 yanlışta iptal; aynı hesaba dakikada 1, saatte 5 kod. | ✅ |
+| Kayıt (AUTH-07) | `/Auth/ApiRegister` → `/Auth/RegisterVerify` (+ `/Auth/RegisterResendCode`) | Bilgiler kod doğrulanana kadar sunucu oturumunda bekler (10 dk, 5 yanlış, 3 yeniden gönderim); IP başına saatte 5 kayıt. Kayıt olan kişi yeni restoranın Admin'i olur, 14 gün deneme başlar. Sunucu token döndürmez; mobil ardından `ApiLogin` ile giriş yapar. | ✅ |
 
 Şifreler sunucuda PBKDF2-SHA256 ile özetlenir; mobil şifreyi hiçbir yerde saklamaz.
 

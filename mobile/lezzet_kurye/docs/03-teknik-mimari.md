@@ -88,7 +88,6 @@ flowchart TD
 
 | Modül | Service | Ekran klasörü |
 |---|---|---|
-| Kayıt, şifremi unuttum | `AppSession` (`core/session.dart`) | `screens/` |
 | Admin ana ekranı, ciro, gün sonu, satış tahmini, mutfak raporları | `report_service.dart` | `screens/admin/` |
 | Personel | `staff_service.dart` | `screens/admin/staff/` |
 | Kurye teslimat geçmişi | `courier_service.dart` (mevcut) | `screens/` |
@@ -121,7 +120,9 @@ flowchart TD
     P -- Hayır --> H
     H -- "Garson" --> G[Garson ana ekranı: Masalar / Hazır siparişler]
     H -- "Kurye" --> K[Teslimatlarım]
-    H -- "Admin (planlı)" --> AD[Admin ana ekranı: Ciro, Gün sonu, Satış tahmini,<br/>Mutfak raporları, Personel]
+    H -- "Admin" --> AD[Admin ana ekranı<br/>planlı: Ciro, Gün sonu, Satış tahmini, Mutfak raporları, Personel]
+    L -- "Kayıt olun" --> R[Kayıt: form, e-posta kodu] -- "kod doğru, otomatik giriş" --> H
+    L -- "Şifremi unuttum" --> F[E-posta, kod ve yeni şifre] --> L
     G & K & AD -- "401" --> L
 ```
 
@@ -167,7 +168,7 @@ kullanıcıya yalnızca o kod gösterilir. Mobil uygulama da istisna metnini ekr
 ### 4.4 Mobilin kullandığı uç noktalar
 | Modül | Uç nokta | Yöntem |
 |---|---|---|
-| Kimlik | `/Auth/ApiLogin`, `/Auth/SetInitialPassword`, `/Auth/GetUserProfile`, `/Auth/UpdateUserProfile`, `/Auth/SendPasswordResetCode`, `/Auth/VerifyOtpCode`, `/Auth/ConfirmNewPassword` | POST / GET |
+| Kimlik | `/Auth/ApiLogin`, `/Auth/SetInitialPassword`, `/Auth/GetUserProfile`, `/Auth/UpdateUserProfile`, `/Auth/SendPasswordResetCode`, `/Auth/VerifyOtpCode`, `/Auth/ConfirmNewPassword`, `/Auth/ApiRegister`, `/Auth/RegisterVerify`, `/Auth/RegisterResendCode`, `/Auth/ForgotPasswordSendCode`, `/Auth/ForgotPasswordReset` | POST / GET |
 | Cihaz | `/Device/RegisterToken`, `/Device/UnregisterToken` | POST |
 | Garson | `/Order/GetTables`, `/Admin/GetActiveOrderByTableId`, `/Category/GetCategories`, `/Order/GetProducts`, `/Order/CreateOrder` (JSON), `/Admin/GetPendingDeliveryOrders`, `/Admin/GetOrderDetails`, `/Order/ApproveOrderDelivery` | GET / POST |
 | Kurye | `/Courier/GetMyOrders`, `/Courier/MarkOutForDelivery`, `/Courier/CompleteDelivery` | GET / POST |

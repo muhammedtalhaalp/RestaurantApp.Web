@@ -5,15 +5,21 @@ import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../widgets/auth_form.dart';
 import '../widgets/gradient_button.dart';
+import 'forgot_password_screen.dart';
 import 'home_for_role.dart';
+import 'register_screen.dart';
 import 'set_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.message});
+  const LoginScreen({super.key, this.message, this.notice});
 
   /// Giriş ekranına dönülme sebebi (ör. oturum süresi doldu).
   final String? message;
+
+  /// Olumlu bilgi (ör. şifre değiştirildi).
+  final String? notice;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -28,6 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
   bool _loading = false;
   late String? _error = widget.message;
+  late String? _notice = widget.notice;
 
   @override
   void dispose() {
@@ -41,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
-      _error = null;
+      _error = _notice = null;
     });
 
     try {
@@ -56,6 +63,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _loading = false);
     }
   }
+
+  void _open(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
   Future<void> _editServerAddress() async {
     final controller = TextEditingController(text: _session.api.baseUrl);
@@ -127,7 +136,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 32),
                               _glassCard(),
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 14),
+                              TextButton(
+                                onPressed: _loading ? null : () => _open(const RegisterScreen()),
+                                child: const Text('Restoranınız kayıtlı değil mi? Kayıt olun'),
+                              ),
+                              const SizedBox(height: 10),
                               const _RoleHints(),
                             ],
                           ),
@@ -175,9 +189,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 22),
                 AnimatedSize(
                   duration: const Duration(milliseconds: 200),
-                  child: _error == null
+                  child: _error == null && _notice == null
                       ? const SizedBox(width: double.infinity)
-                      : Padding(padding: const EdgeInsets.only(bottom: 16), child: _errorBox(_error!)),
+                      : Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: FormMessage(_error ?? _notice!, success: _error == null),
+                        ),
                 ),
                 TextFormField(
                   controller: _email,
@@ -204,7 +221,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   validator: (v) => (v == null || v.isEmpty) ? 'Şifrenizi girin.' : null,
                 ),
-                const SizedBox(height: 24),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _loading ? null : () => _open(ForgotPasswordScreen(email: _email.text.trim())),
+                    child: const Text('Şifremi unuttum'),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 GradientButton(
                   onPressed: _loading ? null : _login,
                   loading: _loading,
@@ -216,25 +240,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _errorBox(String message) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.tint(AppColors.danger, 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.tint(AppColors.danger, 0.35)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 20),
-          const SizedBox(width: 10),
-          Expanded(child: Text(message, style: const TextStyle(color: AppColors.text, height: 1.35))),
-        ],
       ),
     );
   }
@@ -284,7 +289,11 @@ class _RoleHints extends StatelessWidget {
       alignment: WrapAlignment.center,
       spacing: 8,
       runSpacing: 8,
-      children: [hint(Icons.room_service_outlined, 'Garson'), hint(Icons.two_wheeler, 'Kurye')],
+      children: [
+        hint(Icons.insights_outlined, 'Yönetici'),
+        hint(Icons.room_service_outlined, 'Garson'),
+        hint(Icons.two_wheeler, 'Kurye'),
+      ],
     );
   }
 }

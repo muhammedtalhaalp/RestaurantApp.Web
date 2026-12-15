@@ -6,7 +6,7 @@ yapar (bkz. `../README.md`, PDD çalışma akışı). Yetki ayrıntısı her zam
 
 | Modül | Dosya | Rol | Ekranlar (`02` bölüm 12) | Durum |
 |---|---|---|---|---|
-| Kimlik ve profil | [kimlik-profil.md](kimlik-profil.md) | H, A G Ku | 1–5 | Kısmen hazır (kayıt, şifremi unuttum planlı) |
+| Kimlik ve profil | [kimlik-profil.md](kimlik-profil.md) | H, A G Ku | 1–5 | Hazır |
 | Garson | [garson.md](garson.md) | G | 8–12 | Hazır |
 | Kurye | [kurye.md](kurye.md) | Ku | 13–14 | Kısmen hazır (geçmiş planlı) |
 | Admin raporları | [admin-raporlar.md](admin-raporlar.md) | A | 15–20 | Planlı |

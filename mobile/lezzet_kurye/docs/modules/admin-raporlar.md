@@ -5,7 +5,10 @@
 salt okunurdur; hesaplar sunucuda yapılır, mobil yalnız gösterir (FIN-06, NFR-10).
 AUTH-02 (A), AUTH-10 (A), FIN-01…07, EOD-01…04, FCST-01…05, KIT-01…03.
 
-## 2. Ekranlar (hepsi planlı, `screens/admin/`)
+## 2. Ekranlar (`screens/admin/`)
+
+Admin ana ekranı (`admin_home_screen.dart`) şimdilik karşılama, restoran adı ve profil düğmesinden oluşur; tablodaki
+özet ve raporlar planlıdır.
 
 | # | Ekran | İçerik |
 |---|---|---|

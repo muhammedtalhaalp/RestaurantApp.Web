@@ -255,7 +255,7 @@ The real project lives in `RestaurantApp.Web/`.
 - The POS opens the delivery modal directly with `/Order/POS?paket=1`.
 
 ### Mobile staff app (`mobile/lezzet_kurye/`, Flutter)
-- One Android app, labeled "LezzetPOS", for the `Garson` and `Kurye` roles. Other roles are refused at login. It is a separate client of the same server and is not part of the .NET build.
+- One Android app, labeled "LezzetPOS", for the `Admin`, `Garson` and `Kurye` roles. Other roles are refused at login. It is a separate client of the same server and is not part of the .NET build.
 - After login, `screens/home_for_role.dart` picks the home screen by role. The role is stored with the token; older courier-only installs default to `Kurye`.
 - **Courier screens** match the web courier page: "Teslimatlarım" and the collect-payment sheet.
 - **Waiter screens** live in `screens/waiter/`.
@@ -264,7 +264,9 @@ The real project lives in `RestaurantApp.Web/`.
   - Menu and cart: `/Category/GetCategories` and `/Order/GetProducts`. "Mutfağa Gönder" posts **JSON** to `/Order/CreateOrder` (`OrderType: "Masa"`), so the order reaches the kitchen exactly as from the web POS.
   - Hazır Siparişler: `/Admin/GetPendingDeliveryOrders` and `/Admin/GetOrderDetails`.
   - The waiter does **not** use the table QR. The QR stays the customer-facing web menu.
-- Both roles share the profile screen: name/e-mail, password change by e-mail code, logout.
+- **Admin:** `screens/admin/admin_home_screen.dart` is only a greeting for now; the report and staff screens are planned (`docs/modules/`). Admin phones are not registered for push.
+- **Sign-up and forgot password** (`register_screen.dart`, `forgot_password_screen.dart`, shared form parts in `widgets/auth_form.dart`) use the web's `/Auth/ApiRegister`, `RegisterVerify`, `RegisterResendCode` and `ForgotPassword*`. `RegisterVerify` returns no token, so the app then calls `ApiLogin`.
+- All roles share the profile screen: name/e-mail, password change by e-mail code, logout.
 - It talks to the server through `lib/core/api_client.dart`:
   - Every request carries the JWT as `Authorization: Bearer` plus the header `X-Client-App: lezzet-kurye`, so the server answers with 401/403 JSON instead of redirects.
   - POST bodies are form-encoded, as the MVC actions expect. `postJson` is used only where the action binds nested data (`CreateOrder`).

@@ -150,6 +150,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Text(_loadError!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
                         OutlinedButton(onPressed: _loadProfile, child: const Text('Tekrar Dene')),
+                        // Profil yüklenemese de (ör. deneme süresi dolmuş) hesaptan çıkılabilmeli
+                        TextButton(onPressed: _confirmLogout, child: const Text('Güvenli Çıkış')),
                       ]),
                     ),
             )
@@ -199,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(profile.email, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 4, children: [
-                    _chip(profile.role == AppSession.waiterRole ? Icons.room_service : Icons.two_wheeler, profile.role),
+                    _chip(_roleIcon(profile.role), profile.role),
                     if (profile.companyName?.isNotEmpty == true) _chip(Icons.storefront, profile.companyName!),
                   ]),
                 ],
@@ -210,6 +212,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+
+  IconData _roleIcon(String role) => switch (role) {
+        AppSession.adminRole => Icons.admin_panel_settings_outlined,
+        AppSession.waiterRole => Icons.room_service,
+        _ => Icons.two_wheeler,
+      };
 
   Widget _chip(IconData icon, String text) {
     return Container(

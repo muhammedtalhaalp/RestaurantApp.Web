@@ -61,6 +61,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | Bileşen | Dosya | Kural |
 |---|---|---|
 | Ana eylem düğmesi | `widgets/gradient_button.dart` (`GradientButton`) | Ekranın asıl işi (Giriş Yap, Mutfağa Gönder, Teslim Ettim). En az 54 px yüksek (yazı büyüyünce uzar), marka geçişli. `loading: true` iken düğme içinde dönen halka gösterilir ve tekrar basılamaz. Yeşil geçiş (`colors: AppColors.readyGradient`) yalnız tamamlama eylemlerinde. Ekranda en fazla **bir** ana düğme olur. |
+| Form sayfası | `widgets/auth_form.dart` (`AuthFormPage`, `FormMessage`, `EmailCodeField`, `NewPasswordFields`, `ResendCodeButton`) | Oturum açmadan kullanılan formlar (kayıt, şifremi unuttum). Sunucu mesajı formun üstünde kalır: hata kırmızı, bilgi yeşil. "Kodu tekrar gönder" 60 saniye geri sayar. |
 | İkincil düğme | Tema: `OutlinedButton` (48 px) | Tekrar dene, vazgeç, filtre. |
 | Metin düğmesi | Tema: `TextButton` (`accent`) | Şifremi unuttum, sunucu adresi gibi küçük bağlantılar. |
 | Kart | Tema: `Card` | Liste öğeleri ve özet kutuları. Kart içinde başka kart yoktur. |

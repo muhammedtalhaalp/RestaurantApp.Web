@@ -20,17 +20,18 @@ class UserProfile {
   final String? companyName;
 }
 
-/// Uygulama genelindeki oturum: sunucu adresi, token ve giriş yapan personel (kurye ya da garson).
+/// Uygulama genelindeki oturum: sunucu adresi, token ve giriş yapan kullanıcı (Admin, garson ya da kurye).
 /// Token ve sunucu adresi telefonun şifreli deposunda saklanır.
 class AppSession {
   AppSession._();
   static final AppSession instance = AppSession._();
 
+  static const adminRole = 'Admin';
   static const courierRole = 'Kurye';
   static const waiterRole = 'Garson';
 
-  /// Mobil uygulamayı kullanabilen roller; giriş sonrası açılan ekran role göre seçilir (bkz. main.dart).
-  static const mobileRoles = {courierRole, waiterRole};
+  /// Mobil uygulamayı kullanabilen roller; giriş sonrası açılan ekran role göre seçilir (bkz. home_for_role.dart).
+  static const mobileRoles = {adminRole, courierRole, waiterRole};
 
   /// Geliştirme: telefon USB ile bağlıyken `adb reverse tcp:50693 tcp:50693` komutu, telefondaki
   /// localhost:50693'ü bilgisayardaki IIS Express'e (Visual Studio) yönlendirir.
@@ -52,6 +53,7 @@ class AppSession {
   bool mustChangePassword = false;
 
   bool get isLoggedIn => api.token != null && role != null;
+  bool get isAdmin => role == adminRole;
   bool get isWaiter => role == waiterRole;
 
   Future<void> init() async {
@@ -77,7 +79,7 @@ class AppSession {
 
     if (!mobileRoles.contains(res['role'])) {
       api.clearSession();
-      throw ApiException('Bu uygulama garson ve kurye hesapları içindir. Diğer roller web panelini kullanır.');
+      throw ApiException('Bu uygulama yönetici, garson ve kurye hesapları içindir. Diğer roller web panelini kullanır.');
     }
 
     api.token = res['token'] as String;
@@ -93,6 +95,47 @@ class AppSession {
     await api.post('/Auth/SetInitialPassword', {'currentPassword': currentPassword, 'newPassword': newPassword});
     mustChangePassword = false;
     await _persist();
+  }
+
+  /// Yeni restoran kaydı (`/Auth/ApiRegister`): hesap hemen açılmaz, e-postaya 6 haneli kod gider. Bilgiler kod
+  /// doğrulanana kadar sunucu oturumunda bekler. Kullanıcı adı web'deki gibi e-postanın kendisidir.
+  Future<String> register({
+    required String companyName,
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    final res = await api.post('/Auth/ApiRegister', {
+      'CompanyName': companyName.trim(),
+      'FullName': fullName.trim(),
+      'Username': email.trim(),
+      'Email': email.trim(),
+      'Password': password,
+    });
+    return res['message'] as String? ?? 'Doğrulama kodu gönderildi.';
+  }
+
+  Future<String> resendRegistrationCode() async {
+    final res = await api.post('/Auth/RegisterResendCode');
+    return res['message'] as String? ?? 'Yeni kod gönderildi.';
+  }
+
+  /// Kod doğruysa restoran ve Admin hesabı açılır. Oturum açmaz; ardından [login] çağrılır.
+  Future<void> verifyRegistration(String code) => api.post('/Auth/RegisterVerify', {'code': code.trim()});
+
+  /// Şifremi unuttum: kayıtlı olmayan adrese de aynı cevap gelir.
+  Future<String> sendResetCode(String email) async {
+    final res = await api.post('/Auth/ForgotPasswordSendCode', {'email': email.trim()});
+    return res['message'] as String? ?? 'Doğrulama kodu gönderildi.';
+  }
+
+  Future<String> resetPassword(String email, String code, String newPassword) async {
+    final res = await api.post('/Auth/ForgotPasswordReset', {
+      'email': email.trim(),
+      'code': code.trim(),
+      'newPassword': newPassword,
+    });
+    return res['message'] as String? ?? 'Şifreniz değiştirildi.';
   }
 
   Future<void> _persist() async {
