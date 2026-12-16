@@ -78,7 +78,7 @@ namespace RestaurantApp.Web.Controllers
                 int companyId = CurrentCompanyId;
                 var allowedRoles = StaffRoles;
 
-                // Varsayılan yalnız aktif personel; "Pasifleri göster" seçilince pasife alınanlar da gelir
+                // Varsayılan yalnız aktif personel; includeInactive ile işten ayrılanlar (pasife alınanlar) da gelir
                 var staffList = db.AppUsers
                     .Where(u => u.CompanyId == companyId && (u.IsActive || includeInactive) && allowedRoles.Contains(u.Role))
                     .Select(u => new
@@ -283,7 +283,7 @@ namespace RestaurantApp.Web.Controllers
                     staff.IsActive = false;
                     db.SaveChanges();
                     UserStatus.Forget(staff.UserId);
-                    return Json(new { success = true, message = "Personelin geçmiş siparişleri olduğu için hesabı pasife alındı; artık giriş yapamaz." });
+                    return Json(new { success = true, message = "Personelin hesabı kapatıldı, artık giriş yapamaz. Geçmiş siparişleri olduğu için adı raporlarda kalır." });
                 }
 
                 db.AppUsers.Remove(staff);

@@ -1,5 +1,6 @@
 ﻿const STAFF_STATE_KEY = 'lezzetpos_staff_filters';
-let rawStaffList = [];
+let allStaffList = [];   // işten ayrılanlar (isActive = false) dahil
+let rawStaffList = [];   // listede gösterilen: anahtar kapalıyken yalnız çalışanlar
 
 // Roller, listedeki ve süzgeçteki sırasıyla (AdminController.StaffRoles)
 const STAFF_ROLES = [
@@ -31,7 +32,7 @@ $(document).ready(function () {
 
     $('#chkShowInactive').on('change', function () {
         saveStaffFilterState();
-        loadStaffList();
+        applyInactiveToggle();
     });
 
     $('#tblStaffList').on('click', '[data-staff-edit]', function () {
@@ -138,11 +139,11 @@ function loadStaffList() {
     $.ajax({
         url: "/Admin/GetStaffList",
         type: "GET",
-        data: { includeInactive: $('#chkShowInactive').is(':checked') },
+        data: { includeInactive: true },
         success: function (response) {
             if (response.success && response.data) {
-                rawStaffList = response.data;
-                renderStaffTable();
+                allStaffList = response.data;
+                applyInactiveToggle();
             } else {
                 $tbody.html('<tr><td colspan="3" class="text-center py-4 text-muted">Henüz kayıtlı personel bulunmuyor.</td></tr>');
             }
@@ -151,6 +152,16 @@ function loadStaffList() {
             $tbody.html('<tr><td colspan="3" class="text-center py-4 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Personeller yüklenirken bir hata oluştu.</td></tr>');
         }
     });
+}
+
+// "İşten ayrılanları göster (n)": ayrılan yoksa anahtar hiç görünmez
+function applyInactiveToggle() {
+    let inactiveCount = allStaffList.filter(s => s.isActive === false).length;
+    $('#staffInactiveCount').text(inactiveCount);
+    $('#staffInactiveToggle').toggleClass('d-none', !inactiveCount);
+    let show = inactiveCount > 0 && $('#chkShowInactive').is(':checked');
+    rawStaffList = show ? allStaffList : allStaffList.filter(s => s.isActive !== false);
+    renderStaffTable();
 }
 
 function getFilteredStaffList() {
@@ -223,7 +234,7 @@ function renderStaffTable() {
                 <td>
                     <div class="staff-person">
                         <span class="staff-avatar" aria-hidden="true">${escapeHtml(staffInitials(staff.fullName))}</span>
-                        <div><b>${name}${inactive ? '<span class="staff-pasif">Pasif</span>' : ''}</b><small>${escapeHtml(staff.email || '')}</small></div>
+                        <div><b>${name}${inactive ? '<span class="staff-pasif">Ayrıldı</span>' : ''}</b><small>${escapeHtml(staff.email || '')}</small></div>
                     </div>
                 </td>
                 <td><span class="staff-role"><i class="fa-solid ${role ? role[1] : 'fa-user'}"></i>${escapeHtml(staff.role || '-')}</span></td>
@@ -246,7 +257,7 @@ function exportStaffToExcel() {
             "Ad Soyad": staff.fullName || "",
             "E-Posta / Kullanıcı Adı": staff.email || "",
             "Rol": staff.role || "",
-            "Durum": staff.isActive === false ? "Pasif" : "Aktif"
+            "Durum": staff.isActive === false ? "Ayrıldı" : "Çalışıyor"
         };
     });
 
@@ -269,7 +280,7 @@ function exportStaffToExcel() {
 function deleteStaff(staffId) {
     Swal.fire({
         title: "Emin misiniz?",
-        text: "Geçmiş siparişi olan personel silinmez, pasife alınır: giriş yapamaz ama raporlarda adı kalır. Gerekirse “Pasifleri göster” ile yeniden etkinleştirebilirsiniz.",
+        text: "Bu kişi artık giriş yapamaz. Geçmiş siparişi varsa adı raporlarda kalır; geri dönerse “İşten ayrılanları göster” ile hesabını yeniden açabilirsiniz.",
         icon: "warning",
         showCancelButton: true,
         confirmColor: "#e53e3e",

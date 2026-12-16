@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace RestaurantApp.Web.Helpers
 {
-    // Ana sayfa kartları (Views/Shared/_HomeCards.cshtml). Kartlar _Layout'taki sol menüyle aynı sayfaları göstermeli:
-    // sol menüye yeni bir sayfa eklenince buraya da kartını ekleyin.
+    // Ana sayfa kartları (Views/Shared/_HomeCards.cshtml) ve Admin, Garson, Kasiyer için sol menü (_Layout).
+    // İkisi de bu listeden çizilir: gruplar, sıra, ad ve simge hep aynıdır. Yeni sayfa yalnız buraya eklenir.
     public static class HomeMenu
     {
         public class Card
@@ -14,6 +14,14 @@ namespace RestaurantApp.Web.Helpers
             public string Url { get; set; }
             public string Icon { get; set; }
             public string Badge { get; set; }
+
+            // Açık sayfa bu kartın sayfası mı? "/X/Index" kartı X'in bütün sayfalarını kapsar.
+            public bool IsCurrent(string controller, string action)
+            {
+                var parts = Url.Trim('/').Split('/');
+                return string.Equals(parts[0], controller, StringComparison.OrdinalIgnoreCase)
+                    && (parts[1] == "Index" || string.Equals(parts[1], action, StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         public class Group
@@ -64,7 +72,15 @@ namespace RestaurantApp.Web.Helpers
                             new Card { Title = "Satış Tahmini", Url = "/Forecast/Index", Icon = "fa-arrow-trend-up", Badge = "Yeni",
                                 Description = "Geçmiş satışlara göre ertesi gün hangi üründen kaç porsiyon satılabileceğini ve gereken malzemeyi görün." },
                             new Card { Title = "Personel Yönetimi", Url = "/Admin/StaffManagement", Icon = "fa-users-gear",
-                                Description = "Garson, kasiyer, mutfak ve kurye hesaplarını ekleyin; rollerini ve aktiflik durumlarını yönetin." }
+                                Description = "Garson, kasiyer, mutfak ve kurye hesaplarını ekleyin; rollerini ve aktiflik durumlarını yönetin." },
+                            new Card { Title = "Masa Yönetimi", Url = "/Admin/TableManagement", Icon = "fa-chair",
+                                Description = "Masaları ve alanları (salon, bahçe, kat) ekleyin, düzenleyin, aktif ya da pasif yapın." },
+                            new Card { Title = "Kroki Yönetimi", Url = "/Admin/FloorPlanManagement", Icon = "fa-map",
+                                Description = "Salonunuzun krokisini çizin; masaları gerçek yerlerine yerleştirip kasaya yayınlayın." },
+                            new Card { Title = "QR Menü", Url = "/Admin/QrMenu", Icon = "fa-qrcode",
+                                Description = "Her masanın QR kodunu indirin ve yazdırın; misafir menüyü telefonundan açsın." },
+                            new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print", Badge = "Yeni",
+                                Description = "Hesap ve mutfak fişinin görünümünü ayarlayın; siparişler mutfak yazıcısından kendiliğinden çıksın." }
                         }
                     },
                     new Group
@@ -89,21 +105,6 @@ namespace RestaurantApp.Web.Helpers
                                 Description = "Ortalama hazırlama süreleri, hedef süreye uyum ve saatlik mutfak yoğunluğu." },
                             new Card { Title = "Ürün Reçeteleri", Url = "/Kitchen/Recipes", Icon = "fa-book-open",
                                 Description = "Şef reçeteleri, porsiyon gramajları, pişirme süreleri ve hazırlık adımları." }
-                        }
-                    },
-                    new Group
-                    {
-                        Title = "Salon", Icon = "fa-chair",
-                        Cards = new List<Card>
-                        {
-                            new Card { Title = "Masa Yönetimi", Url = "/Admin/TableManagement", Icon = "fa-chair",
-                                Description = "Masaları ve alanları (salon, bahçe, kat) ekleyin, düzenleyin, aktif ya da pasif yapın." },
-                            new Card { Title = "Kroki Yönetimi", Url = "/Admin/FloorPlanManagement", Icon = "fa-map",
-                                Description = "Salonunuzun krokisini çizin; masaları gerçek yerlerine yerleştirip kasaya yayınlayın." },
-                            new Card { Title = "QR Menü", Url = "/Admin/QrMenu", Icon = "fa-qrcode",
-                                Description = "Her masanın QR kodunu indirin ve yazdırın; misafir menüyü telefonundan açsın." },
-                            new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print", Badge = "Yeni",
-                                Description = "Hesap ve mutfak fişinin görünümünü ayarlayın; siparişler mutfak yazıcısından kendiliğinden çıksın." }
                         }
                     }
                 }

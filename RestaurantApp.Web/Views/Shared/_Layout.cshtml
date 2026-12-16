@@ -178,17 +178,11 @@
                 }
 
                     /* Bütün ikonlar aynı genişlikte: yazılar ve daraltılmış menüdeki ikonlar tek hizada durur */
-                    .sidebar-menu li a i:not(.submenu-arrow), .btn-logout i {
+                    .sidebar-menu li a i, .btn-logout i {
                         width: 22px;
                         margin: 0 !important;
                         text-align: center;
                         flex-shrink: 0;
-                    }
-
-                    .sidebar-menu .menu-parent {
-                        display: flex;
-                        align-items: center;
-                        gap: 14px;
                     }
 
                     .sidebar-menu li a:hover, .sidebar-menu li.active > a {
@@ -202,23 +196,24 @@
                         font-weight: 600;
                     }
 
-        .submenu-list {
-            list-style: none;
-            padding-left: 28px;
-            margin-top: 4px;
+        /* Grup başlığı (ana sayfadaki kart gruplarıyla aynı); daraltılmış menüde ince bir çizgi kalır */
+        .menu-group {
+            padding: 12px 18px 4px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.74rem;
+            font-weight: 600;
         }
 
-            .submenu-list li a {
-                padding: 8px 14px;
-                font-size: 0.88rem;
-                color: rgba(255, 255, 255, 0.6);
-                border-radius: 10px;
-            }
+        #sidebar.collapsed .menu-group {
+            height: 1px;
+            margin: 8px 16px;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.14);
+        }
 
-                .submenu-list li a:hover {
-                    color: #fff !important;
-                    background: rgba(255, 255, 255, 0.08) !important;
-                }
+            #sidebar.collapsed .menu-group span {
+                display: none;
+            }
 
         #sidebar.collapsed .brand-logo,
         #sidebar.collapsed .sidebar-menu li a,
@@ -228,9 +223,7 @@
             padding-right: 0;
         }
 
-        #sidebar.collapsed .link-text,
-        #sidebar.collapsed .submenu-arrow,
-        #sidebar.collapsed .submenu-list {
+        #sidebar.collapsed .link-text {
             display: none !important;
         }
 
@@ -465,75 +458,26 @@
                         string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
                         string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
                         string userRole = Session["UserRole"] != null ? Session["UserRole"].ToString() : (Session["Role"] != null ? Session["Role"].ToString() : "");
+                        bool hasHome = userRole != "Kurye" && !userRole.Contains("Mutfak");
                     }
 
-                    @if (userRole == "Admin")
+                    @* Ana sayfası olan roller (Admin, Garson, Kasiyer): menü, ana sayfa kartlarıyla aynı listeden (HomeMenu) çizilir *@
+                    @if (hasHome)
                     {
-                        <li class="@(currentController == "Admin" && currentAction == "Index" ? "active" : "")">
-                            <a href="/Admin/Index"><i class="fa-solid fa-house"></i><span class="link-text">Ana Sayfa</span></a>
+                        string homeController = userRole == "Admin" ? "Admin" : "Order";
+                        <li class="@(currentController == homeController && currentAction == "Index" ? "active" : "")">
+                            <a href="/@homeController/Index"><i class="fa-solid fa-house"></i><span class="link-text">Ana Sayfa</span></a>
                         </li>
-                        <li class="@(currentController == "Admin" && currentAction == "Dashboard" ? "active" : "")">
-                            <a href="/Admin/Dashboard"><i class="fa-solid fa-sliders"></i><span class="link-text">Kontrol Paneli</span></a>
-                        </li>
-                        <li class="@(currentController == "Admin" && currentAction == "FinancialReports" ? "active" : "")">
-                            <a href="/Admin/FinancialReports"><i class="fa-solid fa-chart-line"></i><span class="link-text">Ciro ve Grafikler</span></a>
-                        </li>
-                        <li class="@(currentController == "DailyReport" ? "active" : "")">
-                            <a href="/DailyReport/Index"><i class="fa-solid fa-cash-register"></i><span class="link-text">Gün Sonu</span></a>
-                        </li>
-                        <li class="@(currentController == "Cost" ? "active" : "")">
-                            <a href="/Cost/Index"><i class="fa-solid fa-calculator"></i><span class="link-text">Maliyet Hesaplama</span></a>
-                        </li>
-                        <li class="@(currentController == "Forecast" ? "active" : "")">
-                            <a href="/Forecast/Index"><i class="fa-solid fa-arrow-trend-up"></i><span class="link-text">Satış Tahmini</span></a>
-                        </li>
-                        <li class="@(currentController == "Admin" && currentAction == "StaffManagement" ? "active" : "")">
-                            <a href="/Admin/StaffManagement"><i class="fa-solid fa-users-gear"></i><span class="link-text">Personel Yönetimi</span></a>
-                        </li>
-                        <li class="@(currentController == "Order" && currentAction == "OrderTracking" ? "active" : "")">
-                            <a href="/Order/OrderTracking"><i class="fa-solid fa-bell-concierge"></i><span class="link-text">Sipariş Takip</span></a>
-                        </li>
-                        <li class="@(currentController == "Delivery" ? "active" : "")">
-                            <a href="/Delivery/Index"><i class="fa-solid fa-motorcycle"></i><span class="link-text">Paket Servis</span></a>
-                        </li>
-                        <li class="@(currentController == "Admin" && currentAction == "KitchenReport" ? "active" : "")">
-                            <a href="/Admin/KitchenReport"><i class="fa-solid fa-receipt"></i><span class="link-text">Mutfak Raporu</span></a>
-                        </li>
-                        <li class="@(currentController == "Kitchen" && currentAction == "Performance" ? "active" : "")">
-                            <a href="/Kitchen/Performance"><i class="fa-solid fa-chart-pie"></i><span class="link-text">Mutfak Performansı</span></a>
-                        </li>
-                        <li class="@(currentController == "Kitchen" && currentAction == "Recipes" ? "active" : "")">
-                            <a href="/Kitchen/Recipes"><i class="fa-solid fa-book-open"></i><span class="link-text">Ürün Reçeteleri</span></a>
-                        </li>
-                        bool isTableMenu = currentController == "Admin" && (currentAction == "TableManagement" || currentAction == "FloorPlanManagement");
-                        <li class="@(isTableMenu ? "active" : "")">
-                            <a class="d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#tableSubMenu" role="button" aria-expanded="@(isTableMenu ? "true" : "false")">
-                                <span class="menu-parent"><i class="fa-solid fa-chair"></i><span class="link-text">Masa Yönetimi</span></span>
-                                <i class="fa-solid fa-chevron-down small submenu-arrow"></i>
-                            </a>
-                            <div class="collapse @(isTableMenu ? "show" : "")" id="tableSubMenu">
-                                <ul class="submenu-list">
-                                    <li>
-                                        <a href="/Admin/TableManagement"><span class="link-text">Masa Listesi</span></a>
-                                    </li>
-                                    <li>
-                                        <a href="/Admin/TableManagement?modal=addtable"><span class="link-text">Masa Ekle</span></a>
-                                    </li>
-                                    <li>
-                                        <a href="/Admin/TableManagement?modal=sections"><span class="link-text">Alanları Yönet</span></a>
-                                    </li>
-                                    <li>
-                                        <a href="/Admin/FloorPlanManagement"><span class="link-text">Kroki Yönetimi</span></a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="@(currentController == "Admin" && currentAction == "QrMenu" ? "active" : "")">
-                            <a href="/Admin/QrMenu"><i class="fa-solid fa-qrcode"></i><span class="link-text">QR Menü</span></a>
-                        </li>
-                        <li class="@(currentController == "Receipt" ? "active" : "")">
-                            <a href="/Receipt/Index"><i class="fa-solid fa-print"></i><span class="link-text">Fiş Yazıcı</span></a>
-                        </li>
+                        foreach (var menuGroup in (userRole == "Admin" ? RestaurantApp.Web.Helpers.HomeMenu.ForAdmin() : RestaurantApp.Web.Helpers.HomeMenu.ForStaff(userRole)).Groups)
+                        {
+                            <li class="menu-group"><span>@menuGroup.Title</span></li>
+                            foreach (var menuCard in menuGroup.Cards)
+                            {
+                                <li class="@(menuCard.IsCurrent(currentController, currentAction) ? "active" : "")">
+                                    <a href="@menuCard.Url"><i class="fa-solid @menuCard.Icon"></i><span class="link-text">@menuCard.Title</span></a>
+                                </li>
+                            }
+                        }
                     }
                     else if (userRole == "Kurye")
                     {
@@ -555,33 +499,6 @@
                         <li class="@(currentController == "Receipt" ? "active" : "")">
                             <a href="/Receipt/Index"><i class="fa-solid fa-print me-2"></i><span class="link-text">Fiş Yazıcı</span></a>
                         </li>
-                    }
-                    else
-                    {
-                        <li class="@(currentController == "Order" && currentAction == "Index" ? "active" : "")">
-                            <a href="/Order/Index"><i class="fa-solid fa-house me-2"></i><span class="link-text">Ana Sayfa</span></a>
-                        </li>
-                        <li class="@(currentController == "Order" && (currentAction == "POS" || currentAction == "Pos") ? "active" : "")">
-                            <a href="/Order/POS"><i class="fa-solid fa-utensils me-2"></i><span class="link-text">Sipariş Yönetimi</span></a>
-                        </li>
-                        <li class="@(currentController == "Order" && currentAction == "OrderTracking" ? "active" : "")">
-                            <a href="/Order/OrderTracking"><i class="fa-solid fa-bell-concierge me-2"></i><span class="link-text">Sipariş Takip</span></a>
-                        </li>
-                        <li class="@(currentController == "Delivery" ? "active" : "")">
-                            <a href="/Delivery/Index"><i class="fa-solid fa-motorcycle me-2"></i><span class="link-text">Paket Servis</span></a>
-                        </li>
-                        <li class="@(currentController == "Table" && currentAction == "TableControl" ? "active" : "")">
-                            <a href="/Table/TableControl"><i class="fa-solid fa-chair me-2"></i><span class="link-text">Masa Kontrolü</span></a>
-                        </li>
-                        if (userRole == "Kasiyer")
-                        {
-                            <li class="@(currentController == "DailyReport" ? "active" : "")">
-                                <a href="/DailyReport/Index"><i class="fa-solid fa-cash-register me-2"></i><span class="link-text">Gün Sonu</span></a>
-                            </li>
-                            <li class="@(currentController == "Receipt" ? "active" : "")">
-                                <a href="/Receipt/Index"><i class="fa-solid fa-print me-2"></i><span class="link-text">Fiş Yazıcı</span></a>
-                            </li>
-                        }
                     }
                 </ul>
                 <button type="button" class="sidebar-more" id="sidebarMore" aria-label="Menüde daha fazla seçenek var, aşağı kaydır"><span class="link-text">Daha fazla</span><i class="fa-solid fa-chevron-down"></i></button>
@@ -785,7 +702,7 @@
                     if (top + active.offsetHeight > menu.clientHeight - 70) menu.scrollTop = top - menu.clientHeight / 2;
                 }
                 menu.addEventListener('scroll', update, { passive: true });
-                // Pencere boyu, daraltma ve alt menünün açılması menünün boyunu değiştirir
+                // Pencere boyu ve daraltma menünün boyunu değiştirir
                 const sizes = new ResizeObserver(update);
                 sizes.observe(menu);
                 menu.querySelectorAll(':scope > li').forEach(function (li) { sizes.observe(li); });
@@ -817,10 +734,6 @@
                 // Sipariş ekranı menüyü kendisi daraltır (isTrigger); yalnız kullanıcının seçimi hatırlanır
                 if (!e.isTrigger) localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
                 labelSidebar();
-            });
-            // Alt menü daraltılmışken görünmez; tıklanınca menü genişler
-            $('#mainSidebarMenu [data-bs-toggle="collapse"]').on('click', function () {
-                if ($('#sidebar').hasClass('collapsed')) $('#sidebarToggle').trigger('click');
             });
             labelSidebar();
 
