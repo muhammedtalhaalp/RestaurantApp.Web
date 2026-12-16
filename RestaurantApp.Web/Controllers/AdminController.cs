@@ -510,7 +510,17 @@ namespace RestaurantApp.Web.Controllers
                             orderCount = rows.Sum(r => r.orderCount),
                             gross = rows.Sum(r => r.gross),
                             commission = rows.Sum(r => r.commission),
-                            net = rows.Sum(r => r.net)
+                            net = rows.Sum(r => r.net),
+                            averageTicket = orders.Count > 0 ? Math.Round(rows.Sum(r => r.gross) / orders.Count, 2) : 0
+                        },
+                        // Aynı siparişlerin ödeme türleri; toplamı brüt tutara eşittir (mobil Ciro ekranı kullanır)
+                        payments = new
+                        {
+                            cash = orders.Sum(o => o.CashAmount ?? 0),
+                            card = orders.Sum(o => o.CreditCardAmount ?? 0),
+                            mealCard = orders.Sum(o => o.MealCardAmount ?? 0),
+                            online = orders.Sum(o => o.OnlineAmount ?? 0),
+                            unpaid = orders.Sum(o => o.TotalAmount)
                         }
                     }
                 }, JsonRequestBehavior.AllowGet);

@@ -41,7 +41,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 - Rozet ve simge kutularının zemini rengin saydam tonudur: `AppColors.tint(renk)` (%14).
 - Paket servis kanallarının (Telefon, Gel-Al, Yemeksepeti, Getir, Trendyol, Diğer) renkleri ve logoları
   `widgets/channel_badge.dart` içindedir ve web'deki `delivery-channels.js` ile aynı tutulur.
-- Raporlarda (planlı Admin ekranları) olumlu değer yeşil (`ready`), olumsuz değer kırmızı (`danger`) gösterilir;
+- Raporlarda (Admin ekranları) olumlu değer yeşil (`ready`), olumsuz değer kırmızı (`danger`) gösterilir;
   renk tek başına anlam taşımaz, yanında işaret (+ / −) ya da ok bulunur.
 
 ## 3. Yazı, boşluk ve şekil
@@ -66,6 +66,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | Metin düğmesi | Tema: `TextButton` (`accent`) | Şifremi unuttum, sunucu adresi gibi küçük bağlantılar. |
 | Kart | Tema: `Card` | Liste öğeleri ve özet kutuları. Kart içinde başka kart yoktur. |
 | Sipariş kartı | `widgets/order_card.dart` | Kuryenin teslimat kartı: kanal rozeti, müşteri, adres, tutar, ödeme şekli, eylem düğmesi. |
+| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `ReportSection`, `RevenueBarChart`) | Özet kutusu, düne göre değişim, başlıklı bölüm kartı ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
 | Kanal rozeti | `widgets/channel_badge.dart` | Platform logosu yüklenirse logo, yoksa simge + renk. |
 | Durum rozeti | `screens/waiter/waiter_widgets.dart` (`ItemStatusChip`) | Ürünün mutfak durumu; renk + simge + yazı birlikte. |
 | Boş / hata kartı | `widgets/feedback.dart` (`EmptyCard`) | Simge, başlık, isteğe bağlı açıklama ve düğme (bölüm 5). Bütün rollerin ekranları bunu kullanır. |
@@ -96,7 +97,7 @@ Yenileme kuralları:
 - Liste ekranları **aşağı çekerek yenilenir** (`RefreshIndicator`).
 - Canlı ekranlar ayrıca kendiliğinden yenilenir: garson ana ekranı **30 sn**, kurye teslimatları **45 sn**. Bildirim gelince
   (FCM) beklemeden yenilenir. Ekran kapanınca zamanlayıcı ve bildirim aboneliği iptal edilir.
-- Planlı rapor ekranları (Admin) kendiliğinden yenilenmez; aşağı çekerek ya da dönem değiştirerek yenilenir.
+- Rapor ekranları (Admin) kendiliğinden yenilenmez; aşağı çekerek ya da dönem değiştirerek yenilenir.
 - İşlem süren düğme pasif olur ve yükleniyor gösterir; aynı istek iki kez gönderilemez.
 - Ağ isteği 15 saniyede cevap almazsa "Sunucu cevap vermedi…" hatası gösterilir (`ApiClient`).
 
@@ -108,6 +109,7 @@ Yenileme kuralları:
 | Üslup | Kısa ve "siz" diliyle: "Şu an size atanmış teslimat yok." Teknik terim (HTTP, JSON, token) kullanıcıya gösterilmez. |
 | Hata metni | Ne olduğunu ve ne yapılacağını söyler: "Sunucuya ulaşılamadı. İnternet bağlantınızı ve sunucu adresini kontrol edin." Sunucu mesaj gönderirse o gösterilir. |
 | Para | `formatMoney`: **1.234,50 ₺** (binlik nokta, ondalık virgül, sonda ₺). Para hiçbir yerde başka biçimde yazılmaz. |
+| Yüzde değişim | `formatChange`: **+%12,5** · **−%3** · **%0**. |
 | Süre | `formatMinutes`: 45 dk · 2 sa 15 dk · 2 gün. |
 | Tarih | `formatDateTime`: gün.ay.yıl ve 24 saat, **09.12.2026 14:05**; aynı gün için yalnız saat (**14:05**). Yalnız tarih `formatDate`: **09.12.2026**. Tarihler sunucunun yerel saatidir (Türkiye). |
 | Durum adları | Sunucudaki sabit metinlerle aynı: Hazırlanıyor, Hazır, Servis Edildi, Yolda, Tamamlandı, İptal; masa Boş / Dolu. Kendi eş anlamlısı uydurulmaz. |
@@ -133,17 +135,17 @@ Yenileme kuralları:
 - Ayrıntı ekranı (masa detayı) ayrı sayfa olarak açılır; tek adımlı işlem alt sayfada yapılır.
 - Profil ve çıkış her rolde sağ üstteki profil düğmesinden (`ProfileButton`) açılır.
 
-## 9. Planlı Admin rapor ekranları
+## 9. Admin rapor ekranları
 
-Admin ekranları (Ciro, Gün sonu, Satış tahmini, Mutfak performansı, Mutfak raporu) bilgi amaçlıdır. Ek kurallar:
+Admin ekranları (Ciro hazır; Gün sonu, Satış tahmini, Mutfak performansı, Mutfak raporu planlı) bilgi amaçlıdır. Ek kurallar:
 
 | Konu | Kural |
 |---|---|
-| Dönem seçimi | Ekranın üstünde çip grubu: Bugün / Bu hafta / Bu ay (gün sonu ve mutfak raporunda tarih seçici). Seçim değişince veri yeniden yüklenir. |
-| Özet kutuları | Ekranın başında 2'li ızgara: büyük sayı, kısa etiket, altında küçük karşılaştırma (ör. "dünün bu saatine göre +%12", ok ile). |
-| Grafik | Grafik ekranın asıl bilgisini anlatıyorsa kullanılır; tek seri, çubuk ya da çizgi. Vurgulanan değer `accent`, diğerleri sönük ton. Her noktaya sayı yazılmaz; yalnız en önemli değer etiketlenir. Grafik altında aynı bilgi metin olarak da verilir (ekran okuyucu için). |
+| Dönem seçimi | Ekranın üstünde çip grubu: Bugün / Son 7 gün / Son 30 gün (gün sonu ve mutfak raporunda tarih seçici). Seçim değişince önceki dönemin sayıları kaldırılır, veri yeniden yüklenir; geç gelen eski cevap yok sayılır. |
+| Özet kutuları | Ekranın başında asıl sayı tam genişlikte, altında 2'li kutular: kısa etiket, büyük sayı, küçük karşılaştırma (ör. "+%12,5 düne göre", ok ile). Karşılaştırma yalnız bugün için vardır. |
+| Grafik | Grafik ekranın asıl bilgisini anlatıyorsa kullanılır; tek seri, çubuk ya da çizgi. Vurgulanan değer `accent`, diğerleri sönük ton. Her noktaya sayı yazılmaz; en yüksek çubuğun tutarı grafiğin altına yazılır, başka çubuğa dokununca onunki yazılır. Her çubuk ekran okuyucuya dilimi ve tutarıyla okunur. Başlamamış saatler boş kalır. |
 | Liste | Sıralı listeler (en çok satanlar, kanal raporu) en fazla 5–8 satır; "Tümünü göster" ile açılır. En çok satanlar yalnız mutfakta hazırlanan ürünlerden oluşur (FIN-07). |
-| Hesap | Bütün hesaplar sunucuda yapılır, mobil yalnız gösterir (FIN-06). Sunucu ile web aynı sayıyı göstermelidir. |
+| Hesap | Tutarlar ve ortalamalar sunucuda hesaplanır, mobil yalnız gösterir (FIN-06). Tek istisna düne göre değişim yüzdesidir: web'de olduğu gibi sunucunun verdiği iki değerden ekranda hesaplanır. Sunucu ile web aynı sayıyı göstermelidir. |
 | Salt okunur | Rapor ekranlarında düzenleme düğmesi yoktur. Gün kapatma web'de yapılır. |
 | Personel | Personel ekranı Admin'in işlem yaptığı tek sayfadır: liste + form ekranı; pasif yapma onay diyaloğu ister. |
 

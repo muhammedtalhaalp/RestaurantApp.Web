@@ -29,6 +29,7 @@ A, G, K, MS, M, KU = ROLLER
 BEKLENEN = {
     "/Admin/GetStaffList":                       {A},
     "/Admin/GetFinancialData":                   {A},
+    "/Admin/GetChannelReport?period=today":      {A},
     "/Admin/GetKitchenReportByDate?reportDate=2026-01-01": {A},
     "/Admin/GetQrCodes":                         {A},
     "/Admin/GetAllergens":                       {A},

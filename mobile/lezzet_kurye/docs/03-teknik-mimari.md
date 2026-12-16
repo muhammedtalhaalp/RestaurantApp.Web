@@ -59,8 +59,8 @@ lib/
 │   ├── theme.dart         Ortak tema (renkler, yazı tipleri, bileşen stilleri)
 │   └── format.dart        Para ve tarih biçimleri (1.234,50 ₺)
 ├── models/                Sunucu JSON'unu tipli Dart nesnelerine çeviren sınıflar (fromJson)
-├── services/              Bir modülün sunucu uç noktaları (WaiterService, CourierService, PushService)
-├── screens/               Ekranlar; rol bazlı alt klasörler (waiter/, ileride admin/ …)
+├── services/              Bir modülün sunucu uç noktaları (WaiterService, CourierService, ReportService, PushService)
+├── screens/               Ekranlar; rol bazlı alt klasörler (waiter/, admin/)
 └── widgets/               Birden çok ekranda kullanılan parçalar (kart, rozet, düğme, alt sayfa; feedback.dart: boş/hata kartı, bağlantı uyarısı, mesaj şeridi, oturum kapatma, profil düğmesi)
 ```
 
@@ -120,7 +120,7 @@ flowchart TD
     P -- Hayır --> H
     H -- "Garson" --> G[Garson ana ekranı: Masalar / Hazır siparişler]
     H -- "Kurye" --> K[Teslimatlarım]
-    H -- "Admin" --> AD[Admin ana ekranı<br/>planlı: Ciro, Gün sonu, Satış tahmini, Mutfak raporları, Personel]
+    H -- "Admin" --> AD[Admin ana ekranı<br/>Ciro<br/>planlı: Gün sonu, Satış tahmini, Mutfak raporları, Personel]
     L -- "Kayıt olun" --> R[Kayıt: form, e-posta kodu] -- "kod doğru, otomatik giriş" --> H
     L -- "Şifremi unuttum" --> F[E-posta, kod ve yeni şifre] --> L
     G & K & AD -- "401" --> L
@@ -172,6 +172,7 @@ kullanıcıya yalnızca o kod gösterilir. Mobil uygulama da istisna metnini ekr
 | Cihaz | `/Device/RegisterToken`, `/Device/UnregisterToken` | POST |
 | Garson | `/Order/GetTables`, `/Admin/GetActiveOrderByTableId`, `/Category/GetCategories`, `/Order/GetProducts`, `/Order/CreateOrder` (JSON), `/Admin/GetPendingDeliveryOrders`, `/Admin/GetOrderDetails`, `/Order/ApproveOrderDelivery` | GET / POST |
 | Kurye | `/Courier/GetMyOrders`, `/Courier/MarkOutForDelivery`, `/Courier/CompleteDelivery` | GET / POST |
+| Admin raporları | `/Admin/GetFinancialData`, `/Admin/GetChannelReport` | GET |
 
 Yeni modüllerin uç noktaları ilgili modül dokümanında (`modules/`) listelenir; önce web'de var olan action
 aranır, yoksa sunucuya **ortak** bir action eklenir (yalnızca mobile özel kopya yazılmaz).

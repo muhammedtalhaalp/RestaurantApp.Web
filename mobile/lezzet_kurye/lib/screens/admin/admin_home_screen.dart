@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../models/report_models.dart';
+import '../../services/report_service.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/report_widgets.dart';
 import '../profile_screen.dart';
+import 'revenue_screen.dart';
 
-/// Admin'in ana ekranı. Şimdilik karşılama ve restoran adı; özet kutuları ve rapor kartları
-/// docs/modules/admin-raporlar.md'deki ekranlarla eklenecek. Admin'e giden bildirim olmadığı için telefon
-/// bildirime kaydedilmez.
+/// Admin'in ana ekranı: karşılama, bugünün özeti ve rapor kartları. Kalan rapor ekranları yazıldıkça kartları
+/// eklenir (docs/modules/admin-raporlar.md). Admin'e giden bildirim olmadığı için telefon bildirime kaydedilmez.
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
 
@@ -18,8 +22,10 @@ class AdminHomeScreen extends StatefulWidget {
 
 class _AdminHomeScreenState extends State<AdminHomeScreen> {
   final _session = AppSession.instance;
+  final _reports = ReportService();
 
   UserProfile? _profile;
+  FinancialSummary? _today;
   String? _error;
 
   @override
@@ -31,9 +37,11 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   Future<void> _load() async {
     try {
       final profile = await _session.fetchProfile();
+      final today = await _reports.fetchFinancial(ReportPeriod.today);
       if (!mounted) return;
       setState(() {
         _profile = profile;
+        _today = today;
         _error = null;
       });
     } on UnauthorizedException catch (e) {
@@ -43,8 +51,13 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     }
   }
 
-  Future<void> _openProfile() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+  void _retry() {
+    setState(() => _error = null);
+    _load();
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
     if (mounted) _load();
   }
 
@@ -56,7 +69,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         appBar: AppBar(
           titleSpacing: 16,
           title: const Text('Yönetici', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
-          actions: [ProfileButton(onPressed: _openProfile)],
+          actions: [ProfileButton(onPressed: () => _open(const ProfileScreen()))],
         ),
         body: RefreshIndicator(
           onRefresh: _load,
@@ -72,45 +85,74 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
 
   List<Widget> _content() {
     final profile = _profile;
-    if (profile == null) {
+    final today = _today;
+    if (profile == null || today == null) {
       return [
         if (_error == null)
           const Padding(padding: EdgeInsets.only(top: 120), child: Center(child: CircularProgressIndicator()))
         else
           EmptyCard(
-            icon: Icons.wifi_off,
+            icon: Icons.cloud_off,
             title: _error!,
-            action: OutlinedButton(onPressed: _load, child: const Text('Tekrar Dene')),
+            action: OutlinedButton(onPressed: _retry, child: const Text('Tekrar Dene')),
           ),
       ];
     }
+
+    const gap = SizedBox(height: 12);
     return [
-      if (_error != null) ...[ConnectionWarning(message: _error!), const SizedBox(height: 12)],
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Merhaba ${profile.fullName}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-              if (profile.companyName?.isNotEmpty == true) ...[
-                const SizedBox(height: 8),
-                Row(children: [
-                  const Icon(Icons.storefront_outlined, size: 18, color: AppColors.accent),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(profile.companyName!, style: const TextStyle(color: AppColors.muted))),
-                ]),
-              ],
-            ],
+      if (_error != null) ...[ConnectionWarning(message: _error!), gap],
+      Text('Merhaba ${profile.fullName}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      if (profile.companyName?.isNotEmpty == true) ...[
+        const SizedBox(height: 4),
+        Row(children: [
+          const Icon(Icons.storefront_outlined, size: 18, color: AppColors.accent),
+          const SizedBox(width: 8),
+          Expanded(child: Text(profile.companyName!, style: const TextStyle(color: AppColors.muted))),
+        ]),
+      ],
+      const SizedBox(height: 16),
+      StatTile(label: 'Bugünkü ciro', value: formatMoney(today.revenue.current), compared: today.revenue, large: true),
+      gap,
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: StatTile(label: 'Sipariş', value: '${today.orderCount.current.toInt()}', compared: today.orderCount),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: StatTile(
+            label: 'Ortalama adisyon',
+            value: formatMoney(today.averageTicket.current),
+            compared: today.averageTicket,
           ),
         ),
-      ),
-      const SizedBox(height: 12),
-      const EmptyCard(
-        icon: Icons.insights_outlined,
-        title: 'Raporlar henüz telefonda değil',
-        subtitle: 'Ciro, gün sonu ve personel için şimdilik web panelini kullanın.',
-      ),
+      ]),
+      const SizedBox(height: 8),
+      const Text('Karşılaştırma, dünün bu saatine kadar olan satışla yapılır.',
+          style: TextStyle(color: AppColors.muted, fontSize: 12)),
+      const SizedBox(height: 20),
+      const Text('Raporlar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 10),
+      _reportCard(Icons.bar_chart, 'Ciro', 'Ödeme türleri, grafik, satış kanalları', const RevenueScreen()),
     ];
+  }
+
+  Widget _reportCard(IconData icon, String title, String subtitle, Widget screen) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(color: AppColors.tint(AppColors.accent), borderRadius: BorderRadius.circular(12)),
+          child: Icon(icon, color: AppColors.accent),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => _open(screen),
+      ),
+    );
   }
 }

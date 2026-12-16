@@ -36,14 +36,13 @@ ayrıntılı yönetim işleri de web'de kalır: mobil, işletme sahibinin cebind
 - Giriş, ilk girişte şifre belirleme, oturumun güvenli saklanması
 - Profil: ad/e-posta güncelleme, e-posta koduyla şifre değiştirme, çıkış
 - Kayıt (yeni restoran hesabı, e-posta doğrulama kodu) ve şifremi unuttum
-- Admin girişi ve sade Admin ana ekranı
+- Admin girişi ve Admin ana ekranı (bugünün özeti)
+- Ciro (dönem seçimi, ödeme türleri, satış grafiği, kanal bazında komisyon, en çok satan yemekler)
 - Kurye: teslimat listesi, yola çıkma, kapıda nakit/kart tahsilat
 - Garson: masalar (bölüm filtreli), masa detayı, menüden sipariş verme, hazır siparişler ve servis onayı
 - Anlık bildirim (Firebase Cloud Messaging): kuryeye atama/hazır/iptal, garsona "sipariş hazır"
 
 ### 5.2 Bu proje kapsamında eklenecekler
-- Admin ana ekranında özet kutuları ve rapor kartları
-- Ciro (bugün / hafta / ay, ödeme türleri, saatlik satış, kanal bazında komisyon)
 - Gün sonu raporu (tarih seçme, ödeme türleri, kasa, kapanış bilgisi)
 - Satış tahmini (beklenen porsiyon ve ciro, öne çıkan ürünler, malzeme ihtiyacı)
 - Mutfak performansı (hazırlık süreleri) ve mutfak raporu (günün mutfak siparişleri)
@@ -89,3 +88,4 @@ Ayrıntılar: `03-teknik-mimari.md`, `04-veritabani-tasarimi.md`, `06-kimlik-yet
 | 2026-12-06 | PDD dokümantasyonuna başlandı (bu doküman) |
 | 2026-12-08 | Teknik mimari ve veritabanı tasarımı dokümanları; mobil kapsam yeniden belirlendi (Admin, Garson, Kurye) |
 | 2026-12-15 | Kayıt, şifremi unuttum ve Admin girişi |
+| 2026-12-16 | Admin ana ekranında bugünün özeti ve Ciro ekranı |

@@ -9,7 +9,7 @@ controller'lardaki `[JwtAuthorize(Roles = …)]` satırları) ve mobil koddan (`
 
 | Rol | Mobilde | Ana ekran | Not |
 |---|---|---|---|
-| Admin | ✅ (raporlar ve personel 🔜) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
+| Admin | ✅ (kalan raporlar ve personel 🔜) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
 | Garson | ✅ | Masalar / Hazır siparişler | |
 | Kurye | ✅ | Teslimatlarım | Yalnızca kendisine atanmış siparişleri görür. |
 | Kasiyer, Mutfak Şefi, Mutfak | ✗ | — | Web panelini kullanır; mobil girişte reddedilir. |
@@ -129,12 +129,12 @@ ekranları yoktur (kapsam kararı, `02` bölüm 13).
 Kurye satırında Admin'in de ✗ olması bilinçlidir: kurye ekranı "bana atanmış siparişler" demektir. Admin ve
 kasiyer paket servis panosunu web'de (`/Delivery/*`) kullanır.
 
-### 5.4 Admin işlemleri (planlı ekranlar)
+### 5.4 Admin işlemleri
 
 | İşlem | Uç nokta | A | G | Ku | Sunucu |
 |---|---|---|---|---|---|
-| Ciro, ödeme türleri, saatlik grafik | `/Admin/GetFinancialData` | ✅ | ✗ | ✗ | yalnız Admin |
-| Kanal raporu (komisyon) | `/Admin/GetChannelReport` | ✅ | ✗ | ✗ | yalnız Admin |
+| Bugünün özeti, satış grafiği, en çok satanlar | `/Admin/GetFinancialData` | ✅ | ✗ | ✗ | yalnız Admin |
+| Dönem cirosu, ödeme türleri, kanallar (komisyon) | `/Admin/GetChannelReport` | ✅ | ✗ | ✗ | yalnız Admin |
 | Gün sonu raporu, ay listesi | `/DailyReport/GetReport`, `GetMonth` | ✅ | ✗ | ✗ | Admin, Kasiyer |
 | Satış tahmini | `/Forecast/GetLatest` | ✅ | ✗ | ✗ | `ForecastController`: yalnız Admin |
 | Mutfak performansı | `/Kitchen/GetKitchenPerformanceData` | ✅ | ✗ | ✗ | Admin, Mutfak Şefi, Mutfak |

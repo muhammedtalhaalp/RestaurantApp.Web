@@ -40,13 +40,13 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
-| FIN-01 | Admin ana ekranı bugünkü ciro, sipariş sayısı ve ortalama adisyonu kartlarla gösterir; Admin'in diğer sayfalarına buradan geçilir. | A | 🔜 |
-| FIN-02 | Ciro ekranında bugün / bu hafta / bu ay seçilerek toplam ciro, sipariş sayısı, ortalama adisyon ve ödeme türlerine (nakit, kart, yemek kartı, online) dağılım görülür. | A | 🔜 |
-| FIN-03 | Bugünün değerleri dünün aynı saatine göre değişim yüzdesiyle gösterilir. | A | 🔜 |
-| FIN-04 | Saatlere göre satış grafiği gösterilir. | A | 🔜 |
-| FIN-05 | Satış kanallarına göre (masa, telefon, gel-al, platformlar) brüt tutar, platform komisyonu ve net tutar listelenir. | A | 🔜 |
-| FIN-06 | Ekranlar aşağı çekilerek yenilenir; tüm değerler sunucuda hesaplanır, mobil yalnızca gösterir. | A | 🔜 |
-| FIN-07 | En çok satan ürünler yalnız mutfakta hazırlanan ürünlerden (porsiyon) oluşur; "adetle satılır" kategorideki içecekler bu listeye girmez. | A | 🔜 |
+| FIN-01 | Admin ana ekranı bugünkü ciro, sipariş sayısı ve ortalama adisyonu kartlarla gösterir; Admin'in diğer sayfalarına buradan geçilir. | A | ✅ |
+| FIN-02 | Ciro ekranında bugün / son 7 gün / son 30 gün seçilerek toplam ciro, sipariş sayısı, ortalama adisyon ve ödeme türlerine (nakit, kart, yemek kartı, online, henüz ödenmemiş) dağılım görülür. | A | ✅ |
+| FIN-03 | Bugünün değerleri dünün aynı saatine göre değişim yüzdesiyle gösterilir. | A | ✅ |
+| FIN-04 | Satış grafiği gösterilir: bugün saatlere, son 7 gün günlere, son 30 gün seçiliyken son 6 aya göre. | A | ✅ |
+| FIN-05 | Satış kanallarına göre (masa, telefon, gel-al, platformlar) brüt tutar, platform komisyonu ve net tutar listelenir. | A | ✅ |
+| FIN-06 | Ekranlar aşağı çekilerek yenilenir; tutar ve ortalamalar sunucuda hesaplanır, mobil yalnızca gösterir. | A | ✅ |
+| FIN-07 | En çok satan ürünler yalnız mutfakta hazırlanan ürünlerden (porsiyon) oluşur; "adetle satılır" kategorideki içecekler bu listeye girmez. | A | ✅ |
 
 ## 4. Gün sonu (EOD)
 
@@ -152,8 +152,8 @@ NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 | 12 | Hazır siparişler | G | ORD-03 | ✅ |
 | 13 | Teslimatlarım | Ku | DLV-01…04 | ✅ |
 | 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
-| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | Kısmen (karşılama ✅, özet ve raporlar 🔜) |
-| 16 | Ciro | A | FIN-02…07 | 🔜 |
+| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ (kalan rapor kartları ekranlarıyla eklenir) |
+| 16 | Ciro | A | FIN-02…07 | ✅ |
 | 17 | Gün sonu | A | EOD-01…04 | 🔜 |
 | 18 | Satış tahmini | A | FCST-01…05 | 🔜 |
 | 19 | Mutfak performansı | A | KIT-01, 02 | 🔜 |

@@ -382,7 +382,7 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Kayıt | Companies C, AppUsers C | 🔜 |
 | Şifremi unuttum | AppUsers U | 🔜 |
 | Teslimat geçmişi | AppOrders R | 🔜 |
-| Admin ana ekranı, Ciro | AppOrders R, AppOrderDetails R, ChannelSettings R | 🔜 |
+| Admin ana ekranı, Ciro | AppOrders R, AppOrderDetails R, ChannelSettings R | ✅ |
 | Gün sonu | AppOrders R, DailyClosings R, Companies R | 🔜 |
 | Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | 🔜 |
 | Mutfak performansı, Mutfak raporu | AppOrders R, AppOrderDetails R, AppProducts R | 🔜 |
