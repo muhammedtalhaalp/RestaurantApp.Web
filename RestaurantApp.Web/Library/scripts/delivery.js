@@ -253,6 +253,7 @@ function renderDeliveryCard(o) {
             ${courierHtml}
             <div class="card-actions">
                 ${primaryAction}
+                ${LzReceipt.enabled("delivery") ? `<button class="btn btn-light border" title="Paket fişini yazdır" aria-label="Paket fişini yazdır" onclick="LzReceipt.printDelivery(${o.orderId})"><i class="fa-solid fa-print"></i></button>` : ""}
                 <button class="btn btn-cancel-order" title="Siparişi iptal et" onclick="openCancelDialog(${o.orderId})"><i class="fa-solid fa-xmark"></i></button>
             </div>
         </div>`;

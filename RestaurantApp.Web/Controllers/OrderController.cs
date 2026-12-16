@@ -369,7 +369,16 @@ namespace RestaurantApp.Web.Controllers
                     System.Diagnostics.Debug.WriteLine("SignalR bildirim hatası: " + signalrEx.Message);
                 }
 
-                return Json(new { success = true, message = "Sipariş güncellendi ve mutfağa iletildi.", orderId = mainOrder.OrderId });
+                // Sipariş ekranı fiş sorusunu buna göre sorar (bkz. ReceiptService.KindState)
+                var receipts = new ReceiptService(db, companyId);
+                return Json(new
+                {
+                    success = true,
+                    message = "Sipariş güncellendi ve mutfağa iletildi.",
+                    orderId = mainOrder.OrderId,
+                    kitchenReceipt = receipts.KindState(ReceiptService.KitchenKind),
+                    deliveryReceipt = receipts.KindState(ReceiptService.Delivery)
+                });
             }
             catch (Exception ex)
             {

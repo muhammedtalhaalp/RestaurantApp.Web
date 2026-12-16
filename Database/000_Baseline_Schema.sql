@@ -69,6 +69,7 @@ CREATE TABLE [dbo].[AppOrderDetails](
 	[ReturnReason] [nvarchar](500) NULL,
 	[PaidQuantity] [int] NOT NULL,
 	[CreatedDate] [datetime] NOT NULL,
+	[KitchenPrintedQuantity] [int] NOT NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[OrderDetailId] ASC
@@ -91,6 +92,12 @@ GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_AppOrderDetails_CreatedDate]') AND type = 'D')
 BEGIN
 ALTER TABLE [dbo].[AppOrderDetails] ADD  CONSTRAINT [DF_AppOrderDetails_CreatedDate]  DEFAULT (getdate()) FOR [CreatedDate]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_AppOrderDetails_KitchenPrinted]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[AppOrderDetails] ADD  CONSTRAINT [DF_AppOrderDetails_KitchenPrinted]  DEFAULT ((0)) FOR [KitchenPrintedQuantity]
 END
 
 GO
@@ -779,6 +786,68 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[PrintAgents]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[PrintAgents](
+	[AgentId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[ComputerName] [nvarchar](100) NOT NULL,
+	[TokenHash] [char](64) NOT NULL,
+	[Version] [nvarchar](20) NULL,
+	[CreatedDate] [datetime] NOT NULL,
+	[LastSeenDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_PrintAgents] PRIMARY KEY CLUSTERED 
+(
+	[AgentId] ASC
+)
+)
+END
+GO
+SET ANSI_PADDING ON
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[PrintAgents]') AND name = N'UX_PrintAgents_TokenHash')
+CREATE UNIQUE NONCLUSTERED INDEX [UX_PrintAgents_TokenHash] ON [dbo].[PrintAgents]
+(
+	[TokenHash] ASC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[PrintJobs]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[PrintJobs](
+	[JobId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[PrinterId] [int] NOT NULL,
+	[Kind] [nvarchar](10) NOT NULL,
+	[Content] [nvarchar](max) NULL,
+	[Status] [int] NOT NULL,
+	[Attempts] [int] NOT NULL,
+	[Error] [nvarchar](200) NULL,
+	[CreatedDate] [datetime] NOT NULL,
+	[ExpiresDate] [datetime] NOT NULL,
+	[PrintedDate] [datetime] NULL,
+ CONSTRAINT [PK_PrintJobs] PRIMARY KEY CLUSTERED 
+(
+	[JobId] ASC
+)
+) TEXTIMAGE_ON [PRIMARY]
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[PrintJobs]') AND name = N'IX_PrintJobs_Printer_Status')
+CREATE NONCLUSTERED INDEX [IX_PrintJobs_Printer_Status] ON [dbo].[PrintJobs]
+(
+	[PrinterId] ASC,
+	[Status] ASC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[ProductStockEvents]') AND type in (N'U'))
 BEGIN
 CREATE TABLE [dbo].[ProductStockEvents](
@@ -800,6 +869,88 @@ CREATE NONCLUSTERED INDEX [IX_ProductStockEvents_Company_Date] ON [dbo].[Product
 	[CompanyId] ASC,
 	[CreatedDate] ASC
 )
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[ReceiptPrinters](
+	[PrinterId] [int] IDENTITY(1,1) NOT NULL,
+	[AgentId] [int] NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[SystemName] [nvarchar](200) NOT NULL,
+	[Label] [nvarchar](40) NOT NULL,
+	[Paper] [int] NOT NULL,
+	[PrintBill] [bit] NOT NULL,
+	[PrintDelivery] [bit] NOT NULL,
+	[PrintKitchen] [bit] NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_ReceiptPrinters] PRIMARY KEY CLUSTERED 
+(
+	[PrinterId] ASC
+),
+ CONSTRAINT [UX_ReceiptPrinters_Agent_Name] UNIQUE NONCLUSTERED 
+(
+	[AgentId] ASC,
+	[SystemName] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_ReceiptPrinters_Paper]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]'))
+ALTER TABLE [dbo].[ReceiptPrinters]  WITH CHECK ADD  CONSTRAINT [CK_ReceiptPrinters_Paper] CHECK  (([Paper]=(80) OR [Paper]=(58)))
+GO
+IF  EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_ReceiptPrinters_Paper]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]'))
+ALTER TABLE [dbo].[ReceiptPrinters] CHECK CONSTRAINT [CK_ReceiptPrinters_Paper]
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]') AND name = N'IX_ReceiptPrinters_CompanyId')
+CREATE NONCLUSTERED INDEX [IX_ReceiptPrinters_CompanyId] ON [dbo].[ReceiptPrinters]
+(
+	[CompanyId] ASC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[ReceiptSettings]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[ReceiptSettings](
+	[CompanyId] [int] NOT NULL,
+	[Title] [nvarchar](80) NULL,
+	[Address] [nvarchar](200) NULL,
+	[Phone] [nvarchar](30) NULL,
+	[FooterNote] [nvarchar](200) NULL,
+	[UpdatedDate] [datetime] NOT NULL,
+	[PrintBill] [bit] NOT NULL,
+	[PrintDelivery] [bit] NOT NULL,
+	[PrintKitchen] [bit] NOT NULL,
+ CONSTRAINT [PK_ReceiptSettings] PRIMARY KEY CLUSTERED 
+(
+	[CompanyId] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_ReceiptSettings_PrintBill]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[ReceiptSettings] ADD  CONSTRAINT [DF_ReceiptSettings_PrintBill]  DEFAULT ((1)) FOR [PrintBill]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_ReceiptSettings_PrintDelivery]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[ReceiptSettings] ADD  CONSTRAINT [DF_ReceiptSettings_PrintDelivery]  DEFAULT ((1)) FOR [PrintDelivery]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_ReceiptSettings_PrintKitchen]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[ReceiptSettings] ADD  CONSTRAINT [DF_ReceiptSettings_PrintKitchen]  DEFAULT ((1)) FOR [PrintKitchen]
+END
+
 GO
 SET ANSI_NULLS ON
 GO
@@ -1030,6 +1181,28 @@ GO
 IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_OrderActionLogs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[OrderActionLogs]'))
 ALTER TABLE [dbo].[OrderActionLogs] CHECK CONSTRAINT [FK_OrderActionLogs_Companies]
 GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_PrintAgents_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[PrintAgents]'))
+ALTER TABLE [dbo].[PrintAgents]  WITH CHECK ADD  CONSTRAINT [FK_PrintAgents_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_PrintAgents_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[PrintAgents]'))
+ALTER TABLE [dbo].[PrintAgents] CHECK CONSTRAINT [FK_PrintAgents_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_PrintJobs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[PrintJobs]'))
+ALTER TABLE [dbo].[PrintJobs]  WITH CHECK ADD  CONSTRAINT [FK_PrintJobs_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_PrintJobs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[PrintJobs]'))
+ALTER TABLE [dbo].[PrintJobs] CHECK CONSTRAINT [FK_PrintJobs_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_PrintJobs_ReceiptPrinters]') AND parent_object_id = OBJECT_ID(N'[dbo].[PrintJobs]'))
+ALTER TABLE [dbo].[PrintJobs]  WITH CHECK ADD  CONSTRAINT [FK_PrintJobs_ReceiptPrinters] FOREIGN KEY([PrinterId])
+REFERENCES [dbo].[ReceiptPrinters] ([PrinterId])
+ON DELETE CASCADE
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_PrintJobs_ReceiptPrinters]') AND parent_object_id = OBJECT_ID(N'[dbo].[PrintJobs]'))
+ALTER TABLE [dbo].[PrintJobs] CHECK CONSTRAINT [FK_PrintJobs_ReceiptPrinters]
+GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ProductStockEvents_AppProducts]') AND parent_object_id = OBJECT_ID(N'[dbo].[ProductStockEvents]'))
 ALTER TABLE [dbo].[ProductStockEvents]  WITH CHECK ADD  CONSTRAINT [FK_ProductStockEvents_AppProducts] FOREIGN KEY([ProductId])
 REFERENCES [dbo].[AppProducts] ([ProductId])
@@ -1043,6 +1216,28 @@ REFERENCES [dbo].[Companies] ([Id])
 GO
 IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ProductStockEvents_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ProductStockEvents]'))
 ALTER TABLE [dbo].[ProductStockEvents] CHECK CONSTRAINT [FK_ProductStockEvents_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ReceiptPrinters_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]'))
+ALTER TABLE [dbo].[ReceiptPrinters]  WITH CHECK ADD  CONSTRAINT [FK_ReceiptPrinters_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ReceiptPrinters_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]'))
+ALTER TABLE [dbo].[ReceiptPrinters] CHECK CONSTRAINT [FK_ReceiptPrinters_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ReceiptPrinters_PrintAgents]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]'))
+ALTER TABLE [dbo].[ReceiptPrinters]  WITH CHECK ADD  CONSTRAINT [FK_ReceiptPrinters_PrintAgents] FOREIGN KEY([AgentId])
+REFERENCES [dbo].[PrintAgents] ([AgentId])
+ON DELETE CASCADE
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ReceiptPrinters_PrintAgents]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptPrinters]'))
+ALTER TABLE [dbo].[ReceiptPrinters] CHECK CONSTRAINT [FK_ReceiptPrinters_PrintAgents]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ReceiptSettings_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptSettings]'))
+ALTER TABLE [dbo].[ReceiptSettings]  WITH CHECK ADD  CONSTRAINT [FK_ReceiptSettings_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ReceiptSettings_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ReceiptSettings]'))
+ALTER TABLE [dbo].[ReceiptSettings] CHECK CONSTRAINT [FK_ReceiptSettings_Companies]
 GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_SalesForecasts_AppProducts]') AND parent_object_id = OBJECT_ID(N'[dbo].[SalesForecasts]'))
 ALTER TABLE [dbo].[SalesForecasts]  WITH CHECK ADD  CONSTRAINT [FK_SalesForecasts_AppProducts] FOREIGN KEY([ProductId])

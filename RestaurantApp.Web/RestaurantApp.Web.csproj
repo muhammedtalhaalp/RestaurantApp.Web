@@ -155,6 +155,8 @@
     <Compile Include="Controllers\CategoryController.cs" />
     <Compile Include="Controllers\CostController.cs" />
     <Compile Include="Controllers\DailyReportController.cs" />
+    <Compile Include="Controllers\ReceiptController.cs" />
+    <Compile Include="Helpers\KitchenPrint.cs" />
     <Compile Include="Controllers\ForecastController.cs" />
     <Compile Include="Controllers\DeliveryController.cs" />
     <Compile Include="Controllers\CourierController.cs" />
@@ -204,6 +206,22 @@
     <Compile Include="Data\CostSettings.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Data\ReceiptSettings.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\PrintAgents.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\ReceiptPrinters.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\PrintJobs.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\PrintAgentController.cs" />
+    <Compile Include="Helpers\ReceiptLayout.cs" />
+    <Compile Include="Helpers\ReceiptService.cs" />
+    <Compile Include="Helpers\PrinterNames.cs" />
     <Compile Include="Data\OrderActionLogs.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -313,6 +331,9 @@
     <Content Include="Library\scripts\order-tracking.js" />
     <Content Include="Library\scripts\pos.js" />
     <Content Include="Library\scripts\bill-actions.js" />
+    <Content Include="Library\scripts\lz-receipt.js" />
+    <Content Include="Library\scripts\receipt-settings.js" />
+    <Content Include="Library\styles\receipt-settings.css" />
     <Content Include="Library\scripts\allergens.js" />
     <Content Include="Library\scripts\profileSettings.js" />
     <Content Include="Library\scripts\qr-menu.js" />
@@ -388,6 +409,8 @@
     <Content Include="Views\Auth\ProfileSettings.cshtml" />
     <Content Include="Views\Auth\SetPassword.cshtml" />
     <Content Include="Views\DailyReport\Index.cshtml" />
+    <Content Include="Views\Receipt\Index.cshtml" />
+    <Content Include="App_Data\print-agent\LezzetYazici.exe" Condition="Exists('App_Data\print-agent\LezzetYazici.exe')" />
     <Content Include="Views\Error\AccessDenied.cshtml" />
     <Content Include="Views\Admin\TableManagement.cshtml" />
     <Content Include="Views\Admin\FloorPlanManagement.cshtml" />

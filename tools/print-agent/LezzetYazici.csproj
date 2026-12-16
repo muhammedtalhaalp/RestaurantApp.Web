@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    LezzetPOS yazıcı programı. Windows 10/11'de hazır gelen .NET Framework ile çalışır, tek dosyadır.
+    Derlenince RestaurantApp.Web/App_Data/print-agent altına kopyalanır; restoran oradan indirir (Receipt/DownloadAgent).
+    Programda değişiklik yapınca Version artırılmalı: ayar sayfası eski sürümü buradan anlar.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LezzetYazici</AssemblyName>
+    <RootNamespace>LezzetYazici</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>LezzetPOS Yazıcı</Product>
+    <AssemblyTitle>LezzetPOS Yazıcı</AssemblyTitle>
+    <Company>LezzetPOS</Company>
+    <ApplicationIcon>..\..\RestaurantApp.Web\favicon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+  <Target Name="CopyToWeb" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="..\..\RestaurantApp.Web\App_Data\print-agent" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

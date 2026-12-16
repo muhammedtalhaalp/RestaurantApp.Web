@@ -350,8 +350,8 @@ def order_cols(o, cid):
 
 def lines_sql(o, order_ref):
     return [
-        "INSERT INTO dbo.AppOrderDetails (OrderId, ProductId, Quantity, UnitPrice, IsReturned, ReturnReason, PaidQuantity, CreatedDate) "
-        f"VALUES ({order_ref}, {l['pid']}, {l['qty']}, {l['price']:.2f}, {1 if l['returned'] else 0}, {q(l['reason'])}, {l['paid']}, {ts(l['created'])});"
+        "INSERT INTO dbo.AppOrderDetails (OrderId, ProductId, Quantity, UnitPrice, IsReturned, ReturnReason, PaidQuantity, CreatedDate, KitchenPrintedQuantity) "
+        f"VALUES ({order_ref}, {l['pid']}, {l['qty']}, {l['price']:.2f}, {1 if l['returned'] else 0}, {q(l['reason'])}, {l['paid']}, {ts(l['created'])}, {l['qty']});"
         for l in o["lines"]]
 
 

@@ -35,6 +35,8 @@ $(document).ready(function () {
         if (kitchenCheckedItems.has(id)) kitchenCheckedItems.delete(id);
         else kitchenCheckedItems.add(id);
         renderKitchenOrders();
+    }).on("click", ".kt-print", function () {
+        LzReceipt.printKitchen($(this).data("order"));
     }).on("click", ".kt-send", function () {
         var order = currentActiveOrdersData.find(x => x.orderId === Number($(this).data("order")));
         if (!order) return;
@@ -435,7 +437,7 @@ function kitchenCardHtml(order) {
             <div class="kt-items">${items}</div>
             <footer><button type="button" class="btn kt-send ${isPart ? "is-part" : ""}" data-order="${order.orderId}">
                 <i class="fa-solid ${isPart ? "fa-check" : "fa-check-double"} me-2"></i>${isPart ? `Seçilen ${checkedCount} çeşit hazır` : "Hepsi hazır"}
-            </button></footer>
+            </button>${LzReceipt.enabled("kitchen") ? `<button type="button" class="btn kt-print" data-order="${order.orderId}" title="Mutfak fişini yazdır" aria-label="Mutfak fişini yazdır"><i class="fa-solid fa-print"></i></button>` : ""}</footer>
         </article>`;
 }
 

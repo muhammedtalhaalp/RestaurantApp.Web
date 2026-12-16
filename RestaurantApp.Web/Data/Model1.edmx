@@ -28,6 +28,7 @@
           <Property Name="IsReturned" Type="bit" Nullable="false" />
           <Property Name="ReturnReason" Type="nvarchar" MaxLength="500" />
           <Property Name="PaidQuantity" Type="int" Nullable="false" />
+          <Property Name="KitchenPrintedQuantity" Type="int" Nullable="false" />
           <Property Name="CreatedDate" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="AppOrders">
@@ -310,6 +311,63 @@
           <Property Name="UpdatedDate" Type="datetime" Nullable="false" />
           <Property Name="PackagingCost" Type="decimal" Precision="10" Scale="2" Nullable="false" />
         </EntityType>
+        <EntityType Name="PrintAgents">
+          <Key>
+            <PropertyRef Name="AgentId" />
+          </Key>
+          <Property Name="AgentId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="ComputerName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="TokenHash" Type="char" MaxLength="64" Nullable="false" />
+          <Property Name="Version" Type="nvarchar" MaxLength="20" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+          <Property Name="LastSeenDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ReceiptPrinters">
+          <Key>
+            <PropertyRef Name="PrinterId" />
+          </Key>
+          <Property Name="PrinterId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="AgentId" Type="int" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="SystemName" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="Label" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Paper" Type="int" Nullable="false" />
+          <Property Name="PrintBill" Type="bit" Nullable="false" />
+          <Property Name="PrintDelivery" Type="bit" Nullable="false" />
+          <Property Name="PrintKitchen" Type="bit" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PrintJobs">
+          <Key>
+            <PropertyRef Name="JobId" />
+          </Key>
+          <Property Name="JobId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="PrinterId" Type="int" Nullable="false" />
+          <Property Name="Kind" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="Content" Type="nvarchar(max)" />
+          <Property Name="Status" Type="int" Nullable="false" />
+          <Property Name="Attempts" Type="int" Nullable="false" />
+          <Property Name="Error" Type="nvarchar" MaxLength="200" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+          <Property Name="ExpiresDate" Type="datetime" Nullable="false" />
+          <Property Name="PrintedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ReceiptSettings">
+          <Key>
+            <PropertyRef Name="CompanyId" />
+          </Key>
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="Title" Type="nvarchar" MaxLength="80" />
+          <Property Name="Address" Type="nvarchar" MaxLength="200" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="30" />
+          <Property Name="FooterNote" Type="nvarchar" MaxLength="200" />
+          <Property Name="UpdatedDate" Type="datetime" Nullable="false" />
+          <Property Name="PrintBill" Type="bit" Nullable="false" />
+          <Property Name="PrintDelivery" Type="bit" Nullable="false" />
+          <Property Name="PrintKitchen" Type="bit" Nullable="false" />
+        </EntityType>
         <EntityType Name="HygieneViolations">
           <Key>
             <PropertyRef Name="Id" />
@@ -428,6 +486,10 @@
           <EntitySet Name="CostRecipeItems" EntityType="Self.CostRecipeItems" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CostExpenses" EntityType="Self.CostExpenses" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CostSettings" EntityType="Self.CostSettings" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PrintAgents" EntityType="Self.PrintAgents" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ReceiptPrinters" EntityType="Self.ReceiptPrinters" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PrintJobs" EntityType="Self.PrintJobs" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ReceiptSettings" EntityType="Self.ReceiptSettings" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK_AppCategories_Companies" Association="Self.FK_AppCategories_Companies">
             <End Role="Companies" EntitySet="Companies" />
             <End Role="AppCategories" EntitySet="AppCategories" />
@@ -516,6 +578,10 @@
           <EntitySet Name="CostRecipeItems" EntityType="RestaurantAppDBModel.CostRecipeItems" />
           <EntitySet Name="CostExpenses" EntityType="RestaurantAppDBModel.CostExpenses" />
           <EntitySet Name="CostSettings" EntityType="RestaurantAppDBModel.CostSettings" />
+          <EntitySet Name="PrintAgents" EntityType="RestaurantAppDBModel.PrintAgents" />
+          <EntitySet Name="ReceiptPrinters" EntityType="RestaurantAppDBModel.ReceiptPrinters" />
+          <EntitySet Name="PrintJobs" EntityType="RestaurantAppDBModel.PrintJobs" />
+          <EntitySet Name="ReceiptSettings" EntityType="RestaurantAppDBModel.ReceiptSettings" />
         </EntityContainer>
         <EntityType Name="AppCategories">
           <Key>
@@ -544,6 +610,7 @@
           <Property Name="IsReturned" Type="Boolean" Nullable="false" />
           <Property Name="ReturnReason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
           <Property Name="PaidQuantity" Type="Int32" Nullable="false" />
+          <Property Name="KitchenPrintedQuantity" Type="Int32" Nullable="false" />
           <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
         </EntityType>
         <EntityType Name="AppOrders">
@@ -934,6 +1001,63 @@
           <Property Name="UpdatedDate" Type="DateTime" Precision="3" Nullable="false" />
           <Property Name="PackagingCost" Type="Decimal" Nullable="false" Precision="10" Scale="2" />
         </EntityType>
+        <EntityType Name="PrintAgents">
+          <Key>
+            <PropertyRef Name="AgentId" />
+          </Key>
+          <Property Name="AgentId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="ComputerName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="TokenHash" Type="String" Nullable="false" MaxLength="64" FixedLength="true" Unicode="false" />
+          <Property Name="Version" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LastSeenDate" Type="DateTime" Nullable="false" Precision="3" />
+        </EntityType>
+        <EntityType Name="ReceiptPrinters">
+          <Key>
+            <PropertyRef Name="PrinterId" />
+          </Key>
+          <Property Name="PrinterId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="AgentId" Type="Int32" Nullable="false" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="SystemName" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Label" Type="String" Nullable="false" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="Paper" Type="Int32" Nullable="false" />
+          <Property Name="PrintBill" Type="Boolean" Nullable="false" />
+          <Property Name="PrintDelivery" Type="Boolean" Nullable="false" />
+          <Property Name="PrintKitchen" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+        </EntityType>
+        <EntityType Name="PrintJobs">
+          <Key>
+            <PropertyRef Name="JobId" />
+          </Key>
+          <Property Name="JobId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="PrinterId" Type="Int32" Nullable="false" />
+          <Property Name="Kind" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Content" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Status" Type="Int32" Nullable="false" />
+          <Property Name="Attempts" Type="Int32" Nullable="false" />
+          <Property Name="Error" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ExpiresDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="PrintedDate" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="ReceiptSettings">
+          <Key>
+            <PropertyRef Name="CompanyId" />
+          </Key>
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="Title" Type="String" MaxLength="80" FixedLength="false" Unicode="true" />
+          <Property Name="Address" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="FooterNote" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="UpdatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="PrintBill" Type="Boolean" Nullable="false" />
+          <Property Name="PrintDelivery" Type="Boolean" Nullable="false" />
+          <Property Name="PrintKitchen" Type="Boolean" Nullable="false" />
+        </EntityType>
         <EntityType Name="HygieneViolations">
           <Key>
             <PropertyRef Name="Id" />
@@ -968,6 +1092,7 @@
               <MappingFragment StoreEntitySet="AppOrderDetails">
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
                 <ScalarProperty Name="PaidQuantity" ColumnName="PaidQuantity" />
+                <ScalarProperty Name="KitchenPrintedQuantity" ColumnName="KitchenPrintedQuantity" />
                 <ScalarProperty Name="ReturnReason" ColumnName="ReturnReason" />
                 <ScalarProperty Name="IsReturned" ColumnName="IsReturned" />
                 <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
@@ -1274,6 +1399,67 @@
                 <ScalarProperty Name="VatPercent" ColumnName="VatPercent" />
                 <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
                 <ScalarProperty Name="PackagingCost" ColumnName="PackagingCost" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PrintAgents">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.PrintAgents">
+              <MappingFragment StoreEntitySet="PrintAgents">
+                <ScalarProperty Name="AgentId" ColumnName="AgentId" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="ComputerName" ColumnName="ComputerName" />
+                <ScalarProperty Name="TokenHash" ColumnName="TokenHash" />
+                <ScalarProperty Name="Version" ColumnName="Version" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="LastSeenDate" ColumnName="LastSeenDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ReceiptPrinters">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.ReceiptPrinters">
+              <MappingFragment StoreEntitySet="ReceiptPrinters">
+                <ScalarProperty Name="PrinterId" ColumnName="PrinterId" />
+                <ScalarProperty Name="AgentId" ColumnName="AgentId" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="SystemName" ColumnName="SystemName" />
+                <ScalarProperty Name="Label" ColumnName="Label" />
+                <ScalarProperty Name="Paper" ColumnName="Paper" />
+                <ScalarProperty Name="PrintBill" ColumnName="PrintBill" />
+                <ScalarProperty Name="PrintDelivery" ColumnName="PrintDelivery" />
+                <ScalarProperty Name="PrintKitchen" ColumnName="PrintKitchen" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PrintJobs">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.PrintJobs">
+              <MappingFragment StoreEntitySet="PrintJobs">
+                <ScalarProperty Name="JobId" ColumnName="JobId" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="PrinterId" ColumnName="PrinterId" />
+                <ScalarProperty Name="Kind" ColumnName="Kind" />
+                <ScalarProperty Name="Content" ColumnName="Content" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="Attempts" ColumnName="Attempts" />
+                <ScalarProperty Name="Error" ColumnName="Error" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="ExpiresDate" ColumnName="ExpiresDate" />
+                <ScalarProperty Name="PrintedDate" ColumnName="PrintedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ReceiptSettings">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.ReceiptSettings">
+              <MappingFragment StoreEntitySet="ReceiptSettings">
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="Address" ColumnName="Address" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="FooterNote" ColumnName="FooterNote" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="PrintBill" ColumnName="PrintBill" />
+                <ScalarProperty Name="PrintDelivery" ColumnName="PrintDelivery" />
+                <ScalarProperty Name="PrintKitchen" ColumnName="PrintKitchen" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

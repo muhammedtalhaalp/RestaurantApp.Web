@@ -409,3 +409,6 @@ RestaurantApp.Web/Content/images/products/*
 
 # Veritabanı yedek aracının günlükleri
 tools/db-backup/logs/
+
+# Yazıcı programı: tools/print-agent derlenince buraya kopyalanır
+RestaurantApp.Web/App_Data/print-agent/

@@ -88,9 +88,12 @@ var BillActions = (function () {
             html += '<span class="fw-semibold"><i class="fa-solid fa-tag me-2 text-purple-main"></i>İndirim: −' + money(state.discount) + "</span>";
             if (window.canDiscountBill) html += '<button type="button" class="btn btn-sm btn-link text-danger p-0 ba-discount-remove">Kaldır</button>';
         }
+        html += '<div class="d-flex gap-2 ms-auto">';
         if (window.canDiscountBill && state.remaining > 0)
-            html += '<button type="button" class="btn btn-sm btn-outline-purple ms-auto ba-discount"><i class="fa-solid fa-percent me-1"></i>İndirim yap</button>';
-        $("#billDiscount").html(html).toggleClass("d-none", !html);
+            html += '<button type="button" class="btn btn-sm btn-outline-purple ba-discount"><i class="fa-solid fa-percent me-1"></i>İndirim yap</button>';
+        if (LzReceipt.enabled("bill"))
+            html += '<button type="button" class="btn btn-sm btn-outline-purple ba-print"><i class="fa-solid fa-print me-1"></i>Hesap fişi</button>';
+        $("#billDiscount").html(html + "</div>").toggleClass("d-none", !/<button|İndirim/.test(html));
     }
 
     $(document).on("click", ".ba-comp", function () {
@@ -109,6 +112,7 @@ var BillActions = (function () {
     });
 
     $(document).on("click", ".ba-undo", function () { send("/Table/UndoComplimentary", { orderDetailId: $(this).data("id") }); });
+    $(document).on("click", ".ba-print", function () { LzReceipt.printTableBill(state.tableId); });
     $(document).on("click", ".ba-discount-remove", function () { send("/Table/RemoveDiscount", { tableId: state.tableId }); });
 
     $(document).on("click", ".ba-discount", function () {

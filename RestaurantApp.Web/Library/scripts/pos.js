@@ -477,7 +477,6 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
             UnitPrice: item.price
         }))
     };
-    var submittedDelivery = isDelivery ? Object.assign({}, deliveryInfo) : null;
 
     submitButtonBusy = true;
     renderSubmitButton();
@@ -491,28 +490,11 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
             submitButtonBusy = false;
             renderSubmitButton();
             if (response.success) {
-                Swal.fire({
-                    title: 'Sipariş Mutfağa İletildi!',
-                    html: isDelivery
-                        ? `Paket sipariş <b>#${response.orderId}</b> Paket Servis ekranına eklendi.<br>Sipariş fişi yazdırılsın mı?`
-                        : 'Sipariş fişi yazdırılsın mı?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#4a154b',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: '<i class="fa-solid fa-print me-1"></i>Evet, Yazdır',
-                    cancelButtonText: 'Hayır, Devam Et'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        printOrderReceipt(orderType, tableId, address, generalNote, isPriority, submittedDelivery, response.orderId);
-                    }
-
-                    startNewCart();
-                    $("#txtDeliveryAddress").val("");
-                    deliveryInfo = null;
-                    loadTables();
-                    executeResetTargetUI();
-                });
+                $("#txtDeliveryAddress").val("");
+                deliveryInfo = null;
+                loadTables();
+                executeResetTargetUI();
+                afterOrderSent(isDelivery, response);
             } else {
                 Swal.fire("Hata", response.message, "error");
             }
@@ -525,134 +507,17 @@ function executeSubmitOrder(orderType, tableId, address, lat, lng, isPriority) {
     });
 }
 
-function escapeReceiptText(text) {
-    return $("<div>").text(text == null ? "" : String(text)).html();
-}
+// Sipariş gönderildikten sonra hiçbir şey sorulmaz (kullanıcı kararı): neyin basılacağını Fiş Yazıcı sayfasındaki ayar belirler.
+// Durumlar sunucudan gelir (ReceiptService.KindState). Mutfak fişini sunucu kendisi basar, paket fişini bu ekran ister.
+function afterOrderSent(isDelivery, response) {
+    var kitchen = response.kitchenReceipt, delivery = isDelivery ? response.deliveryReceipt : "off";
+    var sent = isDelivery ? `Paket sipariş #${response.orderId} mutfağa iletildi` : "Sipariş mutfağa iletildi";
 
-// delivery: paket siparişte onaylanan kanal / müşteri / ödeme bilgisi (masa siparişinde null)
-function printOrderReceipt(orderType, tableId, address, generalNote, isPriority, delivery, orderId) {
-    var nowStr = new Date().toLocaleString('tr-TR');
+    if (delivery === "ready") LzReceipt.printDelivery(response.orderId);
 
-    var targetTitle = "Paket Servis";
-    if (orderType === "Masa") {
-        var selectedTable = posTablesData.find(t => t.tableId == tableId);
-        targetTitle = selectedTable ? selectedTable.tableName : `Masa #${tableId}`;
-    } else if (delivery) {
-        targetTitle = DeliveryChannels.get(delivery.channel).label + (delivery.externalOrderNo ? ` #${escapeReceiptText(delivery.externalOrderNo)}` : "");
-    }
-
-    var newTotal = calculateNewCartTotal();
-    var deliveryHtml = "";
-    if (delivery) {
-        var isPaid = delivery.plan === "Online";
-        var paymentLine = isPaid
-            ? `*** ÖDENDİ - ${DeliveryChannels.get(delivery.channel).label.toUpperCase()} ***`
-            : `${DeliveryChannels.planLabel(delivery.plan, delivery.channel).toUpperCase()}: ${newTotal.toFixed(2)} ₺`;
-        var changeLine = !isPaid && delivery.changeFor
-            ? `<div>Müşteri ${delivery.changeFor.toFixed(2)} ₺ verecek, para üstü: <strong>${(delivery.changeFor - newTotal).toFixed(2)} ₺</strong></div>`
-            : "";
-        deliveryHtml = `
-            ${orderId ? `<div><strong>Sipariş No:</strong> #${orderId}</div>` : ''}
-            ${delivery.customerName ? `<div><strong>Müşteri:</strong> ${escapeReceiptText(delivery.customerName)}</div>` : ''}
-            ${delivery.customerPhone ? `<div><strong>Telefon:</strong> ${escapeReceiptText(delivery.customerPhone)}</div>` : ''}
-            ${delivery.isPickup ? '<div><strong>GEL-AL</strong> (restorandan teslim)</div>' : ''}
-            <div style="margin-top:4px; padding:4px; border:1px solid #000; text-align:center; font-weight:bold;">${paymentLine}</div>
-            ${changeLine}`;
-    }
-
-    var itemsHtml = "";
-    $.each(cart, function (i, item) {
-        var lineTotal = (item.price * item.quantity).toFixed(2);
-        itemsHtml += `
-            <tr style="border-bottom: 1px dashed #ccc;">
-                <td style="text-align:center; padding: 4px 0; font-weight:bold;">${item.quantity}</td>
-                <td style="text-align:left; padding: 4px 5px; word-break: break-word;">${escapeHtml(item.name)}</td>
-                <td style="text-align:right; padding: 4px 0;">${lineTotal} ₺</td>
-            </tr>`;
-    });
-
-    var priorityBadgeHtml = isPriority ? `
-        <div style="background-color:#dc3545; color:#fff; text-align:center; font-weight:bold; padding:4px; font-size:13px; margin:4px 0; border-radius:4px;">
-            *** ACİL / VIP SİPARİŞ ***
-        </div>` : '';
-
-    var noteSectionHtml = generalNote ? `
-        <div class="divider"></div>
-        <div class="info-block" style="background-color: #f8f9fa; padding: 4px; border-radius: 4px;">
-            <strong>Sipariş Notu:</strong> ${escapeReceiptText(generalNote)}
-        </div>` : '';
-
-    var receiptHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Sipariş Fişi</title>
-            <style>
-                @page { size: 80mm 200mm; margin: 0; }
-                body { font-family: 'Courier New', Courier, monospace; font-size: 11px; width: 72mm; margin: 0 auto; padding: 5px; color: #000; background-color: #fff; }
-                .text-center { text-align: center; }
-                .receipt-header { text-align: center; margin-bottom: 6px; }
-                .receipt-logo { font-size: 18px; font-weight: bold; color: #000; margin: 0; text-transform: uppercase; }
-                .divider { border-bottom: 1px dashed #000; margin: 5px 0; }
-                .info-block { font-size: 11px; margin-bottom: 4px; line-height: 1.3; }
-                table { width: 100%; border-collapse: collapse; margin: 6px 0; }
-                th { font-size: 10px; border-bottom: 1px solid #000; border-top: 1px solid #000; padding: 3px 0; }
-                .total-box { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 0; font-size: 13px; font-weight: bold; margin-top: 6px; }
-                .footer-note { text-align: center; font-size: 10px; margin-top: 10px; }
-            </style>
-        </head>
-        <body>
-            <div class="receipt-header">
-                <h1 class="receipt-logo">LezzetPOS</h1>
-                <div class="receipt-sub">Yeni Sipariş Fişi</div>
-            </div>
-            ${priorityBadgeHtml}
-            <div class="divider"></div>
-            <div class="info-block">
-                <div><strong>Tarih:</strong> ${nowStr}</div>
-                <div><strong>Hedef:</strong> ${targetTitle}</div>
-                ${orderType === "PaketServis" && delivery && delivery.address ? `<div style="margin-top:2px;"><strong>Adres:</strong> ${escapeReceiptText(delivery.address)}</div>` : ''}
-                ${deliveryHtml}
-            </div>
-            ${noteSectionHtml}
-            <div class="divider"></div>
-            <table>
-                <thead>
-                    <tr>
-                        <th style="text-align:center; width: 15%;">Adet</th>
-                        <th style="text-align:left; width: 55%;">Ürün</th>
-                        <th style="text-align:right; width: 30%;">Tutar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${itemsHtml}
-                </tbody>
-            </table>
-            <div class="total-box">
-                <div style="display:flex; justify-content:space-between;">
-                    <span>YENİ SİPARİŞ TUTARI:</span>
-                    <span>${calculateNewCartTotal().toFixed(2)} ₺</span>
-                </div>
-            </div>
-            <div class="footer-note">
-                <p style="margin:0; font-weight:bold;">Afiyet Olsun!</p>
-            </div>
-        </body>
-        </html>
-    `;
-
-    var printWin = window.open('', '_blank', 'width=380,height=600,scrollbars=no,menubar=no,toolbar=no,location=no,status=no');
-    if (printWin) {
-        printWin.document.open();
-        printWin.document.write(receiptHtml);
-        printWin.document.close();
-
-        setTimeout(function () {
-            printWin.focus();
-            printWin.print();
-            printWin.close();
-        }, 300);
-    }
+    if (kitchen === "down") LzReceipt.toast("warning", sent + ". Mutfak yazıcısına ulaşılamıyor, fiş yazıcı açılınca basılacak.", 6000);
+    else if (delivery === "down") LzReceipt.toast("warning", sent + ". Paket yazıcısına ulaşılamıyor, fişi Paket Servis ekranından basabilirsiniz.", 6000);
+    else if (delivery !== "ready") LzReceipt.toast("success", sent + (kitchen === "ready" ? ", fişi basılıyor" : ""));
 }
 
 function loadTables() {

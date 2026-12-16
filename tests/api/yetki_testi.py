@@ -45,6 +45,9 @@ BEKLENEN = {
     "/FloorPlan/GetFloorPlan":                   {A},
     "/DailyReport/GetReport":                    {A, K},
     "/Cost/GetData":                             {A},
+    "/Receipt/GetSettings":                      {A, G, K, MS, M},
+    "/Receipt/JobStatus?jobId=0":                {A, G, K, MS, M},
+    "/Receipt/GetPrinters":                      {A, K, MS, M},
     "/Forecast/GetLatest":                       {A},
     "/Courier/GetMyOrders":                      {KU},
 }

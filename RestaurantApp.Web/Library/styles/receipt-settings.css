@@ -1,0 +1,42 @@
+/* FİŞ YAZICI (Views/Receipt/Index.cshtml) — ortak görünüm lezzet-ui.css'ten gelir */
+
+.rc-title { font-weight: 700; font-size: 1rem; color: var(--lz-text); margin-bottom: 4px; }
+    .rc-title i { color: var(--lz-brand-400); }
+.rc-hint { font-size: .84rem; color: var(--lz-muted); margin-bottom: 14px; }
+.btn.rc-link { font-size: .84rem; vertical-align: baseline; color: var(--lz-brand); }
+.lz-chips.rc-chips { padding: 0; }
+
+/* Kullanılan fişler */
+.rc-kinds { display: grid; gap: 10px; }
+.rc-switch { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); cursor: pointer; }
+    .rc-switch .form-check-input { float: none; width: 2.6em; height: 1.4em; margin: 2px 0 0; flex-shrink: 0; }
+    .rc-switch b { display: block; color: var(--lz-text); }
+    .rc-switch small { display: block; color: var(--lz-muted); line-height: 1.5; }
+
+/* Yazıcılar */
+.rc-agent { margin-bottom: 14px; }
+.rc-agent-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .rc-agent-head > i { color: var(--lz-brand-400); }
+.rc-badge { padding: 3px 10px; border-radius: 999px; background: #f1edf2; color: var(--lz-muted); font-size: .76rem; font-weight: 600; }
+    .rc-badge.is-ok { background: #e3f4ee; color: #0f6b4f; }
+    .rc-badge.is-bad { background: #fdf0e0; color: #8a4b08; }
+.rc-printer { padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm); }
+.rc-printer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .rc-printer-head small { display: block; margin-top: 3px; color: var(--lz-muted); font-size: .76rem; overflow-wrap: anywhere; }
+    .rc-printer-head .rc-label { width: 200px; max-width: 100%; font-weight: 600; }
+.rc-printer-body { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .rc-printer-body .rc-width { width: 100px; }
+    .rc-printer-body .rc-test { margin-left: auto; }
+.rc-checks { display: flex; flex-wrap: wrap; gap: 14px; }
+    .rc-checks label { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: .9rem; }
+    .rc-checks input { margin: 0; }
+.rc-warn, .rc-state { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); color: var(--lz-brand); font-size: .86rem; }
+.rc-state { margin: 12px 0 0; }
+.rc-steps { padding-left: 20px; font-size: .88rem; line-height: 1.7; }
+.rc-help { margin-top: 12px; font-size: .84rem; }
+    .rc-help summary { cursor: pointer; color: var(--lz-brand); }
+.rc-codebox { display: block; margin-top: 8px; overflow-wrap: anywhere; }
+
+/* Önizleme: fiş kâğıdı */
+.rc-stage { display: flex; padding: 22px 10px; border-radius: var(--lz-radius-sm); background: #ece6ee; overflow-x: auto; }
+    .rc-stage iframe { display: block; flex-shrink: 0; margin: 0 auto; border: 0; background: #fff; box-shadow: 0 10px 28px rgba(42, 15, 44, .2); }

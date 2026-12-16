@@ -9,7 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../R
 
 export function loadScript(file, names) {
     const noop = new Proxy(function () {}, { get: () => noop, apply: () => noop });
-    const ctx = { $: noop, jQuery: noop, window: {}, document: {}, localStorage: { getItem() { return null; } }, console };
+    // _Layout'taki escapeHtml'in aynısı
+    const escapeHtml = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const ctx = { escapeHtml, $: noop, jQuery: noop, window: {}, document: {}, localStorage: { getItem() { return null; } }, console };
     vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8') + '\n;this.__out = {' + names.join(',') + '};', ctx);
     return ctx.__out;

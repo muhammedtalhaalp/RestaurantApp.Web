@@ -110,7 +110,7 @@
 
 /* Yazdırma: yalnızca raporun kendisi */
 @media print {
-    #sidebar, .sidebar, .top-navbar, .sidebar-backdrop, .dr-datebar, .dr-no-print, .dr-history, .lz-trial-bar { display: none !important; }
+    #sidebar, .btn-toggle-sidebar, .sidebar, .top-navbar, .sidebar-backdrop, .dr-datebar, .dr-no-print, .dr-history, .lz-trial-bar { display: none !important; }
     #content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
     .dr-page .col-xl-8, .dr-page .col-xl-4 { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; }
     .dr-card, .dr-tile { box-shadow: none !important; break-inside: avoid; }

@@ -957,6 +957,7 @@ namespace RestaurantApp.Web.Controllers
 
                 if (detail.Quantity > 1)
                 {
+                    detail.KitchenPrintedQuantity = KitchenPrint.AfterRemoval(detail.KitchenPrintedQuantity, detail.Quantity, 1);
                     detail.Quantity -= 1;
                 }
                 else

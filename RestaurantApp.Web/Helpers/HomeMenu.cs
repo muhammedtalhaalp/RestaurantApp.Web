@@ -101,7 +101,9 @@ namespace RestaurantApp.Web.Helpers
                             new Card { Title = "Kroki Yönetimi", Url = "/Admin/FloorPlanManagement", Icon = "fa-map",
                                 Description = "Salonunuzun krokisini çizin; masaları gerçek yerlerine yerleştirip kasaya yayınlayın." },
                             new Card { Title = "QR Menü", Url = "/Admin/QrMenu", Icon = "fa-qrcode",
-                                Description = "Her masanın QR kodunu indirin ve yazdırın; misafir menüyü telefonundan açsın." }
+                                Description = "Her masanın QR kodunu indirin ve yazdırın; misafir menüyü telefonundan açsın." },
+                            new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print", Badge = "Yeni",
+                                Description = "Hesap ve mutfak fişinin görünümünü ayarlayın; siparişler mutfak yazıcısından kendiliğinden çıksın." }
                         }
                     }
                 }
@@ -154,7 +156,9 @@ namespace RestaurantApp.Web.Helpers
                     Cards = new List<Card>
                     {
                         new Card { Title = "Gün Sonu", Url = "/DailyReport/Index", Icon = "fa-cash-register",
-                            Description = "Günün satış ve tahsilatlarını görün, kasayı sayıp günü kapatın." }
+                            Description = "Günün satış ve tahsilatlarını görün, kasayı sayıp günü kapatın." },
+                        new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print",
+                            Description = "Bu bilgisayara bağlı fiş yazıcısının kâğıt ve otomatik basma ayarı." }
                     }
                 });
             }

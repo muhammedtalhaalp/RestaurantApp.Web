@@ -300,6 +300,8 @@ namespace RestaurantApp.Web.Controllers
                     var target = detail;
                     if (quantity < detail.Quantity)
                     {
+                        int printed = KitchenPrint.SplitShare(detail.KitchenPrintedQuantity, quantity);
+                        detail.KitchenPrintedQuantity -= printed;
                         detail.Quantity -= quantity;
                         target = new AppOrderDetails
                         {
@@ -310,6 +312,7 @@ namespace RestaurantApp.Web.Controllers
                             IsReturned = false,
                             ReturnReason = detail.ReturnReason,
                             PaidQuantity = 0,
+                            KitchenPrintedQuantity = printed,
                             CreatedDate = detail.CreatedDate
                         };
                         db.AppOrderDetails.Add(target);

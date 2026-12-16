@@ -1,0 +1,95 @@
+﻿@{
+    ViewBag.Title = "Fiş Yazıcı";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isAdmin = Session["UserRole"] as string == "Admin";
+}
+
+@section styles {
+    <link href="~/Library/styles/receipt-settings.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="mb-3">
+    <h4 class="fw-bold text-dark mb-0"><i class="fa-solid fa-print me-2 text-brand"></i>Fiş Yazıcı</h4>
+    <p class="text-muted small mb-0">Hangi fişlerin basılacağı, yazıcılar ve fişte görünecek bilgiler.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        @if (isAdmin)
+        {
+            <div class="card card-clean mb-3">
+                <div class="card-body">
+                    <div class="rc-title"><i class="fa-solid fa-receipt me-2"></i>Kullanılan fişler</div>
+                    <p class="rc-hint">Kapattığınız fiş basılmaz, düğmesi ve sorusu da görünmez.</p>
+                    <div class="rc-kinds" id="rcKinds">
+                        <label class="rc-switch form-switch"><input type="checkbox" class="form-check-input" role="switch" data-kind="bill" disabled /><span><b>Hesap fişi</b><small>Masanın hesabı, müşteriye verilir</small></span></label>
+                        <label class="rc-switch form-switch"><input type="checkbox" class="form-check-input" role="switch" data-kind="delivery" disabled /><span><b>Paket fişi</b><small>Paketin üzerine konur; adres ve tahsilat yazar</small></span></label>
+                        <label class="rc-switch form-switch"><input type="checkbox" class="form-check-input" role="switch" data-kind="kitchen" disabled /><span><b>Mutfak fişi</b><small>Her yeni siparişte mutfağa çıkar</small></span></label>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card card-clean mb-3">
+            <div class="card-body">
+                <div class="rc-title"><i class="fa-solid fa-print me-2"></i>Yazıcılar</div>
+                <div id="rcPrinters"><div class="text-muted small">Yükleniyor…</div></div>
+            </div>
+        </div>
+
+        @if (isAdmin)
+        {
+            <form class="card card-clean mb-3" id="rcForm" autocomplete="off">
+                <div class="card-body">
+                    <div class="rc-title"><i class="fa-solid fa-store me-2"></i>Fişte görünecek bilgiler</div>
+                    <p class="rc-hint">Hesap ve paket fişlerinin başında ve sonunda yazar. Boş bıraktığınız satır fişe basılmaz.</p>
+                    <div class="row g-3">
+                        <div class="col-sm-7">
+                            <label class="form-label small fw-semibold" for="rcTitle">Restoran adı</label>
+                            <input type="text" class="form-control" id="rcTitle" maxlength="80" />
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label small fw-semibold" for="rcPhone">Telefon</label>
+                            <input type="text" class="form-control" id="rcPhone" maxlength="30" inputmode="tel" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" for="rcAddress">Adres</label>
+                            <input type="text" class="form-control" id="rcAddress" maxlength="200" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" for="rcFooter">Alt yazı</label>
+                            <input type="text" class="form-control" id="rcFooter" maxlength="200" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-purple mt-3 px-4" id="rcSave">Kaydet</button>
+                </div>
+            </form>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card card-clean">
+            <div class="card-body">
+                <div class="rc-title"><i class="fa-solid fa-eye me-2"></i>Önizleme</div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3">
+                    <div class="lz-chips rc-chips" id="rcTabs">
+                        <button type="button" class="lz-chip is-active" data-tab="bill" aria-pressed="true">Hesap</button>
+                        <button type="button" class="lz-chip" data-tab="delivery" aria-pressed="false">Paket</button>
+                        <button type="button" class="lz-chip" data-tab="kitchen" aria-pressed="false">Mutfak</button>
+                    </div>
+                    <div class="lz-chips rc-chips" id="rcPaper">
+                        <button type="button" class="lz-chip" data-paper="80">80 mm</button>
+                        <button type="button" class="lz-chip" data-paper="58">58 mm</button>
+                    </div>
+                </div>
+                <div class="rc-stage"><iframe id="rcPreview" title="Fiş önizlemesi"></iframe></div>
+                <p class="rc-hint mt-3 mb-0">Yazıcı programı kurulu değilse fişler bu genişlikte, tarayıcının yazdırma penceresiyle basılır. <button type="button" class="btn btn-link p-0 rc-link" id="rcTest">Deneme yazdır</button></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>window.canManagePrinters = @(isAdmin ? "true" : "false");</script>
+    <script src="~/Library/scripts/receipt-settings.js?v=@DateTime.Now.Ticks"></script>
+}
