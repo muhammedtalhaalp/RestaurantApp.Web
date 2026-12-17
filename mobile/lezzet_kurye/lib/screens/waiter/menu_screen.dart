@@ -70,9 +70,9 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   List<MenuProduct> get _visibleProducts {
-    final query = _search.text.trim().toLowerCase();
+    final query = searchKey(_search.text);
     return _products.where((p) {
-      if (query.isNotEmpty) return p.name.toLowerCase().contains(query);
+      if (query.isNotEmpty) return searchKey(p.name).contains(query);
       return _categoryId == null || p.categoryId == _categoryId;
     }).toList();
   }

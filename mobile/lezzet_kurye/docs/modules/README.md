@@ -10,7 +10,7 @@ yapar (bkz. `../README.md`, PDD çalışma akışı). Yetki ayrıntısı her zam
 | Garson | [garson.md](garson.md) | G | 8–12 | Hazır |
 | Kurye | [kurye.md](kurye.md) | Ku | 13–14 | Kısmen hazır (geçmiş planlı) |
 | Admin raporları | [admin-raporlar.md](admin-raporlar.md) | A | 15–20 | Kısmen hazır (ana ekran, Ciro, Gün sonu) |
-| Personel | [personel.md](personel.md) | A | 21–22 | Planlı |
+| Personel | [personel.md](personel.md) | A | 21–22 | Hazır |
 | Bildirimler ve ayarlar | [bildirimler-ayarlar.md](bildirimler-ayarlar.md) | A G Ku | 6–7 | Planlı (anlık bildirim hazır) |
 
 ## Modül dosyası şablonu

@@ -386,7 +386,7 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Gün sonu | AppOrders R, AppOrderDetails R, DailyClosings R, OrderActionLogs R, Companies R | ✅ |
 | Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | 🔜 |
 | Mutfak performansı, Mutfak raporu | AppOrders R, AppOrderDetails R, AppProducts R | 🔜 |
-| Personel listesi / formu | AppUsers C/R/U/D(pasif) | 🔜 |
+| Personel listesi / formu | AppUsers C/R/U/D(pasif), AppOrders R, ActivityLogs C | ✅ |
 | Bildirimler | Notifications R/U/D | 🔜 |
 | Ayarlar | Telefonda saklanır, veritabanı kullanılmaz | 🔜 |
 

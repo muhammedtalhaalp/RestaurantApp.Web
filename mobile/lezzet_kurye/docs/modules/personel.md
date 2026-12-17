@@ -4,12 +4,12 @@
 Admin'in mobilde işlem yapabildiği tek modül: personel listesi, ekleme, düzenleme, pasif yapma.
 STF-01…05.
 
-## 2. Ekranlar (planlı, `screens/admin/staff/`)
+## 2. Ekranlar (`screens/admin/staff/`)
 
 | # | Ekran | İçerik |
 |---|---|---|
-| 21 | Personel listesi | Arama (ad), rol çipleri, ad / rol / aktiflik; "Pasifleri göster"; kişiye dokununca düzenleme; "Personel ekle" |
-| 22 | Personel ekle / düzenle | Ad soyad, e-posta, rol (Garson, Kurye, Kasiyer, Mutfak, Mutfak Şefi); düzenlemede "Pasif yap" |
+| 21 | Personel listesi | Arama (ad), rol çipleri, baş harfler, ad, e-posta, rol; çiplerde kişi sayısı, "İşten ayrılanlar" ayrı çip; kişiye dokununca düzenleme; "Personel ekle" |
+| 22 | Personel ekle / düzenle | Ad soyad, e-posta, rol (Garson, Kurye, Kasiyer, Mutfak, Mutfak Şefi); seçilen rolün nerede çalıştığı yazar; düzenlemede "İşten Çıkar" ya da "Hesabını Yeniden Aç" |
 
 ## 3. Uç noktalar
 
@@ -25,18 +25,21 @@ STF-01…05.
 1. `UpdateStaff`: `[JwtAuthorize(Roles = "Admin")]`; personel `UserId == id && CompanyId == CurrentCompanyId`
    ve personel rollerinden biri olmalı (Admin hesabı bu action'la değiştirilemez, STF-05); e-posta başka bir
    hesapta kullanılıyorsa reddedilir; rol değişirse `UserStatus.Forget(id)` (eski token 30 sn içinde düşer).
-2. `GetStaffList(bool includeInactive = false)`: pasifler isteğe bağlı, cevaba `isActive` eklenir. Web
+2. `AddStaff` ve `UpdateStaff` aynı form denetimini kullanır (`CheckStaffForm`, 2026-12-17): boş alan, ad en fazla
+   100, e-posta en fazla 150 karakter ve geçerli biçim, personel rollerinden biri.
+3. `GetStaffList(bool includeInactive = false)`: pasifler isteğe bağlı, cevaba `isActive` eklenir. Web
    sayfasının bugünkü davranışı değişmez (varsayılan yalnız aktif).
 
 ## 4. İş kuralları
 - **Sunucuda:** Admin hesapları personel action'larıyla görülmez ve değiştirilemez (Admin kendini pasif
   yapamaz, STF-05); siparişte kaydı olan personel silinmez, pasif yapılır (STF-04); pasif personel giriş
   yapamaz, açık token'ı 30 sn içinde geçersiz olur; e-posta tekil.
-- **Mobilde:** pasif yapmadan önce onay sorulur ("Bu kişi artık giriş yapamaz"); sunucunun mesajı aynen
-  gösterilir (silindi / pasife alındı); e-posta gönderilemediğinde sunucunun verdiği geçici şifre mesajı
-  gösterilir, telefonda saklanmaz.
+- **Mobilde:** işten çıkarmadan önce onay sorulur ve iki sonuç da yazılır (kaydı varsa hesap kapanır, yoksa
+  tamamen silinir); sunucunun mesajı aynen gösterilir. Ekleme mesajı "Tamam"a basılana kadar kalır; e-posta
+  gönderilemediyse geçici şifre bu mesajdadır, telefonda saklanmaz. Rol değişince kişinin çıkış yapacağı
+  kaydetmeden önce yazılır. Formdan vazgeçilse de liste yenilenir.
 
-## 5. Dosyalar (planlı)
+## 5. Dosyalar
 `services/staff_service.dart`, `models/staff_models.dart`, `screens/admin/staff/staff_list_screen.dart`,
 `staff_form_screen.dart`.
 

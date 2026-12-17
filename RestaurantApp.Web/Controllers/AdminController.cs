@@ -98,20 +98,32 @@ namespace RestaurantApp.Web.Controllers
             }
         }
 
+        // Personel ekleme ve düzenleme formunun ortak denetimi; boşlukları kırpar, hata yoksa null döner
+        private static string CheckStaffForm(ref string fullName, ref string email, string role)
+        {
+            fullName = (fullName ?? "").Trim();
+            email = (email ?? "").Trim();
+            if (fullName.Length == 0 || email.Length == 0 || string.IsNullOrWhiteSpace(role))
+            {
+                return "Lütfen tüm alanları eksiksiz doldurun.";
+            }
+            if (fullName.Length > 100 || email.Length > 150 || !System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                return "Ad soyad ya da e-posta geçersiz.";
+            }
+            return StaffRoles.Contains(role) ? null : "Geçersiz personel rolü.";
+        }
+
         [HttpPost]
         [JwtAuthorize(Roles = "Admin")]
         public JsonResult AddStaff(string FullName, string Email, string Role)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(FullName) || string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Role))
+                string formError = CheckStaffForm(ref FullName, ref Email, Role);
+                if (formError != null)
                 {
-                    return Json(new { success = false, message = "Lütfen tüm alanları eksiksiz doldurun." });
-                }
-
-                if (!StaffRoles.Contains(Role))
-                {
-                    return Json(new { success = false, message = "Geçersiz personel rolü." });
+                    return Json(new { success = false, message = formError });
                 }
 
                 bool isExist = db.AppUsers.Any(u => u.Email == Email || u.Username == Email);
@@ -180,19 +192,10 @@ namespace RestaurantApp.Web.Controllers
         {
             try
             {
-                FullName = (FullName ?? "").Trim();
-                Email = (Email ?? "").Trim();
-                if (FullName.Length == 0 || Email.Length == 0 || string.IsNullOrWhiteSpace(Role))
+                string formError = CheckStaffForm(ref FullName, ref Email, Role);
+                if (formError != null)
                 {
-                    return Json(new { success = false, message = "Lütfen tüm alanları eksiksiz doldurun." });
-                }
-                if (FullName.Length > 100 || Email.Length > 150 || !System.Text.RegularExpressions.Regex.IsMatch(Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-                {
-                    return Json(new { success = false, message = "Ad soyad ya da e-posta geçersiz." });
-                }
-                if (!StaffRoles.Contains(Role))
-                {
-                    return Json(new { success = false, message = "Geçersiz personel rolü." });
+                    return Json(new { success = false, message = formError });
                 }
 
                 var staff = db.AppUsers.FirstOrDefault(u => u.UserId == id && u.CompanyId == CurrentCompanyId && StaffRoles.Contains(u.Role));

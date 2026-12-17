@@ -11,8 +11,9 @@ import '../../widgets/report_widgets.dart';
 import '../profile_screen.dart';
 import 'day_end_screen.dart';
 import 'revenue_screen.dart';
+import 'staff/staff_list_screen.dart';
 
-/// Admin'in ana ekranı: karşılama, bugünün özeti ve rapor kartları. Kalan rapor ekranları yazıldıkça kartları
+/// Admin'in ana ekranı: karşılama, bugünün özeti, rapor kartları ve personel. Kalan rapor ekranları yazıldıkça kartları
 /// eklenir (docs/modules/admin-raporlar.md). Admin'e giden bildirim olmadığı için telefon bildirime kaydedilmez.
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
@@ -127,13 +128,17 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       const SizedBox(height: 20),
       const Text('Raporlar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
-      _reportCard(Icons.bar_chart, 'Ciro', 'Ödeme türleri, grafik, satış kanalları', const RevenueScreen()),
+      _menuCard(Icons.bar_chart, 'Ciro', 'Ödeme türleri, grafik, satış kanalları', const RevenueScreen()),
       const SizedBox(height: 10),
-      _reportCard(Icons.point_of_sale, 'Gün Sonu', 'Günün satışı, kasa, iade ve iptaller', const DayEndScreen()),
+      _menuCard(Icons.point_of_sale, 'Gün Sonu', 'Günün satışı, kasa, iade ve iptaller', const DayEndScreen()),
+      const SizedBox(height: 20),
+      const Text('Yönetim', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 10),
+      _menuCard(Icons.group_outlined, 'Personel', 'Ekleme, düzenleme, işten çıkarma', const StaffListScreen()),
     ];
   }
 
-  Widget _reportCard(IconData icon, String title, String subtitle, Widget screen) {
+  Widget _menuCard(IconData icon, String title, String subtitle, Widget screen) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(

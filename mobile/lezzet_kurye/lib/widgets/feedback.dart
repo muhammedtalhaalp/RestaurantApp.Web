@@ -21,7 +21,11 @@ Future<void> goToLogin(BuildContext context, String? message) async {
 void showMessage(BuildContext context, String message, {bool success = false}) {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message), backgroundColor: success ? AppColors.ready : AppColors.danger),
+    SnackBar(
+      // Canlı yeşil ve kırmızı üstünde beyaz yazı okunmuyor
+      content: Text(message, style: const TextStyle(color: AppColors.background, fontWeight: FontWeight.w600)),
+      backgroundColor: success ? AppColors.ready : AppColors.danger,
+    ),
   );
 }
 

@@ -48,6 +48,18 @@ String initials(String fullName) {
   return (first + last).toUpperCase();
 }
 
+/// Arama anahtarı: büyük-küçük harf ve Türkçe harf ayrımı kalkar ("İçli Köfte" -> "icli kofte").
+String searchKey(String text) {
+  const from = 'İIıŞşĞğÜüÖöÇçÂâÎîÛû';
+  const to = 'iiissgguuooccaaiiuu';
+  final result = StringBuffer();
+  for (final char in text.trim().split('')) {
+    final i = from.indexOf(char);
+    result.write(i < 0 ? char.toLowerCase() : to[i]);
+  }
+  return result.toString();
+}
+
 /// Yüzde değişim: 12.46 -> "+%12,5", -3 -> "−%3", 0 -> "%0"
 String formatChange(double percent) {
   final rounded = percent.abs().toStringAsFixed(1);

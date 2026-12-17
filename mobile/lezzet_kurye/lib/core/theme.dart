@@ -197,6 +197,8 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      titleTextStyle: const TextStyle(
+          fontFamily: _fontFamily, color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w700, height: 1.3),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

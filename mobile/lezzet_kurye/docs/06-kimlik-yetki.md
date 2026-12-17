@@ -9,7 +9,7 @@ controller'lardaki `[JwtAuthorize(Roles = …)]` satırları) ve mobil koddan (`
 
 | Rol | Mobilde | Ana ekran | Not |
 |---|---|---|---|
-| Admin | ✅ (kalan raporlar ve personel 🔜) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
+| Admin | ✅ (kalan raporlar 🔜) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
 | Garson | ✅ | Masalar / Hazır siparişler | |
 | Kurye | ✅ | Teslimatlarım | Yalnızca kendisine atanmış siparişleri görür. |
 | Kasiyer, Mutfak Şefi, Mutfak | ✗ | — | Web panelini kullanır; mobil girişte reddedilir. |

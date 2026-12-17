@@ -120,7 +120,7 @@ flowchart TD
     P -- Hayır --> H
     H -- "Garson" --> G[Garson ana ekranı: Masalar / Hazır siparişler]
     H -- "Kurye" --> K[Teslimatlarım]
-    H -- "Admin" --> AD[Admin ana ekranı<br/>Ciro, Gün sonu<br/>planlı: Satış tahmini, Mutfak raporları, Personel]
+    H -- "Admin" --> AD[Admin ana ekranı<br/>Ciro, Gün sonu, Personel<br/>planlı: Satış tahmini, Mutfak raporları]
     L -- "Kayıt olun" --> R[Kayıt: form, e-posta kodu] -- "kod doğru, otomatik giriş" --> H
     L -- "Şifremi unuttum" --> F[E-posta, kod ve yeni şifre] --> L
     G & K & AD -- "401" --> L

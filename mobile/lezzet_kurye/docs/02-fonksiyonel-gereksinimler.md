@@ -79,15 +79,14 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
-| STF-01 | Personel listesi ad, rol ve aktiflik durumuyla gösterilir; ada göre aranır, role göre filtrelenir. | A | 🔜 |
-| STF-02 | Yeni personel eklenir (ad, e-posta, rol); sistem geçici şifre üretir ve personel ilk girişte kendi şifresini belirler. | A | 🔜 |
-| STF-03 | Personelin adı, e-postası ve rolü güncellenir. | A | 🔜 |
-| STF-04 | Siparişlerde kaydı olan personel silinmez, pasif yapılır; pasif personel giriş yapamaz. | A | 🔜 |
-| STF-05 | Admin kendi hesabını pasif yapamaz ve kendi rolünü değiştiremez. | A | 🔜 |
+| STF-01 | Personel listesi ad, rol ve aktiflik durumuyla gösterilir; ada göre aranır, role göre filtrelenir. | A | ✅ |
+| STF-02 | Yeni personel eklenir (ad, e-posta, rol); sistem geçici şifre üretir ve personel ilk girişte kendi şifresini belirler. | A | ✅ |
+| STF-03 | Personelin adı, e-postası ve rolü güncellenir. | A | ✅ |
+| STF-04 | Siparişlerde kaydı olan personel silinmez, pasif yapılır; pasif personel giriş yapamaz. | A | ✅ |
+| STF-05 | Admin kendi hesabını pasif yapamaz ve kendi rolünü değiştiremez. | A | ✅ |
 
-Not: STF-05'in "kendini pasif yapamaz" kısmını sunucu zaten sağlıyor: personel action'ları Admin hesaplarını
-bulmaz. Personel düzenleme action'ı sunucuda henüz yok; eklenirken aynı kural orada da uygulanacak (NFR-02,
-NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
+Not: STF-05 sunucuda sağlanır: personel action'ları Admin hesaplarını bulmaz ve kimseye Admin rolü veremez
+(bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 
 ## 8. Masalar ve masa siparişleri (TBL, ORD)
 
@@ -158,8 +157,8 @@ NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 | 18 | Satış tahmini | A | FCST-01…05 | 🔜 |
 | 19 | Mutfak performansı | A | KIT-01, 02 | 🔜 |
 | 20 | Mutfak raporu | A | KIT-03 | 🔜 |
-| 21 | Personel listesi | A | STF-01, 04, 05 | 🔜 |
-| 22 | Personel ekle / düzenle | A | STF-02, 03, 05 | 🔜 |
+| 21 | Personel listesi | A | STF-01, 04, 05 | ✅ |
+| 22 | Personel ekle / düzenle | A | STF-02, 03, 05 | ✅ |
 
 Durum: 9 ekran hazır (giriş, ilk şifre, profil, beş garson ekranı, teslimatlarım), 13 ekran planlı.
 

@@ -62,7 +62,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | Bileşen | Dosya | Kural |
 |---|---|---|
 | Ana eylem düğmesi | `widgets/gradient_button.dart` (`GradientButton`) | Ekranın asıl işi (Giriş Yap, Mutfağa Gönder, Teslim Ettim). En az 54 px yüksek (yazı büyüyünce uzar), marka geçişli. `loading: true` iken düğme içinde dönen halka gösterilir ve tekrar basılamaz. Yeşil geçiş (`colors: AppColors.readyGradient`) yalnız tamamlama eylemlerinde. Ekranda en fazla **bir** ana düğme olur. |
-| Form sayfası | `widgets/auth_form.dart` (`AuthFormPage`, `FormMessage`, `EmailCodeField`, `NewPasswordFields`, `ResendCodeButton`) | Oturum açmadan kullanılan formlar (kayıt, şifremi unuttum). Sunucu mesajı formun üstünde kalır: hata kırmızı, bilgi yeşil. "Kodu tekrar gönder" 60 saniye geri sayar. |
+| Form sayfası | `widgets/auth_form.dart` (`AuthFormPage`, `FormMessage`, `EmailCodeField`, `NewPasswordFields`, `ResendCodeButton`) | Oturum açmadan kullanılan formlar (kayıt, şifremi unuttum). Personel formu da mesaj kutusunu ve e-posta denetimini kullanır. Sunucu mesajı formun üstünde kalır: hata kırmızı, bilgi yeşil. "Kodu tekrar gönder" 60 saniye geri sayar. |
 | İkincil düğme | Tema: `OutlinedButton` (48 px) | Tekrar dene, vazgeç, filtre. |
 | Metin düğmesi | Tema: `TextButton` (`accent`) | Şifremi unuttum, sunucu adresi gibi küçük bağlantılar. |
 | Kart | Tema: `Card` | Liste öğeleri ve özet kutuları. Kart içinde başka kart yoktur. |
@@ -76,9 +76,10 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | Profil düğmesi | `widgets/feedback.dart` (`ProfileButton`) | Sağ üstte baş harfler, "Profil" yazısı ve ayar simgesi; nereye götürdüğü bakınca anlaşılır. En az 48 px yüksek, açıklaması "Profil ayarları". |
 | Alt sayfa | `showModalBottomSheet` + tema | Ekranı terk etmeden yapılan tek adımlı işler: tahsilat (`complete_delivery_sheet.dart`), sipariş notu, servis onayı. Tutamak gösterilir, üst köşe 28. |
 | Diyalog | `showDialog` + tema | Yalnız onay ve kısa giriş: çıkış onayı, sunucu adresi. Uzun form diyalogda açılmaz, ayrı ekran olur. |
-| Bildirim şeridi | `widgets/feedback.dart` (`showMessage`) | İşlem sonucu: başarı yeşil, hata kırmızı, kayan (floating) şerit. |
+| Bildirim şeridi | `widgets/feedback.dart` (`showMessage`) | İşlem sonucu: başarı yeşil, hata kırmızı, kayan (floating) şerit; yazısı koyu. |
 | Oturumu kapatma | `widgets/feedback.dart` (`goToLogin`) | 401 ve çıkışta: oturum silinir, giriş ekranı açılır, geri dönülemez. |
 | Seçim çipi | `ChoiceChip` | Bölüm / filtre seçimi (masalar ekranında salon bölümleri); seçili çip `brandBright`, tik işareti yok. |
+| Arama | `core/format.dart` (`searchKey`) | Büyük-küçük harf ve Türkçe harf ayrımı yapmaz: "icli" yazınca "İçli Köfte" bulunur. Menüde ve personelde kullanılır. |
 | Alt gezinme | `NavigationBar` | Role göre ana ekrandaki sekmeler (garson: Masalar, Hazır Siparişler); seçili sekme `accent`. |
 
 ## 5. Ekran durumları
@@ -150,7 +151,7 @@ Admin ekranları (Ciro ve Gün sonu hazır; Satış tahmini, Mutfak performansı
 | Hesap | Tutarlar ve ortalamalar sunucuda hesaplanır, mobil yalnız gösterir (FIN-06). Tek istisna düne göre değişim yüzdesidir: web'de olduğu gibi sunucunun verdiği iki değerden ekranda hesaplanır. Sunucu ile web aynı sayıyı göstermelidir. |
 | Kasa farkı | `cashDifference`: tuttuysa yeşil "Kasa tuttu", eksikse kırmızı "150,00 ₺ eksik", fazlaysa turuncu "… fazla"; her zaman simge ve yazıyla. |
 | Salt okunur | Rapor ekranlarında düzenleme düğmesi yoktur. Gün kapatma web'de yapılır. |
-| Personel | Personel ekranı Admin'in işlem yaptığı tek sayfadır: liste + form ekranı; pasif yapma onay diyaloğu ister. |
+| Personel | Admin'in işlem yaptığı tek modüldür; ana ekranda raporlardan ayrı, "Yönetim" başlığı altındadır. Liste + form ekranı; işten çıkarma ve hesabı yeniden açma onay ister. Ekleme sonucu kendiliğinden kaybolmayan diyalogda gösterilir (geçici şifre içerebilir). |
 
 ## 10. Yeni ekran kontrol listesi
 
