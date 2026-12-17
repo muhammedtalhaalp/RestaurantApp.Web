@@ -52,10 +52,10 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
-| EOD-01 | Seçilen günün raporu: toplam satış, sipariş sayısı, ödeme türleri (nakit, kart, yemek kartı, online, ödenmemiş), iadeler, iptaller. | A | 🔜 |
-| EOD-02 | Kasa bölümü: açılış, beklenen nakit, sayılan nakit, fark; kuryede kalan nakit ayrıca gösterilir. | A | 🔜 |
-| EOD-03 | Tarih seçiciyle geçmiş bir günün raporu açılır. | A | 🔜 |
-| EOD-04 | Gün kapanmışsa kapanış bilgisi (kim, ne zaman, fark), kapanmamışsa "gün açık" bilgisi gösterilir. Gün kapatma işlemi web'de yapılır. | A | 🔜 |
+| EOD-01 | Seçilen günün raporu: toplam satış, sipariş sayısı, ödeme türleri (nakit, kart, yemek kartı, online, ödenmemiş), iadeler ve iptaller (sebebiyle), indirim ve ikram toplamı. | A | ✅ |
+| EOD-02 | Kasa bölümü: açılış, beklenen nakit, sayılan nakit, fark; kuryede kalan nakit ayrıca gösterilir. | A | ✅ |
+| EOD-03 | Geçmiş bir günün raporu önceki / sonraki gün oklarıyla ya da ayın günleri listesinden (satış, sipariş sayısı, kapanış durumu) açılır. Bugünün hangi gün olduğunu sunucu, restoranın gün sonu ayarına göre belirler. | A | ✅ |
+| EOD-04 | Gün kapanmışsa kapanış bilgisi (kim, ne zaman, fark), kapanmamışsa "gün açık" ya da geçmiş günde "kapatılmadı" bilgisi gösterilir. Kapanıştan sonra rakam değiştiyse uyarılır. Gün kapatma işlemi web'de yapılır. | A | ✅ |
 
 ## 5. Satış tahmini (FCST)
 
@@ -154,7 +154,7 @@ NFR-10; bkz. `06-kimlik-yetki.md` YT-02, YT-04 ve `modules/personel.md`).
 | 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
 | 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ (kalan rapor kartları ekranlarıyla eklenir) |
 | 16 | Ciro | A | FIN-02…07 | ✅ |
-| 17 | Gün sonu | A | EOD-01…04 | 🔜 |
+| 17 | Gün sonu | A | EOD-01…04 | ✅ |
 | 18 | Satış tahmini | A | FCST-01…05 | 🔜 |
 | 19 | Mutfak performansı | A | KIT-01, 02 | 🔜 |
 | 20 | Mutfak raporu | A | KIT-03 | 🔜 |

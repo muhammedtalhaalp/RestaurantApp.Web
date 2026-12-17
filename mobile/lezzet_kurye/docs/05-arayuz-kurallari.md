@@ -66,7 +66,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | Metin düğmesi | Tema: `TextButton` (`accent`) | Şifremi unuttum, sunucu adresi gibi küçük bağlantılar. |
 | Kart | Tema: `Card` | Liste öğeleri ve özet kutuları. Kart içinde başka kart yoktur. |
 | Sipariş kartı | `widgets/order_card.dart` | Kuryenin teslimat kartı: kanal rozeti, müşteri, adres, tutar, ödeme şekli, eylem düğmesi. |
-| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `ReportSection`, `RevenueBarChart`) | Özet kutusu, düne göre değişim, başlıklı bölüm kartı ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
+| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `ReportSection`, `ReportLine`, `PaymentLines`, `LimitedList`, `DayBar`, `RevenueBarChart`) | Özet kutusu, düne göre değişim, başlıklı bölüm kartı, ad–değer satırı, ödeme türleri, "Tümünü göster" ile açılan liste, gün seçimi ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
 | Kanal rozeti | `widgets/channel_badge.dart` | Platform logosu yüklenirse logo, yoksa simge + renk. |
 | Durum rozeti | `screens/waiter/waiter_widgets.dart` (`ItemStatusChip`) | Ürünün mutfak durumu; renk + simge + yazı birlikte. |
 | Boş / hata kartı | `widgets/feedback.dart` (`EmptyCard`) | Simge, başlık, isteğe bağlı açıklama ve düğme (bölüm 5). Bütün rollerin ekranları bunu kullanır. |
@@ -137,15 +137,16 @@ Yenileme kuralları:
 
 ## 9. Admin rapor ekranları
 
-Admin ekranları (Ciro hazır; Gün sonu, Satış tahmini, Mutfak performansı, Mutfak raporu planlı) bilgi amaçlıdır. Ek kurallar:
+Admin ekranları (Ciro ve Gün sonu hazır; Satış tahmini, Mutfak performansı, Mutfak raporu planlı) bilgi amaçlıdır. Ek kurallar:
 
 | Konu | Kural |
 |---|---|
-| Dönem seçimi | Ekranın üstünde çip grubu: Bugün / Son 7 gün / Son 30 gün (gün sonu ve mutfak raporunda tarih seçici). Seçim değişince önceki dönemin sayıları kaldırılır, veri yeniden yüklenir; geç gelen eski cevap yok sayılır. |
+| Dönem seçimi | Ekranın üstünde çip grubu: Bugün / Son 7 gün / Son 30 gün (gün sonu ve mutfak raporunda `DayBar`: önceki / sonraki gün okları ve tarih; bugünden ileri gidilmez, bugünü sunucu söyler). Seçim değişince önceki dönemin sayıları kaldırılır, veri yeniden yüklenir; geç gelen eski cevap yok sayılır. |
 | Özet kutuları | Ekranın başında asıl sayı tam genişlikte, altında 2'li kutular: kısa etiket, büyük sayı, küçük karşılaştırma (ör. "+%12,5 düne göre", ok ile). Karşılaştırma yalnız bugün için vardır. |
 | Grafik | Grafik ekranın asıl bilgisini anlatıyorsa kullanılır; tek seri, çubuk ya da çizgi. Vurgulanan değer `accent`, diğerleri sönük ton. Her noktaya sayı yazılmaz; en yüksek çubuğun tutarı grafiğin altına yazılır, başka çubuğa dokununca onunki yazılır. Her çubuk ekran okuyucuya dilimi ve tutarıyla okunur. Başlamamış saatler boş kalır. |
 | Liste | Sıralı listeler (en çok satanlar, kanal raporu) en fazla 5–8 satır; "Tümünü göster" ile açılır. En çok satanlar yalnız mutfakta hazırlanan ürünlerden oluşur (FIN-07). |
 | Hesap | Tutarlar ve ortalamalar sunucuda hesaplanır, mobil yalnız gösterir (FIN-06). Tek istisna düne göre değişim yüzdesidir: web'de olduğu gibi sunucunun verdiği iki değerden ekranda hesaplanır. Sunucu ile web aynı sayıyı göstermelidir. |
+| Kasa farkı | `cashDifference`: tuttuysa yeşil "Kasa tuttu", eksikse kırmızı "150,00 ₺ eksik", fazlaysa turuncu "… fazla"; her zaman simge ve yazıyla. |
 | Salt okunur | Rapor ekranlarında düzenleme düğmesi yoktur. Gün kapatma web'de yapılır. |
 | Personel | Personel ekranı Admin'in işlem yaptığı tek sayfadır: liste + form ekranı; pasif yapma onay diyaloğu ister. |
 

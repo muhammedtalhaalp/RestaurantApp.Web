@@ -141,7 +141,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
           subtitle: 'Sipariş alındıkça ödeme türleri ve kanallar burada görünecek.',
         )
       else
-        ReportSection(title: 'Ödeme türleri', child: _payments(channels.payments)),
+        ReportSection(title: 'Ödeme türleri', child: PaymentLines(channels.payments)),
       gap,
       _chart(report),
       if (channels.rows.isNotEmpty) ...[
@@ -155,7 +155,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
           subtitle: 'Son 30 gün',
           child: Column(children: [
             for (final (i, product) in report.summary.topProducts.indexed)
-              _line(
+              ReportLine(
                 leading: SizedBox(
                   width: 18,
                   child: Text('${i + 1}', style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700)),
@@ -167,18 +167,6 @@ class _RevenueScreenState extends State<RevenueScreen> {
         ),
       ],
     ];
-  }
-
-  Widget _payments(PaymentBreakdown p) {
-    Widget row(IconData icon, String label, double amount, [Color color = AppColors.accent]) =>
-        _line(leading: Icon(icon, size: 18, color: color), label: label, value: formatMoney(amount));
-    return Column(children: [
-      row(Icons.payments_outlined, 'Nakit', p.cash),
-      row(Icons.credit_card, 'Kart', p.card),
-      row(Icons.restaurant_menu, 'Yemek kartı', p.mealCard),
-      row(Icons.language, 'Online (platform)', p.online),
-      if (p.unpaid != 0) row(Icons.hourglass_bottom, 'Henüz ödenmedi', p.unpaid, AppColors.kitchen),
-    ]);
   }
 
   /// Sunucu grafiği döneme göre farklı dilimlerle döner; başlık hangi aralık olduğunu söyler.
@@ -197,11 +185,11 @@ class _RevenueScreenState extends State<RevenueScreen> {
   Widget _channelList(ChannelReport report) {
     return Column(children: [
       for (final row in report.rows) ...[_channelRow(row), const Divider(height: 20)],
-      _line(
+      ReportLine(
         label: 'Platform komisyonu',
         value: report.commission == 0 ? formatMoney(0) : formatMoney(-report.commission),
       ),
-      _line(label: 'Komisyon sonrası net', value: formatMoney(report.net), bold: true),
+      ReportLine(label: 'Komisyon sonrası net', value: formatMoney(report.net), bold: true),
     ]);
   }
 
@@ -209,7 +197,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
     final info = row.isDineIn ? null : ChannelInfo.of(row.channel);
     final icon = Icon(info?.icon ?? Icons.table_restaurant, size: 18, color: info?.color ?? AppColors.accent);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _line(
+      ReportLine(
         leading: info?.logo == null
             ? icon
             : ClipRRect(
@@ -234,16 +222,4 @@ class _RevenueScreenState extends State<RevenueScreen> {
 
   /// Satır sonunda "₺" tek başına alta düşmesin.
   String _unbroken(double amount) => formatMoney(amount).replaceAll(' ', '\u00A0');
-
-  Widget _line({Widget? leading, required String label, required String value, bool bold = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(children: [
-        if (leading != null) ...[leading, const SizedBox(width: 12)],
-        Expanded(child: Text(label, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w400))),
-        const SizedBox(width: 12),
-        Text(value, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w600)),
-      ]),
-    );
-  }
 }

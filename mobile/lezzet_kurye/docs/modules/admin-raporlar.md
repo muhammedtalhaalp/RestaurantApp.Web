@@ -7,13 +7,13 @@ AUTH-02 (A), AUTH-10 (A), FIN-01…07, EOD-01…04, FCST-01…05, KIT-01…03.
 
 ## 2. Ekranlar (`screens/admin/`)
 
-Admin ana ekranı (15) ve Ciro (16) hazır; 17–20 planlıdır. Ana ekranda yalnız hazır olan ekranların kartı bulunur.
+Admin ana ekranı (15), Ciro (16) ve Gün sonu (17) hazır; 18–20 planlıdır. Ana ekranda yalnız hazır olan ekranların kartı bulunur.
 
 | # | Ekran | İçerik |
 |---|---|---|
 | 15 | Admin ana ekranı | Bugünkü ciro, sipariş sayısı, ortalama adisyon (düne göre değişim); diğer rapor ekranlarına ve Personel'e kartlar; profil düğmesi |
 | 16 | Ciro | Bugün / son 7 gün / son 30 gün seçimi; toplam ciro, sipariş sayısı, ortalama adisyon, ödeme türleri, satış grafiği, satış kanalları (brüt, komisyon, net), en çok satan yemekler (her dönemde son 30 gün) |
-| 17 | Gün sonu | Tarih seçici; satış, ödeme türleri, iade ve iptaller, kasa (açılış, beklenen, sayılan, fark), kuryede kalan nakit; kapanış bilgisi ya da "gün açık" |
+| 17 | Gün sonu | Önceki / sonraki gün okları; tarihe dokununca ayın günleri (satış, sipariş sayısı, kapanış durumu). Günün durumu: kapatıldı (kim, ne zaman, fark), gün açık ya da kapatılmadı; raporun kapsadığı saat aralığı. Satış, sipariş sayısı, ortalama adisyon, ödeme türleri; kasa (açılış, alınan, kuryeden gelen, olması gereken, sayılan, fark), kuryede kalan nakit; sebebiyle iade ve iptaller (ilk 5), indirim ve ikram toplamı |
 | 18 | Satış tahmini | Tahmin günü: beklenen porsiyon, içecek adedi, ciro; ürün listesi (ilk 10, tümünü göster), içecekler ayrı; güvenilirlik etiketi; malzeme ihtiyacı |
 | 19 | Mutfak performansı | Bugün / hafta / ay: ortalama hazırlık süresi, sipariş sayısı, ürünlere göre süreler |
 | 20 | Mutfak raporu | Tarih seçici; mutfaktan çıkan siparişler, içerikleri, tutarları |
@@ -35,8 +35,10 @@ Admin ana ekranı (15) ve Ciro (16) hazır; 17–20 planlıdır. Ana ekranda yal
 |---|---|
 | `GetFinancialData` | `todayRevenue`, `todayOrderCount`, `avgOrderAmount`; `comparison` {`revenue`, `orderCount`, `avgOrderAmount`} (dünün aynı saatine kadar); `revenueChart` ve `topProductsChart` {`labels`, `data`} (başlamamış saat `null`) |
 | `GetChannelReport` | `totals` {`orderCount`, `gross`, `commission`, `net`, `averageTicket`}; `payments` {`cash`, `card`, `mealCard`, `online`, `unpaid`}; `rows` {`channel`, `label`, `isPlatform`, `orderCount`, `gross`, `commission`, `net`} |
+| `GetReport` | `date`, `today`; `period` {`kind`, `start`, `end`, `isOpen`}; `summary` {`grossSales`, `orderCount`, `averageTicket`, `tableOrders`, `deliveryOrders`, `openOrders`}; `payments` (yukarıdakiyle aynı alanlar); `cashDrawer` {`counterCash`, `courierSettledCash`, `courierPendingCash`, `courierPendingCount`, `expectedWithoutOpening`}; `returns` ve `cancellations` {`amount`, `items`}; `actions` {`discountTotal`, `complimentaryTotal`}; `closing` {`openingCash`, `expectedCash`, `countedCash`, `difference`, `note`, `closedBy`, `closedAt`, `updatedAt`, `liveExpectedCash`, `changedSinceClose`} (kapanmadıysa `null`) |
+| `GetMonth` | `totalSales`; `days` {`date`, `orderCount`, `grossSales`, `closed`, `isOpen`, `difference`} |
 
-`payments` ve `averageTicket` bu ekran için ortak action'a eklendi; aynı siparişlerden hesaplanır, ödeme türlerinin
+`payments` ve `averageTicket` Ciro ekran için ortak action'a eklendi; aynı siparişlerden hesaplanır, ödeme türlerinin
 toplamı `gross` değerine eşittir. Kalan ekranların alanları ekran yazılırken eklenir.
 
 ## 4. İş kuralları
@@ -44,6 +46,10 @@ toplamı `gross` değerine eşittir. Kalan ekranların alanları ekran yazılır
   hariç; bir sipariş oluşturulduğu zamanın gününe sayılır; gün sınırı restoranın gün sonu ayarına göredir;
   içecekler ("adetle satılır" kategori) en çok satanlara ve porsiyon sayılarına girmez (FIN-07); tahmin
   sunucudaki araçla üretilir.
+- **Gün sonu (sunucuda):** kasada olması gereken = açılış + kuryesiz siparişlerin nakdi + o gün teslim alınan kurye
+  nakdi; kuryede kalan nakit kasada sayılmaz. Gösterilen fark kapanış anındaki farktır. `kind` değeri `acik` (son
+  kapanıştan şimdiye), `sabit` (her gün aynı saatte biter), `kapanis` (kapanışta saklanan aralık) ya da `takvim`
+  (kapatılmamış geçmiş gün) olur. Web'deki personel kırılımı, sipariş listesi ve işlem kaydı mobilde yoktur.
 - **Mobilde:** hiçbir toplam, ortalama ya da kâr mobilde yeniden hesaplanmaz, cevapta yoksa gösterilmez (düne göre değişim
   yüzdesi, web'deki gibi sunucunun verdiği iki değerden gösterim sırasında bulunur); para
   `formatMoney`, yemekler "porsiyon", içecekler "adet"; rapor ekranları kendiliğinden yenilenmez, aşağı
@@ -53,8 +59,8 @@ toplamı `gross` değerine eşittir. Kalan ekranların alanları ekran yazılır
 
 ## 5. Dosyalar
 Hazır: `services/report_service.dart`, `models/report_models.dart`, `widgets/report_widgets.dart`,
-`screens/admin/admin_home_screen.dart`, `revenue_screen.dart`.
-Planlı: `day_end_screen.dart`, `forecast_screen.dart`, `kitchen_performance_screen.dart`,
+`screens/admin/admin_home_screen.dart`, `revenue_screen.dart`, `day_end_screen.dart`, `month_days_sheet.dart`.
+Planlı: `forecast_screen.dart`, `kitchen_performance_screen.dart`,
 `kitchen_report_screen.dart`.
 
 ## 6. Test senaryoları

@@ -9,6 +9,7 @@ import '../../services/report_service.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/report_widgets.dart';
 import '../profile_screen.dart';
+import 'day_end_screen.dart';
 import 'revenue_screen.dart';
 
 /// Admin'in ana ekranı: karşılama, bugünün özeti ve rapor kartları. Kalan rapor ekranları yazıldıkça kartları
@@ -134,6 +135,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       const Text('Raporlar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
       _reportCard(Icons.bar_chart, 'Ciro', 'Ödeme türleri, grafik, satış kanalları', const RevenueScreen()),
+      const SizedBox(height: 10),
+      _reportCard(Icons.point_of_sale, 'Gün Sonu', 'Günün satışı, kasa, iade ve iptaller', const DayEndScreen()),
     ];
   }
 

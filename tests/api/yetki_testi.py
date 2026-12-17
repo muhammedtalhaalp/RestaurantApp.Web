@@ -45,6 +45,7 @@ BEKLENEN = {
     "/FloorPlan/GetPublishedPlan":               {A, G, K},
     "/FloorPlan/GetFloorPlan":                   {A},
     "/DailyReport/GetReport":                    {A, K},
+    "/DailyReport/GetMonth?month=2026-12":       {A, K},
     "/Cost/GetData":                             {A},
     "/Receipt/GetSettings":                      {A, G, K, MS, M},
     "/Receipt/JobStatus?jobId=0":                {A, G, K, MS, M},

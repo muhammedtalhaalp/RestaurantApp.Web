@@ -120,7 +120,7 @@ flowchart TD
     P -- Hayır --> H
     H -- "Garson" --> G[Garson ana ekranı: Masalar / Hazır siparişler]
     H -- "Kurye" --> K[Teslimatlarım]
-    H -- "Admin" --> AD[Admin ana ekranı<br/>Ciro<br/>planlı: Gün sonu, Satış tahmini, Mutfak raporları, Personel]
+    H -- "Admin" --> AD[Admin ana ekranı<br/>Ciro, Gün sonu<br/>planlı: Satış tahmini, Mutfak raporları, Personel]
     L -- "Kayıt olun" --> R[Kayıt: form, e-posta kodu] -- "kod doğru, otomatik giriş" --> H
     L -- "Şifremi unuttum" --> F[E-posta, kod ve yeni şifre] --> L
     G & K & AD -- "401" --> L
@@ -172,7 +172,7 @@ kullanıcıya yalnızca o kod gösterilir. Mobil uygulama da istisna metnini ekr
 | Cihaz | `/Device/RegisterToken`, `/Device/UnregisterToken` | POST |
 | Garson | `/Order/GetTables`, `/Admin/GetActiveOrderByTableId`, `/Category/GetCategories`, `/Order/GetProducts`, `/Order/CreateOrder` (JSON), `/Admin/GetPendingDeliveryOrders`, `/Admin/GetOrderDetails`, `/Order/ApproveOrderDelivery` | GET / POST |
 | Kurye | `/Courier/GetMyOrders`, `/Courier/MarkOutForDelivery`, `/Courier/CompleteDelivery` | GET / POST |
-| Admin raporları | `/Admin/GetFinancialData`, `/Admin/GetChannelReport` | GET |
+| Admin raporları | `/Admin/GetFinancialData`, `/Admin/GetChannelReport`, `/DailyReport/GetReport`, `/DailyReport/GetMonth` | GET |
 
 Yeni modüllerin uç noktaları ilgili modül dokümanında (`modules/`) listelenir; önce web'de var olan action
 aranır, yoksa sunucuya **ortak** bir action eklenir (yalnızca mobile özel kopya yazılmaz).

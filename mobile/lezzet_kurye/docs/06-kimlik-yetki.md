@@ -135,7 +135,7 @@ kasiyer paket servis panosunu web'de (`/Delivery/*`) kullanır.
 |---|---|---|---|---|---|
 | Bugünün özeti, satış grafiği, en çok satanlar | `/Admin/GetFinancialData` | ✅ | ✗ | ✗ | yalnız Admin |
 | Dönem cirosu, ödeme türleri, kanallar (komisyon) | `/Admin/GetChannelReport` | ✅ | ✗ | ✗ | yalnız Admin |
-| Gün sonu raporu, ay listesi | `/DailyReport/GetReport`, `GetMonth` | ✅ | ✗ | ✗ | Admin, Kasiyer |
+| Gün sonu raporu, ayın günleri | `/DailyReport/GetReport`, `GetMonth` | ✅ | ✗ | ✗ | Admin, Kasiyer |
 | Satış tahmini | `/Forecast/GetLatest` | ✅ | ✗ | ✗ | `ForecastController`: yalnız Admin |
 | Mutfak performansı | `/Kitchen/GetKitchenPerformanceData` | ✅ | ✗ | ✗ | Admin, Mutfak Şefi, Mutfak |
 | Mutfak raporu | `/Admin/GetKitchenReportByDate` | ✅ | ✗ | ✗ | yalnız Admin (YT-01 çözüldü, 2026-12-14) |

@@ -1,8 +1,8 @@
 import '../core/session.dart';
 import '../models/report_models.dart';
 
-/// Admin raporlarının uç noktaları. Web'deki "Ciro ve Grafikler" sayfasının kullandığı action'ların aynısıdır;
-/// bütün hesaplar sunucudadır (AdminController).
+/// Admin raporlarının uç noktaları. Web'deki "Ciro ve Grafikler" ve "Gün Sonu" sayfalarının kullandığı action'ların
+/// aynısıdır; bütün hesaplar sunucudadır (AdminController, DailyReportController).
 class ReportService {
   final _api = AppSession.instance.api;
 
@@ -24,4 +24,17 @@ class ReportService {
       channels: results[1] as ChannelReport,
     );
   }
+
+  /// [day] null ise sunucu restoranın bugünkü iş gününü seçer.
+  Future<DayReport> fetchDay(DateTime? day) async {
+    final res = await _api.get('/DailyReport/GetReport${day == null ? '' : '?date=${_isoDate(day)}'}');
+    return DayReport.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
+  Future<MonthSummary> fetchMonth(DateTime month) async {
+    final res = await _api.get('/DailyReport/GetMonth?month=${_isoDate(month).substring(0, 7)}');
+    return MonthSummary.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
+  String _isoDate(DateTime value) => value.toIso8601String().substring(0, 10);
 }

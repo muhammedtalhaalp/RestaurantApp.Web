@@ -27,6 +27,10 @@ String formatDate(DateTime value) {
   return '${two(value.day)}.${two(value.month)}.${value.year}';
 }
 
+/// Haftanın günü: "Çarşamba".
+String formatWeekday(DateTime value) =>
+    const ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'][value.weekday - 1];
+
 /// Geçen süre: 45 -> "45 dk", 135 -> "2 sa 15 dk", 3000 -> "2 gün"
 String formatMinutes(int? minutes) {
   if (minutes == null) return '';

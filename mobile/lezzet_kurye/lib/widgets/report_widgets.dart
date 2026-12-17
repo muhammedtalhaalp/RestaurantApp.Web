@@ -6,13 +6,14 @@ import '../models/report_models.dart';
 
 /// Admin rapor ekranlarının ortak parçaları (docs/05-arayuz-kurallari.md, bölüm 9).
 
-/// Özet kutusu: etiket, büyük sayı, isteğe bağlı karşılaştırma satırı.
+/// Özet kutusu: etiket, büyük sayı, isteğe bağlı karşılaştırma ya da açıklama satırı.
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.label, required this.value, this.compared, this.large = false});
+  const StatTile({super.key, required this.label, required this.value, this.compared, this.note, this.large = false});
 
   final String label;
   final String value;
   final ComparedValue? compared;
+  final String? note;
   final bool large;
 
   @override
@@ -31,6 +32,10 @@ class StatTile extends StatelessWidget {
               child: Text(value, style: TextStyle(fontSize: large ? 30 : 20, fontWeight: FontWeight.w700)),
             ),
             if (compared != null) ...[const SizedBox(height: 6), DeltaText(compared!)],
+            if (note != null) ...[
+              const SizedBox(height: 6),
+              Text(note!, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+            ],
           ],
         ),
       ),
@@ -93,6 +98,170 @@ class ReportSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rapor satırı: solda ad (altında isteğe bağlı açıklama), sağda değer.
+class ReportLine extends StatelessWidget {
+  const ReportLine({
+    super.key,
+    this.leading,
+    required this.label,
+    this.detail,
+    required this.value,
+    this.bold = false,
+    this.valueColor,
+  });
+
+  final Widget? leading;
+  final String label;
+  final String? detail;
+  final String value;
+  final bool bold;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(children: [
+        if (leading != null) ...[leading!, const SizedBox(width: 12)],
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
+            if (detail != null) Text(detail!, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Text(value, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w600, color: valueColor)),
+      ]),
+    );
+  }
+}
+
+/// Ödeme türleri satırları. [unpaidDetail], ödenmemiş tutarın altındaki açıklamadır.
+class PaymentLines extends StatelessWidget {
+  const PaymentLines(this.payments, {super.key, this.unpaidDetail});
+
+  final PaymentBreakdown payments;
+  final String? unpaidDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(IconData icon, String label, double amount, {Color color = AppColors.accent, String? detail}) =>
+        ReportLine(
+          leading: Icon(icon, size: 18, color: color),
+          label: label,
+          detail: detail,
+          value: formatMoney(amount),
+        );
+    return Column(children: [
+      row(Icons.payments_outlined, 'Nakit', payments.cash),
+      row(Icons.credit_card, 'Kart', payments.card),
+      row(Icons.restaurant_menu, 'Yemek kartı', payments.mealCard),
+      row(Icons.language, 'Online (platform)', payments.online),
+      if (payments.unpaid != 0)
+        row(Icons.hourglass_bottom, 'Henüz ödenmedi', payments.unpaid, color: AppColors.kitchen, detail: unpaidDetail),
+    ]);
+  }
+}
+
+/// Uzun listenin ilk [limit] satırı; kalanı "Tümünü göster" ile açılır.
+class LimitedList extends StatefulWidget {
+  const LimitedList({super.key, required this.children, this.limit = 5});
+
+  final List<Widget> children;
+  final int limit;
+
+  @override
+  State<LimitedList> createState() => _LimitedListState();
+}
+
+class _LimitedListState extends State<LimitedList> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.children.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ...widget.children.take(_all ? count : widget.limit),
+      if (count > widget.limit)
+        TextButton(
+          onPressed: () => setState(() => _all = !_all),
+          child: Text(_all ? 'Daha az göster' : 'Tümünü göster ($count)'),
+        ),
+    ]);
+  }
+}
+
+/// Gün seçimi: önceki / sonraki gün okları, ortada tarih. [today] sunucudan gelen iş günüdür; ilerisine gidilmez.
+class DayBar extends StatelessWidget {
+  const DayBar({super.key, required this.day, required this.today, required this.onSelect, required this.onPick});
+
+  /// İlk cevap gelene kadar null.
+  final DateTime? day;
+  final DateTime? today;
+  final ValueChanged<DateTime> onSelect;
+
+  /// Tarihe dokununca.
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final day = this.day, today = this.today;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Row(children: [
+        IconButton(
+          tooltip: 'Önceki gün',
+          onPressed: day == null ? null : () => onSelect(DateTime(day.year, day.month, day.day - 1)),
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Expanded(
+          child: Semantics(
+            button: true,
+            hint: 'Ayın günlerini açar',
+            child: InkWell(
+              onTap: day == null ? null : onPick,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(children: [
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.accent),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        day == null ? 'Bugün' : formatDate(day),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ]),
+                  Text(
+                    day == null ? ' ' : '${day == today ? 'Bugün · ' : ''}${formatWeekday(day)}',
+                    style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Sonraki gün',
+          onPressed: day != null && today != null && day.isBefore(today)
+              ? () => onSelect(DateTime(day.year, day.month, day.day + 1))
+              : null,
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Kasa farkının gösterimi: tuttuysa yeşil, eksikse kırmızı, fazlaysa turuncu; simge ve yazıyla birlikte.
+({Color color, IconData icon, String text}) cashDifference(double difference) {
+  if (difference.abs() < 0.01) return (color: AppColors.ready, icon: Icons.check_circle_outline, text: 'Kasa tuttu');
+  return difference < 0
+      ? (color: AppColors.danger, icon: Icons.error_outline, text: '${formatMoney(-difference)} eksik')
+      : (color: AppColors.kitchen, icon: Icons.add_circle_outline, text: '${formatMoney(difference)} fazla');
 }
 
 /// Tek serili çubuk grafik. Seçili çubuk (başta en yüksek olan) vurgulanır, tutarı altta yazıyla verilir;

@@ -1,4 +1,5 @@
-// Admin rapor ekranlarının modelleri. Sunucu karşılıkları: Admin/GetFinancialData, Admin/GetChannelReport.
+// Admin rapor ekranlarının modelleri. Sunucu karşılıkları: Admin/GetFinancialData, Admin/GetChannelReport,
+// DailyReport/GetReport, DailyReport/GetMonth.
 // Toplamlar ve ortalamalar sunucudan gelir; burada yalnız tipli nesneye çevrilir (FIN-06).
 
 double _toDouble(Object? value) => value == null ? 0 : (value as num).toDouble();
@@ -181,4 +182,232 @@ class RevenueReport {
   final ReportPeriod period;
   final FinancialSummary summary;
   final ChannelReport channels;
+}
+
+/// Gün sonu raporunun kapsadığı aralığın türü (sunucudaki DailyReportController.Period.Kind).
+enum DayPeriodKind {
+  /// Kapanışta saklanan aralık.
+  closed,
+
+  /// Her gün aynı saatte biten gün.
+  fixed,
+
+  /// Son kapanıştan şu ana kadar süren açık gün.
+  open,
+
+  /// Kasası kapatılmamış geçmiş gün: takvim günü gösterilir.
+  calendar;
+
+  static DayPeriodKind parse(String? value) => switch (value) {
+        'kapanis' => closed,
+        'sabit' => fixed,
+        'acik' => open,
+        _ => calendar,
+      };
+}
+
+/// Kasa kapanış kaydı. Tarihler sunucudan "16.12.2026 23:04" biçiminde hazır gelir.
+class DayClosing {
+  DayClosing({
+    required this.openingCash,
+    required this.expectedCash,
+    required this.countedCash,
+    required this.difference,
+    required this.note,
+    required this.closedBy,
+    required this.closedAt,
+    required this.updatedAt,
+    required this.liveExpectedCash,
+    required this.changedSinceClose,
+  });
+
+  factory DayClosing.fromJson(Map<String, dynamic> json) => DayClosing(
+        openingCash: _toDouble(json['openingCash']),
+        expectedCash: _toDouble(json['expectedCash']),
+        countedCash: _toDouble(json['countedCash']),
+        difference: _toDouble(json['difference']),
+        note: json['note'] as String?,
+        closedBy: json['closedBy'] as String? ?? '-',
+        closedAt: json['closedAt'] as String? ?? '',
+        updatedAt: json['updatedAt'] as String?,
+        liveExpectedCash: _toDouble(json['liveExpectedCash']),
+        changedSinceClose: json['changedSinceClose'] == true,
+      );
+
+  final double openingCash;
+
+  /// Kapanış anında olması gereken nakit; [difference] buna göredir.
+  final double expectedCash;
+  final double countedCash;
+  final double difference;
+  final String? note;
+  final String closedBy;
+  final String closedAt;
+
+  /// Kapanış sonradan düzeltildiyse zamanı.
+  final String? updatedAt;
+
+  /// Siparişlerin şimdiki hâline göre olması gereken nakit.
+  final double liveExpectedCash;
+  final bool changedSinceClose;
+}
+
+/// İade edilen ürün ya da iptal edilen sipariş.
+class DayLossItem {
+  DayLossItem({required this.orderId, required this.title, required this.reason, required this.amount});
+
+  final int orderId;
+  final String title;
+  final String? reason;
+  final double amount;
+}
+
+/// DailyReport/GetReport: bir günün raporu. Kasa hesabı ve günün sınırları sunucudadır.
+class DayReport {
+  DayReport({
+    required this.date,
+    required this.today,
+    required this.periodKind,
+    required this.periodStart,
+    required this.periodEnd,
+    required this.isOpen,
+    required this.grossSales,
+    required this.orderCount,
+    required this.averageTicket,
+    required this.tableOrders,
+    required this.deliveryOrders,
+    required this.openOrders,
+    required this.payments,
+    required this.counterCash,
+    required this.courierSettledCash,
+    required this.courierPendingCash,
+    required this.courierPendingCount,
+    required this.expectedWithoutOpening,
+    required this.returnAmount,
+    required this.returns,
+    required this.cancellationAmount,
+    required this.cancellations,
+    required this.discountTotal,
+    required this.complimentaryTotal,
+    required this.closing,
+  });
+
+  factory DayReport.fromJson(Map<String, dynamic> json) {
+    Map<String, dynamic> part(String key) => json[key] as Map<String, dynamic>;
+    List<DayLossItem> items(String key, String Function(Map<String, dynamic>) title) => [
+          for (final item in (part(key)['items'] as List).cast<Map<String, dynamic>>())
+            DayLossItem(
+              orderId: _toInt(item['orderId']),
+              title: title(item),
+              reason: item['reason'] as String?,
+              amount: _toDouble(item['amount']),
+            ),
+        ];
+
+    final period = part('period'), summary = part('summary'), drawer = part('cashDrawer'), actions = part('actions');
+    final end = period['end'] as String?;
+    final closing = json['closing'] as Map<String, dynamic>?;
+    return DayReport(
+      date: DateTime.parse(json['date'] as String),
+      today: DateTime.parse(json['today'] as String),
+      periodKind: DayPeriodKind.parse(period['kind'] as String?),
+      periodStart: DateTime.parse(period['start'] as String),
+      periodEnd: end == null ? null : DateTime.parse(end),
+      isOpen: period['isOpen'] == true,
+      grossSales: _toDouble(summary['grossSales']),
+      orderCount: _toInt(summary['orderCount']),
+      averageTicket: _toDouble(summary['averageTicket']),
+      tableOrders: _toInt(summary['tableOrders']),
+      deliveryOrders: _toInt(summary['deliveryOrders']),
+      openOrders: _toInt(summary['openOrders']),
+      payments: PaymentBreakdown.fromJson(part('payments')),
+      counterCash: _toDouble(drawer['counterCash']),
+      courierSettledCash: _toDouble(drawer['courierSettledCash']),
+      courierPendingCash: _toDouble(drawer['courierPendingCash']),
+      courierPendingCount: _toInt(drawer['courierPendingCount']),
+      expectedWithoutOpening: _toDouble(drawer['expectedWithoutOpening']),
+      returnAmount: _toDouble(part('returns')['amount']),
+      returns: items('returns', (item) => '${_toInt(item['quantity'])}× ${item['product'] ?? 'Ürün'}'),
+      cancellationAmount: _toDouble(part('cancellations')['amount']),
+      cancellations: items('cancellations', (item) => '${item['type']} · ${item['time']}'),
+      discountTotal: _toDouble(actions['discountTotal']),
+      complimentaryTotal: _toDouble(actions['complimentaryTotal']),
+      closing: closing == null ? null : DayClosing.fromJson(closing),
+    );
+  }
+
+  final DateTime date;
+
+  /// Restoranın şu anki iş günü: gün sonu ayarına göre telefonun tarihinden farklı olabilir.
+  final DateTime today;
+  final DayPeriodKind periodKind;
+  final DateTime periodStart;
+
+  /// Açık günde null (şu ana kadar).
+  final DateTime? periodEnd;
+  final bool isOpen;
+  final double grossSales;
+  final int orderCount;
+  final double averageTicket;
+  final int tableOrders;
+  final int deliveryOrders;
+  final int openOrders;
+  final PaymentBreakdown payments;
+  final double counterCash;
+  final double courierSettledCash;
+
+  /// Kuryenin henüz teslim etmediği nakit; kasada değildir.
+  final double courierPendingCash;
+  final int courierPendingCount;
+  final double expectedWithoutOpening;
+  final double returnAmount;
+  final List<DayLossItem> returns;
+  final double cancellationAmount;
+  final List<DayLossItem> cancellations;
+  final double discountTotal;
+  final double complimentaryTotal;
+  final DayClosing? closing;
+
+  bool get hasOrders => orderCount > 0 || cancellations.isNotEmpty;
+}
+
+/// Ay listesindeki bir gün.
+class MonthDay {
+  MonthDay({
+    required this.date,
+    required this.orderCount,
+    required this.grossSales,
+    required this.closed,
+    required this.isOpen,
+    required this.difference,
+  });
+
+  factory MonthDay.fromJson(Map<String, dynamic> json) => MonthDay(
+        date: DateTime.parse(json['date'] as String),
+        orderCount: _toInt(json['orderCount']),
+        grossSales: _toDouble(json['grossSales']),
+        closed: json['closed'] == true,
+        isOpen: json['isOpen'] == true,
+        difference: _toDouble(json['difference']),
+      );
+
+  final DateTime date;
+  final int orderCount;
+  final double grossSales;
+  final bool closed;
+  final bool isOpen;
+  final double difference;
+}
+
+/// DailyReport/GetMonth: ayın günleri (yeniden eskiye) ve toplam satışı.
+class MonthSummary {
+  MonthSummary({required this.days, required this.totalSales});
+
+  factory MonthSummary.fromJson(Map<String, dynamic> json) => MonthSummary(
+        days: (json['days'] as List).map((e) => MonthDay.fromJson(e as Map<String, dynamic>)).toList(),
+        totalSales: _toDouble(json['totalSales']),
+      );
+
+  final List<MonthDay> days;
+  final double totalSales;
 }
