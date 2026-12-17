@@ -1,0 +1,72 @@
+﻿@{
+    ViewBag.Title = "Kayıtlar";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/panel-logs.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="container-fluid mt-2">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="fa-solid fa-clock-rotate-left me-2" style="color: #4a154b;"></i>Kayıtlar
+            </h4>
+            <p class="text-muted small mb-0">Bütün işletmelerde kim, ne zaman, ne yaptı ve hangi hata oluştu. İşletmeler bu sayfayı görmez.</p>
+        </div>
+        <button type="button" class="btn btn-outline-purple" id="alRefresh"><i class="fa-solid fa-rotate me-2"></i>Yenile</button>
+    </div>
+
+    <div class="card lz-list-card">
+        <div class="lz-toolbar">
+            <div class="lz-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="alSearch" class="form-control" placeholder="Kişi, masa, ürün, sipariş no ya da hata kodu..." aria-label="Ara" maxlength="80">
+            </div>
+            <select class="form-select al-select" id="alCompany" aria-label="İşletme"><option value="">Bütün işletmeler</option></select>
+            <select class="form-select al-select d-none" id="alPerson" aria-label="Kişi"><option value="">Herkes</option></select>
+            <select class="form-select al-select" id="alRange" aria-label="Tarih">
+                <option value="0">Bugün</option>
+                <option value="1">Dün</option>
+                <option value="7">Son 7 gün</option>
+                <option value="30">Son 30 gün</option>
+                <option value="ozel">Tarih seç…</option>
+            </select>
+            <div class="al-dates d-none" id="alDates">
+                <input type="date" class="form-control" id="alFrom" aria-label="Başlangıç">
+                <span>–</span>
+                <input type="date" class="form-control" id="alTo" aria-label="Bitiş">
+            </div>
+            <button type="button" class="btn btn-outline-success" id="alExcel"><i class="fa-solid fa-file-excel me-1"></i>Excel'e Aktar</button>
+        </div>
+        <div class="lz-chips" id="alChips"></div>
+        <div class="al-order d-none" id="alOrderBar">
+            <span><i class="fa-solid fa-receipt me-2"></i><strong id="alOrderNo"></strong> siparişinin bütün geçmişi</span>
+            <button type="button" class="btn btn-sm btn-light border" id="alOrderClose"><i class="fa-solid fa-arrow-left me-1"></i>Listeye dön</button>
+        </div>
+
+        <div class="lz-table-wrap">
+            <table class="lz-table al-table">
+                <thead>
+                    <tr>
+                        <th>Saat</th>
+                        <th>Kim</th>
+                        <th>Ne yaptı</th>
+                        <th class="lz-n">Tutar</th>
+                        <th>Nereden</th>
+                    </tr>
+                </thead>
+                <tbody id="alRows"></tbody>
+            </table>
+        </div>
+        <div class="al-more d-none" id="alMoreBox">
+            <button type="button" class="btn btn-outline-purple" id="alMore">Daha eskileri göster</button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+    <script src="~/Library/scripts/panel-logs.js?v=@DateTime.Now.Ticks"></script>
+}

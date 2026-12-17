@@ -133,6 +133,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 violation.IsResolved = true;
+                Log(db, ActivityLog.Kitchen, "Hijyen ihlalini çözüldü yaptı", violation.ViolationType);
                 db.SaveChanges();
 
                 return Json(new { success = true, message = "İhlal çözüldü olarak işaretlendi." });
@@ -175,6 +176,7 @@ namespace RestaurantApp.Web.Controllers
                     db.HygieneViolations.Remove(violation);
                 }
 
+                if (violations.Any()) Log(db, ActivityLog.Kitchen, "Hijyen ihlali kaydı sildi", $"{violations.Count} kayıt", alert: true);
                 db.SaveChanges();
 
                 return Json(new { success = true, deletedCount = violations.Count, message = $"{violations.Count} ihlal kaydı silindi." });

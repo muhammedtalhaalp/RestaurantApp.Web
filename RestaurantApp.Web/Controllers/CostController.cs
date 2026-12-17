@@ -187,6 +187,20 @@ namespace RestaurantApp.Web.Controllers
                     db.CostIngredients.Add(ing);
                 }
 
+                if (id > 0)
+                {
+                    string changes = ActivityText.Join(
+                        ActivityText.Change("Ad", ing.Name, name),
+                        ActivityText.Change("Birim", ing.Unit, unit),
+                        ActivityText.Change("Alış fiyatı", ing.UnitPrice, Math.Round(unitPrice, 2)),
+                        ActivityText.Change("Fire", ing.WastePercent, Math.Round(wastePercent, 2), " %"));
+                    if (changes != null) Log(db, ActivityLog.Menu, "Malzemeyi düzenledi", ActivityText.Join(ing.Name, changes));
+                }
+                else
+                {
+                    Log(db, ActivityLog.Menu, "Malzeme ekledi", $"{name} · {unitPrice:N2} ₺ / {unit}");
+                }
+
                 ing.Name = name;
                 ing.Unit = unit;
                 ing.UnitPrice = Math.Round(unitPrice, 2);
@@ -218,6 +232,7 @@ namespace RestaurantApp.Web.Controllers
                 if (usedIn.Count > 0)
                     return Fail($"“{ing.Name}” şu kartlarda kullanılıyor: {string.Join(", ", usedIn)}. Önce kartlardan çıkarın.");
 
+                Log(db, ActivityLog.Menu, "Malzemeyi sildi", ing.Name, alert: true);
                 db.CostIngredients.Remove(ing);
                 db.SaveChanges();
                 return Json(new { success = true, message = "Malzeme silindi." });
@@ -278,6 +293,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 recipe.Name = name;
+                Log(db, ActivityLog.Menu, model.Id > 0 ? "Maliyet kartını düzenledi" : "Maliyet kartı ekledi", $"{name} · {lines.Count} malzeme · {model.Yield} porsiyon");
                 recipe.ProductId = model.ProductId;
                 recipe.Yield = model.Yield;
                 recipe.ProfitPercent = model.ProfitPercent.HasValue ? Math.Round(model.ProfitPercent.Value, 2) : (decimal?)null;
@@ -315,6 +331,7 @@ namespace RestaurantApp.Web.Controllers
 
                 db.CostRecipeItems.RemoveRange(db.CostRecipeItems.Where(x => x.RecipeId == recipe.Id));
                 db.CostRecipes.Remove(recipe);
+                Log(db, ActivityLog.Menu, "Maliyet kartını sildi", recipe.Name, alert: true);
                 db.SaveChanges();
                 return Json(new { success = true, message = "Maliyet kartı silindi. Menüdeki ürün etkilenmedi." });
             }
@@ -353,6 +370,7 @@ namespace RestaurantApp.Web.Controllers
                     IsAvailable = true
                 };
                 db.AppProducts.Add(product);
+                Log(db, ActivityLog.Menu, "Ürün ekledi", productName + " · maliyet kartından", amount: product.Price);
                 db.SaveChanges();
 
                 recipe.ProductId = product.ProductId;
@@ -382,6 +400,8 @@ namespace RestaurantApp.Web.Controllers
                 var product = db.AppProducts.FirstOrDefault(p => p.ProductId == recipe.ProductId && p.CompanyId == companyId);
                 if (product == null) return Fail("Bağlı ürün bulunamadı.");
 
+                string changed = ActivityText.Change("Fiyat", product.Price, Math.Round(price, 2));
+                if (changed != null) Log(db, ActivityLog.Menu, "Ürünü düzenledi", ActivityText.Join(product.ProductName, changed));
                 product.Price = Math.Round(price, 2);
                 db.SaveChanges();
 
@@ -421,6 +441,15 @@ namespace RestaurantApp.Web.Controllers
                     db.CostExpenses.Add(exp);
                 }
 
+                if (id > 0)
+                {
+                    string changes = ActivityText.Join(ActivityText.Change("Ad", exp.Name, name), ActivityText.Change("Aylık tutar", exp.MonthlyAmount, Math.Round(monthlyAmount, 2)));
+                    if (changes != null) Log(db, ActivityLog.Menu, "Gideri düzenledi", ActivityText.Join(exp.Name, changes));
+                }
+                else
+                {
+                    Log(db, ActivityLog.Menu, "Gider ekledi", name, amount: Math.Round(monthlyAmount, 2));
+                }
                 exp.Name = name;
                 exp.MonthlyAmount = Math.Round(monthlyAmount, 2);
                 db.SaveChanges();
@@ -440,6 +469,7 @@ namespace RestaurantApp.Web.Controllers
                 int companyId = CurrentCompanyId;
                 var exp = db.CostExpenses.FirstOrDefault(e => e.Id == id && e.CompanyId == companyId);
                 if (exp == null) return Fail("Gider bulunamadı.");
+                Log(db, ActivityLog.Menu, "Gideri sildi", exp.Name, amount: exp.MonthlyAmount, alert: true);
                 db.CostExpenses.Remove(exp);
                 db.SaveChanges();
                 return Json(new { success = true });
@@ -463,6 +493,12 @@ namespace RestaurantApp.Web.Controllers
                 if (packagingCost < 0 || packagingCost > 10000) return Fail("Ambalaj maliyeti 0 ile 10.000 ₺ arasında olmalı.");
 
                 var s = GetOrCreateSettings(CurrentCompanyId, true);
+                string changes = ActivityText.Join(
+                    ActivityText.Change("KDV", s.VatPercent, Math.Round(vatPercent, 2), " %"),
+                    ActivityText.Change("Kâr", s.DefaultProfitPercent, Math.Round(defaultProfitPercent, 2), " %"),
+                    ActivityText.Change("Aylık porsiyon", s.MonthlyPortions?.ToString() ?? "gerçek satış", monthlyPortions?.ToString() ?? "gerçek satış"),
+                    ActivityText.Change("Ambalaj", s.PackagingCost, Math.Round(packagingCost, 2)));
+                if (changes != null) Log(db, ActivityLog.Settings, "Maliyet ayarlarını değiştirdi", changes);
                 s.VatPercent = Math.Round(vatPercent, 2);
                 s.DefaultProfitPercent = Math.Round(defaultProfitPercent, 2);
                 s.MonthlyPortions = monthlyPortions;

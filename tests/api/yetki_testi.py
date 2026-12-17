@@ -111,6 +111,12 @@ def main():
                 bekle = 200 if rol in izinli else 403
                 kontrol(f"{rol:12} {yol}", r.status_code == bekle, f"beklenen {bekle}, gelen {r.status_code}")
 
+        # Sistem yönetim paneli ayrı oturum ister: işletme girişi, Admin dahil hiçbir rolde, işe yaramaz
+        for rol in ROLLER:
+            for yol in ("/Panel/GetLogs", "/Panel/GetCompanies", "/Panel/GetCompany?id=1"):
+                r = requests.get(BASE + yol, headers={**tokenlar[rol], "X-Requested-With": "XMLHttpRequest"}, timeout=30, allow_redirects=False)
+                kontrol(f"{rol:12} {yol} 401", r.status_code == 401, r.status_code)
+
         # Tokensiz istek 401 (yönlendirme değil, çünkü X-Client-App var)
         r = requests.get(BASE + "/Admin/GetStaffList", headers=HDR, timeout=30, allow_redirects=False)
         kontrol("tokensiz istek 401", r.status_code == 401, r.status_code)
@@ -134,7 +140,8 @@ def main():
     finally:
         if hesaplar:
             emails = ",".join(f"N'{e}'" for e in hesaplar.values())
-            sql(f"DELETE FROM UserDevices WHERE UserId IN (SELECT UserId FROM AppUsers WHERE Email IN ({emails})); "
+            sql(f"DELETE FROM ActivityLogs WHERE UserId IN (SELECT UserId FROM AppUsers WHERE Email IN ({emails})); "
+                f"DELETE FROM UserDevices WHERE UserId IN (SELECT UserId FROM AppUsers WHERE Email IN ({emails})); "
                 f"DELETE FROM AppUsers WHERE Email IN ({emails})")
 
     print(f"\nGeçti: {sonuc['gecti']}   Kaldı: {sonuc['kaldi']}")

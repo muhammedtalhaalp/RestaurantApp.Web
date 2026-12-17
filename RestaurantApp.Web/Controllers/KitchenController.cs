@@ -145,6 +145,8 @@ namespace RestaurantApp.Web.Controllers
                     order.ReadyDate = DateTime.Now;   // Mutfak Performansı bu anı ölçer
                 }
 
+                if (undoIds.Any())
+                    Log(db, ActivityLog.Kitchen, "Hazır dedi", ItemsText(targetDetails.Where(d => undoIds.Contains(d.OrderDetailId))), order);
                 db.SaveChanges();
 
                 // Paket sipariş tamamen hazır olduysa atanmış kuryeye bildirim
@@ -177,6 +179,11 @@ namespace RestaurantApp.Web.Controllers
             {
                 return Json(new { success = false, message = "Hata: " + ErrorLog.Hide(ex) });
             }
+        }
+
+        private static string ItemsText(IEnumerable<AppOrderDetails> details)
+        {
+            return string.Join(", ", details.Select(d => $"{d.Quantity}× {d.AppProducts?.ProductName ?? "Ürün"}"));
         }
 
         // HAZIRI GERİ ALMA: yanlışlıkla "hazır" denen ürünler ReadyUndoSeconds saniye içinde mutfağa geri döner.
@@ -225,6 +232,7 @@ namespace RestaurantApp.Web.Controllers
                 foreach (var detail in details) detail.ReturnReason = null;
                 order.Status = "Hazırlanıyor";
                 order.ReadyDate = undo.PreviousReadyDate;
+                Log(db, ActivityLog.Kitchen, "Hazırı geri aldı", ItemsText(details), order);
                 db.SaveChanges();
                 MemoryCache.Default.Remove(UndoKey(token));
 
@@ -277,6 +285,8 @@ namespace RestaurantApp.Web.Controllers
 
                 order.Status = "Hazır";
                 order.ReadyDate = DateTime.Now;   // Mutfak Performansı bu anı ölçer
+                if (undoIds.Any())
+                    Log(db, ActivityLog.Kitchen, "Hazır dedi", ItemsText(details.Where(d => undoIds.Contains(d.OrderDetailId))), order);
                 db.SaveChanges();
 
                 if (!wasReady && order.OrderType == "PaketServis")
@@ -488,6 +498,7 @@ namespace RestaurantApp.Web.Controllers
                     chefTip = model.ChefTip
                 });
 
+                Log(db, ActivityLog.Kitchen, ProductDescription.HasRecipe(product.Description) ? "Reçeteyi değiştirdi" : "Reçete ekledi", product.ProductName);
                 product.Description = serializedRecipe;
                 db.SaveChanges();
 
@@ -514,6 +525,7 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = "Bu ürünün kayıtlı reçetesi yok." });
 
                 product.Description = ProductDescription.WithoutRecipe(product.Description);
+                Log(db, ActivityLog.Kitchen, "Reçeteyi sildi", product.ProductName, alert: true);
                 db.SaveChanges();
                 return Json(new { success = true, message = "Reçete silindi." });
             }
@@ -564,6 +576,7 @@ namespace RestaurantApp.Web.Controllers
 
                 product.IsAvailable = !product.IsAvailable;
                 StockLog.RecordIfChanged(db, product, !product.IsAvailable);
+                Log(db, ActivityLog.Menu, product.IsAvailable ? "Satışa açtı" : "Tükendi işaretledi", product.ProductName);
                 db.SaveChanges();
 
                 // POS ve QR menü ürünleri önbellekten okur; değişiklik hemen görünsün

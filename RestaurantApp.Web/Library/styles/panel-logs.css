@@ -1,0 +1,45 @@
+/* Sistem Kayıtları (/Panel/Logs) */
+.al-select { flex: 0 1 190px; width: auto; }
+.al-dates { display: flex; align-items: center; gap: 8px; }
+    .al-dates .form-control { width: 150px; }
+
+.al-order {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 18px 16px; padding: 10px 14px; border-radius: var(--lz-radius-sm); background: var(--lz-brand-soft); color: var(--lz-brand);
+}
+
+.al-table td { vertical-align: top; }
+.al-table .al-day td { padding: 9px 18px; background: var(--lz-brand-soft) !important; color: var(--lz-brand); font-weight: 700; font-size: .82rem; }
+.al-time { white-space: nowrap; color: var(--lz-muted); }
+.al-who { white-space: nowrap; }
+    .al-who b { display: block; font-weight: 600; color: var(--lz-text); }
+    .al-who small, .al-from small { display: block; color: var(--lz-muted); }
+
+.al-what { min-width: 260px; }
+    .al-what > i { width: 20px; margin-right: 6px; text-align: center; color: var(--lz-brand-400); }
+    .al-what b { font-weight: 600; color: var(--lz-text); }
+    .al-what p { margin: 3px 0 0 26px; color: var(--lz-muted); font-size: .86rem; overflow-wrap: anywhere; }
+.al-place { display: inline-block; margin-left: 8px; padding: 1px 9px; border: 0; border-radius: 999px; background: #ecdff0; color: var(--lz-brand); font-size: .78rem; font-weight: 600; }
+    button.al-place:hover { background: var(--lz-brand); color: #fff; }
+.al-what > i.al-alert { width: auto; margin: 0 0 0 8px; color: #b45309; font-size: .8rem; }
+.al-from { white-space: nowrap; font-size: .86rem; color: var(--lz-text); }
+.al-empty { padding: 44px 18px !important; text-align: center; color: var(--lz-muted); }
+.al-more { padding: 16px; text-align: center; border-top: 1px solid var(--lz-border); }
+
+/* Telefonda her kayıt alt alta okunur */
+@media (max-width: 767.98px) {
+    .al-select, .al-dates { flex: 1 1 100%; }
+        .al-dates .form-control { flex: 1; width: auto; min-width: 0; }
+    .lz-table.al-table thead { display: none; }
+    .lz-table.al-table, .lz-table.al-table tbody { display: block; }
+        .lz-table.al-table tr { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; padding: 10px 14px; border-top: 1px solid var(--lz-border); }
+        .lz-table.al-table tr.al-day, .lz-table.al-table tr.al-full, .lz-table.al-table tr.al-day td, .lz-table.al-table tr.al-full td { display: block; padding: 0; }
+        .lz-table.al-table tr.al-day td { padding: 9px 14px; }
+        .lz-table.al-table tbody tr:nth-child(even):not(.al-day) { background: #faf6fb; }
+        .lz-table.al-table tr:not(.al-day) td { padding: 0; border: 0; background: none; }
+        .lz-table.al-table .al-what { grid-column: 1 / -1; min-width: 0; margin-top: 4px; }
+        .lz-table.al-table .al-from { grid-column: 1 / -1; margin-left: 26px; font-size: .78rem; color: var(--lz-muted); }
+            .lz-table.al-table .al-from small { display: inline; }
+        .al-who b, .al-who small { display: inline; margin-right: 6px; }
+        .lz-table.al-table .lz-n { grid-column: 3; grid-row: 1; }
+}

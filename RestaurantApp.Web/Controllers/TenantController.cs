@@ -1,6 +1,7 @@
 using System;
 using System.Security.Claims;
 using System.Web.Mvc;
+using RestaurantApp.Web.Data;
 using RestaurantApp.Web.Helpers;
 
 namespace RestaurantApp.Web.Controllers
@@ -37,6 +38,25 @@ namespace RestaurantApp.Web.Controllers
                 }
                 return userId;
             }
+        }
+
+        // Paket siparişin adımı (kasa panosu ve kurye ekranı ortak): due, adımdan önce ödenmemiş olan tutar
+        protected void LogDeliveryStep(RestaurantAppDBEntities db, AppOrders order, decimal due)
+        {
+            if (order.Status == "Yolda")
+                Log(db, ActivityLog.Order, "Yola çıkardı", null, order);
+            else if (due > 0)
+                Log(db, ActivityLog.Payment, "Teslim etti, ödeme aldı", $"{order.PaymentType} {due:N2} ₺", order, amount: due);
+            else
+                Log(db, ActivityLog.Order, "Teslim etti", "Önceden ödenmiş", order);
+        }
+
+        // İşlem geçmişine kayıt (Helpers/ActivityLog). İşlemin SaveChanges'ından önce çağrılır.
+        protected void Log(RestaurantAppDBEntities db, string category, string action, string detail = null,
+            AppOrders order = null, string place = null, decimal? amount = null, bool alert = false)
+        {
+            ActivityLog.Add(db, CurrentCompanyId, db.AppUsers.Find(CurrentUserId), category, action, detail,
+                order?.OrderId, place ?? (order != null ? ActivityLog.PlaceOf(db, order) : null), amount, alert);
         }
     }
 }

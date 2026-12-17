@@ -35,6 +35,7 @@
     <Compile Include="..\..\RestaurantApp.Web\Helpers\Allergens.cs" Link="Web\Helpers\Allergens.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\ImageSignature.cs" Link="Web\Helpers\ImageSignature.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\KitchenPrint.cs" Link="Web\Helpers\KitchenPrint.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\ActivityText.cs" Link="Web\Helpers\ActivityText.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\PrinterNames.cs" Link="Web\Helpers\PrinterNames.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\ReceiptLayout.cs" Link="Web\Helpers\ReceiptLayout.cs" />
     <Compile Include="..\..\tools\print-agent\PairingName.cs" Link="PrintAgent\PairingName.cs" />

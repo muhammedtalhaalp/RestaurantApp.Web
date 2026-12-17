@@ -582,11 +582,12 @@
                 int? trialDaysLeft = trialCompanyId.HasValue && (Session["UserRole"] as string) == "Admin"
                     ? RestaurantApp.Web.Helpers.TrialStatus.DaysLeft(trialCompanyId.Value, DateTime.Now) : null;
             }
-            @if (trialDaysLeft.HasValue && trialDaysLeft.Value > 0)
+            @* Uzun süre verilmiş işletmede yalnız son günlerde görünür *@
+            @if (trialDaysLeft.HasValue && trialDaysLeft.Value > 0 && trialDaysLeft.Value <= RestaurantApp.Web.Helpers.TrialStatus.TrialDays)
             {
                 <div class="lz-trial-bar @(trialDaysLeft.Value <= 3 ? "is-urgent" : "")" role="status">
                     <i class="fa-solid fa-gift"></i>
-                    <span>Ücretsiz deneme sürümü: <b>@trialDaysLeft.Value gün</b> kaldı.</span>
+                    <span>Kullanım sürenizin bitmesine <b>@trialDaysLeft.Value gün</b> kaldı.</span>
                     <a href="/#paketler">Paketleri incele <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             }
@@ -601,31 +602,15 @@
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js" integrity="sha384-4D3G3GikQs6hLlLZGdz5wLFzuqE9v4yVGAcOH86y23JqBDPzj9viv0EqyfIa6YUL" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26" integrity="sha384-YSynQEAHJheMtXcWX0UbcX9moVoO5lqUapIunmQ0nJIYuYW3CdpHh4ckF/Loiasx" crossorigin="anonymous"></script>
+    <script src="~/Library/scripts/lz-common.js?v=@DateTime.Now.Ticks"></script>
 
     <script>
         // Oturumdaki (Session) JWT; SignalR bağlantısı restoranın bildirim grubuna bununla katılır.
         // localStorage'a güvenilmez: eski/eksik kalabilir, oturumla uyumsuz olabilir.
         window.lezzetAuthToken = @Html.Raw(HttpUtility.JavaScriptStringEncode(Session["JWToken"] as string ?? "", true));
 
-        // Personelin yazdığı metin (sipariş notu, iade sebebi, ad, adres, reçete…) HTML'e her zaman bununla
-        // eklenir; yoksa metindeki <script>/<img onerror> başka bir kullanıcının ekranında çalışır.
-        // Tek tanım budur; layout'u olmayan sayfalar (QR menü) kendi kopyasını taşır. Tırnakları da kaçırır.
-        function escapeHtml(value) {
-            return String(value === null || value === undefined ? "" : value)
-                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        }
-
         function getAuthToken() {
             return window.lezzetAuthToken || localStorage.getItem("JWToken");
-        }
-
-        // Marka yükleme simgesi (lezzet-ui.css .lz-loader). small = tablo satırı / modal içi için yan yana küçük hâli.
-        function lzLoader(text, small) {
-            var safe = $("<span>").text(text || "Yükleniyor…").html();
-            return '<div class="lz-loader' + (small ? ' lz-loader-sm' : '') + '" role="status">'
-                + '<span class="lz-loader-mark"><i><span class="lz-logo"></span></i></span>'
-                + '<span class="lz-loader-text">' + safe + '</span></div>';
         }
 
         function fetchLayoutNotifications() {

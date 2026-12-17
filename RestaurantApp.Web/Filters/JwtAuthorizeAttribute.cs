@@ -128,7 +128,7 @@ namespace RestaurantApp.Web.Filters
                     response.TrySkipIisCustomErrors = true;
                     filterContext.Result = new JsonResult
                     {
-                        Data = new { success = false, code = "trial_expired", message = "İşletmenizin ücretsiz deneme süresi doldu. Devam etmek için işletme yöneticinizle iletişime geçin." },
+                        Data = new { success = false, code = "trial_expired", message = "İşletmenizin kullanım süresi doldu. Devam etmek için işletme yöneticinizle iletişime geçin." },
                         JsonRequestBehavior = JsonRequestBehavior.AllowGet
                     };
                 }

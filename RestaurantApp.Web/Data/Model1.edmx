@@ -204,6 +204,36 @@
           <Property Name="PeriodStart" Type="datetime" />
           <Property Name="PeriodEnd" Type="datetime" />
         </EntityType>
+        <EntityType Name="PanelAdmins">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Email" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="PasswordHash" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+          <Property Name="LastLoginDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ActivityLogs">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" />
+          <Property Name="UserId" Type="int" />
+          <Property Name="UserName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="UserRole" Type="nvarchar" MaxLength="30" />
+          <Property Name="Category" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="Action" Type="nvarchar" MaxLength="80" Nullable="false" />
+          <Property Name="Place" Type="nvarchar" MaxLength="60" />
+          <Property Name="OrderId" Type="int" />
+          <Property Name="Detail" Type="nvarchar" MaxLength="600" />
+          <Property Name="Amount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="IsAlert" Type="bit" Nullable="false" />
+          <Property Name="Device" Type="nvarchar" MaxLength="60" />
+          <Property Name="IpAddress" Type="nvarchar" MaxLength="45" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="OrderActionLogs">
           <Key>
             <PropertyRef Name="Id" />
@@ -477,6 +507,8 @@
           <EntitySet Name="FloorPlanElements" EntityType="Self.FloorPlanElements" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FloorPlanSections" EntityType="Self.FloorPlanSections" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="DailyClosings" EntityType="Self.DailyClosings" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PanelAdmins" EntityType="Self.PanelAdmins" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ActivityLogs" EntityType="Self.ActivityLogs" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OrderActionLogs" EntityType="Self.OrderActionLogs" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductStockEvents" EntityType="Self.ProductStockEvents" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ForecastRuns" EntityType="Self.ForecastRuns" Schema="dbo" store:Type="Tables" />
@@ -569,6 +601,8 @@
           <EntitySet Name="FloorPlanElements" EntityType="RestaurantAppDBModel.FloorPlanElements" />
           <EntitySet Name="FloorPlanSections" EntityType="RestaurantAppDBModel.FloorPlanSections" />
           <EntitySet Name="DailyClosings" EntityType="RestaurantAppDBModel.DailyClosings" />
+          <EntitySet Name="PanelAdmins" EntityType="RestaurantAppDBModel.PanelAdmins" />
+          <EntitySet Name="ActivityLogs" EntityType="RestaurantAppDBModel.ActivityLogs" />
           <EntitySet Name="OrderActionLogs" EntityType="RestaurantAppDBModel.OrderActionLogs" />
           <EntitySet Name="ProductStockEvents" EntityType="RestaurantAppDBModel.ProductStockEvents" />
           <EntitySet Name="ForecastRuns" EntityType="RestaurantAppDBModel.ForecastRuns" />
@@ -893,6 +927,36 @@
           <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
           <Property Name="PeriodStart" Type="DateTime" Precision="3" />
           <Property Name="PeriodEnd" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="PanelAdmins">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Email" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PasswordHash" Type="String" MaxLength="250" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="LastLoginDate" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="ActivityLogs">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" />
+          <Property Name="UserId" Type="Int32" />
+          <Property Name="UserName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="UserRole" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Category" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Action" Type="String" MaxLength="80" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Place" Type="String" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="OrderId" Type="Int32" />
+          <Property Name="Detail" Type="String" MaxLength="600" FixedLength="false" Unicode="true" />
+          <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="IsAlert" Type="Boolean" Nullable="false" />
+          <Property Name="Device" Type="String" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="IpAddress" Type="String" MaxLength="45" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
         </EntityType>
         <EntityType Name="OrderActionLogs">
           <Key>
@@ -1283,6 +1347,38 @@
                 <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
                 <ScalarProperty Name="PeriodStart" ColumnName="PeriodStart" />
                 <ScalarProperty Name="PeriodEnd" ColumnName="PeriodEnd" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PanelAdmins">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.PanelAdmins">
+              <MappingFragment StoreEntitySet="PanelAdmins">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="PasswordHash" ColumnName="PasswordHash" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="LastLoginDate" ColumnName="LastLoginDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ActivityLogs">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.ActivityLogs">
+              <MappingFragment StoreEntitySet="ActivityLogs">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="UserRole" ColumnName="UserRole" />
+                <ScalarProperty Name="Category" ColumnName="Category" />
+                <ScalarProperty Name="Action" ColumnName="Action" />
+                <ScalarProperty Name="Place" ColumnName="Place" />
+                <ScalarProperty Name="OrderId" ColumnName="OrderId" />
+                <ScalarProperty Name="Detail" ColumnName="Detail" />
+                <ScalarProperty Name="Amount" ColumnName="Amount" />
+                <ScalarProperty Name="IsAlert" ColumnName="IsAlert" />
+                <ScalarProperty Name="Device" ColumnName="Device" />
+                <ScalarProperty Name="IpAddress" ColumnName="IpAddress" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

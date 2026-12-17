@@ -154,6 +154,7 @@
     <Compile Include="Controllers\AuthController.cs" />
     <Compile Include="Controllers\CategoryController.cs" />
     <Compile Include="Controllers\CostController.cs" />
+    <Compile Include="Controllers\PanelController.cs" />
     <Compile Include="Controllers\DailyReportController.cs" />
     <Compile Include="Controllers\ReceiptController.cs" />
     <Compile Include="Helpers\KitchenPrint.cs" />
@@ -222,6 +223,12 @@
     <Compile Include="Helpers\ReceiptLayout.cs" />
     <Compile Include="Helpers\ReceiptService.cs" />
     <Compile Include="Helpers\PrinterNames.cs" />
+    <Compile Include="Data\PanelAdmins.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\ActivityLogs.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Data\OrderActionLogs.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -254,6 +261,9 @@
     <Compile Include="Helpers\CourierNotifications.cs" />
     <Compile Include="Helpers\WaiterNotifications.cs" />
     <Compile Include="Helpers\ActionLog.cs" />
+    <Compile Include="Helpers\ActivityLog.cs" />
+    <Compile Include="Helpers\ActivityText.cs" />
+    <Compile Include="Filters\PanelAuthorizeAttribute.cs" />
     <Compile Include="Helpers\Allergens.cs" />
     <Compile Include="Helpers\ProductDescription.cs" />
     <Compile Include="Helpers\InvariantDecimalModelBinder.cs" />
@@ -365,8 +375,15 @@
     <Content Include="Views\Cost\Index.cshtml" />
     <Content Include="Library\scripts\forecast.js" />
     <Content Include="Library\scripts\set-password.js" />
+    <Content Include="Library\scripts\lz-common.js" />
+    <Content Include="Library\scripts\panel-login.js" />
+    <Content Include="Library\scripts\panel-companies.js" />
+    <Content Include="Library\scripts\panel-company.js" />
+    <Content Include="Library\scripts\panel-logs.js" />
     <Content Include="Library\scripts\daily-report.js" />
     <Content Include="Library\styles\forecast.css" />
+    <Content Include="Library\styles\panel.css" />
+    <Content Include="Library\styles\panel-logs.css" />
     <Content Include="Library\styles\daily-report.css" />
     <Content Include="Views\Forecast\Index.cshtml" />
     <Content Include="Library\styles\qr-menu-admin.css" />
@@ -408,6 +425,11 @@
     <Content Include="Views\Admin\StaffManagement.cshtml" />
     <Content Include="Views\Auth\ProfileSettings.cshtml" />
     <Content Include="Views\Auth\SetPassword.cshtml" />
+    <Content Include="Views\Shared\_PanelLayout.cshtml" />
+    <Content Include="Views\Panel\Login.cshtml" />
+    <Content Include="Views\Panel\Index.cshtml" />
+    <Content Include="Views\Panel\Company.cshtml" />
+    <Content Include="Views\Panel\Logs.cshtml" />
     <Content Include="Views\DailyReport\Index.cshtml" />
     <Content Include="Views\Receipt\Index.cshtml" />
     <Content Include="App_Data\print-agent\LezzetYazici.exe" Condition="Exists('App_Data\print-agent\LezzetYazici.exe')" />

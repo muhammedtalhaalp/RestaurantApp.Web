@@ -412,6 +412,9 @@ namespace RestaurantApp.Web.Controllers
                 int companyId = CurrentCompanyId;
                 var company = db.Companies.FirstOrDefault(c => c.Id == companyId);
                 if (company == null) return Json(new { success = false, message = "İşletme bulunamadı." });
+                Func<string, int, string> modeText = (m, min) => m == ModeFixed ? "her gün " + TimeOf(min) : "kasa kapatılınca";
+                string changed = ActivityText.Change("Gün sonu", modeText(company.DayEndMode, company.DayEndMinutes), modeText(mode, minutes));
+                if (changed != null) Log(db, ActivityLog.Settings, "Gün sonu ayarını değiştirdi", changed);
                 company.DayEndMode = mode;
                 company.DayEndMinutes = minutes;
                 db.SaveChanges();
@@ -498,6 +501,13 @@ namespace RestaurantApp.Web.Controllers
                     closing.PeriodStart = period.Start;
                     closing.PeriodEnd = period.End;
                 }
+                Log(db, ActivityLog.Payment, isNew ? "Günü kapattı" : "Gün kapanışını düzeltti", ActivityText.Join(
+                        day.ToString("d MMMM yyyy"),
+                        $"Ciro {closing.GrossSales:N2} ₺",
+                        $"Sayılan nakit {closing.CountedCash:N2} ₺",
+                        closing.Difference == 0 ? "Kasa tutuyor" : closing.Difference > 0 ? $"{closing.Difference:N2} ₺ fazla" : $"{-closing.Difference:N2} ₺ eksik",
+                        note == null ? null : "Not: " + note),
+                    alert: closing.Difference != 0);
                 db.SaveChanges();
 
                 string diffText = closing.Difference == 0 ? "Kasa tutuyor."

@@ -124,6 +124,7 @@ namespace RestaurantApp.Web.Controllers
                 return Json(new { success = false, message = "Bu alan zaten var." });
 
             EnsureSection(section);
+            Log(db, ActivityLog.Settings, "Alan ekledi", section);
             db.SaveChanges();
             return Json(new { success = true });
         }
@@ -176,6 +177,7 @@ namespace RestaurantApp.Web.Controllers
             db.FloorPlanElements.RemoveRange(elements);
             var rows = db.FloorPlanSections.Where(s => s.CompanyId == companyId && s.Section == section).ToList();
             db.FloorPlanSections.RemoveRange(rows);
+            Log(db, ActivityLog.Settings, "Alanı sildi", section, alert: true);
             db.SaveChanges();
 
             return Json(new { success = true, message = $"“{section}” alanı silindi." });
@@ -320,6 +322,7 @@ namespace RestaurantApp.Web.Controllers
             row.IsPublished = true;
             row.PublishedDate = now;
             row.UpdatedDate = now;
+            Log(db, ActivityLog.Settings, "Krokiyi yayınladı", $"{section} · {tables.Count} masa");
             db.SaveChanges();
 
             return Json(new { success = true, message = $"“{section}” krokisi yayınlandı; masa seçim ekranlarında kullanılabilir.", publishedDate = now.ToString("dd.MM.yyyy HH:mm") });
@@ -337,6 +340,7 @@ namespace RestaurantApp.Web.Controllers
             row.IsPublished = false;
             row.PublishedJson = null;
             row.PublishedDate = null;
+            Log(db, ActivityLog.Settings, "Krokiyi yayından kaldırdı", section);
             db.SaveChanges();
             return Json(new { success = true });
         }

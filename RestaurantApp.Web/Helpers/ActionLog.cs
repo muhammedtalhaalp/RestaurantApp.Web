@@ -5,6 +5,7 @@ using RestaurantApp.Web.Data;
 namespace RestaurantApp.Web.Helpers
 {
     // Adisyon tutarını düşüren işlemlerin kaydı (OrderActionLogs): kim, ne zaman, neden.
+    // Aynı işlem genel işlem geçmişine (ActivityLog) de yazılır; ayrıca Log çağırmak gerekmez.
     // Add yalnızca context'e ekler; işlemle birlikte kaydedilmesi için SaveChanges'ı çağıran yapar.
     public static class ActionLog
     {
@@ -32,6 +33,11 @@ namespace RestaurantApp.Web.Helpers
                 productName = db.AppProducts.Where(p => p.ProductId == productId).Select(p => p.ProductName).FirstOrDefault();
             }
 
+            var user = db.AppUsers.Find(userId);
+            ActivityLog.Add(db, companyId, user, ActivityLog.Order, kind,
+                ActivityText.Join(productName == null ? null : $"{quantity}× {productName}", string.IsNullOrWhiteSpace(reason) ? null : "Sebep: " + reason.Trim()),
+                order.OrderId, ActivityLog.PlaceOf(db, order), amount, alert: kind != ComplimentaryUndone && kind != DiscountUndone);
+
             reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
             if (reason != null && reason.Length > MaxReasonLength) reason = reason.Substring(0, MaxReasonLength);
 
@@ -48,7 +54,7 @@ namespace RestaurantApp.Web.Helpers
                 Amount = amount,
                 Reason = reason,
                 UserId = userId,
-                UserName = db.AppUsers.Where(u => u.UserId == userId).Select(u => u.FullName).FirstOrDefault() ?? "-",
+                UserName = user?.FullName ?? "-",
                 CreatedDate = DateTime.Now
             });
         }

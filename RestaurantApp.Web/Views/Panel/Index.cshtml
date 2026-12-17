@@ -1,0 +1,29 @@
+﻿@{
+    ViewBag.Title = "İşletmeler";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+<div class="pn-head">
+    <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-store me-2" style="color: #4a154b;"></i>İşletmeler</h4>
+    <p class="text-muted small mb-0" id="pnSummary">&nbsp;</p>
+</div>
+
+<div class="card lz-list-card">
+    <div class="lz-toolbar">
+        <div class="lz-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="pnSearch" class="form-control" placeholder="İşletme, yönetici ya da e-posta..." aria-label="Ara">
+        </div>
+    </div>
+    <div class="lz-chips" id="pnChips"></div>
+    <div class="lz-table-wrap">
+        <table class="lz-table pn-table">
+            <thead><tr><th>İşletme</th><th>Yönetici</th><th>Kullanım</th><th class="lz-n">Sipariş (30 gün)</th><th>Son hareket</th></tr></thead>
+            <tbody id="pnRows"></tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/panel-companies.js?v=@DateTime.Now.Ticks"></script>
+}

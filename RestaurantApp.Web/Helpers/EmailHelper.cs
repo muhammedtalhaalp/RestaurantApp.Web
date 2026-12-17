@@ -86,6 +86,45 @@ namespace RestaurantApp.Web.Helpers
             }
         }
 
+        // Sistem yönetim paneli: giriş ve şifre belirleme kodu
+        public static bool SendPanelCode(string toEmail, string code)
+        {
+            return SendSimple(toEmail, "LezzetPOS - Yönetim paneli kodu", $@"
+                        <h2>Yönetim paneli</h2>
+                        <p>Yönetim paneline girmek için kodunuz:</p>
+                        <h1 style='color: #4a154b; letter-spacing: 5px;'>{code}</h1>
+                        <p style='font-size: 12px; color: #777;'>Kod 10 dakika geçerlidir. Siz istemediyseniz biri şifrenizi biliyor olabilir; panel şifrenizi değiştirin.</p>");
+        }
+
+        // Sistem yönetim panelinden sıfırlanan şifre: kullanıcı ilk girişte kendi şifresini belirler
+        public static bool SendTemporaryPassword(string toEmail, string fullName, string tempPassword)
+        {
+            return SendSimple(toEmail, "LezzetPOS - Geçici şifreniz", $@"
+                        <h2>Şifreniz sıfırlandı</h2>
+                        <p>Sayın <strong>{WebUtility.HtmlEncode(fullName)}</strong>, isteğiniz üzerine LezzetPOS destek ekibi size geçici bir şifre verdi:</p>
+                        <h1 style='color: #4a154b; letter-spacing: 3px;'>{tempPassword}</h1>
+                        <p>Girişte yalnız sizin bildiğiniz yeni bir şifre belirlemeniz istenecek.</p>");
+        }
+
+        private static bool SendSimple(string toEmail, string subject, string body)
+        {
+            try
+            {
+                var mail = new MailMessage();
+                mail.From = new MailAddress(senderEmail ?? "noreply@lezzetpos.local", "LezzetPOS");
+                mail.To.Add(toEmail);
+                mail.Subject = subject;
+                mail.Body = $"<div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>{body}</div>";
+                mail.IsBodyHtml = true;
+                Send(mail);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         // 2. Yeni Eklenen Personel İçin Hoş Geldin & Giriş Şifresi E-postası
         public static bool SendWelcomeEmail(string toEmail, string fullName, string tempPassword, string role)
         {

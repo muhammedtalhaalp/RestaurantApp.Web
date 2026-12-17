@@ -97,6 +97,25 @@ namespace RestaurantApp.Web.Controllers
             return applied;
         }
 
+        // Ödemeyi geçmişe yazar: before, ApplyPayment'tan önceki toplamlar (PaidTotals)
+        private static decimal[] PaidTotals(List<AppOrders> orders)
+        {
+            return new[] { orders.Sum(o => o.CashAmount ?? 0), orders.Sum(o => o.CreditCardAmount ?? 0), orders.Sum(o => o.MealCardAmount ?? 0) };
+        }
+
+        private void LogPayment(List<AppOrders> orders, decimal[] before, string items)
+        {
+            var paid = PaidTotals(orders).Zip(before, (now, old) => now - old).ToArray();
+            decimal remaining = orders.Sum(o => o.TotalAmount);
+            Log(db, ActivityLog.Payment, "Ödeme aldı", ActivityText.Join(
+                    paid[0] > 0 ? $"Nakit {paid[0]:N2} ₺" : null,
+                    paid[1] > 0 ? $"Kart {paid[1]:N2} ₺" : null,
+                    paid[2] > 0 ? $"Yemek kartı {paid[2]:N2} ₺" : null,
+                    remaining > 0 ? $"Kalan {remaining:N2} ₺" : "Hesap tamamen ödendi",
+                    items),
+                orders.First(), amount: paid.Sum());
+        }
+
         // 1. ÜRÜN BAZLI PARÇALI ÖDEME (ÖDENEN ADETLER PaidQuantity'YE YAZILIR, SATIRLAR SİLİNMEZ)
         [HttpPost]
         [JwtAuthorize(Roles = "Admin, Garson, Kasiyer")]
@@ -127,6 +146,7 @@ namespace RestaurantApp.Web.Controllers
                 var orderIds = activeOrders.Select(o => o.OrderId).ToList();
                 decimal remainingBefore = activeOrders.Sum(o => o.TotalAmount);
                 decimal selectedItemsValue = 0;
+                var itemNames = new List<string>();
 
                 foreach (var pItem in paidItems.Where(p => p.Quantity > 0))
                 {
@@ -144,6 +164,7 @@ namespace RestaurantApp.Web.Controllers
 
                     detail.PaidQuantity += pItem.Quantity;
                     selectedItemsValue += pItem.Quantity * detail.UnitPrice;
+                    itemNames.Add($"{pItem.Quantity}× {detail.AppProducts?.ProductName ?? "Ürün"}");
                 }
 
                 // Ödeme, seçilen ürünlerin tutarını (kalan borçla sınırlı) karşılamalı
@@ -154,7 +175,9 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 string finalPayType = !string.IsNullOrWhiteSpace(paymentType) ? paymentType : "Parçalı Ödeme";
+                var paidBefore = PaidTotals(activeOrders);
                 ApplyPayment(activeOrders, totalCash, totalCredit, totalMeal, finalPayType);
+                LogPayment(activeOrders, paidBefore, string.Join(", ", itemNames));
 
                 db.SaveChanges();
 
@@ -197,12 +220,14 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 string finalPayType = !string.IsNullOrWhiteSpace(paymentType) ? paymentType : "Parçalı Ödeme";
+                var paidBefore = PaidTotals(activeOrders);
                 decimal applied = ApplyPayment(activeOrders, totalCash, totalCredit, totalMeal, finalPayType);
 
                 if (applied <= 0)
                 {
                     return Json(new { success = false, message = "Bu masanın ödenecek borcu bulunmuyor." });
                 }
+                LogPayment(activeOrders, paidBefore, null);
 
                 db.SaveChanges();
 
@@ -249,6 +274,8 @@ namespace RestaurantApp.Web.Controllers
                 if (table != null)
                 {
                     table.Status = "Bos";
+                    Log(db, ActivityLog.Order, "Masayı kapattı", null, activeOrders.FirstOrDefault(), table.TableNumber,
+                        activeOrders.Any() ? activeOrders.Sum(o => OrderAmounts.Value(o)) : (decimal?)null);
                 }
 
                 db.SaveChanges();
@@ -454,6 +481,8 @@ namespace RestaurantApp.Web.Controllers
                 if (sourceTable != null) sourceTable.Status = "Bos";
                 targetTable.Status = "Dolu";
 
+                foreach (var order in sourceOrders)
+                    Log(db, ActivityLog.Order, "Masayı taşıdı", $"{sourceTable?.TableNumber ?? "Masa"} → {targetTable.TableNumber}", order, targetTable.TableNumber);
                 db.SaveChanges();
                 return Json(new { success = true, message = $"Siparişler {targetTable.TableNumber} masasına taşındı." });
             }
@@ -510,6 +539,8 @@ namespace RestaurantApp.Web.Controllers
                 var sourceTable = db.AppTables.FirstOrDefault(t => t.TableId == sourceTableId && t.CompanyId == CurrentCompanyId);
                 if (sourceTable != null) sourceTable.Status = "Bos";
 
+                Log(db, ActivityLog.Order, "Masaları birleştirdi",
+                    $"{sourceTable?.TableNumber ?? "Masa"} ({string.Join(", ", sourceOrders.Select(o => "#" + o.OrderId))}) buraya eklendi", targetOrder);
                 db.SaveChanges();
 
                 return Json(new { success = true, message = "Masalar başarıyla birleştirildi." });

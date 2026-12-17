@@ -19,6 +19,61 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[ActivityLogs]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[ActivityLogs](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NULL,
+	[UserId] [int] NULL,
+	[UserName] [nvarchar](100) NOT NULL,
+	[UserRole] [nvarchar](30) NULL,
+	[Category] [nvarchar](20) NOT NULL,
+	[Action] [nvarchar](80) NOT NULL,
+	[Place] [nvarchar](60) NULL,
+	[OrderId] [int] NULL,
+	[Detail] [nvarchar](600) NULL,
+	[Amount] [decimal](18, 2) NULL,
+	[IsAlert] [bit] NOT NULL,
+	[Device] [nvarchar](60) NULL,
+	[IpAddress] [nvarchar](45) NULL,
+	[CreatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_ActivityLogs] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_ActivityLogs_IsAlert]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[ActivityLogs] ADD  CONSTRAINT [DF_ActivityLogs_IsAlert]  DEFAULT ((0)) FOR [IsAlert]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[ActivityLogs]') AND name = N'IX_ActivityLogs_Company_Date')
+CREATE NONCLUSTERED INDEX [IX_ActivityLogs_Company_Date] ON [dbo].[ActivityLogs]
+(
+	[CompanyId] ASC,
+	[CreatedDate] ASC
+)
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[ActivityLogs]') AND name = N'IX_ActivityLogs_Date')
+CREATE NONCLUSTERED INDEX [IX_ActivityLogs_Date] ON [dbo].[ActivityLogs]
+(
+	[CreatedDate] ASC
+)
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[ActivityLogs]') AND name = N'IX_ActivityLogs_OrderId')
+CREATE NONCLUSTERED INDEX [IX_ActivityLogs_OrderId] ON [dbo].[ActivityLogs]
+(
+	[OrderId] ASC
+)
+WHERE ([OrderId] IS NOT NULL)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AppCategories]') AND type in (N'U'))
 BEGIN
 CREATE TABLE [dbo].[AppCategories](
@@ -786,6 +841,29 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[PanelAdmins]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[PanelAdmins](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Email] [nvarchar](150) NOT NULL,
+	[PasswordHash] [nvarchar](250) NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+	[LastLoginDate] [datetime] NULL,
+ CONSTRAINT [PK_PanelAdmins] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+),
+ CONSTRAINT [UQ_PanelAdmins_Email] UNIQUE NONCLUSTERED 
+(
+	[Email] ASC
+)
+)
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[PrintAgents]') AND type in (N'U'))
 BEGIN
 CREATE TABLE [dbo].[PrintAgents](
@@ -1011,6 +1089,13 @@ CREATE UNIQUE NONCLUSTERED INDEX [UX_UserDevices_Token] ON [dbo].[UserDevices]
 (
 	[Token] ASC
 )
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ActivityLogs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ActivityLogs]'))
+ALTER TABLE [dbo].[ActivityLogs]  WITH CHECK ADD  CONSTRAINT [FK_ActivityLogs_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ActivityLogs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ActivityLogs]'))
+ALTER TABLE [dbo].[ActivityLogs] CHECK CONSTRAINT [FK_ActivityLogs_Companies]
 GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_AppCategories_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[AppCategories]'))
 ALTER TABLE [dbo].[AppCategories]  WITH CHECK ADD  CONSTRAINT [FK_AppCategories_Companies] FOREIGN KEY([CompanyId])

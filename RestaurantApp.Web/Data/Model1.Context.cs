@@ -47,6 +47,8 @@ namespace RestaurantApp.Web.Data
         public virtual DbSet<ReceiptPrinters> ReceiptPrinters { get; set; }
         public virtual DbSet<PrintJobs> PrintJobs { get; set; }
         public virtual DbSet<OrderActionLogs> OrderActionLogs { get; set; }
+        public virtual DbSet<ActivityLogs> ActivityLogs { get; set; }
+        public virtual DbSet<PanelAdmins> PanelAdmins { get; set; }
         public virtual DbSet<DailyClosings> DailyClosings { get; set; }
         public virtual DbSet<ProductStockEvents> ProductStockEvents { get; set; }
         public virtual DbSet<ForecastRuns> ForecastRuns { get; set; }

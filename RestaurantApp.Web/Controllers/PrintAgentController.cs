@@ -99,6 +99,7 @@ namespace RestaurantApp.Web.Controllers
                 agent.Version = Cut(version, 20);
                 agent.TokenHash = Hash(token);
                 agent.LastSeenDate = DateTime.Now;
+                ActivityLog.Add(db, companyId.Value, null, ActivityLog.Settings, "Yazıcı bilgisayarı bağlandı", agent.ComputerName, userName: "Yazıcı programı");
                 db.SaveChanges();
                 return Json(new { success = true, token, company = new ReceiptService(db, companyId.Value).Header().Title });
             }

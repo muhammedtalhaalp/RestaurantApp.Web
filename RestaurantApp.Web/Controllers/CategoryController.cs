@@ -59,6 +59,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 category.IsActive = !category.IsActive;
+                Log(db, ActivityLog.Menu, category.IsActive ? "Kategoriyi açtı" : "Kategoriyi kapattı", category.CategoryName);
                 db.SaveChanges();
 
                 CacheHelper.Remove("AllCategories");
@@ -104,6 +105,7 @@ namespace RestaurantApp.Web.Controllers
             };
 
             db.AppCategories.Add(category);
+            Log(db, ActivityLog.Menu, "Kategori ekledi", categoryName);
             db.SaveChanges();
 
             CacheHelper.Remove("AllCategories");
@@ -124,6 +126,7 @@ namespace RestaurantApp.Web.Controllers
                 if (category == null) return Json(new { success = false, message = "Kategori bulunamadı." });
 
                 category.SoldByPiece = soldByPiece;
+                Log(db, ActivityLog.Menu, "Kategoriyi düzenledi", $"{category.CategoryName} · {(soldByPiece ? "adetle satılır" : "porsiyonla satılır")}");
                 db.SaveChanges();
 
                 CacheHelper.Remove("AllCategories");
@@ -165,6 +168,7 @@ namespace RestaurantApp.Web.Controllers
                 if (NameTaken(companyId, categoryName, categoryId))
                     return Json(new { success = false, message = $"“{categoryName}” adında başka bir kategori var." });
 
+                Log(db, ActivityLog.Menu, "Kategori adını değiştirdi", $"{category.CategoryName} → {categoryName}");
                 category.CategoryName = categoryName;
                 db.SaveChanges();
 
@@ -199,6 +203,7 @@ namespace RestaurantApp.Web.Controllers
                 {
                     categories.First(c => c.CategoryId == categoryIds[i]).SortOrder = i + 1;
                 }
+                Log(db, ActivityLog.Menu, "Kategori sırasını değiştirdi", string.Join(", ", categories.OrderBy(c => c.SortOrder).Select(c => c.CategoryName)));
                 db.SaveChanges();
 
                 CacheHelper.Remove("AllCategories");
@@ -255,6 +260,7 @@ namespace RestaurantApp.Web.Controllers
                     });
                 }
 
+                Log(db, ActivityLog.Menu, "Kategoriyi sildi", category.CategoryName, alert: true);
                 db.AppCategories.Remove(category);
                 db.SaveChanges();
 

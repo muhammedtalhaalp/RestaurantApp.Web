@@ -87,6 +87,12 @@ namespace RestaurantApp.Web.Controllers
                     return Fail("Girilen bilgilerden biri çok uzun.");
 
                 var s = SettingsRow();
+                string changes = ActivityText.Join(
+                    ActivityText.Change("Başlık", s.Title, title),
+                    ActivityText.Change("Adres", s.Address, address),
+                    ActivityText.Change("Telefon", s.Phone, phone),
+                    ActivityText.Change("Alt yazı", s.FooterNote, footerNote));
+                if (changes != null) Log(db, ActivityLog.Settings, "Fiş bilgilerini değiştirdi", changes);
                 s.Title = title;
                 s.Address = address;
                 s.Phone = phone;
@@ -109,6 +115,11 @@ namespace RestaurantApp.Web.Controllers
             {
                 var s = SettingsRow();
                 if (kitchen && !s.PrintKitchen) Service.SkipWaitingKitchen();
+                string changes = ActivityText.Join(
+                    ActivityText.Change("Hesap fişi", s.PrintBill, bill),
+                    ActivityText.Change("Paket fişi", s.PrintDelivery, delivery),
+                    ActivityText.Change("Mutfak fişi", s.PrintKitchen, kitchen));
+                if (changes != null) Log(db, ActivityLog.Settings, "Fiş türlerini değiştirdi", changes);
                 s.PrintBill = bill;
                 s.PrintDelivery = delivery;
                 s.PrintKitchen = kitchen;
@@ -165,7 +176,12 @@ namespace RestaurantApp.Web.Controllers
                 if (lines == null)
                     return Fail(kind == ReceiptService.Bill ? "Masanın açık hesabı bulunamadı." : kind == ReceiptService.Delivery ? "Paket sipariş bulunamadı." : "Siparişin mutfakta bekleyen ürünü yok.");
 
-                if (!ready.Any()) return Json(new { success = true, lines });
+                LogPrint(kind, tableId, orderId, ready.Any() ? string.Join(", ", ready.Select(p => p.Label)) : "Tarayıcıdan");
+                if (!ready.Any())
+                {
+                    db.SaveChanges();
+                    return Json(new { success = true, lines });
+                }
 
                 var jobs = ready.Select(p => service.Enqueue(kind, lines, p)).ToList();
                 db.SaveChanges();
@@ -175,6 +191,16 @@ namespace RestaurantApp.Web.Controllers
             {
                 return Fail("Fiş hazırlanamadı: " + ErrorLog.Hide(ex));
             }
+        }
+
+        private void LogPrint(string kind, int? tableId, int? orderId, string printer)
+        {
+            int companyId = CurrentCompanyId;
+            string action = kind == ReceiptService.Bill ? "Hesap fişi yazdırdı" : kind == ReceiptService.Delivery ? "Paket fişi yazdırdı" : "Mutfak fişi yazdırdı";
+            var order = kind == ReceiptService.Bill
+                ? db.AppOrders.Where(o => o.TableId == tableId && o.CompanyId == companyId && o.Status != "Tamamlandı" && o.Status != "İptal").OrderBy(o => o.CreatedDate).FirstOrDefault()
+                : db.AppOrders.FirstOrDefault(o => o.OrderId == orderId && o.CompanyId == companyId);
+            Log(db, ActivityLog.Order, action, printer, order);
         }
 
         // Sıraya konan fiş basıldı mı?
@@ -251,6 +277,13 @@ namespace RestaurantApp.Web.Controllers
                 if (paper != 58 && paper != 80) return Fail("Kâğıt genişliği 58 ya da 80 mm olmalı.");
 
                 if (kitchen && !db.ReceiptPrinters.Any(p => p.CompanyId == companyId && p.PrintKitchen)) Service.SkipWaitingKitchen();
+                string changes = ActivityText.Join(
+                    ActivityText.Change("Ad", printer.Label, label),
+                    ActivityText.Change("Kâğıt", printer.Paper + " mm", paper + " mm"),
+                    ActivityText.Change("Hesap fişi", printer.PrintBill, bill),
+                    ActivityText.Change("Paket fişi", printer.PrintDelivery, delivery),
+                    ActivityText.Change("Mutfak fişi", printer.PrintKitchen, kitchen));
+                if (changes != null) Log(db, ActivityLog.Settings, "Yazıcıyı düzenledi", ActivityText.Join(printer.Label, changes));
                 printer.Label = label;
                 printer.Paper = paper;
                 printer.PrintBill = bill;
@@ -299,6 +332,7 @@ namespace RestaurantApp.Web.Controllers
                 int companyId = CurrentCompanyId;
                 var agent = db.PrintAgents.FirstOrDefault(a => a.AgentId == agentId && a.CompanyId == companyId);
                 if (agent == null) return Fail("Bilgisayar bulunamadı.");
+                Log(db, ActivityLog.Settings, "Yazıcı bilgisayarını kaldırdı", agent.ComputerName, alert: true);
                 db.PrintAgents.Remove(agent);
                 db.SaveChanges();
                 return Json(new { success = true, message = "Bilgisayar kaldırıldı." });

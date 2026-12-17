@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web.Mvc;
 using RestaurantApp.Web.Data;
 using RestaurantApp.Web.Filters;
+using RestaurantApp.Web.Helpers;
 
 namespace RestaurantApp.Web.Controllers
 {
@@ -58,6 +59,8 @@ namespace RestaurantApp.Web.Controllers
             token = token?.Trim();
             int userId = CurrentUserId;
             db.UserDevices.RemoveRange(db.UserDevices.Where(d => d.Token == token && d.UserId == userId));
+            // Mobil uygulama bunu yalnız çıkışta çağırır
+            Log(db, ActivityLog.Login, ActivityLog.SignedOut);
             db.SaveChanges();
             return Json(new { success = true });
         }

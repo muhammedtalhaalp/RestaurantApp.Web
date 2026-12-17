@@ -133,10 +133,12 @@ namespace RestaurantApp.Web.Controllers
                 if (order == null)
                     return Json(new { success = false, message = "Bu sipariş size atanmamış." });
 
+                decimal due = order.TotalAmount;
                 string error = step(order);
                 if (error != null)
                     return Json(new { success = false, message = error });
 
+                LogDeliveryStep(db, order, due);
                 db.SaveChanges();
 
                 try

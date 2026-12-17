@@ -36,6 +36,15 @@ namespace RestaurantApp.Web.Controllers
         // Sunucu tarafındaki oturumu (Session'daki JWT dahil) sonlandırır; localStorage'ı layout'taki JS temizler
         public ActionResult Logout()
         {
+            if (Session["UserId"] is int)
+            {
+                var user = db.AppUsers.Find((int)Session["UserId"]);
+                if (user != null)
+                {
+                    ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login, ActivityLog.SignedOut);
+                    db.SaveChanges();
+                }
+            }
             Session.Clear();
             Session.Abandon();
             return RedirectToAction("Login");
@@ -171,6 +180,7 @@ namespace RestaurantApp.Web.Controllers
                 db.Companies.Add(newCompany);
                 db.SaveChanges();
 
+                ActivityLog.Add(db, newCompany.Id, null, ActivityLog.Login, "İşletme hesabı açıldı", pending.CompanyName, userName: pending.FullName);
                 db.AppUsers.Add(new AppUsers
                 {
                     CompanyId = newCompany.Id,
@@ -220,6 +230,7 @@ namespace RestaurantApp.Web.Controllers
             if (user == null || !PasswordHasher.Verify(model.Password, user.PasswordHash, out needsUpgrade))
             {
                 LoginThrottle.RecordFailure(model.Username, clientIp);
+                LogFailedSignIn(model.Username, user);
                 return Json(new { success = false, message = "E-posta veya şifre hatalı!" });
             }
             LoginThrottle.RecordSuccess(model.Username);
@@ -228,8 +239,9 @@ namespace RestaurantApp.Web.Controllers
             if (needsUpgrade)
             {
                 user.PasswordHash = PasswordHasher.Hash(model.Password);
-                db.SaveChanges();
             }
+            ActivityLog.AddSignIn(db, user);
+            db.SaveChanges();
 
             string token = JwtHelper.GenerateToken(user.UserId, user.Username, user.Role, user.CompanyId);
 
@@ -254,6 +266,18 @@ namespace RestaurantApp.Web.Controllers
                 mustChangePassword = user.MustChangePassword,
                 redirectUrl = redirectUrl
             });
+        }
+
+        // Denenen şifre asla kaydedilmez. Kayıtlı olmayan hesapta yazılan ad da kaydedilmez: insanlar oraya
+        // yanlışlıkla şifresini yazabiliyor; adresi (IP) yeterli.
+        private void LogFailedSignIn(string username, AppUsers activeUser)
+        {
+            var user = activeUser ?? db.AppUsers.FirstOrDefault(u => u.Username == username || u.Email == username);
+            if (user == null)
+                ActivityLog.Add(db, null, null, ActivityLog.Login, "Hatalı giriş denemesi", "Kayıtlı olmayan hesap", alert: true, userName: "Bilinmiyor");
+            else ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login, "Hatalı giriş denemesi",
+                activeUser == null ? "Hesap kapalı (işten ayrılmış)" : "Şifre yanlış", alert: true);
+            db.SaveChanges();
         }
 
         #region ŞİFREMİ UNUTTUM (GİRİŞ SAYFASI, OTURUM AÇMADAN)
@@ -373,6 +397,7 @@ namespace RestaurantApp.Web.Controllers
 
             user.PasswordHash = PasswordHasher.Hash(newPassword);
             user.MustChangePassword = false;
+            ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login, "Şifresini sıfırladı", "“Şifremi unuttum” ile, e-posta koduyla");
             db.SaveChanges();
             UserStatus.Forget(user.UserId);
             Session[ResetOtpSessionKey] = null;
@@ -467,6 +492,7 @@ namespace RestaurantApp.Web.Controllers
 
             user.PasswordHash = PasswordHasher.Hash(newPassword);
             user.MustChangePassword = false;
+            ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login, "İlk şifresini belirledi");
             db.SaveChanges();
             UserStatus.Forget(user.UserId);
 
@@ -600,6 +626,7 @@ namespace RestaurantApp.Web.Controllers
 
             user.PasswordHash = PasswordHasher.Hash(newPassword);
             user.MustChangePassword = false;
+            ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login, "Şifresini değiştirdi");
             db.SaveChanges();
             UserStatus.Forget(user.UserId);
 
@@ -658,6 +685,12 @@ namespace RestaurantApp.Web.Controllers
                     UserStatus.Forget(user.UserId);
                     Session[OtpSessionKey] = null;
                 }
+
+                string changes = ActivityText.Join(
+                    ActivityText.Change("Ad", user.FullName, FullName),
+                    ActivityText.Change("E-posta", user.Email, Email),
+                    string.IsNullOrWhiteSpace(NewPassword) ? null : "Şifre değişti");
+                if (changes != null) ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login, "Profilini güncelledi", changes);
 
                 user.FullName = FullName;
                 user.Email = Email;

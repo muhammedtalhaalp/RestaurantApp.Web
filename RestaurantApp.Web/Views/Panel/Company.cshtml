@@ -1,0 +1,11 @@
+﻿@{
+    ViewBag.Title = "İşletme";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+<a class="pn-back" href="/Panel"><i class="fa-solid fa-arrow-left me-2"></i>İşletmeler</a>
+<div id="pnCompany" data-id="@ViewBag.CompanyId"></div>
+
+@section scripts {
+    <script src="~/Library/scripts/panel-company.js?v=@DateTime.Now.Ticks"></script>
+}

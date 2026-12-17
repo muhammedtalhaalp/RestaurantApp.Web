@@ -147,6 +147,8 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 order.DeliveredDate = DateTime.Now;
+                if (readyItems.Any())
+                    Log(db, ActivityLog.Order, "Servis etti", string.Join(", ", readyItems.Select(d => $"{d.Quantity}× {d.AppProducts?.ProductName ?? "Ürün"}")), order);
                 db.SaveChanges();
 
                 // Diğer garson / yönetici ekranları listeyi yeniler (sunucudan; eskiden sayfa hub'ı kendisi çağırıyordu)
@@ -254,7 +256,8 @@ namespace RestaurantApp.Web.Controllers
                         .FirstOrDefault();
                 }
 
-                if (mainOrder == null)
+                bool isNewOrder = mainOrder == null;
+                if (isNewOrder)
                 {
                     mainOrder = new AppOrders
                     {
@@ -356,6 +359,13 @@ namespace RestaurantApp.Web.Controllers
                         mainOrder.PaymentType = "Online - " + DeliveryOptions.ChannelLabel(mainOrder.OrderChannel);
                     }
                 }
+
+                Log(db, ActivityLog.Order, isNewOrder ? "Sipariş aldı" : "Siparişe ürün ekledi",
+                    ActivityText.Join(
+                        string.Join(", ", requestedItems.Select(i => $"{i.Quantity}× {products[i.ProductId].ProductName}")),
+                        model.IsPriority ? "Acil" : null,
+                        string.IsNullOrWhiteSpace(model.OrderNote) ? null : "Not: " + model.OrderNote.Trim()),
+                    mainOrder, amount: addedAmount);
 
                 db.SaveChanges();
 

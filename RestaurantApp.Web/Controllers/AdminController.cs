@@ -143,6 +143,7 @@ namespace RestaurantApp.Web.Controllers
                 };
 
                 db.AppUsers.Add(newStaff);
+                Log(db, ActivityLog.Staff, "Personel ekledi", $"{FullName} · {Role}");
                 db.SaveChanges();
 
                 bool mailSent = EmailHelper.SendWelcomeEmail(Email, FullName, generatedPassword, Role);
@@ -207,6 +208,11 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 bool roleChanged = staff.Role != Role;
+                string changes = ActivityText.Join(
+                    ActivityText.Change("Ad", staff.FullName, FullName),
+                    ActivityText.Change("E-posta", staff.Email, Email),
+                    ActivityText.Change("Rol", staff.Role, Role));
+                if (changes != null) Log(db, ActivityLog.Staff, "Personeli düzenledi", ActivityText.Join(staff.FullName, changes));
                 // Kullanıcı adı e-postayla açılmışsa (AddStaff) birlikte değişir; giriş yeni e-postayla yapılır
                 if (string.Equals(staff.Username, staff.Email, StringComparison.OrdinalIgnoreCase))
                 {
@@ -252,6 +258,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 staff.IsActive = true;
+                Log(db, ActivityLog.Staff, "Personeli geri aldı", $"{staff.FullName} · {staff.Role}");
                 db.SaveChanges();
                 UserStatus.Forget(staff.UserId);
                 return Json(new { success = true, message = "Personel yeniden aktif; eski şifresiyle giriş yapabilir." });
@@ -281,11 +288,13 @@ namespace RestaurantApp.Web.Controllers
                 if (hasOrders)
                 {
                     staff.IsActive = false;
+                    Log(db, ActivityLog.Staff, "Personelin hesabını kapattı", $"{staff.FullName} · {staff.Role}", alert: true);
                     db.SaveChanges();
                     UserStatus.Forget(staff.UserId);
                     return Json(new { success = true, message = "Personelin hesabı kapatıldı, artık giriş yapamaz. Geçmiş siparişleri olduğu için adı raporlarda kalır." });
                 }
 
+                Log(db, ActivityLog.Staff, "Personeli sildi", $"{staff.FullName} · {staff.Role}", alert: true);
                 db.AppUsers.Remove(staff);
                 db.SaveChanges();
                 UserStatus.Forget(id);
@@ -737,6 +746,7 @@ namespace RestaurantApp.Web.Controllers
                 };
 
                 db.AppTables.Add(newTable);
+                Log(db, ActivityLog.Settings, "Masa ekledi", $"{tableNumber} · {targetSection}");
                 db.SaveChanges();
 
                 return Json(new { success = true, message = "Masa başarıyla eklendi." });
@@ -766,6 +776,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 table.IsActive = false;
+                Log(db, ActivityLog.Settings, "Masayı sildi", $"{table.TableNumber} · {table.Section ?? "Salon"}", alert: true);
                 db.SaveChanges();
 
                 return Json(new { success = true, message = "Masa silindi." });
@@ -987,6 +998,7 @@ namespace RestaurantApp.Web.Controllers
                 {
                     order.Status = "İptal";
                     order.TotalAmount = 0;
+                    Log(db, ActivityLog.Order, "Sipariş kapandı", "Bütün ürünleri silindi", order, alert: true);
 
                     if (order.TableId.HasValue)
                     {
@@ -1109,6 +1121,7 @@ namespace RestaurantApp.Web.Controllers
                 product.IsAvailable = true;
 
                 db.AppProducts.Add(product);
+                Log(db, ActivityLog.Menu, "Ürün ekledi", product.ProductName, amount: product.Price);
                 db.SaveChanges();
 
                 CacheHelper.Remove($"Company_Products_{product.CompanyId}");
@@ -1143,6 +1156,18 @@ namespace RestaurantApp.Web.Controllers
                 {
                     return Json(new { success = false, message = "Geçerli bir fiyat girin." });
                 }
+
+                int newCategoryId = updatedProduct.CategoryId, oldCategoryId = product.CategoryId;
+                string changes = ActivityText.Join(
+                    ActivityText.Change("Ad", product.ProductName, updatedProduct.ProductName),
+                    ActivityText.Change("Fiyat", product.Price, updatedProduct.Price),
+                    newCategoryId == oldCategoryId ? null : ActivityText.Change("Kategori",
+                        db.AppCategories.Where(c => c.CategoryId == oldCategoryId).Select(c => c.CategoryName).FirstOrDefault(),
+                        db.AppCategories.Where(c => c.CategoryId == newCategoryId).Select(c => c.CategoryName).FirstOrDefault()),
+                    ActivityText.Change("Satış", product.IsAvailable, updatedProduct.IsAvailable),
+                    ActivityText.Change("", ProductDescription.Text(product.Description), updatedProduct.Description) == null ? null : "Açıklama değişti",
+                    string.IsNullOrEmpty(updatedProduct.ImageUrl) || updatedProduct.ImageUrl == product.ImageUrl ? null : "Fotoğraf değişti");
+                if (changes != null) Log(db, ActivityLog.Menu, "Ürünü düzenledi", ActivityText.Join(product.ProductName, changes));
 
                 product.ProductName = updatedProduct.ProductName;
                 product.Price = updatedProduct.Price;
@@ -1192,6 +1217,7 @@ namespace RestaurantApp.Web.Controllers
 
                 int? companyId = product.CompanyId;
 
+                Log(db, ActivityLog.Menu, "Ürünü sildi", product.ProductName, amount: product.Price, alert: true);
                 db.AppProducts.Remove(product);
                 db.SaveChanges();
 
@@ -1284,6 +1310,8 @@ namespace RestaurantApp.Web.Controllers
                 var product = db.AppProducts.FirstOrDefault(p => p.ProductId == productId && p.CompanyId == companyId);
                 if (product == null) return Json(new { success = false, message = "Ürün bulunamadı." });
                 product.Allergens = isChecked ? string.Join(",", Allergens.Parse(allergens)) : null;
+                Log(db, ActivityLog.Menu, "Alerjen bilgisini değiştirdi", ActivityText.Join(product.ProductName,
+                    !isChecked ? "onay kaldırıldı" : product.Allergens.Length == 0 ? "alerjen yok" : product.Allergens));
                 db.SaveChanges();
                 return Json(new { success = true });
             }
@@ -1305,6 +1333,7 @@ namespace RestaurantApp.Web.Controllers
 
             product.IsAvailable = !product.IsAvailable;
             StockLog.RecordIfChanged(db, product, !product.IsAvailable);
+            Log(db, ActivityLog.Menu, product.IsAvailable ? "Satışa açtı" : "Tükendi işaretledi", product.ProductName);
             db.SaveChanges();
 
             if (product.CompanyId.HasValue)

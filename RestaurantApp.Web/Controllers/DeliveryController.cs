@@ -216,12 +216,14 @@ namespace RestaurantApp.Web.Controllers
                     order.CourierId = courier.UserId;
                     order.CourierAssignedDate = DateTime.Now;
                     message = $"#{order.OrderId} siparişi {courier.FullName} adlı kuryeye atandı.";
+                    if (courier.UserId != previousCourierId) Log(db, ActivityLog.Order, "Kurye atadı", courier.FullName, order);
                 }
                 else
                 {
                     order.CourierId = null;
                     order.CourierAssignedDate = null;
                     message = $"#{order.OrderId} siparişinin kurye ataması kaldırıldı.";
+                    if (previousCourierId.HasValue) Log(db, ActivityLog.Order, "Kurye atamasını kaldırdı", null, order);
                 }
 
                 db.SaveChanges();
@@ -269,10 +271,12 @@ namespace RestaurantApp.Web.Controllers
                 if (order == null)
                     return Json(new { success = false, message = "Açık paket siparişi bulunamadı." });
 
+                decimal due = order.TotalAmount;
                 string error = step(order);
                 if (error != null)
                     return Json(new { success = false, message = error });
 
+                LogDeliveryStep(db, order, due);
                 db.SaveChanges();
                 NotifyDeliveryChanged();
                 return Json(new { success = true, message = successMessage(order) });
@@ -377,6 +381,8 @@ namespace RestaurantApp.Web.Controllers
 
                 DateTime now = DateTime.Now;
                 foreach (var order in orders) order.CourierSettledDate = now;
+                string courierName = db.AppUsers.Where(u => u.UserId == courierId).Select(u => u.FullName).FirstOrDefault() ?? "Kurye";
+                Log(db, ActivityLog.Payment, "Kurye hesabını kapattı", $"{courierName} · {orders.Count} teslimat · nakit teslim alındı", amount: cash);
                 db.SaveChanges();
 
                 return Json(new { success = true, message = $"{orders.Count} teslimatın hesabı kapatıldı. Kasaya {cash:N2} ₺ nakit teslim alındı." });
@@ -437,6 +443,7 @@ namespace RestaurantApp.Web.Controllers
 
                 int companyId = CurrentCompanyId;
                 DateTime now = DateTime.Now;
+                var changes = new List<string>();
                 foreach (var rate in rates)
                 {
                     var setting = db.ChannelSettings.FirstOrDefault(s => s.CompanyId == companyId && s.Channel == rate.Channel);
@@ -445,9 +452,12 @@ namespace RestaurantApp.Web.Controllers
                         setting = new ChannelSettings { CompanyId = companyId, Channel = rate.Channel };
                         db.ChannelSettings.Add(setting);
                     }
+                    changes.Add(ActivityText.Change(DeliveryOptions.ChannelLabel(rate.Channel), setting.CommissionRate, Math.Round(rate.CommissionRate, 2), " %"));
                     setting.CommissionRate = Math.Round(rate.CommissionRate, 2);
                     setting.UpdatedDate = now;
                 }
+                string changed = ActivityText.Join(changes.ToArray());
+                if (changed != null) Log(db, ActivityLog.Settings, "Platform komisyonunu değiştirdi", changed);
 
                 db.SaveChanges();
                 return Json(new { success = true, message = "Komisyon oranları kaydedildi. Yeni siparişlerde geçerli olacak." });
