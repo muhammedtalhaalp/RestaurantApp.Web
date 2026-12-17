@@ -80,7 +80,7 @@ class ConnectionWarning extends StatelessWidget {
   }
 }
 
-/// Sağ üstteki profil düğmesi: baş harfli yuvarlak, 48 px dokunma alanı, ekran okuyucu için "Profil".
+/// Sağ üstteki profil düğmesi: baş harfler, "Profil" yazısı ve ayar simgesi; ayarların açıldığı bakınca anlaşılır.
 class ProfileButton extends StatelessWidget {
   const ProfileButton({super.key, required this.onPressed});
 
@@ -89,16 +89,38 @@ class ProfileButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: IconButton(
-        tooltip: 'Profil',
-        onPressed: onPressed,
-        icon: CircleAvatar(
-          radius: 18,
-          backgroundColor: AppColors.brandBright,
-          child: Text(
-            initials(AppSession.instance.fullName),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+      padding: const EdgeInsets.only(left: 4, right: 16),
+      child: Center(
+        child: Tooltip(
+          message: 'Profil ayarları',
+          child: Material(
+            color: AppColors.surfaceHigh,
+            shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 7, right: 14),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: AppColors.brandBright,
+                      child: Text(
+                        initials(AppSession.instance.fullName),
+                        textScaler: TextScaler.noScaling,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    const Text('Profil', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(width: 7),
+                    const Icon(Icons.settings_outlined, size: 18, color: AppColors.accent),
+                  ]),
+                ),
+              ),
+            ),
           ),
         ),
       ),

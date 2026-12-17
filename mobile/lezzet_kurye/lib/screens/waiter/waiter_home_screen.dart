@@ -95,6 +95,7 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     return AppBackground(
+      avoidSystemBar: false,
       child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(

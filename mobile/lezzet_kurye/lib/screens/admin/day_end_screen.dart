@@ -138,6 +138,7 @@ class _DayEndScreenState extends State<DayEndScreen> {
         ]),
         gap,
         ReportSection(
+          icon: Icons.account_balance_wallet_outlined,
           title: 'Ödeme türleri',
           child: PaymentLines(
             report.payments,
@@ -151,18 +152,19 @@ class _DayEndScreenState extends State<DayEndScreen> {
           subtitle: report.isOpen ? 'Sipariş alındıkça satış ve ödeme türleri burada görünecek.' : null,
         ),
       gap,
-      ReportSection(title: 'Kasa', child: _cash(report)),
+      ReportSection(icon: Icons.point_of_sale, title: 'Kasa', child: _cash(report)),
       if (report.returns.isNotEmpty) ...[
         gap,
-        _losses('İadeler', report.returnAmount, report.returns, report.date),
+        _losses(Icons.undo, 'İadeler', report.returnAmount, report.returns, report.date),
       ],
       if (report.cancellations.isNotEmpty) ...[
         gap,
-        _losses('İptaller', report.cancellationAmount, report.cancellations, report.date),
+        _losses(Icons.cancel_outlined, 'İptaller', report.cancellationAmount, report.cancellations, report.date),
       ],
       if (report.discountTotal != 0 || report.complimentaryTotal != 0) ...[
         gap,
         ReportSection(
+          icon: Icons.local_offer_outlined,
           title: 'İndirim ve ikram',
           child: Column(children: [
             if (report.discountTotal != 0) ReportLine(label: 'İndirim', value: formatMoney(report.discountTotal)),
@@ -206,12 +208,7 @@ class _DayEndScreenState extends State<DayEndScreen> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(color: AppColors.tint(color), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color),
-          ),
+          IconTile(icon, color: color),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -294,8 +291,9 @@ class _DayEndScreenState extends State<DayEndScreen> {
     );
   }
 
-  Widget _losses(String title, double amount, List<DayLossItem> items, DateTime day) {
+  Widget _losses(IconData icon, String title, double amount, List<DayLossItem> items, DateTime day) {
     return ReportSection(
+      icon: icon,
       title: title,
       subtitle: 'Toplam ${formatMoney(amount)}',
       child: LimitedList(

@@ -14,7 +14,11 @@ Future<DateTime?> showMonthDays(BuildContext context, {required DateTime selecte
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => FractionallySizedBox(heightFactor: 0.8, child: _MonthDays(selected: selected, today: today)),
+    builder: (_) => FractionallySizedBox(
+      heightFactor: 0.8,
+      // useSafeArea altı korumaz; liste telefonun alt tuşlarının altında kalmasın
+      child: SafeArea(top: false, child: _MonthDays(selected: selected, today: today)),
+    ),
   );
 }
 

@@ -69,7 +69,11 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           titleSpacing: 16,
-          title: const Text('Yönetici', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
+          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Merhaba ${_session.fullName}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
+            if (_profile?.companyName?.isNotEmpty == true)
+              Text(_profile!.companyName!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+          ]),
           actions: [ProfileButton(onPressed: () => _open(const ProfileScreen()))],
         ),
         body: RefreshIndicator(
@@ -85,9 +89,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   }
 
   List<Widget> _content() {
-    final profile = _profile;
     final today = _today;
-    if (profile == null || today == null) {
+    if (today == null) {
       return [
         if (_error == null)
           const Padding(padding: EdgeInsets.only(top: 120), child: Center(child: CircularProgressIndicator()))
@@ -103,16 +106,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     const gap = SizedBox(height: 12);
     return [
       if (_error != null) ...[ConnectionWarning(message: _error!), gap],
-      Text('Merhaba ${profile.fullName}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-      if (profile.companyName?.isNotEmpty == true) ...[
-        const SizedBox(height: 4),
-        Row(children: [
-          const Icon(Icons.storefront_outlined, size: 18, color: AppColors.accent),
-          const SizedBox(width: 8),
-          Expanded(child: Text(profile.companyName!, style: const TextStyle(color: AppColors.muted))),
-        ]),
-      ],
-      const SizedBox(height: 16),
       StatTile(label: 'Bugünkü ciro', value: formatMoney(today.revenue.current), compared: today.revenue, large: true),
       gap,
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -145,12 +138,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(color: AppColors.tint(AppColors.accent), borderRadius: BorderRadius.circular(12)),
-          child: Icon(icon, color: AppColors.accent),
-        ),
+        leading: IconTile(icon),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
         trailing: const Icon(Icons.chevron_right),

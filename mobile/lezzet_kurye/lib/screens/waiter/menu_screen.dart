@@ -96,79 +96,82 @@ class _MenuScreenState extends State<MenuScreen> {
   Widget build(BuildContext context) {
     final categories = _categories;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Sipariş Al', style: TextStyle(fontWeight: FontWeight.w700)),
-          Text(widget.table.name, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-        ]),
-      ),
-      body: categories == null
-          ? Center(
-              child: _error == null
-                  ? const CircularProgressIndicator()
-                  : Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: EmptyCard(
-                        icon: Icons.cloud_off,
-                        title: _error!,
-                        action: OutlinedButton(onPressed: _load, child: const Text('Tekrar Dene')),
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Sipariş Al', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(widget.table.name, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          ]),
+        ),
+        body: categories == null
+            ? Center(
+                child: _error == null
+                    ? const CircularProgressIndicator()
+                    : Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: EmptyCard(
+                          icon: Icons.cloud_off,
+                          title: _error!,
+                          action: OutlinedButton(onPressed: _load, child: const Text('Tekrar Dene')),
+                        ),
                       ),
+              )
+            : Column(children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: 'Ürün ara',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() => _search.clear()),
+                            ),
                     ),
-            )
-          : Column(children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: TextField(
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: 'Ürün ara',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() => _search.clear()),
-                          ),
+                  ),
+                ),
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _categoryChip(null, 'Tümü'),
+                      for (final c in categories) _categoryChip(c.categoryId, c.name),
+                    ],
+                  ),
+                ),
+                Expanded(child: _productList()),
+              ]),
+        bottomNavigationBar: _cartCount == 0
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: FilledButton(
+                    onPressed: _openCart,
+                    child: Row(children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(999)),
+                        child: Text('$_cartCount'),
+                      ),
+                      const SizedBox(width: 12),
+                      const Text('Sepeti Gör'),
+                      const Spacer(),
+                      Text(formatMoney(_cartTotal)),
+                    ]),
                   ),
                 ),
               ),
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _categoryChip(null, 'Tümü'),
-                    for (final c in categories) _categoryChip(c.categoryId, c.name),
-                  ],
-                ),
-              ),
-              Expanded(child: _productList()),
-            ]),
-      bottomNavigationBar: _cartCount == 0
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: FilledButton(
-                  onPressed: _openCart,
-                  child: Row(children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(999)),
-                      child: Text('$_cartCount'),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text('Sepeti Gör'),
-                    const Spacer(),
-                    Text(formatMoney(_cartTotal)),
-                  ]),
-                ),
-              ),
-            ),
+      ),
     );
   }
 

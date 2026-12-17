@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Web paneliyle aynı yazı tipi.
+const _fontFamily = 'PlusJakartaSans';
 
 /// Uygulamanın koyu, premium tasarım dili. Marka rengi web paneliyle aynı (#4A154B); koyu zeminde okunması
 /// için yazı ve simgelerde onun açık tonu [accent] kullanılır. Ekranlar renkleri buradan alır, elle yazmaz.
@@ -38,13 +42,24 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+
+  /// Öne çıkan kartın ([HeroCard]) koyu geçişi; üstündeki yeşil ve kırmızı değerler okunur kalır.
+  static const heroGradient = LinearGradient(
+    colors: [Color(0xFF64246A), Color(0xFF2B1030)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 }
 
-/// Sayfa zemini: üstten hafif mor ışık.
+/// Sayfa zemini: üstten hafif mor ışık. İçerik telefonun alt tuşlarının (geri, ana ekran) üstünde biter,
+/// zemin altlarında devam eder.
 class AppBackground extends StatelessWidget {
-  const AppBackground({super.key, required this.child});
+  const AppBackground({super.key, required this.child, this.avoidSystemBar = true});
 
   final Widget child;
+
+  /// Alt gezinme çubuğu olan ekranlarda false: tuşların boşluğunu çubuk kendisi bırakır.
+  final bool avoidSystemBar;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +72,7 @@ class AppBackground extends StatelessWidget {
           stops: [0, 0.65],
         ),
       ),
-      child: child,
+      child: SafeArea(top: false, bottom: avoidSystemBar, child: child),
     );
   }
 }
@@ -83,11 +98,12 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
+    fontFamily: _fontFamily,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
     canvasColor: AppColors.surface,
     dividerColor: AppColors.border,
-    textTheme: ThemeData.dark().textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
+    textTheme: ThemeData.dark().textTheme.apply(fontFamily: _fontFamily, bodyColor: AppColors.text, displayColor: AppColors.text),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: AppColors.text,
@@ -95,6 +111,15 @@ ThemeData buildAppTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      // Telefonun alt tuşlarının arkasında uygulamanın zemini görünür
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarContrastEnforced: false,
+      ),
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface,
@@ -126,7 +151,7 @@ ThemeData buildAppTheme() {
         disabledForegroundColor: AppColors.subtle,
         minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+        textStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0.2),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -135,7 +160,7 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: AppColors.border),
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontFamily: _fontFamily, fontWeight: FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: AppColors.accent)),
@@ -143,7 +168,7 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surfaceHigh,
       side: const BorderSide(color: AppColors.border),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      labelStyle: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
+      labelStyle: const TextStyle(fontFamily: _fontFamily, color: AppColors.text, fontWeight: FontWeight.w600),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surface,
@@ -151,6 +176,7 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
+          fontFamily: _fontFamily,
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: states.contains(WidgetState.selected) ? AppColors.accent : AppColors.muted,
@@ -175,7 +201,7 @@ ThemeData buildAppTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceHigh,
-      contentTextStyle: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w500),
+      contentTextStyle: const TextStyle(fontFamily: _fontFamily, color: AppColors.text, fontWeight: FontWeight.w500),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     switchTheme: SwitchThemeData(

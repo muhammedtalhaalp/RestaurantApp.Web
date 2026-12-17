@@ -141,16 +141,17 @@ class _RevenueScreenState extends State<RevenueScreen> {
           subtitle: 'Sipariş alındıkça ödeme türleri ve kanallar burada görünecek.',
         )
       else
-        ReportSection(title: 'Ödeme türleri', child: PaymentLines(channels.payments)),
+        ReportSection(icon: Icons.account_balance_wallet_outlined, title: 'Ödeme türleri', child: PaymentLines(channels.payments)),
       gap,
       _chart(report),
       if (channels.rows.isNotEmpty) ...[
         gap,
-        ReportSection(title: 'Satış kanalları', child: _channelList(channels)),
+        ReportSection(icon: Icons.storefront_outlined, title: 'Satış kanalları', child: _channelList(channels)),
       ],
       if (report.summary.topProducts.isNotEmpty) ...[
         gap,
         ReportSection(
+          icon: Icons.emoji_events_outlined,
           title: 'En çok satan yemekler',
           subtitle: 'Son 30 gün',
           child: Column(children: [
@@ -177,6 +178,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
       ReportPeriod.month => ('Aylara göre ciro (son 6 ay)', (String label) => label.split(' ').first),
     };
     return ReportSection(
+      icon: Icons.bar_chart,
       title: title,
       child: RevenueBarChart(key: ValueKey(report.period), points: report.summary.chart, shortLabel: shortLabel),
     );

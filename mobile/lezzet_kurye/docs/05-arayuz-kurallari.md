@@ -14,7 +14,7 @@ zekâya verilen komut bu kurallara atıf yapar; kurala uymayan ekran kabul edilm
 | Tema | Koyu, "premium" görünüm (Material 3, `Brightness.dark`). Açık tema yoktur. |
 | Marka | Web paneliyle aynı marka rengi **#4A154B** (LezzetPOS moru). Koyu zeminde okunması için yazı ve simgelerde açık tonu (`accent` #D9A6E3) kullanılır. |
 | Logo | Web'deki logo (yaprak süslü servis kapağı); giriş ekranında `assets/brand/logo_glyph.png`, uygulama simgesi `ic_launcher`. Başka logo kullanılmaz. |
-| Zemin | Sayfalar `AppBackground` içinde açılır: sol üstten hafif mor ışık veren radyal geçiş. |
+| Zemin | Sayfalar `AppBackground` içinde açılır: sol üstten hafif mor ışık veren radyal geçiş. İçerik telefonun alt tuşlarının üstünde biter, zemin altlarında devam eder. Alt gezinme çubuğu olan ekranda `avoidSystemBar: false` verilir; boşluğu çubuk bırakır. Alt sayfalar `SafeArea` kullanır. |
 | Web ile ilişki | Web paneli açık temadır, mobil koyu temadır; ortak olan marka rengi, logo, durum renklerinin anlamı ve Türkçe metinlerdir. Durum adları ve renk anlamları iki tarafta aynı tutulur. |
 
 ## 2. Renkler
@@ -36,6 +36,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | `onTheWay` | #4C9BFF (mavi) | Yolda (paket servis) |
 | `danger` | #FF6B6B (kırmızı) | Hata, iptal, dolu masa, çıkış |
 | `cash` | #F27A1A (turuncu) | Kuryenin elindeki nakit |
+| `heroGradient` | #64246A → #2B1030 | Öne çıkan kart (`HeroCard`) |
 | `readyGradient` | #34E089 → #13A456 | Tamamlama düğmeleri (servis ettim, teslim ettim) |
 
 - Rozet ve simge kutularının zemini rengin saydam tonudur: `AppColors.tint(renk)` (%14).
@@ -48,11 +49,11 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 
 | Konu | Kural |
 |---|---|
-| Yazı tipi | Sistem yazı tipi (Android'de Roboto). Web'in Plus Jakarta Sans yazı tipi mobilde kullanılmaz. |
+| Yazı tipi | Web paneliyle aynı: **Plus Jakarta Sans** (`assets/fonts`, SIL Open Font License). Temada tanımlıdır; ekranda ayrıca yazılmaz. |
 | Boyutlar | 12 (rozet, alt bilgi) · 13 (ikincil satır) · 14–16 (gövde, düğme) · 18–22 (kart başlığı, sayılar) · 24+ (ekran başlığı, büyük tutar). Kalın yazı `w600` (etiket) ve `w700` (başlık, tutar). |
 | Boşluk | 4'ün katları; sayfa kenarı **16**, kartlar arası **10–14**, kart içi **12–16**. |
 | Köşe | Kart **20**, alt sayfa üst köşesi **28**, diyalog **24**, ana düğme **16**, form alanı ve ikincil düğme **14**, simge kutusu **10–12**, rozet ve çip tam yuvarlak (999). |
-| Gölge | Kartlarda gölge yok (`elevation: 0`), ayrım kenarlıkla yapılır. Yalnızca etkin ana düğme hafif renkli gölge taşır. |
+| Gölge | Kartlarda gölge yok (`elevation: 0`), ayrım kenarlıkla yapılır. Yalnızca etkin ana düğme ve öne çıkan kart (`HeroCard`, köşe 24) hafif renkli gölge taşır. |
 | Simgeler | Material simgeleri. Her durumun simgesi sabittir: hazırlanıyor `soup_kitchen`, hazır `notifications_active`, servis edildi `check`. |
 | Geçiş | Android'de sayfa geçişi `FadeForwardsPageTransitionsBuilder`. Ek animasyon yalnız durum değişimini anlatmak için kullanılır. |
 
@@ -65,13 +66,14 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | İkincil düğme | Tema: `OutlinedButton` (48 px) | Tekrar dene, vazgeç, filtre. |
 | Metin düğmesi | Tema: `TextButton` (`accent`) | Şifremi unuttum, sunucu adresi gibi küçük bağlantılar. |
 | Kart | Tema: `Card` | Liste öğeleri ve özet kutuları. Kart içinde başka kart yoktur. |
+| Öne çıkan kart | `widgets/hero_card.dart` (`HeroCard`) | Ekranın asıl bilgisi: toplam ciro, toplam satış, masanın kalan tutarı, profil başlığı. Mor geçişli; ekranda en fazla bir tane. `StatTile(large: true)` bunu kullanır. |
 | Sipariş kartı | `widgets/order_card.dart` | Kuryenin teslimat kartı: kanal rozeti, müşteri, adres, tutar, ödeme şekli, eylem düğmesi. |
-| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `ReportSection`, `ReportLine`, `PaymentLines`, `LimitedList`, `DayBar`, `RevenueBarChart`) | Özet kutusu, düne göre değişim, başlıklı bölüm kartı, ad–değer satırı, ödeme türleri, "Tümünü göster" ile açılan liste, gün seçimi ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
+| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `IconTile`, `ReportSection`, `ReportLine`, `PaymentLines`, `LimitedList`, `DayBar`, `RevenueBarChart`) | Özet kutusu, düne göre değişim, simge kutusu, simgeli başlıklı bölüm kartı, ad–değer satırı, ödeme türleri, "Tümünü göster" ile açılan liste, gün seçimi ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
 | Kanal rozeti | `widgets/channel_badge.dart` | Platform logosu yüklenirse logo, yoksa simge + renk. |
 | Durum rozeti | `screens/waiter/waiter_widgets.dart` (`ItemStatusChip`) | Ürünün mutfak durumu; renk + simge + yazı birlikte. |
 | Boş / hata kartı | `widgets/feedback.dart` (`EmptyCard`) | Simge, başlık, isteğe bağlı açıklama ve düğme (bölüm 5). Bütün rollerin ekranları bunu kullanır. |
 | Bağlantı uyarısı | `widgets/feedback.dart` (`ConnectionWarning`) | Eski veri gösterilirken yenileme başarısız olduysa listenin üstünde turuncu şerit: hata mesajı + "Gösterilen bilgi güncel olmayabilir." |
-| Profil düğmesi | `widgets/feedback.dart` (`ProfileButton`) | Sağ üstte baş harfli yuvarlak; 48 px dokunma alanı, açıklaması "Profil". |
+| Profil düğmesi | `widgets/feedback.dart` (`ProfileButton`) | Sağ üstte baş harfler, "Profil" yazısı ve ayar simgesi; nereye götürdüğü bakınca anlaşılır. En az 48 px yüksek, açıklaması "Profil ayarları". |
 | Alt sayfa | `showModalBottomSheet` + tema | Ekranı terk etmeden yapılan tek adımlı işler: tahsilat (`complete_delivery_sheet.dart`), sipariş notu, servis onayı. Tutamak gösterilir, üst köşe 28. |
 | Diyalog | `showDialog` + tema | Yalnız onay ve kısa giriş: çıkış onayı, sunucu adresi. Uzun form diyalogda açılmaz, ayrı ekran olur. |
 | Bildirim şeridi | `widgets/feedback.dart` (`showMessage`) | İşlem sonucu: başarı yeşil, hata kırmızı, kayan (floating) şerit. |

@@ -10,6 +10,7 @@ import '../../services/push_service.dart';
 import '../../services/waiter_service.dart';
 import 'menu_screen.dart';
 import 'waiter_widgets.dart';
+import '../../widgets/hero_card.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/gradient_button.dart';
 
@@ -93,75 +94,78 @@ class _TableDetailScreenState extends State<TableDetailScreen> {
     final order = _order;
     final readyCount = order?.items.where((i) => i.status == ItemStatus.ready).fold<int>(0, (s, i) => s + i.quantity) ?? 0;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.table.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-          Text(widget.table.section, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-        ]),
-        actions: [IconButton(tooltip: 'Yenile', onPressed: _load, icon: const Icon(Icons.refresh))],
-      ),
-      body: order == null
-          ? Center(
-              child: _error == null
-                  ? const CircularProgressIndicator()
-                  : Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: EmptyCard(
-                        icon: Icons.cloud_off,
-                        title: _error!,
-                        action: OutlinedButton(onPressed: _load, child: const Text('Tekrar Dene')),
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.table.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(widget.table.section, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          ]),
+          actions: [IconButton(tooltip: 'Yenile', onPressed: _load, icon: const Icon(Icons.refresh))],
+        ),
+        body: order == null
+            ? Center(
+                child: _error == null
+                    ? const CircularProgressIndicator()
+                    : Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: EmptyCard(
+                          icon: Icons.cloud_off,
+                          title: _error!,
+                          action: OutlinedButton(onPressed: _load, child: const Text('Tekrar Dene')),
+                        ),
                       ),
-                    ),
-            )
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                children: [
-                  if (_error != null) ...[ConnectionWarning(message: _error!), const SizedBox(height: 12)],
-                  if (order.items.isEmpty)
-                    const EmptyCard(
-                      icon: Icons.event_seat,
-                      title: 'Bu masada açık sipariş yok.',
-                      subtitle: 'Aşağıdaki "Sipariş Al" ile ilk siparişi oluşturun.',
-                    )
-                  else ...[
-                    _summaryCard(order),
-                    if (readyCount > 0) ...[
-                      const SizedBox(height: 12),
-                      GradientButton(
-                        onPressed: _serveReady,
-                        loading: _serving,
-                        colors: AppColors.readyGradient,
-                        icon: Icons.room_service,
-                        label: 'Hazır $readyCount ürünü servis ettim',
+              )
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                  children: [
+                    if (_error != null) ...[ConnectionWarning(message: _error!), const SizedBox(height: 12)],
+                    if (order.items.isEmpty)
+                      const EmptyCard(
+                        icon: Icons.event_seat,
+                        title: 'Bu masada açık sipariş yok.',
+                        subtitle: 'Aşağıdaki "Sipariş Al" ile ilk siparişi oluşturun.',
+                      )
+                    else ...[
+                      _summaryCard(order),
+                      if (readyCount > 0) ...[
+                        const SizedBox(height: 12),
+                        GradientButton(
+                          onPressed: _serveReady,
+                          loading: _serving,
+                          colors: AppColors.readyGradient,
+                          icon: Icons.room_service,
+                          label: 'Hazır $readyCount ürünü servis ettim',
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      const Text('Masadaki Ürünler', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                      const SizedBox(height: 8),
+                      Card(
+                        child: Column(children: [
+                          for (var i = 0; i < order.items.length; i++) ...[
+                            if (i > 0) const Divider(height: 1, color: AppColors.border),
+                            _itemTile(order.items[i]),
+                          ],
+                        ]),
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    const Text('Masadaki Ürünler', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                    const SizedBox(height: 8),
-                    Card(
-                      child: Column(children: [
-                        for (var i = 0; i < order.items.length; i++) ...[
-                          if (i > 0) const Divider(height: 1, color: AppColors.border),
-                          _itemTile(order.items[i]),
-                        ],
-                      ]),
-                    ),
                   ],
-                ],
+                ),
               ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SizedBox(
+            width: double.infinity,
+            child: GradientButton(
+              onPressed: _addOrder,
+              icon: Icons.add_shopping_cart,
+              label: order != null && order.items.isNotEmpty ? 'Sipariş Ekle' : 'Sipariş Al',
             ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SizedBox(
-          width: double.infinity,
-          child: GradientButton(
-            onPressed: _addOrder,
-            icon: Icons.add_shopping_cart,
-            label: order != null && order.items.isNotEmpty ? 'Sipariş Ekle' : 'Sipariş Al',
           ),
         ),
       ),
@@ -170,23 +174,20 @@ class _TableDetailScreenState extends State<TableDetailScreen> {
 
   Widget _summaryCard(TableOrder order) {
     final count = order.items.fold<int>(0, (s, i) => s + i.quantity);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Kalan Tutar', style: TextStyle(color: AppColors.muted, fontSize: 13)),
-              Text(formatMoney(order.remainingTotal),
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.accent)),
-            ]),
-          ),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('$count ürün', style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Text('Ödeme kasada alınır', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+    return HeroCard(
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Kalan Tutar', style: TextStyle(color: AppColors.muted, fontSize: 13)),
+            Text(formatMoney(order.remainingTotal),
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
           ]),
+        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text('$count ürün', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text('Ödeme kasada alınır', style: TextStyle(color: AppColors.muted, fontSize: 12)),
         ]),
-      ),
+      ]),
     );
   }
 

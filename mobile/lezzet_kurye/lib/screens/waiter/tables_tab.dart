@@ -119,7 +119,10 @@ class _TablesTabState extends State<TablesTab> {
           const SizedBox(width: 10),
           Text('$count', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(color: AppColors.muted)),
+          Expanded(
+            child: Text(label,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted)),
+          ),
         ]),
       ),
     );

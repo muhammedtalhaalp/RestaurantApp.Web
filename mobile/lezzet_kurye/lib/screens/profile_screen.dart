@@ -5,6 +5,7 @@ import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/feedback.dart';
+import '../widgets/hero_card.dart';
 
 /// Profil: ad / e-posta güncelleme, e-posta kodu ile şifre değiştirme ve çıkış.
 /// Web karşılığı: Views/Auth/ProfileSettings.cshtml (aynı sunucu uç noktaları).
@@ -138,77 +139,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profil Ayarları', style: TextStyle(fontWeight: FontWeight.w700))),
-      body: _profile == null
-          ? Center(
-              child: _loadError == null
-                  ? const CircularProgressIndicator()
-                  : Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(_loadError!, textAlign: TextAlign.center),
-                        const SizedBox(height: 12),
-                        OutlinedButton(onPressed: _loadProfile, child: const Text('Tekrar Dene')),
-                        // Profil yüklenemese de (ör. deneme süresi dolmuş) hesaptan çıkılabilmeli
-                        TextButton(onPressed: _confirmLogout, child: const Text('Güvenli Çıkış')),
-                      ]),
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('Profil Ayarları', style: TextStyle(fontWeight: FontWeight.w700))),
+        body: _profile == null
+            ? Center(
+                child: _loadError == null
+                    ? const CircularProgressIndicator()
+                    : Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text(_loadError!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          OutlinedButton(onPressed: _loadProfile, child: const Text('Tekrar Dene')),
+                          // Profil yüklenemese de (ör. deneme süresi dolmuş) hesaptan çıkılabilmeli
+                          TextButton(onPressed: _confirmLogout, child: const Text('Güvenli Çıkış')),
+                        ]),
+                      ),
+              )
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _profileHeader(_profile!),
+                  const SizedBox(height: 16),
+                  _infoCard(),
+                  const SizedBox(height: 16),
+                  _passwordCard(),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _confirmLogout,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      side: BorderSide(color: AppColors.tint(AppColors.danger, 0.35)),
+                      backgroundColor: AppColors.surface,
                     ),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _profileHeader(_profile!),
-                const SizedBox(height: 16),
-                _infoCard(),
-                const SizedBox(height: 16),
-                _passwordCard(),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: _confirmLogout,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger,
-                    side: BorderSide(color: AppColors.tint(AppColors.danger, 0.35)),
-                    backgroundColor: AppColors.surface,
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Güvenli Çıkış'),
                   ),
-                  icon: const Icon(Icons.logout),
-                  label: const Text('Güvenli Çıkış'),
-                ),
-                const SizedBox(height: 24),
-              ],
-            ),
+                  const SizedBox(height: 24),
+                ],
+              ),
+      ),
     );
   }
 
   Widget _profileHeader(UserProfile profile) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: AppColors.brandBright,
-              child: Text(initials(profile.fullName),
-                  style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
+    return HeroCard(
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: AppColors.brandBright,
+            child: Text(initials(profile.fullName),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(profile.fullName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                Text(profile.email, style: TextStyle(color: AppColors.text.withValues(alpha: 0.78), fontSize: 13)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  _chip(_roleIcon(profile.role), profile.role),
+                  if (profile.companyName?.isNotEmpty == true) _chip(Icons.storefront, profile.companyName!),
+                ]),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(profile.fullName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                  Text(profile.email, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 6, runSpacing: 4, children: [
-                    _chip(_roleIcon(profile.role), profile.role),
-                    if (profile.companyName?.isNotEmpty == true) _chip(Icons.storefront, profile.companyName!),
-                  ]),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -222,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _chip(IconData icon, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: AppColors.tint(Colors.white, 0.12), borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 13, color: AppColors.accent),
         const SizedBox(width: 4),

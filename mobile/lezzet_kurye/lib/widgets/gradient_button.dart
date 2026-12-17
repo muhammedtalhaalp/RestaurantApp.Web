@@ -74,7 +74,7 @@ class GradientButton extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 54),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Center(child: content),
+                child: Center(heightFactor: 1, child: content), // yüksekliği sınırlanmamış yerde ekranı kaplamasın
               ),
             ),
           ),
