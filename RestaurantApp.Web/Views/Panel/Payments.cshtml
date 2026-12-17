@@ -1,0 +1,25 @@
+﻿@{
+    ViewBag.Title = "Ödemeler";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+<div class="pn-head pn-head-row">
+    <div>
+        <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-wallet me-2" style="color: #4a154b;"></i>Ödemeler</h4>
+        <p class="text-muted small mb-0" id="pySummary">&nbsp;</p>
+    </div>
+    <select class="form-select pn-year" id="pyYear" aria-label="Yıl"></select>
+</div>
+
+<div class="card lz-list-card">
+    <div class="lz-table-wrap">
+        <table class="lz-table pn-table">
+            <thead><tr><th>Tarih</th><th>İşletme</th><th>Paket</th><th>Ödeme yolu</th><th class="lz-n">Tutar</th></tr></thead>
+            <tbody id="pyRows"></tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/panel-payments.js?v=@DateTime.Now.Ticks"></script>
+}

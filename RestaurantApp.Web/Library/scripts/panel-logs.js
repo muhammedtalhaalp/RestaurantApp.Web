@@ -9,6 +9,7 @@
         menu: { label: 'Menü ve fiyat', icon: 'fa-utensils' },
         personel: { label: 'Personel', icon: 'fa-users-gear' },
         ayar: { label: 'Masa ve ayarlar', icon: 'fa-gear' },
+        destek: { label: 'Destek', icon: 'fa-life-ring' },
         hata: { label: 'Hata', icon: 'fa-bug' },
         panel: { label: 'Yönetim paneli', icon: 'fa-shield-halved' }
     };

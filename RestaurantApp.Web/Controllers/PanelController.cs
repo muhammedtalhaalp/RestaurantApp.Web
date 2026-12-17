@@ -17,7 +17,7 @@ namespace RestaurantApp.Web.Controllers
     // Sorguların şirketle sınırlanmadığı TEK controller budur; buradaki sorgular başka yere kopyalanmamalı.
     // Panelde yapılan her değişiklik ilgili işletmenin kayıtlarına "LezzetPOS yönetimi" adıyla yazılır.
     [PanelAuthorize]
-    public class PanelController : Controller
+    public partial class PanelController : Controller
     {
         private const int PageSize = 100;
         private const int MaxExport = 10000;
@@ -252,7 +252,7 @@ namespace RestaurantApp.Web.Controllers
         {
             try
             {
-                DateTime now = DateTime.Now, month = now.AddDays(-30), day = now.AddHours(-24);
+                DateTime now = DateTime.Now, month = now.AddDays(-30), day = now.AddHours(-24), today = now.Date;
                 var rows = db.Companies.Select(c => new
                 {
                     c.Id,
@@ -263,6 +263,10 @@ namespace RestaurantApp.Web.Controllers
                     Users = c.AppUsers.Count(u => u.IsActive),
                     Orders = db.AppOrders.Count(o => o.CompanyId == c.Id && o.CreatedDate >= month && o.Status != "İptal"),
                     LastOrder = db.AppOrders.Where(o => o.CompanyId == c.Id).Max(o => (DateTime?)o.CreatedDate),
+                    c.PlanKey,
+                    Errors = db.ActivityLogs.Count(l => l.CompanyId == c.Id && l.Category == ActivityLog.Error && l.CreatedDate >= day),
+                    Waiting = db.SupportTickets.Count(t => t.CompanyId == c.Id && t.Status == SupportBox.Waiting),
+                    DueNotes = db.CompanyNotes.Count(x => x.CompanyId == c.Id && x.RemindOn <= today),
                     LastAction = db.ActivityLogs.Where(l => l.CompanyId == c.Id && l.Category != ActivityLog.Panel).Max(l => (DateTime?)l.CreatedDate)
                 }).ToList();
 
@@ -278,6 +282,9 @@ namespace RestaurantApp.Web.Controllers
                     adminEmail = c.Admin?.Email,
                     users = c.Users,
                     orders = c.Orders,
+                    plan = PlanName(c.PlanKey),
+                    attention = CompanyAttention.For(now, c.CreatedDate, c.TrialEndsAt, c.LastOrder, c.Errors, c.Waiting, c.DueNotes)
+                        .Select(r => new { key = r.Key, text = r.Text }).ToList(),
                     lastActivity = new[] { c.LastOrder, c.LastAction }.Max()?.ToString("yyyy-MM-ddTHH:mm:ss")
                 }).OrderByDescending(c => c.lastActivity).ThenBy(c => c.name).ToList();
 
@@ -340,7 +347,18 @@ namespace RestaurantApp.Web.Controllers
                         products = db.AppProducts.Count(p => p.CompanyId == id && p.IsActive),
                         orders = db.AppOrders.Count(o => o.CompanyId == id && o.CreatedDate >= month && o.Status != "İptal"),
                         errorsToday = db.ActivityLogs.Count(l => l.CompanyId == id && l.Category == ActivityLog.Error && l.CreatedDate >= day),
-                        users
+                        users,
+                        planKey = company.PlanKey,
+                        plan = PlanName(company.PlanKey),
+                        plans = ProductInfo.Plans.Select(p => new { key = p.Key, name = p.Name }).ToList(),
+                        methods = PaymentMethods.Select(m => new { key = m.Key, name = m.Value }).ToList(),
+                        payments = db.CompanyPayments.Where(p => p.CompanyId == id).OrderByDescending(p => p.PaidDate).ThenByDescending(p => p.Id)
+                            .ToList().Select(PaymentRow).ToList(),
+                        notes = db.CompanyNotes.Where(n => n.CompanyId == id).OrderByDescending(n => n.Id).ToList().Select(n => new
+                        {
+                            id = n.Id, text = n.Text, created = n.CreatedDate.ToString("yyyy-MM-dd"), remindOn = n.RemindOn?.ToString("yyyy-MM-dd"), due = n.RemindOn <= now
+                        }).ToList(),
+                        waitingTickets = db.SupportTickets.Count(t => t.CompanyId == id && t.Status == SupportBox.Waiting)
                     }
                 }, JsonRequestBehavior.AllowGet);
             }
@@ -348,6 +366,19 @@ namespace RestaurantApp.Web.Controllers
             {
                 return Json(new { success = false, message = "İşletme yüklenemedi: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
+        }
+
+        private static string PeriodText(DateTime? endsAt)
+        {
+            return !endsAt.HasValue ? "süresiz" : endsAt <= DateTime.Now ? "kapalı" : endsAt.Value.ToString("d MMMM yyyy") + " sonuna kadar";
+        }
+
+        // Seçilen günün sonu. Uygunsa null, değilse gösterilecek cümle döner.
+        private static string ParseEnd(string date, out DateTime? endsAt)
+        {
+            DateTime? day = ParseDay(date);
+            endsAt = day?.AddDays(1).AddSeconds(-1);
+            return day == null || day < DateTime.Today || day > DateTime.Today.AddYears(10) ? "Bugün ya da daha sonraki bir bitiş günü seçin." : null;
         }
 
         // mode: "tarih" (date gününün sonuna kadar açık) | "suresiz" | "durdur" (hemen kapanır, veriler silinmez)
@@ -365,14 +396,12 @@ namespace RestaurantApp.Web.Controllers
                 else if (mode == "durdur") endsAt = now;
                 else
                 {
-                    DateTime? day = ParseDay(date);
-                    if (mode != "tarih" || day == null || day < now.Date || day > now.Date.AddYears(10)) return Fail("Bugün ya da daha sonraki bir tarih seçin.");
-                    endsAt = day.Value.AddDays(1).AddSeconds(-1);
+                    string error = ParseEnd(mode == "tarih" ? date : null, out endsAt);
+                    if (error != null) return Fail(error);
                 }
 
-                Func<DateTime?, string> text = d => !d.HasValue ? "süresiz" : d <= now ? "kapalı" : d.Value.ToString("d MMMM yyyy") + " sonuna kadar";
                 LogPanel(mode == "durdur" ? "Kullanımı durdurdu" : "Kullanım süresini değiştirdi", companyId,
-                    ActivityText.Change("Süre", text(company.TrialEndsAt), text(endsAt)), alert: mode == "durdur");
+                    ActivityText.Change("Süre", PeriodText(company.TrialEndsAt), PeriodText(endsAt)), alert: mode == "durdur");
                 company.TrialEndsAt = endsAt;
                 db.SaveChanges();
                 TrialStatus.Forget(companyId);

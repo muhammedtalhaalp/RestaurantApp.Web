@@ -128,6 +128,7 @@
           <Property Name="TrialEndsAt" Type="datetime" />
           <Property Name="DayEndMode" Type="nvarchar" MaxLength="10" Nullable="false" />
           <Property Name="DayEndMinutes" Type="int" Nullable="false" />
+          <Property Name="PlanKey" Type="nvarchar" MaxLength="30" />
         </EntityType>
         <EntityType Name="ChannelSettings">
           <Key>
@@ -203,6 +204,68 @@
           <Property Name="UpdatedAt" Type="datetime" />
           <Property Name="PeriodStart" Type="datetime" />
           <Property Name="PeriodEnd" Type="datetime" />
+        </EntityType>
+        <EntityType Name="CompanyPayments">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="CompanyName" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="PaidDate" Type="datetime" Nullable="false" />
+          <Property Name="Amount" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Method" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="PlanKey" Type="nvarchar" MaxLength="30" />
+          <Property Name="UsageEndsAt" Type="datetime" />
+          <Property Name="Note" Type="nvarchar" MaxLength="300" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="CompanyNotes">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="Text" Type="nvarchar" MaxLength="1000" Nullable="false" />
+          <Property Name="RemindOn" Type="datetime" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Announcements">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" />
+          <Property Name="Text" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="AdminsOnly" Type="bit" Nullable="false" />
+          <Property Name="EndsAt" Type="datetime" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SupportTickets">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CompanyId" Type="int" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="UserName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="UserRole" Type="nvarchar" MaxLength="30" />
+          <Property Name="Subject" Type="nvarchar" MaxLength="120" Nullable="false" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="HasUnreadReply" Type="bit" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+          <Property Name="UpdatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SupportMessages">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TicketId" Type="int" Nullable="false" />
+          <Property Name="FromPanel" Type="bit" Nullable="false" />
+          <Property Name="AuthorName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Text" Type="nvarchar" MaxLength="2000" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="PanelAdmins">
           <Key>
@@ -507,6 +570,11 @@
           <EntitySet Name="FloorPlanElements" EntityType="Self.FloorPlanElements" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="FloorPlanSections" EntityType="Self.FloorPlanSections" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="DailyClosings" EntityType="Self.DailyClosings" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="CompanyPayments" EntityType="Self.CompanyPayments" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="CompanyNotes" EntityType="Self.CompanyNotes" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Announcements" EntityType="Self.Announcements" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SupportTickets" EntityType="Self.SupportTickets" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SupportMessages" EntityType="Self.SupportMessages" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PanelAdmins" EntityType="Self.PanelAdmins" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ActivityLogs" EntityType="Self.ActivityLogs" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OrderActionLogs" EntityType="Self.OrderActionLogs" Schema="dbo" store:Type="Tables" />
@@ -601,6 +669,11 @@
           <EntitySet Name="FloorPlanElements" EntityType="RestaurantAppDBModel.FloorPlanElements" />
           <EntitySet Name="FloorPlanSections" EntityType="RestaurantAppDBModel.FloorPlanSections" />
           <EntitySet Name="DailyClosings" EntityType="RestaurantAppDBModel.DailyClosings" />
+          <EntitySet Name="CompanyPayments" EntityType="RestaurantAppDBModel.CompanyPayments" />
+          <EntitySet Name="CompanyNotes" EntityType="RestaurantAppDBModel.CompanyNotes" />
+          <EntitySet Name="Announcements" EntityType="RestaurantAppDBModel.Announcements" />
+          <EntitySet Name="SupportTickets" EntityType="RestaurantAppDBModel.SupportTickets" />
+          <EntitySet Name="SupportMessages" EntityType="RestaurantAppDBModel.SupportMessages" />
           <EntitySet Name="PanelAdmins" EntityType="RestaurantAppDBModel.PanelAdmins" />
           <EntitySet Name="ActivityLogs" EntityType="RestaurantAppDBModel.ActivityLogs" />
           <EntitySet Name="OrderActionLogs" EntityType="RestaurantAppDBModel.OrderActionLogs" />
@@ -816,6 +889,7 @@
           <NavigationProperty Name="AppProducts" Relationship="RestaurantAppDBModel.FK_AppProducts_Companies" FromRole="Companies" ToRole="AppProducts" />
           <Property Name="DayEndMode" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="DayEndMinutes" Type="Int32" Nullable="false" />
+          <Property Name="PlanKey" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
         </EntityType>
         <Association Name="FK_AppUsers_Companies">
           <End Type="RestaurantAppDBModel.Companies" Role="Companies" Multiplicity="1" />
@@ -927,6 +1001,68 @@
           <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
           <Property Name="PeriodStart" Type="DateTime" Precision="3" />
           <Property Name="PeriodEnd" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="CompanyPayments">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="CompanyName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PaidDate" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Method" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PlanKey" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="UsageEndsAt" Type="DateTime" Precision="3" />
+          <Property Name="Note" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+        </EntityType>
+        <EntityType Name="CompanyNotes">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="Text" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RemindOn" Type="DateTime" Precision="3" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Announcements">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" />
+          <Property Name="Text" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="AdminsOnly" Type="Boolean" Nullable="false" />
+          <Property Name="EndsAt" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SupportTickets">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CompanyId" Type="Int32" Nullable="false" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="UserName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="UserRole" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Subject" Type="String" MaxLength="120" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="HasUnreadReply" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SupportMessages">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TicketId" Type="Int32" Nullable="false" />
+          <Property Name="FromPanel" Type="Boolean" Nullable="false" />
+          <Property Name="AuthorName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Text" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" Nullable="false" />
         </EntityType>
         <EntityType Name="PanelAdmins">
           <Key>
@@ -1262,6 +1398,7 @@
             <EntityTypeMapping TypeName="RestaurantAppDBModel.Companies">
               <MappingFragment StoreEntitySet="Companies">
                 <ScalarProperty Name="DayEndMinutes" ColumnName="DayEndMinutes" />
+                <ScalarProperty Name="PlanKey" ColumnName="PlanKey" />
                 <ScalarProperty Name="DayEndMode" ColumnName="DayEndMode" />
                 <ScalarProperty Name="TrialEndsAt" ColumnName="TrialEndsAt" />
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
@@ -1347,6 +1484,73 @@
                 <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
                 <ScalarProperty Name="PeriodStart" ColumnName="PeriodStart" />
                 <ScalarProperty Name="PeriodEnd" ColumnName="PeriodEnd" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CompanyPayments">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.CompanyPayments">
+              <MappingFragment StoreEntitySet="CompanyPayments">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="CompanyName" ColumnName="CompanyName" />
+                <ScalarProperty Name="PaidDate" ColumnName="PaidDate" />
+                <ScalarProperty Name="Amount" ColumnName="Amount" />
+                <ScalarProperty Name="Method" ColumnName="Method" />
+                <ScalarProperty Name="PlanKey" ColumnName="PlanKey" />
+                <ScalarProperty Name="UsageEndsAt" ColumnName="UsageEndsAt" />
+                <ScalarProperty Name="Note" ColumnName="Note" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CompanyNotes">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.CompanyNotes">
+              <MappingFragment StoreEntitySet="CompanyNotes">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="Text" ColumnName="Text" />
+                <ScalarProperty Name="RemindOn" ColumnName="RemindOn" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Announcements">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.Announcements">
+              <MappingFragment StoreEntitySet="Announcements">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="Text" ColumnName="Text" />
+                <ScalarProperty Name="AdminsOnly" ColumnName="AdminsOnly" />
+                <ScalarProperty Name="EndsAt" ColumnName="EndsAt" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SupportTickets">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.SupportTickets">
+              <MappingFragment StoreEntitySet="SupportTickets">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="UserRole" ColumnName="UserRole" />
+                <ScalarProperty Name="Subject" ColumnName="Subject" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="HasUnreadReply" ColumnName="HasUnreadReply" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SupportMessages">
+            <EntityTypeMapping TypeName="RestaurantAppDBModel.SupportMessages">
+              <MappingFragment StoreEntitySet="SupportMessages">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="TicketId" ColumnName="TicketId" />
+                <ScalarProperty Name="FromPanel" ColumnName="FromPanel" />
+                <ScalarProperty Name="AuthorName" ColumnName="AuthorName" />
+                <ScalarProperty Name="Text" ColumnName="Text" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

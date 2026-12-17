@@ -73,9 +73,9 @@ namespace RestaurantApp.Tests
         {
             var missing = new List<string>();
             var seen = new HashSet<string>();
-            foreach (string path in Directory.GetFiles(ControllersFolder(), "*Controller.cs"))
+            foreach (string path in Directory.GetFiles(ControllersFolder(), "*Controller*.cs"))
             {
-                string controller = Path.GetFileName(path).Replace("Controller.cs", "");
+                string controller = Regex.Match(Path.GetFileName(path), @"^(\w+)Controller\.").Groups[1].Value;
                 string source = File.ReadAllText(path).Replace("\r\n", "\n");
                 foreach (Match m in Regex.Matches(source, @"\[HttpPost\]\n(?:\s*\[[^\n]*\n)*\s*public \w+ (\w+)\("))
                 {

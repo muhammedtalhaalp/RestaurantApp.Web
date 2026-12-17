@@ -74,6 +74,26 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Announcements]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[Announcements](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NULL,
+	[Text] [nvarchar](300) NOT NULL,
+	[AdminsOnly] [bit] NOT NULL,
+	[EndsAt] [datetime] NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_Announcements] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AppCategories]') AND type in (N'U'))
 BEGIN
 CREATE TABLE [dbo].[AppCategories](
@@ -436,6 +456,7 @@ CREATE TABLE [dbo].[Companies](
 	[TrialEndsAt] [datetime] NULL,
 	[DayEndMode] [nvarchar](10) NOT NULL,
 	[DayEndMinutes] [int] NOT NULL,
+	[PlanKey] [nvarchar](30) NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC
@@ -460,6 +481,62 @@ BEGIN
 ALTER TABLE [dbo].[Companies] ADD  CONSTRAINT [DF_Companies_DayEndMinutes]  DEFAULT ((0)) FOR [DayEndMinutes]
 END
 
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[CompanyNotes]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[CompanyNotes](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[Text] [nvarchar](1000) NOT NULL,
+	[RemindOn] [datetime] NULL,
+	[CreatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_CompanyNotes] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[CompanyNotes]') AND name = N'IX_CompanyNotes_CompanyId')
+CREATE NONCLUSTERED INDEX [IX_CompanyNotes_CompanyId] ON [dbo].[CompanyNotes]
+(
+	[CompanyId] ASC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[CompanyPayments]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[CompanyPayments](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[CompanyName] [nvarchar](150) NOT NULL,
+	[PaidDate] [datetime] NOT NULL,
+	[Amount] [decimal](18, 2) NOT NULL,
+	[Method] [nvarchar](20) NOT NULL,
+	[PlanKey] [nvarchar](30) NULL,
+	[UsageEndsAt] [datetime] NULL,
+	[Note] [nvarchar](300) NULL,
+	[CreatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_CompanyPayments] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[CompanyPayments]') AND name = N'IX_CompanyPayments_CompanyId')
+CREATE NONCLUSTERED INDEX [IX_CompanyPayments_CompanyId] ON [dbo].[CompanyPayments]
+(
+	[CompanyId] ASC,
+	[PaidDate] ASC
+)
 GO
 SET ANSI_NULLS ON
 GO
@@ -1059,6 +1136,63 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[SupportMessages]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[SupportMessages](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TicketId] [int] NOT NULL,
+	[FromPanel] [bit] NOT NULL,
+	[AuthorName] [nvarchar](100) NOT NULL,
+	[Text] [nvarchar](2000) NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_SupportMessages] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[SupportMessages]') AND name = N'IX_SupportMessages_TicketId')
+CREATE NONCLUSTERED INDEX [IX_SupportMessages_TicketId] ON [dbo].[SupportMessages]
+(
+	[TicketId] ASC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[SupportTickets]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[SupportTickets](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[UserId] [int] NOT NULL,
+	[UserName] [nvarchar](100) NOT NULL,
+	[UserRole] [nvarchar](30) NULL,
+	[Subject] [nvarchar](120) NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+	[HasUnreadReply] [bit] NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+	[UpdatedDate] [datetime] NOT NULL,
+ CONSTRAINT [PK_SupportTickets] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[SupportTickets]') AND name = N'IX_SupportTickets_CompanyId')
+CREATE NONCLUSTERED INDEX [IX_SupportTickets_CompanyId] ON [dbo].[SupportTickets]
+(
+	[CompanyId] ASC,
+	[UserId] ASC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[UserDevices]') AND type in (N'U'))
 BEGIN
 CREATE TABLE [dbo].[UserDevices](
@@ -1096,6 +1230,13 @@ REFERENCES [dbo].[Companies] ([Id])
 GO
 IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ActivityLogs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ActivityLogs]'))
 ALTER TABLE [dbo].[ActivityLogs] CHECK CONSTRAINT [FK_ActivityLogs_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_Announcements_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[Announcements]'))
+ALTER TABLE [dbo].[Announcements]  WITH CHECK ADD  CONSTRAINT [FK_Announcements_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_Announcements_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[Announcements]'))
+ALTER TABLE [dbo].[Announcements] CHECK CONSTRAINT [FK_Announcements_Companies]
 GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_AppCategories_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[AppCategories]'))
 ALTER TABLE [dbo].[AppCategories]  WITH CHECK ADD  CONSTRAINT [FK_AppCategories_Companies] FOREIGN KEY([CompanyId])
@@ -1173,6 +1314,13 @@ REFERENCES [dbo].[Companies] ([Id])
 GO
 IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_ChannelSettings_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[ChannelSettings]'))
 ALTER TABLE [dbo].[ChannelSettings] CHECK CONSTRAINT [FK_ChannelSettings_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_CompanyNotes_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[CompanyNotes]'))
+ALTER TABLE [dbo].[CompanyNotes]  WITH CHECK ADD  CONSTRAINT [FK_CompanyNotes_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_CompanyNotes_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[CompanyNotes]'))
+ALTER TABLE [dbo].[CompanyNotes] CHECK CONSTRAINT [FK_CompanyNotes_Companies]
 GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_CostExpenses_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[CostExpenses]'))
 ALTER TABLE [dbo].[CostExpenses]  WITH CHECK ADD  CONSTRAINT [FK_CostExpenses_Companies] FOREIGN KEY([CompanyId])
@@ -1338,6 +1486,21 @@ ON DELETE CASCADE
 GO
 IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_SalesForecasts_ForecastRuns]') AND parent_object_id = OBJECT_ID(N'[dbo].[SalesForecasts]'))
 ALTER TABLE [dbo].[SalesForecasts] CHECK CONSTRAINT [FK_SalesForecasts_ForecastRuns]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_SupportMessages_SupportTickets]') AND parent_object_id = OBJECT_ID(N'[dbo].[SupportMessages]'))
+ALTER TABLE [dbo].[SupportMessages]  WITH CHECK ADD  CONSTRAINT [FK_SupportMessages_SupportTickets] FOREIGN KEY([TicketId])
+REFERENCES [dbo].[SupportTickets] ([Id])
+ON DELETE CASCADE
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_SupportMessages_SupportTickets]') AND parent_object_id = OBJECT_ID(N'[dbo].[SupportMessages]'))
+ALTER TABLE [dbo].[SupportMessages] CHECK CONSTRAINT [FK_SupportMessages_SupportTickets]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_SupportTickets_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[SupportTickets]'))
+ALTER TABLE [dbo].[SupportTickets]  WITH CHECK ADD  CONSTRAINT [FK_SupportTickets_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_SupportTickets_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[SupportTickets]'))
+ALTER TABLE [dbo].[SupportTickets] CHECK CONSTRAINT [FK_SupportTickets_Companies]
 GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_UserDevices_AppUsers]') AND parent_object_id = OBJECT_ID(N'[dbo].[UserDevices]'))
 ALTER TABLE [dbo].[UserDevices]  WITH CHECK ADD  CONSTRAINT [FK_UserDevices_AppUsers] FOREIGN KEY([UserId])

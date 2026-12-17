@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using System.Web.Hosting;
 
 namespace RestaurantApp.Web.Helpers
 {
@@ -104,6 +106,22 @@ namespace RestaurantApp.Web.Helpers
                         <p>Sayın <strong>{WebUtility.HtmlEncode(fullName)}</strong>, isteğiniz üzerine LezzetPOS destek ekibi size geçici bir şifre verdi:</p>
                         <h1 style='color: #4a154b; letter-spacing: 3px;'>{tempPassword}</h1>
                         <p>Girişte yalnız sizin bildiğiniz yeni bir şifre belirlemeniz istenecek.</p>");
+        }
+
+        // Yeni destek talebi: yönetim paneline girebilen adreslere, isteği bekletmeden arka planda
+        public static void QueueSupportAlert(string company, string userName, string subject, string text)
+        {
+            var addresses = (ConfigurationManager.AppSettings["PanelAdminEmails"] ?? "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+            string body = $@"
+                        <h2>Yeni destek talebi</h2>
+                        <p><strong>{WebUtility.HtmlEncode(company)}</strong> · {WebUtility.HtmlEncode(userName)}</p>
+                        <p><strong>{WebUtility.HtmlEncode(subject)}</strong></p>
+                        <p style='white-space: pre-line;'>{WebUtility.HtmlEncode(text)}</p>
+                        <p style='font-size: 12px; color: #777;'>Cevabı yönetim panelindeki Destek sayfasından yazın; bu e-postaya verilen cevap işletmeye ulaşmaz.</p>";
+            HostingEnvironment.QueueBackgroundWorkItem(ct =>
+            {
+                foreach (string address in addresses) SendSimple(address, "LezzetPOS - Yeni destek talebi", body);
+            });
         }
 
         private static bool SendSimple(string toEmail, string subject, string body)

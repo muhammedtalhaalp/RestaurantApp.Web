@@ -1,6 +1,12 @@
 ﻿@* Sistem yönetim panelinin (/Panel) çerçevesi. İşletme sayfalarının _Layout'undan bilerek ayrıdır: kenar menüsü, bildirim zili ve rol yoktur. *@
 @{
     string panelAction = (string)ViewContext.RouteData.Values["action"];
+    int waitingTickets;
+    using (var db = new RestaurantApp.Web.Data.RestaurantAppDBEntities())
+    {
+        waitingTickets = db.SupportTickets.Count(t => t.Status == RestaurantApp.Web.Helpers.SupportBox.Waiting);
+    }
+    Func<string, string, string> on = (a, b) => panelAction == a || panelAction == b ? "is-active" : "";
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -24,8 +30,11 @@
         <div class="pn-bar-inner">
             <a class="pn-brand" href="/Panel"><span class="pn-mark"><span class="lz-logo"></span></span><span>LezzetPOS<small>Yönetim paneli</small></span></a>
             <nav class="pn-nav" aria-label="Panel">
-                <a href="/Panel" title="İşletmeler" class="@(panelAction == "Logs" ? "" : "is-active")"><i class="fa-solid fa-store"></i><span>İşletmeler</span></a>
-                <a href="/Panel/Logs" title="Kayıtlar" class="@(panelAction == "Logs" ? "is-active" : "")"><i class="fa-solid fa-clock-rotate-left"></i><span>Kayıtlar</span></a>
+                <a href="/Panel" title="İşletmeler" class="@on("Index", "Company")"><i class="fa-solid fa-store"></i><span>İşletmeler</span></a>
+                <a href="/Panel/Support" title="Destek" class="@on("Support", "")"><i class="fa-solid fa-life-ring"></i><span>Destek</span>@if (waitingTickets > 0) {<b class="pn-count">@waitingTickets</b>}</a>
+                <a href="/Panel/Payments" title="Ödemeler" class="@on("Payments", "")"><i class="fa-solid fa-wallet"></i><span>Ödemeler</span></a>
+                <a href="/Panel/Announcements" title="Duyurular" class="@on("Announcements", "")"><i class="fa-solid fa-bullhorn"></i><span>Duyurular</span></a>
+                <a href="/Panel/Logs" title="Kayıtlar" class="@on("Logs", "")"><i class="fa-solid fa-clock-rotate-left"></i><span>Kayıtlar</span></a>
                 <a href="/Panel/Logout" title="Çıkış"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Çıkış</span></a>
             </nav>
         </div>

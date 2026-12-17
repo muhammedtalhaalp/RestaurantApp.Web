@@ -1,0 +1,37 @@
+/* Destek talepleri (lz-support.js): solda liste, sağda yazışma. Telefonda ikisi sırayla görünür. */
+.sp { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sp:not(.is-open) .sp-box { display: none; }
+.sp:not(.is-open) { grid-template-columns: minmax(0, 1fr); }
+.sp-list { overflow: hidden; }
+.sp-item { display: block; width: 100%; padding: 14px 18px; border: 0; border-bottom: 1px solid var(--lz-border); background: none; text-align: left; }
+    .sp-item:last-child { border-bottom: 0; }
+    .sp-item:hover, .sp-item.is-active { background: var(--lz-brand-soft); }
+    .sp-item small { display: block; margin-top: 4px; color: var(--lz-muted); }
+.sp-item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sp-item-top b { min-width: 0; color: var(--lz-text); overflow-wrap: anywhere; }
+.sp-dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #c0392b; }
+.sp-state { flex: none; padding: 3px 11px; border-radius: 999px; background: #ecdff0; color: var(--lz-brand); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .sp-state.is-kapandi { background: #eceef1; color: #4b5563; }
+.sp-empty { margin: 0; padding: 40px 20px; text-align: center; color: var(--lz-muted); }
+
+.sp-box { padding: 20px; }
+.sp-back { display: none; margin-bottom: 12px; padding: 0; border: 0; background: none; color: var(--lz-brand-600); font-weight: 600; }
+.sp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--lz-border); }
+    .sp-head h5, .sp-form h5 { margin: 0 0 2px; font-weight: 700; overflow-wrap: anywhere; }
+    .sp-head small { color: var(--lz-muted); }
+    .sp-head a { color: var(--lz-brand); font-weight: 600; }
+.sp-thread { display: flex; flex-direction: column; gap: 12px; max-height: 50vh; padding: 16px 2px; overflow-y: auto; }
+.sp-msg { max-width: 82%; align-self: flex-start; }
+    .sp-msg small { display: block; margin: 0 4px 3px; color: var(--lz-muted); font-size: .76rem; }
+    .sp-msg p { margin: 0; padding: 10px 14px; border-radius: 14px; background: #f1f3f6; color: var(--lz-text); white-space: pre-line; overflow-wrap: anywhere; }
+    .sp-msg.is-mine { align-self: flex-end; }
+    .sp-msg.is-mine small { text-align: right; }
+    .sp-msg.is-mine p { background: var(--lz-brand); color: #fff; }
+.sp-form .form-label { margin-top: 12px; }
+.sp-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+@media (max-width: 991.98px) {
+    .sp, .sp:not(.is-open) { grid-template-columns: minmax(0, 1fr); }
+    .sp.is-open .sp-list { display: none; }
+    .sp-back { display: block; align-self: flex-start; }
+}

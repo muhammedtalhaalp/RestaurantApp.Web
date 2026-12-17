@@ -21,6 +21,7 @@ namespace RestaurantApp.Web.Helpers
         public const string Menu = "menu";
         public const string Staff = "personel";
         public const string Settings = "ayar";
+        public const string Support = "destek";
 
         public const string Error = "hata";
         public const string Panel = "panel";   // sistem yönetim panelinde yapılanlar

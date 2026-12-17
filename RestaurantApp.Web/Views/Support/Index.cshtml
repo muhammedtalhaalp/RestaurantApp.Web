@@ -1,0 +1,23 @@
+﻿@{
+    ViewBag.Title = "Destek";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/lz-support.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="container-fluid mt-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-life-ring me-2" style="color: #4a154b;"></i>Destek</h4>
+            <p class="text-muted small mb-0">Bir sorun mu var? LezzetPOS ekibine buradan yazın, cevabı yine burada görün.</p>
+        </div>
+        <button type="button" class="btn btn-purple-main" id="spNewButton"><i class="fa-solid fa-plus me-2"></i>Yeni talep</button>
+    </div>
+    <div id="lzSupport" class="sp" data-side="isletme"></div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/lz-support.js?v=@DateTime.Now.Ticks"></script>
+}

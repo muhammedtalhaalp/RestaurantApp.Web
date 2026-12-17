@@ -51,6 +51,8 @@ BEKLENEN = {
     "/Receipt/GetPrinters":                      {A, K, MS, M},
     "/Forecast/GetLatest":                       {A},
     "/Courier/GetMyOrders":                      {KU},
+    "/Support/GetTickets":                       set(ROLLER),
+    "/Support/GetStatus":                        set(ROLLER),
 }
 
 
@@ -113,7 +115,8 @@ def main():
 
         # Sistem yönetim paneli ayrı oturum ister: işletme girişi, Admin dahil hiçbir rolde, işe yaramaz
         for rol in ROLLER:
-            for yol in ("/Panel/GetLogs", "/Panel/GetCompanies", "/Panel/GetCompany?id=1"):
+            for yol in ("/Panel/GetLogs", "/Panel/GetCompanies", "/Panel/GetCompany?id=1", "/Panel/GetPayments", "/Panel/GetTickets", "/Panel/GetTicket?id=1",
+                        "/Panel/GetAnnouncements"):
                 r = requests.get(BASE + yol, headers={**tokenlar[rol], "X-Requested-With": "XMLHttpRequest"}, timeout=30, allow_redirects=False)
                 kontrol(f"{rol:12} {yol} 401", r.status_code == 401, r.status_code)
 

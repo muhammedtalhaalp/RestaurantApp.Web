@@ -1,0 +1,19 @@
+﻿@{
+    ViewBag.Title = "Destek";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+@section styles {
+    <link href="~/Library/styles/lz-support.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+}
+
+<div class="pn-head">
+    <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-life-ring me-2" style="color: #4a154b;"></i>Destek</h4>
+    <p class="text-muted small mb-0">İşletmelerin yazdığı sorunlar. Cevabınız onların ekranında görünür.</p>
+</div>
+
+<div id="lzSupport" class="sp" data-side="panel"></div>
+
+@section scripts {
+    <script src="~/Library/scripts/lz-support.js?v=@DateTime.Now.Ticks"></script>
+}

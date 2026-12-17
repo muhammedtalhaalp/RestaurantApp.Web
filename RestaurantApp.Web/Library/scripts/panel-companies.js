@@ -11,6 +11,13 @@
         return `<span class="pn-state is-${c.state}${c.state === "sureli" && c.daysLeft <= 3 ? " is-soon" : ""}">${text}</span>`;
     }
 
+    function renderAttention() {
+        const list = companies.filter(c => c.attention.length), order = ["destek", "not", "sure", "hata", "sessiz", "yeni"];
+        const rank = c => order.indexOf(c.attention[0].key);
+        $("#pnAttention").prop("hidden", !list.length).html("<h5>İlgilenmen gerekenler</h5>" + list.sort((a, b) => rank(a) - rank(b)).map(c =>
+            `<a href="/Panel/Company/${c.id}"><b>${escapeHtml(c.name)}</b>${c.attention.map(r => `<span class="pn-why">${escapeHtml(r.text)}</span>`).join("")}</a>`).join(""));
+    }
+
     function render() {
         const count = key => companies.filter(c => !key || c.state === key).length;
         $("#pnChips").html([["", "Hepsi"], ...Object.entries(STATES)].map(([key, label]) =>
@@ -20,7 +27,7 @@
         $("#pnRows").html(list.map(c => `<tr data-id="${c.id}">
             <td><a href="/Panel/Company/${c.id}"><b>${escapeHtml(c.name)}</b></a></td>
             <td>${c.adminName ? escapeHtml(c.adminName) + `<small>${escapeHtml(c.adminEmail || "")}</small>` : '<span class="text-muted">Yönetici yok</span>'}</td>
-            <td>${usage(c)}</td>
+            <td>${usage(c)}${c.plan ? `<small>${escapeHtml(c.plan)}</small>` : ""}</td>
             <td class="lz-n" data-label="Sipariş (30 gün)">${c.orders.toLocaleString("tr-TR")}</td>
             <td data-label="Son hareket">${when(c.lastActivity)}</td>
         </tr>`).join("") || '<tr><td colspan="5" class="pn-empty">Bu seçime uyan işletme yok.</td></tr>');
@@ -30,10 +37,11 @@
 
     $(function () {
         $("#pnRows").html(`<tr><td colspan="5" class="pn-empty">${lzLoader("İşletmeler yükleniyor…")}</td></tr>`);
-        $.ajax({ url: "/Panel/GetCompanies" }).done(res => {
+        $.ajax({ url: "/Panel/GetCompanies", cache: false }).done(res => {
             if (!res.success) return fail(res.message);
             companies = res.data;
             $("#pnSummary").text(`${companies.length} işletme · son 24 saatte ${res.errorsToday ? res.errorsToday + " hata" : "hata yok"}`);
+            renderAttention();
             render();
             $("#pnSearch").on("input", render);
         }).fail(() => fail("Sunucuya ulaşılamadı. Sayfayı yenileyin."));

@@ -1,0 +1,33 @@
+﻿@{
+    ViewBag.Title = "Duyurular";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+<div class="pn-head">
+    <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-bullhorn me-2" style="color: #4a154b;"></i>Duyurular</h4>
+    <p class="text-muted small mb-0">İşletmelerin ekranında üstte şerit olarak görünür. Açık ekranlara en geç 5 dakikada ulaşır; mobil uygulamada görünmez.</p>
+</div>
+
+<form class="card pn-card mb-3" id="anForm">
+    <label class="form-label" for="anText">Duyuru</label>
+    <textarea class="form-control" id="anText" rows="2" maxlength="300" placeholder="Örneğin: Bu gece 03:00 ile 03:30 arasında bakım yapılacak, sistem kısa süre kapanabilir."></textarea>
+    <div class="pn-fields">
+        <div><label class="form-label" for="anCompany">İşletme</label><select class="form-select" id="anCompany"><option value="">Bütün işletmeler</option></select></div>
+        <div><label class="form-label" for="anWho">Kim görsün?</label><select class="form-select" id="anWho"><option value="">Bütün çalışanlar</option><option value="yonetici">Yalnız yöneticiler</option></select></div>
+        <div><label class="form-label" for="anUntil">Son gün</label><input type="date" class="form-control" id="anUntil"></div>
+        <button type="submit" class="btn btn-purple-main">Yayınla</button>
+    </div>
+</form>
+
+<div class="card lz-list-card">
+    <div class="lz-table-wrap">
+        <table class="lz-table pn-table">
+            <thead><tr><th>Duyuru</th><th>Kim görüyor</th><th>Yayın</th><th>Son gün</th><th></th></tr></thead>
+            <tbody id="anRows"></tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Library/scripts/panel-announcements.js?v=@DateTime.Now.Ticks"></script>
+}

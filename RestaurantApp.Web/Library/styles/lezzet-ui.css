@@ -172,11 +172,16 @@ h1, h2, h3, h4, h5, h6, .h4, .h5 {
     .form-control::placeholder { color: #a79fb0; }
 
 .form-control-sm, .form-select-sm { border-radius: 10px; padding: .4rem .7rem; }
+/* Sağdaki ok yazının üstüne binmesin */
+.form-select { padding-right: 2.4rem; }
 .form-label { font-weight: 600; font-size: .86rem; color: #3d3346; margin-bottom: .4rem; }
 .input-group-text { border-radius: var(--lz-radius-sm); border-color: var(--lz-border); background: var(--lz-surface-2); color: var(--lz-muted); }
 .input-group > .form-control:not(:first-child), .input-group > .form-select:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .input-group > .form-control:not(:last-child), .input-group > .form-select:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 
+/* Boş kutu da belli olsun: çerçeve, beyaz zeminde en az 3:1 */
+.form-check-input { border: 1.5px solid #8d7a96; }
+.form-check-input:not(:checked):hover { border-color: var(--lz-brand-400); }
 .form-check-input:checked { background-color: var(--lz-brand-400); border-color: var(--lz-brand-400); }
 .form-check-input:focus { box-shadow: 0 0 0 4px var(--lz-brand-ring); border-color: var(--lz-accent); }
 .form-switch .form-check-input { width: 2.4em; }
@@ -512,6 +517,15 @@ main > * { animation: lz-fade-in .35s ease-out both; }
         .lz-trial-bar a:hover { text-decoration: underline; }
     .lz-trial-bar.is-urgent { background: #fff7e6; border-color: #f5d08a; }
         .lz-trial-bar.is-urgent > i { color: #b7791f; }
+.lz-notice { flex-wrap: nowrap; }
+    .lz-notice span { overflow-wrap: anywhere; }
+    .lz-notice button { margin-left: auto; padding: 2px 8px; border: 0; background: none; color: var(--lz-brand-400); }
+
+/* Okunmamış destek cevabı (lz-notices.js) */
+.user-avatar { position: relative; }
+.lz-unread { width: 10px; height: 10px; border-radius: 50%; background: #c0392b; }
+    .lz-unread[hidden] { display: none; }
+    .user-avatar .lz-unread { position: absolute; top: -2px; right: -2px; box-shadow: 0 0 0 2px #fff; }
 
 /* Ödeme penceresinde para üstü (bill-actions.js) */
 .ba-change { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #f5eef8; }
