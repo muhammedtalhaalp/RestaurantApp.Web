@@ -62,8 +62,13 @@ String searchKey(String text) {
 
 /// Yüzde değişim: 12.46 -> "+%12,5", -3 -> "−%3", 0 -> "%0"
 String formatChange(double percent) {
-  final rounded = percent.abs().toStringAsFixed(1);
-  final number = (rounded.endsWith('.0') ? rounded.substring(0, rounded.length - 2) : rounded).replaceAll('.', ',');
+  final number = formatDecimal(percent.abs());
   if (number == '0') return '%0';
   return '${percent > 0 ? '+' : '−'}%$number';
+}
+
+/// En fazla bir ondalık: 12.46 -> "12,5", 8 -> "8"
+String formatDecimal(double value) {
+  final rounded = value.toStringAsFixed(1);
+  return (rounded.endsWith('.0') ? rounded.substring(0, rounded.length - 2) : rounded).replaceAll('.', ',');
 }

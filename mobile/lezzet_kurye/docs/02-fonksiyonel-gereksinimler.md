@@ -71,9 +71,9 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
-| KIT-01 | Mutfak performansı: bugün / bu hafta / bu ay için ortalama hazırlık süresi ve hazırlanan sipariş sayısı gösterilir. | A | 🔜 |
-| KIT-02 | Ürünlere göre ortalama hazırlık süreleri ve en yavaş ürünler listelenir. | A | 🔜 |
-| KIT-03 | Mutfak raporu: seçilen günde mutfaktan çıkan siparişler, içerikleri ve tutarları listelenir. | A | 🔜 |
+| KIT-01 | Mutfak performansı: bugün / son 7 gün / son 30 gün için ortalama hazırlık süresi, hazırlanan sipariş sayısı ve 15 dakikayı geçen siparişler gösterilir. | A | ✅ |
+| KIT-02 | Saatlere göre ortalama hazırlık süresi ve en çok çıkan yemekler gösterilir. | A | ✅ |
+| KIT-03 | Mutfak raporu: seçilen günün siparişleri, içerikleri ve tutarları listelenir; iptal edilenler işaretlenir ve toplama girmez. | A | ✅ |
 
 ## 7. Personel yönetimi (STF)
 
@@ -151,16 +151,16 @@ Not: STF-05 sunucuda sağlanır: personel action'ları Admin hesaplarını bulma
 | 12 | Hazır siparişler | G | ORD-03 | ✅ |
 | 13 | Teslimatlarım | Ku | DLV-01…04 | ✅ |
 | 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
-| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ (kalan rapor kartları ekranlarıyla eklenir) |
+| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ (Satış tahmini kartı ekranıyla eklenir) |
 | 16 | Ciro | A | FIN-02…07 | ✅ |
 | 17 | Gün sonu | A | EOD-01…04 | ✅ |
 | 18 | Satış tahmini | A | FCST-01…05 | 🔜 |
-| 19 | Mutfak performansı | A | KIT-01, 02 | 🔜 |
-| 20 | Mutfak raporu | A | KIT-03 | 🔜 |
+| 19 | Mutfak performansı | A | KIT-01, 02 | ✅ |
+| 20 | Mutfak raporu | A | KIT-03 | ✅ |
 | 21 | Personel listesi | A | STF-01, 04, 05 | ✅ |
 | 22 | Personel ekle / düzenle | A | STF-02, 03, 05 | ✅ |
 
-Durum: 9 ekran hazır (giriş, ilk şifre, profil, beş garson ekranı, teslimatlarım), 13 ekran planlı.
+Durum: 18 ekran hazır, 4 ekran planlı.
 
 ## 13. Kapsam değişiklikleri
 
@@ -170,3 +170,4 @@ Durum: 9 ekran hazır (giriş, ilk şifre, profil, beş garson ekranı, teslimat
 | 2026-12-08 | Ürün yönetimi (ürün listesi, ekle/düzenle, satışa aç/kapat) ve sipariş listesi/detayı çıkarıldı. | Admin mobilde bilgi alır; menü düzenleme web'de daha uygundur. |
 | 2026-12-08 | Admin için Ciro, Gün sonu, Satış tahmini, Mutfak performansı, Mutfak raporu (salt okunur) ve Personel yönetimi eklendi; Kurye için Teslimat geçmişi eklendi. | İşletme sahibinin dükkân dışındayken ihtiyaç duyduğu bilgiler. |
 | 2026-12-08 | Gereksinimler yeniden numaralandı: eski DASH → FIN, ORD-04…06 → ORD-01…03; PRD bölümü kaldırıldı. | Kapsam değişikliği |
+| 2026-12-19 | KIT-02 "ürünlere göre hazırlık süresi" yerine "saatlere göre süre ve en çok çıkan yemekler" oldu. | Hazır olma zamanı siparişin tamamı için tutulur (`AppOrders.ReadyDate`); ürün bazında süre ölçülmediği için gösterilecek sayı gerçek olmazdı. |

@@ -193,6 +193,7 @@ ThemeData buildAppTheme() {
       dragHandleColor: AppColors.subtle,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     ),
+    datePickerTheme: const DatePickerThemeData(backgroundColor: AppColors.surfaceHigh),
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,

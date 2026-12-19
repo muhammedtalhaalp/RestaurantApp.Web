@@ -10,6 +10,8 @@ import '../../widgets/feedback.dart';
 import '../../widgets/report_widgets.dart';
 import '../profile_screen.dart';
 import 'day_end_screen.dart';
+import 'kitchen_performance_screen.dart';
+import 'kitchen_report_screen.dart';
 import 'revenue_screen.dart';
 import 'staff/staff_list_screen.dart';
 
@@ -131,6 +133,12 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       _menuCard(Icons.bar_chart, 'Ciro', 'Ödeme türleri, grafik, satış kanalları', const RevenueScreen()),
       const SizedBox(height: 10),
       _menuCard(Icons.point_of_sale, 'Gün Sonu', 'Günün satışı, kasa, iade ve iptaller', const DayEndScreen()),
+      const SizedBox(height: 10),
+      _menuCard(Icons.timer_outlined, 'Mutfak Performansı', 'Hazırlık süreleri ve gecikenler',
+          const KitchenPerformanceScreen()),
+      const SizedBox(height: 10),
+      _menuCard(Icons.soup_kitchen_outlined, 'Mutfak Raporu', 'Günün siparişleri ve içerikleri',
+          const KitchenReportScreen()),
       const SizedBox(height: 20),
       const Text('Yönetim', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),

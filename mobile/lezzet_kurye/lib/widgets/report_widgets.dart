@@ -145,6 +145,7 @@ class ReportLine extends StatelessWidget {
     this.detail,
     required this.value,
     this.bold = false,
+    this.struck = false,
     this.valueColor,
   });
 
@@ -153,6 +154,9 @@ class ReportLine extends StatelessWidget {
   final String? detail;
   final String value;
   final bool bold;
+
+  /// Değerin üstü çizilir: toplama girmeyen (iade, iptal) tutar.
+  final bool struck;
   final Color? valueColor;
 
   @override
@@ -168,7 +172,14 @@ class ReportLine extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
-        Text(value, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w600, color: valueColor)),
+        Text(
+          value,
+          style: TextStyle(
+            fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+            color: valueColor,
+            decoration: struck ? TextDecoration.lineThrough : null,
+          ),
+        ),
       ]),
     );
   }
@@ -229,6 +240,54 @@ class _LimitedListState extends State<LimitedList> {
   }
 }
 
+/// Dönem seçimi: Bugün / Son 7 gün / Son 30 gün.
+class PeriodChips extends StatelessWidget {
+  const PeriodChips({super.key, required this.selected, required this.onSelect});
+
+  final ReportPeriod selected;
+  final ValueChanged<ReportPeriod> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(spacing: 8, children: [
+      for (final period in ReportPeriod.values)
+        ChoiceChip(
+          label: Text(period.label),
+          selected: selected == period,
+          onSelected: (_) => onSelect(period),
+          selectedColor: AppColors.brandBright,
+          labelStyle: TextStyle(
+            color: selected == period ? Colors.white : AppColors.text,
+            fontWeight: FontWeight.w600,
+          ),
+          showCheckmark: false,
+        ),
+    ]);
+  }
+}
+
+/// En çok satan / çıkan yemekler: sıra, ad, porsiyon.
+class TopProductLines extends StatelessWidget {
+  const TopProductLines(this.products, {super.key});
+
+  final List<TopProduct> products;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      for (final (i, product) in products.indexed)
+        ReportLine(
+          leading: SizedBox(
+            width: 18,
+            child: Text('${i + 1}', style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700)),
+          ),
+          label: product.name,
+          value: '${product.portions} porsiyon',
+        ),
+    ]);
+  }
+}
+
 /// Gün seçimi: önceki / sonraki gün okları, ortada tarih. [today] sunucudan gelen iş günüdür; ilerisine gidilmez.
 class DayBar extends StatelessWidget {
   const DayBar({super.key, required this.day, required this.today, required this.onSelect, required this.onPick});
@@ -255,7 +314,7 @@ class DayBar extends StatelessWidget {
         Expanded(
           child: Semantics(
             button: true,
-            hint: 'Ayın günlerini açar',
+            hint: 'Gün seçimini açar',
             child: InkWell(
               onTap: day == null ? null : onPick,
               child: Padding(
@@ -301,20 +360,32 @@ class DayBar extends StatelessWidget {
 }
 
 /// Tek serili çubuk grafik. Seçili çubuk (başta en yüksek olan) vurgulanır, tutarı altta yazıyla verilir;
-/// başka bir çubuğa dokununca o seçilir. Henüz başlamamış dilimin çubuğu çizilmez.
-class RevenueBarChart extends StatefulWidget {
-  const RevenueBarChart({super.key, required this.points, required this.shortLabel});
+/// başka bir çubuğa dokununca o seçilir. Değeri olmayan (ör. henüz başlamamış) dilimin çubuğu çizilmez.
+class ReportBarChart extends StatefulWidget {
+  const ReportBarChart({
+    super.key,
+    required this.points,
+    required this.shortLabel,
+    this.formatValue = formatMoney,
+    this.missingText = 'henüz başlamadı',
+    this.emptyText = 'Henüz satış yok.',
+  });
 
   final List<ChartPoint> points;
 
   /// Çubuğun altına sığan kısa etiket (ör. "14:00-16:00" → "14").
   final String Function(String label) shortLabel;
+  final String Function(double value) formatValue;
+
+  /// Değeri olmayan dilim seçilince yazılır.
+  final String missingText;
+  final String emptyText;
 
   @override
-  State<RevenueBarChart> createState() => _RevenueBarChartState();
+  State<ReportBarChart> createState() => _ReportBarChartState();
 }
 
-class _RevenueBarChartState extends State<RevenueBarChart> {
+class _ReportBarChartState extends State<ReportBarChart> {
   static const _height = 130.0;
 
   /// Kullanıcının dokunduğu çubuk; null ise en yüksek çubuk seçilidir.
@@ -328,7 +399,7 @@ class _RevenueBarChartState extends State<RevenueBarChart> {
       if ((points[i].value ?? 0) > (points[top].value ?? 0)) top = i;
     }
     final max = points.isEmpty ? 0.0 : points[top].value ?? 0;
-    if (max <= 0) return const Text('Henüz satış yok.', style: TextStyle(color: AppColors.muted));
+    if (max <= 0) return Text(widget.emptyText, style: const TextStyle(color: AppColors.muted));
 
     final selected = _tapped ?? top;
     final value = points[selected].value;
@@ -343,7 +414,7 @@ class _RevenueBarChartState extends State<RevenueBarChart> {
           TextSpan(children: [
             TextSpan(text: '${selected == top ? 'En yüksek: ' : ''}${points[selected].label}  '),
             TextSpan(
-              text: value == null ? 'henüz başlamadı' : formatMoney(value),
+              text: _valueText(value),
               style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
             ),
           ]),
@@ -353,13 +424,17 @@ class _RevenueBarChartState extends State<RevenueBarChart> {
     );
   }
 
+  String _valueText(double? value) => value == null ? widget.missingText : widget.formatValue(value);
+
   Widget _bar(int index, double max, bool selected) {
     final point = widget.points[index];
     final value = point.value;
+    // Çok çubuk ya da büyük yazı: etiketler birbirine girmesin, birer atlansın
+    final crowded = MediaQuery.textScalerOf(context).scale(widget.points.length.toDouble()) > 14;
     return Semantics(
       button: true,
       selected: selected,
-      label: '${point.label}: ${value == null ? 'henüz başlamadı' : formatMoney(value)}',
+      label: '${point.label}: ${_valueText(value)}',
       onTap: () => setState(() => _tapped = index),
       excludeSemantics: true,
       child: GestureDetector(
@@ -373,7 +448,7 @@ class _RevenueBarChartState extends State<RevenueBarChart> {
                 : Align(
                     alignment: Alignment.bottomCenter,
                     child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      margin: EdgeInsets.symmetric(horizontal: crowded ? 2 : 4),
                       height: (value / max * _height).clamp(2, _height).toDouble(),
                       decoration: BoxDecoration(
                         color: selected ? AppColors.accent : AppColors.brandBright.withValues(alpha: 0.65),
@@ -385,10 +460,10 @@ class _RevenueBarChartState extends State<RevenueBarChart> {
           const Divider(height: 1),
           const SizedBox(height: 6),
           Text(
-            widget.shortLabel(point.label),
+            crowded && index.isOdd ? '' : widget.shortLabel(point.label),
             maxLines: 1,
             softWrap: false,
-            overflow: TextOverflow.clip,
+            overflow: crowded ? TextOverflow.visible : TextOverflow.clip,
             style: TextStyle(fontSize: 12, color: selected ? AppColors.text : AppColors.muted),
           ),
         ]),

@@ -38,6 +38,7 @@ BEKLENEN = {
     "/Category/GetCategories":                   {A, G, K},
     "/Order/GetTables":                          {A, G, K, MS, M},
     "/Kitchen/GetActiveOrders":                  {A, MS, M},
+    "/Kitchen/GetKitchenPerformanceData?filter=today": {A, MS, M},
     "/AiVision/GetViolations?range=today":       {A, MS, M},
     "/TableCamera/GetTables":                    {A, K, G, M},
     "/Delivery/GetBoard":                        {A, G, K},

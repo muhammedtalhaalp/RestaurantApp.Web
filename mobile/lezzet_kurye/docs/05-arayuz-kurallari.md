@@ -68,7 +68,7 @@ arka planındaki süs ışıkları ve paket servis kanallarının marka renkleri
 | Kart | Tema: `Card` | Liste öğeleri ve özet kutuları. Kart içinde başka kart yoktur. |
 | Öne çıkan kart | `widgets/hero_card.dart` (`HeroCard`) | Ekranın asıl bilgisi: toplam ciro, toplam satış, masanın kalan tutarı, profil başlığı. Mor geçişli; ekranda en fazla bir tane. `StatTile(large: true)` bunu kullanır. |
 | Sipariş kartı | `widgets/order_card.dart` | Kuryenin teslimat kartı: kanal rozeti, müşteri, adres, tutar, ödeme şekli, eylem düğmesi. |
-| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `IconTile`, `ReportSection`, `ReportLine`, `PaymentLines`, `LimitedList`, `DayBar`, `RevenueBarChart`) | Özet kutusu, düne göre değişim, simge kutusu, simgeli başlıklı bölüm kartı, ad–değer satırı, ödeme türleri, "Tümünü göster" ile açılan liste, gün seçimi ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
+| Rapor parçaları | `widgets/report_widgets.dart` (`StatTile`, `DeltaText`, `IconTile`, `ReportSection`, `ReportLine`, `PaymentLines`, `LimitedList`, `PeriodChips`, `TopProductLines`, `DayBar`, `ReportBarChart`) | Özet kutusu, düne göre değişim, simge kutusu, simgeli başlıklı bölüm kartı, ad–değer satırı, ödeme türleri, "Tümünü göster" ile açılan liste, dönem ve gün seçimi, en çok satan yemekler ve çubuk grafik. Bütün Admin rapor ekranları bunları kullanır. |
 | Kanal rozeti | `widgets/channel_badge.dart` | Platform logosu yüklenirse logo, yoksa simge + renk. |
 | Durum rozeti | `screens/waiter/waiter_widgets.dart` (`ItemStatusChip`) | Ürünün mutfak durumu; renk + simge + yazı birlikte. |
 | Boş / hata kartı | `widgets/feedback.dart` (`EmptyCard`) | Simge, başlık, isteğe bağlı açıklama ve düğme (bölüm 5). Bütün rollerin ekranları bunu kullanır. |
@@ -140,16 +140,17 @@ Yenileme kuralları:
 
 ## 9. Admin rapor ekranları
 
-Admin ekranları (Ciro ve Gün sonu hazır; Satış tahmini, Mutfak performansı, Mutfak raporu planlı) bilgi amaçlıdır. Ek kurallar:
+Admin ekranları (Satış tahmini dışında hepsi hazır) bilgi amaçlıdır. Ek kurallar:
 
 | Konu | Kural |
 |---|---|
-| Dönem seçimi | Ekranın üstünde çip grubu: Bugün / Son 7 gün / Son 30 gün (gün sonu ve mutfak raporunda `DayBar`: önceki / sonraki gün okları ve tarih; bugünden ileri gidilmez, bugünü sunucu söyler). Seçim değişince önceki dönemin sayıları kaldırılır, veri yeniden yüklenir; geç gelen eski cevap yok sayılır. |
+| Dönem seçimi | Ekranın üstünde çip grubu (`PeriodChips`): Bugün / Son 7 gün / Son 30 gün (gün sonu ve mutfak raporunda `DayBar`: önceki / sonraki gün okları ve tarih; bugünden ileri gidilmez, bugünü sunucu söyler). Seçim değişince önceki dönemin sayıları kaldırılır, veri yeniden yüklenir; geç gelen eski cevap yok sayılır. |
 | Özet kutuları | Ekranın başında asıl sayı tam genişlikte, altında 2'li kutular: kısa etiket, büyük sayı, küçük karşılaştırma (ör. "+%12,5 düne göre", ok ile). Karşılaştırma yalnız bugün için vardır. |
-| Grafik | Grafik ekranın asıl bilgisini anlatıyorsa kullanılır; tek seri, çubuk ya da çizgi. Vurgulanan değer `accent`, diğerleri sönük ton. Her noktaya sayı yazılmaz; en yüksek çubuğun tutarı grafiğin altına yazılır, başka çubuğa dokununca onunki yazılır. Her çubuk ekran okuyucuya dilimi ve tutarıyla okunur. Başlamamış saatler boş kalır. |
+| Grafik | `ReportBarChart` (Ciro ve Mutfak performansı). Grafik ekranın asıl bilgisini anlatıyorsa kullanılır; tek seri, çubuk ya da çizgi. Vurgulanan değer `accent`, diğerleri sönük ton. Her noktaya sayı yazılmaz; en yüksek çubuğun tutarı grafiğin altına yazılır, başka çubuğa dokununca onunki yazılır. Her çubuk ekran okuyucuya dilimi ve tutarıyla okunur. Başlamamış ya da siparişi olmayan saatler boş kalır, sıfır gibi gösterilmez. Çubuk çoksa ya da yazı büyükse etiketler birer atlanır. |
 | Liste | Sıralı listeler (en çok satanlar, kanal raporu) en fazla 5–8 satır; "Tümünü göster" ile açılır. En çok satanlar yalnız mutfakta hazırlanan ürünlerden oluşur (FIN-07). |
 | Hesap | Tutarlar ve ortalamalar sunucuda hesaplanır, mobil yalnız gösterir (FIN-06). Tek istisna düne göre değişim yüzdesidir: web'de olduğu gibi sunucunun verdiği iki değerden ekranda hesaplanır. Sunucu ile web aynı sayıyı göstermelidir. |
 | Kasa farkı | `cashDifference`: tuttuysa yeşil "Kasa tuttu", eksikse kırmızı "150,00 ₺ eksik", fazlaysa turuncu "… fazla"; her zaman simge ve yazıyla. |
+| İade ve iptal | Toplama girmeyen tutarın üstü çizilir; yanında simge ve yazıyla "İade var" / "İptal edildi" durur, sebebi ayrıntıda yazar. |
 | Salt okunur | Rapor ekranlarında düzenleme düğmesi yoktur. Gün kapatma web'de yapılır. |
 | Personel | Admin'in işlem yaptığı tek modüldür; ana ekranda raporlardan ayrı, "Yönetim" başlığı altındadır. Liste + form ekranı; işten çıkarma ve hesabı yeniden açma onay ister. Ekleme sonucu kendiliğinden kaybolmayan diyalogda gösterilir (geçici şifre içerebilir). |
 

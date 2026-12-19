@@ -422,10 +422,10 @@ namespace RestaurantApp.Web.Controllers
                     }
                 }
 
-                DateTime thirtyDaysAgo = now.AddDays(-30);
+                DateTime thirtyDaysAgo = startOfToday.AddDays(-29);   // bugün dahil 30 gün
                 var top5Products = db.AppOrderDetails
                     .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= thirtyDaysAgo && d.AppOrders.Status != "İptal"
-                             && !d.AppProducts.AppCategories.SoldByPiece)
+                             && !d.IsReturned && !d.AppProducts.AppCategories.SoldByPiece)
                     .GroupBy(d => d.AppProducts.ProductName)
                     .Select(g => new
                     {
@@ -590,7 +590,10 @@ namespace RestaurantApp.Web.Controllers
                     {
                         orderId = o.OrderId,
                         orderType = o.OrderType,
+                        status = o.Status,
+                        cancelReason = o.CancelReason,
                         orderTime = o.CreatedDate.ToString("HH:mm"),
+                        readyTime = o.ReadyDate.HasValue ? o.ReadyDate.Value.ToString("HH:mm") : "--:--",
                         firstOrderTime = firstOrderTime,
                         lastDeliveryTime = lastDeliveryTime,
                         tableClosedTime = tableClosedTime,
@@ -611,7 +614,23 @@ namespace RestaurantApp.Web.Controllers
                     };
                 }).ToList();
 
-                return Json(new { success = true, data = reportData }, JsonRequestBehavior.AllowGet);
+                // İptal edilen sipariş listede görünür ama günün toplamına girmez
+                var counted = queryOrders.Where(o => o.Status != "İptal").ToList();
+                return Json(new
+                {
+                    success = true,
+                    date = startOfDay.ToString("yyyy-MM-dd"),
+                    today = DateTime.Today.ToString("yyyy-MM-dd"),
+                    summary = new
+                    {
+                        orderCount = counted.Count,
+                        tableOrders = counted.Count(o => o.OrderType != "PaketServis"),
+                        deliveryOrders = counted.Count(o => o.OrderType == "PaketServis"),
+                        cancelledOrders = queryOrders.Count - counted.Count,
+                        totalAmount = counted.Sum(o => OrderAmounts.Value(o))
+                    },
+                    data = reportData
+                }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {

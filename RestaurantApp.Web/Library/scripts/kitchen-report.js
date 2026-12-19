@@ -183,11 +183,12 @@ function renderReportTable(dataList) {
 
     var html = "";
     $.each(dataList, function (i, order) {
-        dayTotal += (order.totalAmount || 0);
+        var isCancelled = order.status === "İptal";
+        if (!isCancelled) dayTotal += (order.totalAmount || 0);
 
         var isMasa = order.orderType === "Masa";
 
-        var tags = "";
+        var tags = isCancelled ? '<span class="kr-tag is-red">İptal</span>' : "";
         if ((order.items || []).some(function (p) { return p.isReturned; })) tags += '<span class="kr-tag is-red">İade var</span>';
         if (order.orderNote && order.orderNote.trim()) tags += '<span class="kr-tag"><i class="fa-solid fa-note-sticky me-1"></i>Not</span>';
 
@@ -204,7 +205,7 @@ function renderReportTable(dataList) {
                     </div>
                 </td>
                 <td class="kr-c-items">${krItems(order.items)}</td>
-                <td class="lz-n kr-price">${krMoney(order.totalAmount)}</td>
+                <td class="lz-n kr-price${isCancelled ? " text-decoration-line-through text-muted" : ""}">${krMoney(order.totalAmount)}</td>
                 <td class="kr-c-go"><button type="button" class="kr-go" title="İçeriği gör" aria-label="Sipariş içeriğini gör"><i class="fa-solid fa-chevron-right"></i></button></td>
             </tr>`;
     });
@@ -253,6 +254,10 @@ function showOrderDetailsModal(orderId) {
 
     if (!isMasa && order.deliveryAddress) {
         infoText += `<div class="mt-2 pt-2 border-top extra-small text-muted"><i class="fa-solid fa-location-dot me-1"></i>Adres: ${escapeHtml(order.deliveryAddress)}</div>`;
+    }
+
+    if (order.status === "İptal") {
+        infoText += `<div class="mt-2 pt-2 border-top extra-small text-danger fw-bold"><i class="fa-solid fa-ban me-1"></i>Sipariş iptal edildi: ${escapeHtml(order.cancelReason || "sebep yazılmamış")}</div>`;
     }
 
     if (order.orderNote) {
@@ -329,6 +334,7 @@ function exportTableToExcel() {
             "Son Teslimat Saati": item.lastDeliveryTime || "--:--",
             "Masa Boşalma Saati": item.tableClosedTime || "--:--",
             "Sipariş Türü": item.orderType,
+            "Durum": item.status,
             "Masa / Adres": item.title + (item.deliveryAddress ? " - " + item.deliveryAddress : ""),
             "Sipariş Notu": item.orderNote || "-",
             "Ürün İçeriği": itemsSummary,

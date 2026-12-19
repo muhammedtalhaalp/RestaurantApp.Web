@@ -7,7 +7,7 @@ AUTH-02 (A), AUTH-10 (A), FIN-01…07, EOD-01…04, FCST-01…05, KIT-01…03.
 
 ## 2. Ekranlar (`screens/admin/`)
 
-Admin ana ekranı (15), Ciro (16) ve Gün sonu (17) hazır; 18–20 planlıdır. Ana ekranda yalnız hazır olan ekranların kartı bulunur.
+Satış tahmini (18) planlıdır, diğerleri hazır. Ana ekranda yalnız hazır olan ekranların kartı bulunur.
 
 | # | Ekran | İçerik |
 |---|---|---|
@@ -15,8 +15,8 @@ Admin ana ekranı (15), Ciro (16) ve Gün sonu (17) hazır; 18–20 planlıdır.
 | 16 | Ciro | Bugün / son 7 gün / son 30 gün seçimi; toplam ciro, sipariş sayısı, ortalama adisyon, ödeme türleri, satış grafiği, satış kanalları (brüt, komisyon, net), en çok satan yemekler (her dönemde son 30 gün) |
 | 17 | Gün sonu | Önceki / sonraki gün okları; tarihe dokununca ayın günleri (satış, sipariş sayısı, kapanış durumu). Günün durumu: kapatıldı (kim, ne zaman, fark), gün açık ya da kapatılmadı; raporun kapsadığı saat aralığı. Satış, sipariş sayısı, ortalama adisyon, ödeme türleri; kasa (açılış, alınan, kuryeden gelen, olması gereken, sayılan, fark), kuryede kalan nakit; sebebiyle iade ve iptaller (ilk 5), indirim ve ikram toplamı |
 | 18 | Satış tahmini | Tahmin günü: beklenen porsiyon, içecek adedi, ciro; ürün listesi (ilk 10, tümünü göster), içecekler ayrı; güvenilirlik etiketi; malzeme ihtiyacı |
-| 19 | Mutfak performansı | Bugün / hafta / ay: ortalama hazırlık süresi, sipariş sayısı, ürünlere göre süreler |
-| 20 | Mutfak raporu | Tarih seçici; mutfaktan çıkan siparişler, içerikleri, tutarları |
+| 19 | Mutfak performansı | Bugün / son 7 gün / son 30 gün: ortalama hazırlık süresi, hazırlanan sipariş ve porsiyon, 15 dakikada çıkanların oranı ve geciken sayısı, saatlere göre ortalama süre, en çok çıkan yemekler |
+| 20 | Mutfak raporu | Gün okları, tarihe dokununca takvim; sipariş sayısı ve toplam tutar (iptal hariç); süzgeç: Tümü / Masa / Paket / İade / İptal; sipariş kartları. Karta dokununca: adımların saatleri, not, ürünler ve fiyatları, iade ve iptal sebebi |
 
 ## 3. Uç noktalar (hepsi web'de var; yeni action gerekmez)
 
@@ -36,6 +36,8 @@ Admin ana ekranı (15), Ciro (16) ve Gün sonu (17) hazır; 18–20 planlıdır.
 | `GetFinancialData` | `todayRevenue`, `todayOrderCount`, `avgOrderAmount`; `comparison` {`revenue`, `orderCount`, `avgOrderAmount`} (dünün aynı saatine kadar); `revenueChart` ve `topProductsChart` {`labels`, `data`} (başlamamış saat `null`) |
 | `GetChannelReport` | `totals` {`orderCount`, `gross`, `commission`, `net`, `averageTicket`}; `payments` {`cash`, `card`, `mealCard`, `online`, `unpaid`}; `rows` {`channel`, `label`, `isPlatform`, `orderCount`, `gross`, `commission`, `net`} |
 | `GetReport` | `date`, `today`; `period` {`kind`, `start`, `end`, `isOpen`}; `summary` {`grossSales`, `orderCount`, `averageTicket`, `tableOrders`, `deliveryOrders`, `openOrders`}; `payments` (yukarıdakiyle aynı alanlar); `cashDrawer` {`counterCash`, `courierSettledCash`, `courierPendingCash`, `courierPendingCount`, `expectedWithoutOpening`}; `returns` ve `cancellations` {`amount`, `items`}; `actions` {`discountTotal`, `complimentaryTotal`}; `closing` {`openingCash`, `expectedCash`, `countedCash`, `difference`, `note`, `closedBy`, `closedAt`, `updatedAt`, `liveExpectedCash`, `changedSinceClose`} (kapanmadıysa `null`) |
+| `GetKitchenPerformanceData` | `data` {`totalOrders`, `totalPortions`, `avgPrepTimeMinutes`, `delayedOrdersCount`, `onTimeSuccessRate`, `chartLabels`, `chartAvgTimes` (siparişi olmayan saat 0 gelir), `topProducts` {`productName`, `totalCount`}} |
+| `GetKitchenReportByDate` | `date`, `today`; `summary` {`orderCount`, `tableOrders`, `deliveryOrders`, `cancelledOrders`, `totalAmount`}; `data` {`orderId`, `orderType`, `status`, `cancelReason`, `title`, `orderTime`, `readyTime`, `lastDeliveryTime`, `tableClosedTime`, `orderNote`, `totalAmount`, `items` {`productName`, `quantity`, `unitPrice`, `totalLinePrice`, `isReturned`, `returnReason`}} (olmamış adımın saati `--:--`) |
 | `GetMonth` | `totalSales`; `days` {`date`, `orderCount`, `grossSales`, `closed`, `isOpen`, `difference`} |
 
 `payments` ve `averageTicket` Ciro ekran için ortak action'a eklendi; aynı siparişlerden hesaplanır, ödeme türlerinin
@@ -50,6 +52,10 @@ toplamı `gross` değerine eşittir. Kalan ekranların alanları ekran yazılır
   nakdi; kuryede kalan nakit kasada sayılmaz. Gösterilen fark kapanış anındaki farktır. `kind` değeri `acik` (son
   kapanıştan şimdiye), `sabit` (her gün aynı saatte biter), `kapanis` (kapanışta saklanan aralık) ya da `takvim`
   (kapatılmamış geçmiş gün) olur. Web'deki personel kırılımı, sipariş listesi ve işlem kaydı mobilde yoktur.
+- **Mutfak (sunucuda):** hazırlık süresi siparişin girilmesinden tamamı hazır olana kadardır; ürün bazında süre tutulmaz.
+  Süre en fazla 120 dakika sayılır, 15 dakikayı geçen sipariş gecikmiştir. İptaller hiçbir sayıya girmez, raporda
+  işaretli görünür. Mutfak raporu takvim gününe göredir (00:00 – 24:00); Gün sonu restoranın gün bitişine göre olduğu
+  için toplamlar farklı çıkabilir, ekranda bu yazar. Müşterinin adresi cevapta vardır ama mobilde gösterilmez.
 - **Mobilde:** hiçbir toplam, ortalama ya da kâr mobilde yeniden hesaplanmaz, cevapta yoksa gösterilmez (düne göre değişim
   yüzdesi, web'deki gibi sunucunun verdiği iki değerden gösterim sırasında bulunur); para
   `formatMoney`, yemekler "porsiyon", içecekler "adet"; rapor ekranları kendiliğinden yenilenmez, aşağı
@@ -59,9 +65,9 @@ toplamı `gross` değerine eşittir. Kalan ekranların alanları ekran yazılır
 
 ## 5. Dosyalar
 Hazır: `services/report_service.dart`, `models/report_models.dart`, `widgets/report_widgets.dart`,
-`screens/admin/admin_home_screen.dart`, `revenue_screen.dart`, `day_end_screen.dart`, `month_days_sheet.dart`.
-Planlı: `forecast_screen.dart`, `kitchen_performance_screen.dart`,
-`kitchen_report_screen.dart`.
+`screens/admin/admin_home_screen.dart`, `revenue_screen.dart`, `day_end_screen.dart`, `month_days_sheet.dart`,
+`kitchen_performance_screen.dart`, `kitchen_report_screen.dart`, `kitchen_order_sheet.dart`.
+Planlı: `forecast_screen.dart`.
 
 ## 6. Test senaryoları
 
@@ -75,3 +81,5 @@ Planlı: `forecast_screen.dart`, `kitchen_performance_screen.dart`,
 | AR-06 | En çok satanlar | İçecek yok |
 | AR-07 | Garson token'ıyla `/Admin/GetFinancialData` | 403 |
 | AR-08 | Garson token'ıyla `/Admin/GetKitchenReportByDate` | 403 |
+| AR-09 | Mutfak raporunda iptal ve iade olan bir gün | İptal işaretli ve toplam dışında; iade edilen ürünün üstü çizili, sebebi ayrıntıda |
+| AR-10 | Mutfak performansında "Son 30 gün" | Sayılar web'deki Mutfak Performansı ile aynı |

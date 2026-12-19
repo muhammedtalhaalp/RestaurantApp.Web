@@ -329,8 +329,9 @@ namespace RestaurantApp.Web.Controllers
                 DateTime startDate = DateTime.Today;
                 DateTime endDate = DateTime.Now;
 
-                if (filter == "week") startDate = DateTime.Today.AddDays(-7);
-                else if (filter == "month") startDate = DateTime.Today.AddMonths(-1);
+                // Son 7 / son 30 gün, bugün dahil (Ciro ve Grafikler ile aynı)
+                if (filter == "week") startDate = DateTime.Today.AddDays(-6);
+                else if (filter == "month") startDate = DateTime.Today.AddDays(-29);
 
                 // Hazırlık süresi = sipariş açılışı -> mutfakta tamamen hazır (ReadyDate). Garsonun servisi ve kuryenin yolu dahil değil.
                 // ReadyDate'ten önceki eski siparişlerde masa siparişi servis anıyla (DeliveredDate) ölçülür; paket siparişte
@@ -378,7 +379,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 var topProducts = db.AppOrderDetails
-                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= startDate && !d.IsReturned
+                    .Where(d => d.AppOrders.CompanyId == companyId && d.AppOrders.CreatedDate >= startDate && d.AppOrders.Status != "İptal" && !d.IsReturned
                              && !d.AppProducts.AppCategories.SoldByPiece)
                     .GroupBy(d => d.AppProducts.ProductName)
                     .Select(g => new

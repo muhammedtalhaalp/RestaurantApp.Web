@@ -1,21 +1,21 @@
 // Admin rapor ekranlarının modelleri. Sunucu karşılıkları: Admin/GetFinancialData, Admin/GetChannelReport,
-// DailyReport/GetReport, DailyReport/GetMonth.
+// DailyReport/GetReport, DailyReport/GetMonth, Kitchen/GetKitchenPerformanceData, Admin/GetKitchenReportByDate.
 // Toplamlar ve ortalamalar sunucudan gelir; burada yalnız tipli nesneye çevrilir (FIN-06).
 
 double _toDouble(Object? value) => value == null ? 0 : (value as num).toDouble();
 int _toInt(Object? value) => value == null ? 0 : (value as num).toInt();
 
-/// Ciro ekranındaki dönem seçimi. Sunucunun iki action'ı dönemi farklı adlarla bekler.
+/// Ciro ve mutfak performansındaki dönem seçimi. GetFinancialData dönemi diğer action'lardan farklı adlarla bekler.
 enum ReportPeriod {
-  today('Bugün', financialKey: 'daily', channelKey: 'today'),
-  week('Son 7 gün', financialKey: 'weekly', channelKey: 'week'),
-  month('Son 30 gün', financialKey: 'monthly', channelKey: 'month');
+  today('Bugün', financialKey: 'daily', rangeKey: 'today'),
+  week('Son 7 gün', financialKey: 'weekly', rangeKey: 'week'),
+  month('Son 30 gün', financialKey: 'monthly', rangeKey: 'month');
 
-  const ReportPeriod(this.label, {required this.financialKey, required this.channelKey});
+  const ReportPeriod(this.label, {required this.financialKey, required this.rangeKey});
 
   final String label;
   final String financialKey;
-  final String channelKey;
+  final String rangeKey;
 }
 
 /// Bir değer ve dünün aynı saatine kadarki karşılığı.
@@ -410,4 +410,177 @@ class MonthSummary {
 
   final List<MonthDay> days;
   final double totalSales;
+}
+
+/// Kitchen/GetKitchenPerformanceData: dönemin hazırlık süreleri. Süre siparişin açılışından mutfakta tamamen hazır
+/// olmasına kadardır; ürün bazında süre tutulmaz.
+class KitchenPerformance {
+  KitchenPerformance({
+    required this.orderCount,
+    required this.portions,
+    required this.averageMinutes,
+    required this.delayedOrders,
+    required this.onTimeRate,
+    required this.hourly,
+    required this.topProducts,
+  });
+
+  factory KitchenPerformance.fromJson(Map<String, dynamic> json) {
+    final labels = json['chartLabels'] as List, times = json['chartAvgTimes'] as List;
+    // Sunucu sipariş olmayan saati 0 döner: "0 dakikada hazırlandı" gibi görünmesin
+    final hours = [
+      for (var i = 0; i < labels.length; i++)
+        ChartPoint('${labels[i]}', _toDouble(times[i]) > 0 ? _toDouble(times[i]) : null),
+    ];
+    final first = hours.indexWhere((h) => h.value != null);
+    return KitchenPerformance(
+      orderCount: _toInt(json['totalOrders']),
+      portions: _toInt(json['totalPortions']),
+      averageMinutes: _toDouble(json['avgPrepTimeMinutes']),
+      delayedOrders: _toInt(json['delayedOrdersCount']),
+      onTimeRate: _toDouble(json['onTimeSuccessRate']),
+      hourly: first < 0 ? const [] : hours.sublist(first, hours.lastIndexWhere((h) => h.value != null) + 1),
+      topProducts: [
+        for (final p in (json['topProducts'] as List).cast<Map<String, dynamic>>())
+          TopProduct(p['productName'] as String? ?? 'Ürün', _toInt(p['totalCount'])),
+      ],
+    );
+  }
+
+  final int orderCount;
+
+  /// İçecek gibi adetle satılan ürünler sayılmaz.
+  final int portions;
+  final double averageMinutes;
+
+  /// Hazırlanması 15 dakikayı geçen siparişler.
+  final int delayedOrders;
+  final double onTimeRate;
+
+  /// İlk ve son siparişli saat arası; arada sipariş olmayan saatin değeri null.
+  final List<ChartPoint> hourly;
+  final List<TopProduct> topProducts;
+}
+
+class KitchenOrderItem {
+  KitchenOrderItem({
+    required this.name,
+    required this.quantity,
+    required this.unitPrice,
+    required this.lineTotal,
+    required this.isReturned,
+    required this.returnReason,
+  });
+
+  factory KitchenOrderItem.fromJson(Map<String, dynamic> json) {
+    final returned = json['isReturned'] == true;
+    return KitchenOrderItem(
+      name: json['productName'] as String? ?? 'Ürün',
+      quantity: _toInt(json['quantity']),
+      unitPrice: _toDouble(json['unitPrice']),
+      lineTotal: _toDouble(json['totalLinePrice']),
+      isReturned: returned,
+      returnReason: returned ? json['returnReason'] as String? : null, // iade değilse alan mutfak durumunu tutar
+    );
+  }
+
+  final String name;
+  final int quantity;
+  final double unitPrice;
+  final double lineTotal;
+  final bool isReturned;
+  final String? returnReason;
+}
+
+/// Mutfak raporundaki bir sipariş. Saatler "14:05" biçimindedir; olmamış adım null.
+class KitchenOrder {
+  KitchenOrder({
+    required this.orderId,
+    required this.title,
+    required this.isDelivery,
+    required this.isCancelled,
+    required this.cancelReason,
+    required this.orderTime,
+    required this.readyTime,
+    required this.deliveredTime,
+    required this.closedTime,
+    required this.note,
+    required this.amount,
+    required this.items,
+  });
+
+  factory KitchenOrder.fromJson(Map<String, dynamic> json) {
+    String? time(String key) => json[key] == '--:--' ? null : json[key] as String?;
+    String? text(String key) {
+      final value = (json[key] as String?)?.trim();
+      return value == null || value.isEmpty ? null : value;
+    }
+
+    return KitchenOrder(
+      orderId: _toInt(json['orderId']),
+      title: text('title') ?? 'Sipariş',
+      isDelivery: json['orderType'] == 'PaketServis',
+      isCancelled: json['status'] == 'İptal',
+      cancelReason: text('cancelReason'),
+      orderTime: json['orderTime'] as String? ?? '',
+      readyTime: time('readyTime'),
+      deliveredTime: time('lastDeliveryTime'),
+      closedTime: time('tableClosedTime'),
+      note: text('orderNote'),
+      amount: _toDouble(json['totalAmount']),
+      items: [for (final i in json['items'] as List) KitchenOrderItem.fromJson(i as Map<String, dynamic>)],
+    );
+  }
+
+  final int orderId;
+  final String title;
+  final bool isDelivery;
+  final bool isCancelled;
+  final String? cancelReason;
+  final String orderTime;
+  final String? readyTime;
+  final String? deliveredTime;
+  final String? closedTime;
+  final String? note;
+  final double amount;
+  final List<KitchenOrderItem> items;
+
+  bool get hasReturn => items.any((i) => i.isReturned);
+}
+
+/// Admin/GetKitchenReportByDate: takvim gününün siparişleri (yeniden eskiye). Özet iptalleri saymaz.
+class KitchenDayReport {
+  KitchenDayReport({
+    required this.date,
+    required this.today,
+    required this.orderCount,
+    required this.tableOrders,
+    required this.deliveryOrders,
+    required this.cancelledOrders,
+    required this.totalAmount,
+    required this.orders,
+  });
+
+  factory KitchenDayReport.fromJson(Map<String, dynamic> json) {
+    final summary = json['summary'] as Map<String, dynamic>;
+    return KitchenDayReport(
+      date: DateTime.parse(json['date'] as String),
+      today: DateTime.parse(json['today'] as String),
+      orderCount: _toInt(summary['orderCount']),
+      tableOrders: _toInt(summary['tableOrders']),
+      deliveryOrders: _toInt(summary['deliveryOrders']),
+      cancelledOrders: _toInt(summary['cancelledOrders']),
+      totalAmount: _toDouble(summary['totalAmount']),
+      orders: [for (final o in json['data'] as List) KitchenOrder.fromJson(o as Map<String, dynamic>)],
+    );
+  }
+
+  final DateTime date;
+  final DateTime today;
+  final int orderCount;
+  final int tableOrders;
+  final int deliveryOrders;
+  final int cancelledOrders;
+  final double totalAmount;
+  final List<KitchenOrder> orders;
 }

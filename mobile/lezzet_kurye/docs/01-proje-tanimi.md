@@ -91,3 +91,4 @@ Ayrıntılar: `03-teknik-mimari.md`, `04-veritabani-tasarimi.md`, `06-kimlik-yet
 | 2026-12-16 | Admin ana ekranında bugünün özeti ve Ciro ekranı |
 | 2026-12-17 | Gün Sonu ekranı |
 | 2026-12-17 | Personel listesi ve formu |
+| 2026-12-19 | Mutfak Performansı ve Mutfak Raporu ekranları |

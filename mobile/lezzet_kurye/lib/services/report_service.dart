@@ -12,7 +12,7 @@ class ReportService {
   }
 
   Future<ChannelReport> fetchChannels(ReportPeriod period) async {
-    final res = await _api.get('/Admin/GetChannelReport?period=${period.channelKey}');
+    final res = await _api.get('/Admin/GetChannelReport?period=${period.rangeKey}');
     return ChannelReport.fromJson(res['data'] as Map<String, dynamic>);
   }
 
@@ -34,6 +34,17 @@ class ReportService {
   Future<MonthSummary> fetchMonth(DateTime month) async {
     final res = await _api.get('/DailyReport/GetMonth?month=${_isoDate(month).substring(0, 7)}');
     return MonthSummary.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
+  Future<KitchenPerformance> fetchKitchenPerformance(ReportPeriod period) async {
+    final res = await _api.get('/Kitchen/GetKitchenPerformanceData?filter=${period.rangeKey}');
+    return KitchenPerformance.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
+  /// [day] null ise sunucunun bugünü.
+  Future<KitchenDayReport> fetchKitchenDay(DateTime? day) async {
+    final query = day == null ? '' : '?reportDate=${_isoDate(day)}';
+    return KitchenDayReport.fromJson(await _api.get('/Admin/GetKitchenReportByDate$query'));
   }
 
   String _isoDate(DateTime value) => value.toIso8601String().substring(0, 10);

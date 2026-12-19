@@ -77,20 +77,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              Wrap(spacing: 8, children: [
-                for (final period in ReportPeriod.values)
-                  ChoiceChip(
-                    label: Text(period.label),
-                    selected: _period == period,
-                    onSelected: (_) => _select(period),
-                    selectedColor: AppColors.brandBright,
-                    labelStyle: TextStyle(
-                      color: _period == period ? Colors.white : AppColors.text,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    showCheckmark: false,
-                  ),
-              ]),
+              PeriodChips(selected: _period, onSelect: _select),
               const SizedBox(height: 12),
               ..._content(),
             ],
@@ -154,17 +141,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
           icon: Icons.emoji_events_outlined,
           title: 'En çok satan yemekler',
           subtitle: 'Son 30 gün',
-          child: Column(children: [
-            for (final (i, product) in report.summary.topProducts.indexed)
-              ReportLine(
-                leading: SizedBox(
-                  width: 18,
-                  child: Text('${i + 1}', style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700)),
-                ),
-                label: product.name,
-                value: '${product.portions} porsiyon',
-              ),
-          ]),
+          child: TopProductLines(report.summary.topProducts),
         ),
       ],
     ];
@@ -180,7 +157,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
     return ReportSection(
       icon: Icons.bar_chart,
       title: title,
-      child: RevenueBarChart(key: ValueKey(report.period), points: report.summary.chart, shortLabel: shortLabel),
+      child: ReportBarChart(key: ValueKey(report.period), points: report.summary.chart, shortLabel: shortLabel),
     );
   }
 
