@@ -46,8 +46,8 @@ tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ek
 | 17 | `CostRecipeItems` | Kart başına malzeme miktarları | 4 | S (tahmindeki malzeme ihtiyacı) |
 | 18 | `CostExpenses` | Aylık sabit giderler | 5 | W |
 | 19 | `CostSettings` | KDV, kâr oranı, ambalaj maliyeti | 6 | W |
-| 20 | `ForecastRuns` | Satış tahmini çalışmaları | 8 | P (satış tahmini) |
-| 21 | `SalesForecasts` | Ürün başına tahmin değerleri | 5 | P (satış tahmini) |
+| 20 | `ForecastRuns` | Satış tahmini çalışmaları | 8 | S (satış tahmini) |
+| 21 | `SalesForecasts` | Ürün başına tahmin değerleri | 5 | S (satış tahmini) |
 | 22 | `Notifications` | Bildirim geçmişi | — | **P – eklenecek** (bölüm 8) |
 
 Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 21 tablonun 17'sini doğrudan ya da sunucu
@@ -384,7 +384,7 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Teslimat geçmişi | AppOrders R | 🔜 |
 | Admin ana ekranı, Ciro | AppOrders R, AppOrderDetails R, ChannelSettings R | ✅ |
 | Gün sonu | AppOrders R, AppOrderDetails R, DailyClosings R, OrderActionLogs R, Companies R | ✅ |
-| Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | 🔜 |
+| Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | ✅ |
 | Mutfak performansı, Mutfak raporu | AppOrders R, AppOrderDetails R, AppProducts R, AppCategories R, AppTables R | ✅ |
 | Personel listesi / formu | AppUsers C/R/U/D(pasif), AppOrders R, ActivityLogs C | ✅ |
 | Bildirimler | Notifications R/U/D | 🔜 |

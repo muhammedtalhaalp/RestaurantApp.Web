@@ -227,12 +227,21 @@ namespace RestaurantApp.Web.Controllers
                             isAvailable = p.IsAvailable,
                             methods = byMethod,
                             recommended = rec,
+                            quantity = ForecastSummary.Quantity(run.RecommendedMethod, byMethod, Methods),   // ekranda gösterilen tam sayı
                             lastWeekActual = lastWeekSales.TryGetValue(p.ProductId, out lw) ? lw : 0
                         };
                     })
-                    .OrderByDescending(x => x.recommended ?? 0)
+                    .OrderByDescending(x => x.quantity ?? 0)
                     .ThenBy(x => x.name)
                     .ToList();
+
+                var summary = ForecastSummary.Total(forecasts.Select(f => new ForecastSummary.Line
+                {
+                    Quantity = f.quantity,
+                    LastWeek = f.lastWeekActual,
+                    Price = f.price,
+                    ByPiece = f.byPiece
+                }));
 
                 // Malzeme ihtiyacı: önerilen tahmin × maliyet kartındaki miktar ÷ kartın porsiyon sayısı
                 var recipes = db.CostRecipes.Where(r => r.CompanyId == companyId && r.ProductId.HasValue && productIds.Contains(r.ProductId.Value)).ToList();
@@ -280,11 +289,14 @@ namespace RestaurantApp.Web.Controllers
                         runId = run.Id,
                         createdDate = run.CreatedDate.ToString("yyyy-MM-ddTHH:mm:ss"),
                         forecastDate = run.ForecastDate.ToString("yyyy-MM-dd"),
+                        today = DateTime.Today.ToString("yyyy-MM-dd"),
                         isStale = run.ForecastDate < DateTime.Today,
                         historyDays = run.HistoryDays,
                         dataLevel = run.DataLevel,
                         recommendedMethod = run.RecommendedMethod,
-                        report = run.ReportJson,
+                        summary,
+                        trust = ForecastSummary.Measure(run.ReportJson, run.RecommendedMethod),
+                        report = run.ReportJson,   // yalnız webdeki "Teknik ayrıntılar" için
                         forecasts,
                         ingredientNeeds,
                         recipeProductCount = recipes.Count

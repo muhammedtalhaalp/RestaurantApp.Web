@@ -140,15 +140,16 @@ Yenileme kuralları:
 
 ## 9. Admin rapor ekranları
 
-Admin ekranları (Satış tahmini dışında hepsi hazır) bilgi amaçlıdır. Ek kurallar:
+Admin ekranları bilgi amaçlıdır. Ek kurallar:
 
 | Konu | Kural |
 |---|---|
 | Dönem seçimi | Ekranın üstünde çip grubu (`PeriodChips`): Bugün / Son 7 gün / Son 30 gün (gün sonu ve mutfak raporunda `DayBar`: önceki / sonraki gün okları ve tarih; bugünden ileri gidilmez, bugünü sunucu söyler). Seçim değişince önceki dönemin sayıları kaldırılır, veri yeniden yüklenir; geç gelen eski cevap yok sayılır. |
 | Özet kutuları | Ekranın başında asıl sayı tam genişlikte, altında 2'li kutular: kısa etiket, büyük sayı, küçük karşılaştırma (ör. "+%12,5 düne göre", ok ile). Karşılaştırma yalnız bugün için vardır. |
 | Grafik | `ReportBarChart` (Ciro ve Mutfak performansı). Grafik ekranın asıl bilgisini anlatıyorsa kullanılır; tek seri, çubuk ya da çizgi. Vurgulanan değer `accent`, diğerleri sönük ton. Her noktaya sayı yazılmaz; en yüksek çubuğun tutarı grafiğin altına yazılır, başka çubuğa dokununca onunki yazılır. Her çubuk ekran okuyucuya dilimi ve tutarıyla okunur. Başlamamış ya da siparişi olmayan saatler boş kalır, sıfır gibi gösterilmez. Çubuk çoksa ya da yazı büyükse etiketler birer atlanır. |
-| Liste | Sıralı listeler (en çok satanlar, kanal raporu) en fazla 5–8 satır; "Tümünü göster" ile açılır. En çok satanlar yalnız mutfakta hazırlanan ürünlerden oluşur (FIN-07). |
+| Liste | Sıralı listeler (en çok satanlar, kanal raporu) en fazla 5–8 satır (satış tahmininde ilk 10 yemek); "Tümünü göster" ile açılır. En çok satanlar yalnız mutfakta hazırlanan ürünlerden oluşur (FIN-07). |
 | Hesap | Tutarlar ve ortalamalar sunucuda hesaplanır, mobil yalnız gösterir (FIN-06). Tek istisna düne göre değişim yüzdesidir: web'de olduğu gibi sunucunun verdiği iki değerden ekranda hesaplanır. Sunucu ile web aynı sayıyı göstermelidir. |
+| Tahmin | Sayılar "Yaklaşık" diye yazılır, kesin olmadığı belirtilir. Güvenilirlik sade cümleyle anlatılır; yöntem adı ve hata ölçüsü yazılmaz. Miktarlar `formatAmount`: 1 kg altı gram, 1 litre altı ml, adet yukarı yuvarlanır. |
 | Kasa farkı | `cashDifference`: tuttuysa yeşil "Kasa tuttu", eksikse kırmızı "150,00 ₺ eksik", fazlaysa turuncu "… fazla"; her zaman simge ve yazıyla. |
 | İade ve iptal | Toplama girmeyen tutarın üstü çizilir; yanında simge ve yazıyla "İade var" / "İptal edildi" durur, sebebi ayrıntıda yazar. |
 | Salt okunur | Rapor ekranlarında düzenleme düğmesi yoktur. Gün kapatma web'de yapılır. |

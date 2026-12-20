@@ -2,7 +2,7 @@ import '../core/session.dart';
 import '../models/report_models.dart';
 
 /// Admin raporlarının uç noktaları. Web'deki "Ciro ve Grafikler" ve "Gün Sonu" sayfalarının kullandığı action'ların
-/// aynısıdır; bütün hesaplar sunucudadır (AdminController, DailyReportController).
+/// aynısıdır; bütün hesaplar sunucudadır (AdminController, DailyReportController, KitchenController, ForecastController).
 class ReportService {
   final _api = AppSession.instance.api;
 
@@ -45,6 +45,12 @@ class ReportService {
   Future<KitchenDayReport> fetchKitchenDay(DateTime? day) async {
     final query = day == null ? '' : '?reportDate=${_isoDate(day)}';
     return KitchenDayReport.fromJson(await _api.get('/Admin/GetKitchenReportByDate$query'));
+  }
+
+  /// Son tahmin; restoran için hiç tahmin hazırlanmadıysa null.
+  Future<SalesForecast?> fetchForecast() async {
+    final data = (await _api.get('/Forecast/GetLatest'))['data'] as Map<String, dynamic>?;
+    return data == null ? null : SalesForecast.fromJson(data);
   }
 
   String _isoDate(DateTime value) => value.toIso8601String().substring(0, 10);

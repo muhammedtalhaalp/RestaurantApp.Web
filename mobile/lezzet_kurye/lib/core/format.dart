@@ -72,3 +72,11 @@ String formatDecimal(double value) {
   final rounded = value.toStringAsFixed(1);
   return (rounded.endsWith('.0') ? rounded.substring(0, rounded.length - 2) : rounded).replaceAll('.', ',');
 }
+
+/// Malzeme miktarı: 2.35 kg -> "2,4 kg", 0.35 kg -> "350 g", 0.2 lt -> "200 ml", 3.2 adet -> "4 adet" (yukarı).
+String formatAmount(double value, String unit) {
+  if (unit == 'kg' && value < 0.9995) return '${(value * 1000).round()} g';
+  if (unit == 'lt') return value < 0.9995 ? '${(value * 1000).round()} ml' : '${formatDecimal(value)} litre';
+  if (unit == 'adet') return '${value.ceil()} adet';
+  return '${formatDecimal(value)} $unit';
+}

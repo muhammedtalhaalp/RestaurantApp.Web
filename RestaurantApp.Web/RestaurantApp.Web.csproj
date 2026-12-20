@@ -286,6 +286,7 @@
     <Compile Include="Helpers\Notices.cs" />
     <Compile Include="Helpers\SupportBox.cs" />
     <Compile Include="Helpers\Allergens.cs" />
+    <Compile Include="Helpers\ForecastSummary.cs" />
     <Compile Include="Helpers\IngredientText.cs" />
     <Compile Include="Helpers\ProductDescription.cs" />
     <Compile Include="Helpers\InvariantDecimalModelBinder.cs" />

@@ -10,13 +10,14 @@ import '../../widgets/feedback.dart';
 import '../../widgets/report_widgets.dart';
 import '../profile_screen.dart';
 import 'day_end_screen.dart';
+import 'forecast_screen.dart';
 import 'kitchen_performance_screen.dart';
 import 'kitchen_report_screen.dart';
 import 'revenue_screen.dart';
 import 'staff/staff_list_screen.dart';
 
-/// Admin'in ana ekranı: karşılama, bugünün özeti, rapor kartları ve personel. Kalan rapor ekranları yazıldıkça kartları
-/// eklenir (docs/modules/admin-raporlar.md). Admin'e giden bildirim olmadığı için telefon bildirime kaydedilmez.
+/// Admin'in ana ekranı: karşılama, bugünün özeti, rapor kartları ve personel
+/// (docs/modules/admin-raporlar.md). Admin'e giden bildirim olmadığı için telefon bildirime kaydedilmez.
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
 
@@ -133,6 +134,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       _menuCard(Icons.bar_chart, 'Ciro', 'Ödeme türleri, grafik, satış kanalları', const RevenueScreen()),
       const SizedBox(height: 10),
       _menuCard(Icons.point_of_sale, 'Gün Sonu', 'Günün satışı, kasa, iade ve iptaller', const DayEndScreen()),
+      const SizedBox(height: 10),
+      _menuCard(Icons.trending_up, 'Satış Tahmini', 'Beklenen satış ve malzeme ihtiyacı', const ForecastScreen()),
       const SizedBox(height: 10),
       _menuCard(Icons.timer_outlined, 'Mutfak Performansı', 'Hazırlık süreleri ve gecikenler',
           const KitchenPerformanceScreen()),

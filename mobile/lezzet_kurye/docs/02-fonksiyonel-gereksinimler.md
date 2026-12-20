@@ -61,11 +61,11 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 
 | No | Gereksinim | Rol | Durum |
 |---|---|---|---|
-| FCST-01 | Tahmin günü için beklenen toplam porsiyon (içecekler hariç), içecek adedi ve ciro gösterilir. | A | 🔜 |
-| FCST-02 | En çok satılması beklenen yemekler porsiyonlarıyla listelenir; tümü açılabilir. İçecek ve paketli ürünler ayrı bölümde adet olarak gösterilir. | A | 🔜 |
-| FCST-03 | Tahminin güvenilirlik etiketi ve geçen haftanın gerçekleşen değeri gösterilir. | A | 🔜 |
-| FCST-04 | Maliyet kartlarından hesaplanan malzeme ihtiyacı listelenir. | A | 🔜 |
-| FCST-05 | Henüz tahmin yoksa ya da veri yetersizse bunun nedeni açıklanır. Tahmin sunucuda üretilir; mobil yalnızca gösterir. | A | 🔜 |
+| FCST-01 | Tahmin günü için beklenen toplam porsiyon (içecekler hariç), içecek adedi ve ciro gösterilir. | A | ✅ |
+| FCST-02 | En çok satılması beklenen yemekler porsiyonlarıyla listelenir; tümü açılabilir. İçecek ve paketli ürünler ayrı bölümde adet olarak gösterilir. | A | ✅ |
+| FCST-03 | Tahminin güvenilirlik etiketi ve geçen haftanın gerçekleşen değeri gösterilir. | A | ✅ |
+| FCST-04 | Maliyet kartlarından hesaplanan malzeme ihtiyacı (fire dahil) listelenir; kaç ürünün kartı olduğu yazar. | A | ✅ |
+| FCST-05 | Henüz tahmin yoksa ya da veri yetersizse bunun nedeni açıklanır. Tahmin sunucuda üretilir; mobil yalnızca gösterir. | A | ✅ |
 
 ## 6. Mutfak raporları (KIT)
 
@@ -151,10 +151,10 @@ Not: STF-05 sunucuda sağlanır: personel action'ları Admin hesaplarını bulma
 | 12 | Hazır siparişler | G | ORD-03 | ✅ |
 | 13 | Teslimatlarım | Ku | DLV-01…04 | ✅ |
 | 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
-| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ (Satış tahmini kartı ekranıyla eklenir) |
+| 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ |
 | 16 | Ciro | A | FIN-02…07 | ✅ |
 | 17 | Gün sonu | A | EOD-01…04 | ✅ |
-| 18 | Satış tahmini | A | FCST-01…05 | 🔜 |
+| 18 | Satış tahmini | A | FCST-01…05 | ✅ |
 | 19 | Mutfak performansı | A | KIT-01, 02 | ✅ |
 | 20 | Mutfak raporu | A | KIT-03 | ✅ |
 | 21 | Personel listesi | A | STF-01, 04, 05 | ✅ |

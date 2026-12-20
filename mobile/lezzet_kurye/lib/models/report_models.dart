@@ -1,5 +1,6 @@
 // Admin rapor ekranlarının modelleri. Sunucu karşılıkları: Admin/GetFinancialData, Admin/GetChannelReport,
-// DailyReport/GetReport, DailyReport/GetMonth, Kitchen/GetKitchenPerformanceData, Admin/GetKitchenReportByDate.
+// DailyReport/GetReport, DailyReport/GetMonth, Kitchen/GetKitchenPerformanceData, Admin/GetKitchenReportByDate,
+// Forecast/GetLatest.
 // Toplamlar ve ortalamalar sunucudan gelir; burada yalnız tipli nesneye çevrilir (FIN-06).
 
 double _toDouble(Object? value) => value == null ? 0 : (value as num).toDouble();
@@ -583,4 +584,157 @@ class KitchenDayReport {
   final int cancelledOrders;
   final double totalAmount;
   final List<KitchenOrder> orders;
+}
+
+/// Tahmindeki bir ürün. [byPiece] içecek ve paketli ürünlerdir: porsiyonla değil adetle sayılır.
+class ForecastProduct {
+  ForecastProduct({
+    required this.name,
+    required this.byPiece,
+    required this.isAvailable,
+    required this.quantity,
+    required this.lastWeek,
+  });
+
+  factory ForecastProduct.fromJson(Map<String, dynamic> json) => ForecastProduct(
+        name: json['name'] as String? ?? 'Ürün',
+        byPiece: json['byPiece'] == true,
+        isAvailable: json['isAvailable'] == true,
+        quantity: _toInt(json['quantity']),
+        lastWeek: _toInt(json['lastWeekActual']),
+      );
+
+  final String name;
+  final bool byPiece;
+  final bool isAvailable;
+  final int quantity;
+
+  /// Geçen haftanın aynı günü gerçekten satılan.
+  final int lastWeek;
+}
+
+/// Tahminin geçmişte ne kadar tuttuğu.
+class ForecastTrust {
+  ForecastTrust({
+    required this.key,
+    required this.label,
+    required this.ratio,
+    required this.testDays,
+    required this.dayError,
+    required this.dayAverage,
+    required this.pieceError,
+    required this.pieceAverage,
+  });
+
+  factory ForecastTrust.fromJson(Map<String, dynamic> json) {
+    double? optional(String name) => json[name] == null ? null : _toDouble(json[name]);
+    return ForecastTrust(
+      key: json['key'] as String? ?? 'low',
+      label: json['label'] as String? ?? '',
+      ratio: _toDouble(json['ratio']),
+      testDays: _toInt(json['testDays']),
+      dayError: optional('dayError'),
+      dayAverage: optional('dayAverage'),
+      pieceError: optional('pieceError'),
+      pieceAverage: optional('pieceAverage'),
+    );
+  }
+
+  /// `high`, `mid` ya da `low`.
+  final String key;
+  final String label;
+
+  /// Günlük ortalama sapmanın günlük ortalama satışa oranı (0,12 = %12).
+  final double ratio;
+  final int testDays;
+
+  /// Günün toplam porsiyonunda ortalama sapma ve ortalama satış; eski raporlarda yoktur.
+  final double? dayError;
+  final double? dayAverage;
+  final double? pieceError;
+  final double? pieceAverage;
+}
+
+/// Tahmin edilen satış için gereken malzeme; fire dahil, alış biriminde (kg, lt, adet).
+class IngredientNeed {
+  IngredientNeed({required this.name, required this.unit, required this.quantity, required this.cost});
+
+  factory IngredientNeed.fromJson(Map<String, dynamic> json) => IngredientNeed(
+        name: json['name'] as String? ?? 'Malzeme',
+        unit: json['unit'] as String? ?? '',
+        quantity: _toDouble(json['quantity']),
+        cost: _toDouble(json['cost']),
+      );
+
+  final String name;
+  final String unit;
+  final double quantity;
+  final double cost;
+}
+
+/// Forecast/GetLatest: sunucudaki son tahmin.
+class SalesForecast {
+  SalesForecast({
+    required this.date,
+    required this.today,
+    required this.isStale,
+    required this.historyDays,
+    required this.portions,
+    required this.pieces,
+    required this.revenue,
+    required this.lastWeekPortions,
+    required this.products,
+    required this.trust,
+    required this.ingredients,
+    required this.recipeProductCount,
+  });
+
+  factory SalesForecast.fromJson(Map<String, dynamic> json) {
+    final summary = json['summary'] as Map<String, dynamic>;
+    final trust = json['trust'] as Map<String, dynamic>?;
+    return SalesForecast(
+      date: DateTime.parse(json['forecastDate'] as String),
+      today: DateTime.parse(json['today'] as String),
+      isStale: json['isStale'] == true,
+      historyDays: _toInt(json['historyDays']),
+      portions: _toInt(summary['portions']),
+      pieces: _toInt(summary['pieces']),
+      revenue: _toDouble(summary['revenue']),
+      lastWeekPortions: _toInt(summary['lastWeekPortions']),
+      products: [
+        for (final p in (json['forecasts'] as List).cast<Map<String, dynamic>>())
+          if (p['quantity'] != null) ForecastProduct.fromJson(p), // hiçbir yöntemin tahmini yoksa null gelir
+      ],
+      trust: trust == null ? null : ForecastTrust.fromJson(trust),
+      ingredients: [
+        for (final n in (json['ingredientNeeds'] as List).cast<Map<String, dynamic>>()) IngredientNeed.fromJson(n),
+      ],
+      recipeProductCount: _toInt(json['recipeProductCount']),
+    );
+  }
+
+  final DateTime date;
+
+  /// Sunucunun bugünü: "Bugün" / "Yarın" telefonun saatine göre değil buna göre yazılır.
+  final DateTime today;
+
+  /// Tahmin günü geçmiş: yeni tahmin hazırlanmamış.
+  final bool isStale;
+
+  /// Satış olan gün sayısı.
+  final int historyDays;
+  final int portions;
+  final int pieces;
+  final double revenue;
+  final int lastWeekPortions;
+
+  /// Sunucunun sırasıyla: çoktan aza.
+  final List<ForecastProduct> products;
+
+  /// Henüz ölçülemediyse null.
+  final ForecastTrust? trust;
+  final List<IngredientNeed> ingredients;
+
+  /// Malzeme listesine giren, maliyet kartı olan ürün sayısı.
+  final int recipeProductCount;
 }
