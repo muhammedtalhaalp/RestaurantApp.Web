@@ -33,16 +33,10 @@
     }
 
 /* Personel listesi (tablonun temel görünümü lezzet-ui.css'te: .lz-table) */
-.staff-person { display: flex; align-items: center; gap: 14px; }
-    .staff-person b { display: block; font-size: .96rem; }
-    .staff-person small { color: var(--lz-muted); font-size: .82rem; overflow-wrap: anywhere; }
-.staff-avatar {
-    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--lz-brand-gradient); color: #fff; font-weight: 700; font-size: .95rem;
-}
+.staff-person b { display: block; font-size: .96rem; }
+.staff-person small { color: var(--lz-muted); font-size: .82rem; overflow-wrap: anywhere; }
 .staff-role {
-    display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+    display: inline-block; padding: 5px 14px; border-radius: 999px;
     background: #ecdff0; color: var(--lz-brand); font-size: .84rem; font-weight: 600; white-space: nowrap;
 }
 .staff-c-act { width: 120px; text-align: right !important; white-space: nowrap; }
@@ -52,10 +46,7 @@
     display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: middle;
     background: var(--lz-surface-2, #f1edf3); color: var(--lz-muted); font-size: .72rem; font-weight: 700;
 }
-tr.is-inactive .staff-avatar { background: #b9aebd; }
 tr.is-inactive .staff-person b, tr.is-inactive .staff-role { opacity: .6; }
-
-@media (max-width: 575.98px) { .staff-avatar { display: none; } }
 
 .info-box-email {
     background-color: #f8fafc;

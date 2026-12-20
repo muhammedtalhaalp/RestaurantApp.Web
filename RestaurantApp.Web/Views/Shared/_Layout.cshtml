@@ -196,24 +196,12 @@
                         font-weight: 600;
                     }
 
-        /* Grup başlığı (ana sayfadaki kart gruplarıyla aynı); daraltılmış menüde ince bir çizgi kalır */
-        .menu-group {
-            padding: 12px 18px 4px;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.74rem;
-            font-weight: 600;
-        }
-
-        #sidebar.collapsed .menu-group {
+        /* Gruplar arasında yalnız ince bir çizgi durur; grup adları ana sayfa kartlarındadır */
+        .sidebar-menu li.menu-group {
             height: 1px;
-            margin: 8px 16px;
-            padding: 0;
-            background: rgba(255, 255, 255, 0.14);
+            margin: 10px 18px;
+            background: rgba(255, 255, 255, 0.1);
         }
-
-            #sidebar.collapsed .menu-group span {
-                display: none;
-            }
 
         #sidebar.collapsed .brand-logo,
         #sidebar.collapsed .sidebar-menu li a,
@@ -231,44 +219,6 @@
             padding: 12px 8px;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
         }
-
-        /* Daralt/genişlet: menünün sağ kenarında, logonun altındaki çizgi hizasında yuvarlak ok */
-        .btn-toggle-sidebar {
-            position: fixed;
-            top: 81px;
-            left: calc(var(--sidebar-width) + 2px);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border: 1px solid #e3d6e6;
-            border-radius: 50%;
-            background: #fff;
-            color: #4a154b;
-            font-size: 0.72rem;
-            box-shadow: 0 4px 12px rgba(42, 11, 44, 0.22);
-            transition: left 0.3s ease, background 0.2s, color 0.2s;
-        }
-
-            .btn-toggle-sidebar:hover {
-                background: #4a154b;
-                color: #fff;
-            }
-
-            .btn-toggle-sidebar i {
-                transition: transform 0.3s ease;
-            }
-
-            #sidebar.collapsed ~ .btn-toggle-sidebar {
-                left: calc(var(--sidebar-collapsed-width) + 2px);
-            }
-
-                #sidebar.collapsed ~ .btn-toggle-sidebar i {
-                    transform: rotate(180deg);
-                }
 
         .btn-logout {
             color: #e53e3e;
@@ -366,9 +316,12 @@
                 background-color: #f8f9fa !important;
             }
 
-        /* MOBİL / TABLET: kenar menü ekran dışına çekilir, üst bardaki menü düğmesiyle açılır */
-        .btn-mobile-menu {
-            display: none;
+        /* Üst barın solundaki menü düğmesi: masaüstünde menüyü daraltır/genişletir (.btn-toggle-sidebar),
+           mobil/tablette ekran dışındaki menüyü açar (.btn-mobile-menu) */
+        .btn-mobile-menu { display: none; }
+        .btn-toggle-sidebar { display: inline-flex; }
+
+        .btn-mobile-menu, .btn-toggle-sidebar {
             margin-right: auto;
             width: 40px;
             height: 40px;
@@ -379,7 +332,12 @@
             font-size: 1.1rem;
             align-items: center;
             justify-content: center;
+            transition: background 0.2s;
         }
+
+            .btn-mobile-menu:hover, .btn-toggle-sidebar:hover {
+                background: #f4edf6;
+            }
 
         .sidebar-backdrop {
             display: none;
@@ -404,7 +362,6 @@
                 z-index: 999;
             }
 
-            /* Masaüstündeki daralt/genişlet düğmesi telefonda gerekmez */
             .btn-toggle-sidebar {
                 display: none !important;
             }
@@ -470,7 +427,7 @@
                         </li>
                         foreach (var menuGroup in (userRole == "Admin" ? RestaurantApp.Web.Helpers.HomeMenu.ForAdmin() : RestaurantApp.Web.Helpers.HomeMenu.ForStaff(userRole)).Groups)
                         {
-                            <li class="menu-group"><span>@menuGroup.Title</span></li>
+                            <li class="menu-group" aria-hidden="true"></li>
                             foreach (var menuCard in menuGroup.Cards)
                             {
                                 <li class="@(menuCard.IsCurrent(currentController, currentAction) ? "active" : "")">
@@ -516,7 +473,6 @@
             // Seçilen menü genişliği sonraki sayfalarda da geçerlidir; sayfa çizilmeden uygulanır ki menü zıplamasın
             if (window.innerWidth >= 992 && localStorage.getItem('sidebarCollapsed') === '1') document.getElementById('sidebar').classList.add('collapsed');
         </script>
-        <button type="button" class="btn-toggle-sidebar" id="sidebarToggle" aria-controls="sidebar"><i class="fa-solid fa-chevron-left"></i></button>
 
         <!-- Mobil/tablet: menü açıkken arka planı karartır, tıklanınca menüyü kapatır -->
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -524,6 +480,7 @@
         <div id="content">
             <script>if (document.getElementById('sidebar').classList.contains('collapsed')) document.getElementById('content').classList.add('expanded');</script>
             <header class="top-navbar">
+                <button type="button" class="btn-toggle-sidebar" id="sidebarToggle" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
                 <!-- Yalnızca dar ekranlarda görünür (bkz. @@media max-width: 991.98px) -->
                 <button type="button" class="btn-mobile-menu" id="btnMobileMenu" aria-label="Menüyü aç">
                     <i class="fa-solid fa-bars"></i>

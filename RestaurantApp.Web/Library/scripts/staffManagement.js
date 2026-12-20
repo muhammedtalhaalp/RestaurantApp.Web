@@ -3,9 +3,7 @@ let allStaffList = [];   // işten ayrılanlar (isActive = false) dahil
 let rawStaffList = [];   // listede gösterilen: anahtar kapalıyken yalnız çalışanlar
 
 // Roller, listedeki ve süzgeçteki sırasıyla (AdminController.StaffRoles)
-const STAFF_ROLES = [
-    ['Mutfak Şefi', 'fa-utensils'], ['Mutfak', 'fa-fire-burner'], ['Kasiyer', 'fa-cash-register'], ['Garson', 'fa-bell-concierge'], ['Kurye', 'fa-motorcycle']
-];
+const STAFF_ROLES = ['Mutfak Şefi', 'Mutfak', 'Kasiyer', 'Garson', 'Kurye'];
 
 $(document).ready(function () {
     console.log("Personel Yönetimi JS yüklendi.");
@@ -185,12 +183,6 @@ function getFilteredStaffList() {
     });
 }
 
-function staffInitials(name) {
-    let parts = (name || '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return '?';
-    return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toLocaleUpperCase('tr-TR');
-}
-
 // Rol düğmeleri (kişi sayılarıyla); yalnız personeli olan roller görünür
 function renderStaffChips() {
     let count = role => rawStaffList.filter(s => s.role === role).length;
@@ -202,7 +194,7 @@ function renderStaffChips() {
     let chip = (role, label, n) =>
         `<button type="button" class="lz-chip ${role === selected ? 'is-active' : ''}" data-role="${role}" aria-pressed="${role === selected}">${label}<span>${n}</span></button>`;
     $('#staffChips').html(chip('', 'Tümü', rawStaffList.length) +
-        STAFF_ROLES.filter(r => count(r[0])).map(r => chip(r[0], r[0], count(r[0]))).join(''));
+        STAFF_ROLES.filter(r => count(r)).map(r => chip(r, r, count(r))).join(''));
 }
 
 function renderStaffTable() {
@@ -210,7 +202,7 @@ function renderStaffTable() {
     renderStaffChips();
     $('#btnClearStaffFilters').toggleClass('d-none', !($('#filterStaffSearch').val() || '').trim() && !$('#filterStaffRole').val());
 
-    let order = role => { let i = STAFF_ROLES.findIndex(r => r[0] === role); return i < 0 ? STAFF_ROLES.length : i; };
+    let order = role => { let i = STAFF_ROLES.indexOf(role); return i < 0 ? STAFF_ROLES.length : i; };
     let list = getFilteredStaffList().sort((a, b) =>
         order(a.role) - order(b.role) || (a.fullName || '').localeCompare(b.fullName || '', 'tr'));
 
@@ -221,7 +213,6 @@ function renderStaffTable() {
     }
 
     $tbody.html(list.map(function (staff) {
-        let role = STAFF_ROLES.find(r => r[0] === staff.role);
         let name = escapeHtml(staff.fullName || '');
         let id = Number(staff.id);
         let inactive = staff.isActive === false;
@@ -232,12 +223,9 @@ function renderStaffTable() {
         return `
             <tr class="${inactive ? 'is-inactive' : ''}">
                 <td>
-                    <div class="staff-person">
-                        <span class="staff-avatar" aria-hidden="true">${escapeHtml(staffInitials(staff.fullName))}</span>
-                        <div><b>${name}${inactive ? '<span class="staff-pasif">Ayrıldı</span>' : ''}</b><small>${escapeHtml(staff.email || '')}</small></div>
-                    </div>
+                    <div class="staff-person"><b>${name}${inactive ? '<span class="staff-pasif">Ayrıldı</span>' : ''}</b><small>${escapeHtml(staff.email || '')}</small></div>
                 </td>
-                <td><span class="staff-role"><i class="fa-solid ${role ? role[1] : 'fa-user'}"></i>${escapeHtml(staff.role || '-')}</span></td>
+                <td><span class="staff-role">${escapeHtml(staff.role || '-')}</span></td>
                 <td class="staff-c-act">${actions}</td>
             </tr>`;
     }).join(''));
