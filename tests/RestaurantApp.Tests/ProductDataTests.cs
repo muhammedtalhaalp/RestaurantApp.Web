@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json.Linq;
 using RestaurantApp.Web.Helpers;
@@ -76,6 +77,45 @@ namespace RestaurantApp.Tests
             var s = Allergens.Suggest("Salata", "50 g yer fıstığı");
             CollectionAssert.Contains(s, "yerfistigi");
             CollectionAssert.DoesNotContain(s, "sertkabuklu");
+        }
+    }
+
+    [TestClass]
+    public class IngredientTextTests
+    {
+        [TestMethod]
+        public void Suggestion_drops_amounts_notes_and_repeats()
+        {
+            Assert.AreEqual("Dana kıyma, kuru soğan, yumurta, tuz, vanilin, limon, sarımsak, un, maydanoz", IngredientText.Suggest(
+                "Harç için:\n- 150 g Dana kıyma (dış, yağsız)\n20 gr Kuru Soğan\n0,25 adet Yumurta (kapatmak için)\n5 g Tuz\n3 g tuz (sos)\n" +
+                "1 paket vanilin (5 g)\n2 Adet Limon (servis için)\n2-3 diş sarımsak\n1 1/2 su bardağı un\nyarım demet maydanoz, ince doğranmış"));
+        }
+
+        [TestMethod]
+        public void Line_without_amount_may_hold_several_ingredients()
+        {
+            Assert.AreEqual("Tuz, karabiber, kimyon", IngredientText.Suggest("tuz, karabiber, kimyon\r\n"));
+            Assert.AreEqual("Biber, lavaş, gravyer", IngredientText.Suggest("biber\nlavaş\ngravyer"));   // birim ve sayı gibi başlayan adlar
+            Assert.AreEqual("", IngredientText.Suggest(null));
+        }
+
+        [TestMethod]
+        public void Menu_list_marks_only_confirmed_allergens()
+        {
+            var list = IngredientText.ForMenu("Kruton (un, maya), süt,\ntuz", "gluten");
+            CollectionAssert.AreEqual(new[] { "Kruton (un, maya)", "süt", "tuz" }, list.Select(i => i.name).ToArray());
+            CollectionAssert.AreEqual(new[] { "Gluten" }, list[0].notes);
+            Assert.AreEqual(0, list[1].notes.Count);
+            Assert.AreEqual(0, IngredientText.ForMenu(null, "sut").Count);
+        }
+
+        [TestMethod]
+        public void Alcohol_and_pork_are_marked()
+        {
+            var list = IngredientText.ForMenu("kırmızı şarabı, jambon, dana jambon, alkolsüz bitki özü", "");
+            CollectionAssert.AreEqual(new[] { "Alkol" }, list[0].notes);
+            CollectionAssert.AreEqual(new[] { "Domuz ürünü" }, list[1].notes);
+            Assert.AreEqual(0, list[2].notes.Count + list[3].notes.Count);
         }
     }
 }

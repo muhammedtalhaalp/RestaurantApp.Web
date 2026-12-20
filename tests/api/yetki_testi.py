@@ -31,7 +31,7 @@ BEKLENEN = {
     "/Admin/GetFinancialData":                   {A},
     "/Admin/GetChannelReport?period=today":      {A},
     "/Admin/GetKitchenReportByDate?reportDate=2026-01-01": {A},
-    "/Admin/GetQrCodes":                         {A},
+    "/Admin/GetQrCode":                          {A},
     "/Admin/GetAllergens":                       {A},
     "/Admin/GetTables":                          {A, G, K},
     "/Admin/GetPendingDeliveryOrders":           {A, G, K},

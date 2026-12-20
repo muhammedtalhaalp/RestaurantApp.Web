@@ -1,131 +1,91 @@
-// QR MENÜ (Views/Admin/QrMenu.cshtml): restoranın genel menü QR'ı ve her masanın QR'ı.
-// Veri: /Admin/GetQrCodes. Müşteri tarafı sayfa: Views/Menu/Index.cshtml (qr-menu.js).
+// QR MENÜ (Views/Admin/QrMenu.cshtml): restoranın logosu ve bütün masalarda kullanılan tek menü QR'ı.
+// Veri: /Admin/GetQrCode. Müşteri tarafı sayfa: Views/Menu/Index.cshtml (qr-menu.js).
 
 var qrData = null;
-var qrSection = "Hepsi";
 
 $(document).ready(function () {
-    loadQrCodes();
+    loadQr();
 
-    $(document).on("click", "#qrSectionTabs .nav-link", function () {
-        qrSection = $(this).data("section");
-        renderTables();
+    $("#btnLogoPick").on("click", function () { $("#logoFile").val("").trigger("click"); });
+    $("#logoFile").on("change", function () { if (this.files[0]) saveLogo(this.files[0]); });
+    $("#btnLogoRemove").on("click", function () {
+        Swal.fire({ title: "Logo kaldırılsın mı?", text: "QR menüde yalnızca restoran adı görünür.", icon: "question", showCancelButton: true, confirmButtonText: "Kaldır", cancelButtonText: "Vazgeç" })
+            .then(function (r) { if (r.isConfirmed) saveLogo(null); });
     });
 
-    $("#btnCopyGeneral").on("click", function () { copyText(qrData.general.menuUrl); });
+    $("#btnCopyGeneral").on("click", function () { copyText(qrData.menuUrl); });
     $("#btnDownloadGeneral").on("click", function () {
-        downloadQr(qrData.general.qrImageUrl, safeFileName(qrData.companyName) + "-menu-qr.png");
+        downloadQr(qrData.qrImageUrl, safeFileName(qrData.companyName) + "-menu-qr.png");
     });
     $("#btnPrintGeneral").on("click", function () {
-        printLabels([{ title: "Menü", subtitle: qrData.companyName, qr: qrData.general.qrImageUrl }]);
-    });
-    $("#btnPrintAll").on("click", function () {
-        if (!qrData || !qrData.tables.length) {
-            Swal.fire("Masa yok", "Yazdırılacak masa bulunmuyor. Önce Masa Yönetimi'nden masa ekleyin.", "info");
-            return;
-        }
-        printLabels(visibleTables().map(tableLabel));
-    });
-
-    $(document).on("click", "[data-action]", function () {
-        var table = qrData.tables.find(function (t) { return t.tableId === Number($(this).closest("[data-table-id]").data("table-id")); }, this);
-        if (!table) return;
-        var action = $(this).data("action");
-        if (action === "download") downloadQr(table.qrImageUrl, safeFileName(table.tableNumber) + "-qr.png");
-        if (action === "print") printLabels([tableLabel(table)]);
-        if (action === "copy") copyText(table.menuUrl);
+        var count = Math.min(200, Math.max(1, Math.floor(Number($("#printCount").val())) || 1));
+        $("#printCount").val(count);
+        printLabels(count);
     });
 });
 
-function loadQrCodes() {
-    $.get("/Admin/GetQrCodes", function (res) {
+function loadQr() {
+    $.get("/Admin/GetQrCode", function (res) {
         if (!res || !res.success) {
-            Swal.fire("Hata", (res && res.message) || "QR kodları yüklenemedi.", "error");
+            Swal.fire("Hata", (res && res.message) || "QR kodu yüklenemedi.", "error");
             return;
         }
         qrData = res.data;
 
-        $("#generalQr").attr("src", qrData.general.qrImageUrl).on("load", function () {
+        renderLogo();
+        $("#generalQr").attr("src", qrData.qrImageUrl).on("load", function () {
             $("#generalQrLoading").addClass("d-none");
             $(this).removeClass("d-none");
         });
-        $("#generalUrl").text(qrData.general.menuUrl).attr("title", qrData.general.menuUrl);
-        $("#btnPreviewMenu").attr("href", qrData.general.menuUrl);
-        $("#tableCount").text(qrData.tables.length);
-
-        renderSectionTabs();
-        renderTables();
+        $("#generalUrl").text(qrData.menuUrl).attr("title", qrData.menuUrl);
+        $("#btnPreviewMenu").attr("href", qrData.menuUrl);
+        $("#printCount").val(Math.max(1, qrData.tableCount));
     });
 }
 
-function renderSectionTabs() {
-    var sections = [];
-    qrData.tables.forEach(function (t) {
-        if (!sections.some(function (s) { return s.toLowerCase() === t.section.toLowerCase(); })) sections.push(t.section);
+function renderLogo() {
+    var url = qrData.logoUrl;
+    $("#logoFrame").html(url ? `<img src="${escapeHtml(url)}" alt="Restoran logosu">` : '<i class="fa-regular fa-image"></i><small>Logo yok</small>');
+    $("#btnLogoPick span").text(url ? "Logoyu Değiştir" : "Logo Yükle");
+    $("#btnLogoRemove").toggleClass("d-none", !url);
+}
+
+// file = null: logoyu kaldırır
+function saveLogo(file) {
+    var form = new FormData();
+    if (file) form.append("imageFile", file);
+    $("#btnLogoPick, #btnLogoRemove").prop("disabled", true);
+    if (file) $("#btnLogoPick span").text("Yükleniyor…");
+    $.ajax({ url: "/Admin/SaveLogo", type: "POST", data: form, processData: false, contentType: false }).done(function (res) {
+        if (!res.success) { Swal.fire("Hata", res.message, "error"); return; }
+        qrData.logoUrl = res.logoUrl;
+    }).fail(function () {
+        Swal.fire("Hata", "Logo kaydedilemedi. Resim 5 MB'tan büyük olabilir.", "error");
+    }).always(function () {
+        $("#btnLogoPick, #btnLogoRemove").prop("disabled", false);
+        renderLogo();
     });
-    var html = ["Hepsi"].concat(sections).map(function (s) {
-        return `<li class="nav-item"><button type="button" class="nav-link py-1 px-3 ${s === qrSection ? "active" : ""}" data-section="${escapeHtml(s)}">${s === "Hepsi" ? "Tümü" : escapeHtml(s)}</button></li>`;
-    }).join("");
-    $("#qrSectionTabs").html(sections.length > 1 ? html : "");
 }
 
-function visibleTables() {
-    return qrSection === "Hepsi"
-        ? qrData.tables
-        : qrData.tables.filter(function (t) { return t.section.toLowerCase() === qrSection.toLowerCase(); });
-}
-
-function renderTables() {
-    renderSectionTabs();
-    var tables = visibleTables();
-    if (!tables.length) {
-        $("#tableQrGrid").html('<div class="col-12 text-center text-muted py-4">Henüz masa yok. Masaları <a href="/Admin/TableManagement">Masa Yönetimi</a>\'nden ekleyin.</div>');
-        return;
-    }
-
-    var html = tables.map(function (t) {
-        return `
-            <div class="col-6 col-md-4 col-xl-3">
-                <div class="table-qr-card" data-table-id="${t.tableId}">
-                    <div class="tq-head">
-                        <span class="tq-name">${escapeHtml(t.tableNumber)}</span>
-                        <span class="tq-section">${escapeHtml(t.section)}</span>
-                    </div>
-                    <img src="${t.qrImageUrl}" alt="${escapeHtml(t.tableNumber)} QR kodu" loading="lazy" />
-                    <div class="tq-actions">
-                        <button type="button" class="btn btn-light btn-sm" data-action="download" title="İndir"><i class="fa-solid fa-download"></i></button>
-                        <button type="button" class="btn btn-light btn-sm" data-action="print" title="Yazdır"><i class="fa-solid fa-print"></i></button>
-                        <button type="button" class="btn btn-light btn-sm" data-action="copy" title="Bağlantıyı kopyala"><i class="fa-regular fa-copy"></i></button>
-                        <a class="btn btn-light btn-sm" href="${t.menuUrl}" target="_blank" rel="noopener" title="Önizle"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                    </div>
-                </div>
-            </div>`;
-    }).join("");
-    $("#tableQrGrid").html(html);
-}
-
-function tableLabel(t) {
-    return { title: t.tableNumber, subtitle: qrData.companyName, qr: t.qrImageUrl };
-}
-
-// Yazdırma: her etiket restoran adı, masa adı ve QR'dan oluşur; görseller yüklenince yazdırma penceresi açılır
-function printLabels(labels) {
+// Yazdırma: her etiket logo, restoran adı, QR ve karekodla bilgilendirme notundan (Etiketleme Kılavuzu 41.4) oluşur;
+// görseller yüklenince yazdırma penceresi açılır
+function printLabels(count) {
     var win = window.open("", "_blank", "width=900,height=700");
     if (!win) {
         Swal.fire("Açılır pencere engellendi", "Yazdırmak için tarayıcınızda bu site için açılır pencerelere izin verin.", "warning");
         return;
     }
 
-    var items = labels.map(function (l) {
-        return `<div class="label">
-                    <div class="brand">${escapeHtml(l.subtitle)}</div>
-                    <img src="${l.qr}" alt="">
-                    <div class="title">${escapeHtml(l.title)}</div>
+    var label = `<div class="label">
+                    ${qrData.logoUrl ? `<img class="logo" src="${location.origin + escapeHtml(qrData.logoUrl)}" alt="">` : ""}
+                    <div class="brand">${escapeHtml(qrData.companyName)}</div>
+                    <img src="${qrData.qrImageUrl}" alt="">
+                    <div class="title">Menü</div>
                     <div class="hint">Menü için telefonunuzla okutun</div>
+                    <div class="note">İçindekiler ve alerjen bilgisine karekodla ulaşabilirsiniz. Karekod okutacak cihazınız yoksa personelimizden isteyebilirsiniz.</div>
                 </div>`;
-    }).join("");
 
-    win.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>QR Etiketleri</title>
+    win.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>QR Etiketi</title>
         <style>
             @page { size: A4; margin: 12mm; }
             body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; }
@@ -133,9 +93,11 @@ function printLabels(labels) {
             .label { border: 1.5px dashed #b9a6bf; border-radius: 10px; padding: 6mm 4mm; text-align: center; page-break-inside: avoid; }
             .brand { font-size: 11pt; font-weight: 700; color: #4a154b; letter-spacing: .04em; text-transform: uppercase; }
             img { width: 42mm; height: 42mm; margin: 3mm auto; display: block; }
+            img.logo { width: auto; height: auto; max-width: 42mm; max-height: 18mm; margin: 0 auto 2mm; }
             .title { font-size: 16pt; font-weight: 800; }
             .hint { font-size: 9pt; color: #6b6475; margin-top: 1mm; }
-        </style></head><body><div class="grid">${items}</div></body></html>`);
+            .note { font-size: 7.5pt; line-height: 1.3; color: #3d3645; margin-top: 2mm; }
+        </style></head><body><div class="grid">${label.repeat(count)}</div></body></html>`);
     win.document.close();
 
     var images = Array.prototype.slice.call(win.document.images);

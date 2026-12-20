@@ -817,53 +817,34 @@ namespace RestaurantApp.Web.Controllers
             return View();
         }
 
-        // Genel menü QR'ı (?companyId=) ve her masanın QR'ı (?tableId=, menüde masa adı görünür).
-        // QR görseli bağlantıdan dış servisle üretilir; bağlantıda yalnızca restoran/masa numarası vardır.
+        // Bütün masalarda kullanılan tek menü QR'ı (?companyId=). Eskiden basılmış masa QR'ları (?tableId=) da çalışır.
+        // QR görseli bağlantıdan dış servisle üretilir; bağlantıda yalnızca restoran numarası vardır.
         [HttpGet]
         [JwtAuthorize(Roles = "Admin")]
-        public JsonResult GetQrCodes()
+        public JsonResult GetQrCode()
         {
             try
             {
                 int companyId = CurrentCompanyId;
-                string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}/Menu/Index";
-                Func<string, string> qrImage = url => $"https://quickchart.io/qr?text={Url.Encode(url)}&size=300&margin=1";
-
-                string companyName = db.Companies.Where(c => c.Id == companyId).Select(c => c.Name).FirstOrDefault();
-                string generalUrl = $"{baseUrl}?companyId={companyId}";
-
-                var tables = db.AppTables
-                    .Where(t => t.CompanyId == companyId && t.IsActive)
-                    .OrderBy(t => t.Section).ThenBy(t => t.TableId)
-                    .ToList()
-                    .Select(t =>
-                    {
-                        string url = $"{baseUrl}?tableId={t.TableId}";
-                        return new
-                        {
-                            tableId = t.TableId,
-                            tableNumber = t.TableNumber,
-                            section = string.IsNullOrWhiteSpace(t.Section) ? "Salon" : t.Section,
-                            menuUrl = url,
-                            qrImageUrl = qrImage(url)
-                        };
-                    })
-                    .ToList();
+                var company = db.Companies.Where(c => c.Id == companyId).Select(c => new { c.Name, c.LogoUrl }).FirstOrDefault();
+                string menuUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}/Menu/Index?companyId={companyId}";
 
                 return Json(new
                 {
                     success = true,
                     data = new
                     {
-                        companyName = string.IsNullOrWhiteSpace(companyName) ? "Restoran" : companyName,
-                        general = new { menuUrl = generalUrl, qrImageUrl = qrImage(generalUrl) },
-                        tables = tables
+                        companyName = string.IsNullOrWhiteSpace(company?.Name) ? "Restoran" : company.Name,
+                        logoUrl = company?.LogoUrl,
+                        menuUrl = menuUrl,
+                        qrImageUrl = $"https://quickchart.io/qr?text={Url.Encode(menuUrl)}&size=600&margin=1",
+                        tableCount = db.AppTables.Count(t => t.CompanyId == companyId && t.IsActive)
                     }
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "QR kodları hazırlanırken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = "QR kodu hazırlanırken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -1262,39 +1243,61 @@ namespace RestaurantApp.Web.Controllers
         {
             try
             {
-                if (imageFile != null && imageFile.ContentLength > 0)
-                {
-                    // Klasör web'den doğrudan sunulur: uzantı istemcinin dosya adından DEĞİL, dosyanın içeriğinden
-                    // (resim imzası) belirlenir. Yoksa .aspx / .html yüklenip sunucuda çalıştırılabilir.
-                    if (imageFile.ContentLength > MaxProductImageBytes)
-                    {
-                        return Json(new { success = false, message = "Resim en fazla 5 MB olabilir." });
-                    }
-                    string extension = ImageSignature.Extension(imageFile.InputStream);
-                    if (extension == null)
-                    {
-                        return Json(new { success = false, message = "Yalnızca JPEG, PNG, GIF veya WEBP resim yüklenebilir." });
-                    }
-                    string fileName = Guid.NewGuid().ToString() + extension;
-                    string folderPath = Server.MapPath("~/Content/images/products/");
-
-                    if (!Directory.Exists(folderPath))
-                    {
-                        Directory.CreateDirectory(folderPath);
-                    }
-
-                    string fullPath = Path.Combine(folderPath, fileName);
-                    imageFile.SaveAs(fullPath);
-
-                    string dbImageUrl = "/Content/images/products/" + fileName;
-                    return Json(new { success = true, imageUrl = dbImageUrl });
-                }
-
-                return Json(new { success = false, message = "Lütfen geçerli bir resim dosyası seçin." });
+                string error = SaveImage(imageFile, out string imageUrl);
+                return error != null ? Json(new { success = false, message = error }) : Json(new { success = true, imageUrl = imageUrl });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Resim yükleme hatası: " + ErrorLog.Hide(ex) });
+            }
+        }
+
+        // Resmi ürün klasörüne kaydeder; sorun varsa kullanıcıya gösterilecek mesajı, yoksa null döndürür.
+        // Klasör web'den doğrudan sunulur: uzantı istemcinin dosya adından DEĞİL, dosyanın içeriğinden
+        // (resim imzası) belirlenir. Yoksa .aspx / .html yüklenip sunucuda çalıştırılabilir.
+        private string SaveImage(HttpPostedFileBase file, out string url)
+        {
+            url = null;
+            if (file == null || file.ContentLength == 0) return "Lütfen geçerli bir resim dosyası seçin.";
+            if (file.ContentLength > MaxProductImageBytes) return "Resim en fazla 5 MB olabilir.";
+            string extension = ImageSignature.Extension(file.InputStream);
+            if (extension == null) return "Yalnızca JPEG, PNG, GIF veya WEBP resim yüklenebilir.";
+
+            string fileName = Guid.NewGuid().ToString() + extension;
+            string folderPath = Server.MapPath("~/Content/images/products/");
+            Directory.CreateDirectory(folderPath);
+            file.SaveAs(Path.Combine(folderPath, fileName));
+            url = "/Content/images/products/" + fileName;
+            return null;
+        }
+
+        // Restoranın QR menüde görünen logosu (QR Menü sayfası). Dosya gönderilmezse logo kaldırılır.
+        [HttpPost]
+        [JwtAuthorize(Roles = "Admin")]
+        public JsonResult SaveLogo(HttpPostedFileBase imageFile)
+        {
+            try
+            {
+                string url = null;
+                if (imageFile != null)
+                {
+                    string error = SaveImage(imageFile, out url);
+                    if (error != null) return Json(new { success = false, message = error });
+                }
+
+                int companyId = CurrentCompanyId;
+                var company = db.Companies.First(c => c.Id == companyId);
+                string old = company.LogoUrl;
+                company.LogoUrl = url;
+                Log(db, ActivityLog.Settings, url == null ? "QR menü logosunu kaldırdı" : "QR menü logosunu değiştirdi", company.Name);
+                db.SaveChanges();
+
+                if (old != null) System.IO.File.Delete(Server.MapPath("~" + old));
+                return Json(new { success = true, logoUrl = url });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Logo kaydedilemedi: " + ErrorLog.Hide(ex) });
             }
         }
 
@@ -1313,33 +1316,47 @@ namespace RestaurantApp.Web.Controllers
                     productId = p.ProductId,
                     productName = p.ProductName,
                     categoryName = p.AppCategories.CategoryName,
-                    isChecked = p.Allergens != null,
-                    allergens = Allergens.Parse(p.Allergens),
-                    suggested = Allergens.Suggest(p.ProductName, ProductDescription.Ingredients(p.Description)),
+                    // Alerjeni onaylı ama içindekileri henüz onaylanmamış ürün yeniden onay bekler
+                    isChecked = p.Allergens != null && p.Ingredients != null,
+                    allergens = p.Allergens == null ? null : Allergens.Parse(p.Allergens),
+                    ingredients = p.Ingredients ?? IngredientText.Suggest(ProductDescription.Ingredients(p.Description)),
+                    suggested = SuggestedAllergens(p),
                     hasRecipe = ProductDescription.Ingredients(p.Description) != null
                 }).ToList();
             return Json(new { success = true, all = Allergens.All, data = products }, JsonRequestBehavior.AllowGet);
         }
 
-        // isChecked = false: bilgi onaysız duruma döner ve QR menüde gösterilmez
+        // Öneri hem reçeteden hem de yazılan içindekiler metninden çıkarılır
+        private static List<string> SuggestedAllergens(AppProducts p)
+        {
+            return Allergens.Suggest(p.ProductName, ProductDescription.Ingredients(p.Description) + "\n" + p.Ingredients);
+        }
+
+        // İçindekileri ve alerjenleri birlikte onaylar; QR menüde yalnız onaylanan bilgi görünür
         [HttpPost]
         [JwtAuthorize(Roles = "Admin")]
-        public JsonResult SaveAllergens(int productId, string allergens, bool isChecked)
+        public JsonResult SaveAllergens(int productId, string allergens, string ingredients)
         {
             try
             {
                 int companyId = CurrentCompanyId;
                 var product = db.AppProducts.FirstOrDefault(p => p.ProductId == productId && p.CompanyId == companyId);
                 if (product == null) return Json(new { success = false, message = "Ürün bulunamadı." });
-                product.Allergens = isChecked ? string.Join(",", Allergens.Parse(allergens)) : null;
-                Log(db, ActivityLog.Menu, "Alerjen bilgisini değiştirdi", ActivityText.Join(product.ProductName,
-                    !isChecked ? "onay kaldırıldı" : product.Allergens.Length == 0 ? "alerjen yok" : product.Allergens));
+
+                string text = IngredientText.Normalize(ingredients);
+                if (text.Length > IngredientText.MaxLength)
+                    return Json(new { success = false, message = $"İçindekiler en fazla {IngredientText.MaxLength} karakter olabilir." });
+
+                product.Allergens = string.Join(",", Allergens.Parse(allergens));
+                product.Ingredients = text;
+                Log(db, ActivityLog.Menu, "İçindekiler ve alerjen bilgisini onayladı", ActivityText.Join(product.ProductName,
+                    product.Allergens.Length == 0 ? "alerjen yok" : product.Allergens, text.Length == 0 ? "içindekiler yazılmadı" : text));
                 db.SaveChanges();
-                return Json(new { success = true });
+                return Json(new { success = true, ingredients = text, suggested = SuggestedAllergens(product) });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Alerjen bilgisi kaydedilemedi: " + ErrorLog.Hide(ex) });
+                return Json(new { success = false, message = "Bilgi kaydedilemedi: " + ErrorLog.Hide(ex) });
             }
         }
 

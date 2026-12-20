@@ -76,7 +76,7 @@ namespace RestaurantApp.Web.Helpers
             return All.Where(a => keys.Contains(a.key)).Select(a => a.label).ToList();
         }
 
-        private static string Fold(string text)
+        public static string Fold(string text)
         {
             var sb = new StringBuilder();
             foreach (char c in (text ?? "").ToLower(new CultureInfo("tr-TR")).Replace('ı', 'i').Normalize(NormalizationForm.FormD))

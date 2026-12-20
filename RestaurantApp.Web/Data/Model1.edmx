@@ -83,6 +83,7 @@
           <Property Name="IsAvailable" Type="bit" Nullable="false" />
           <Property Name="Description" Type="nvarchar(max)" />
           <Property Name="Allergens" Type="nvarchar" MaxLength="200" />
+          <Property Name="Ingredients" Type="nvarchar" MaxLength="1000" />
         </EntityType>
         <EntityType Name="AppTables">
           <Key>
@@ -129,6 +130,7 @@
           <Property Name="DayEndMode" Type="nvarchar" MaxLength="10" Nullable="false" />
           <Property Name="DayEndMinutes" Type="int" Nullable="false" />
           <Property Name="PlanKey" Type="nvarchar" MaxLength="30" />
+          <Property Name="LogoUrl" Type="nvarchar" MaxLength="250" />
         </EntityType>
         <EntityType Name="ChannelSettings">
           <Key>
@@ -778,6 +780,7 @@
           <NavigationProperty Name="Companies" Relationship="RestaurantAppDBModel.FK_AppProducts_Companies" FromRole="AppProducts" ToRole="Companies" />
           <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <Property Name="Allergens" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Ingredients" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="AppTables">
           <Key>
@@ -890,6 +893,7 @@
           <Property Name="DayEndMode" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="DayEndMinutes" Type="Int32" Nullable="false" />
           <Property Name="PlanKey" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="LogoUrl" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
         </EntityType>
         <Association Name="FK_AppUsers_Companies">
           <End Type="RestaurantAppDBModel.Companies" Role="Companies" Multiplicity="1" />
@@ -1346,6 +1350,7 @@
             <EntityTypeMapping TypeName="RestaurantAppDBModel.AppProducts">
               <MappingFragment StoreEntitySet="AppProducts">
                 <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Ingredients" ColumnName="Ingredients" />
                 <ScalarProperty Name="Allergens" ColumnName="Allergens" />
                 <ScalarProperty Name="IsAvailable" ColumnName="IsAvailable" />
                 <ScalarProperty Name="CompanyId" ColumnName="CompanyId" />
@@ -1399,6 +1404,7 @@
               <MappingFragment StoreEntitySet="Companies">
                 <ScalarProperty Name="DayEndMinutes" ColumnName="DayEndMinutes" />
                 <ScalarProperty Name="PlanKey" ColumnName="PlanKey" />
+                <ScalarProperty Name="LogoUrl" ColumnName="LogoUrl" />
                 <ScalarProperty Name="DayEndMode" ColumnName="DayEndMode" />
                 <ScalarProperty Name="TrialEndsAt" ColumnName="TrialEndsAt" />
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />

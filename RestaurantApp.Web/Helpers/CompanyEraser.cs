@@ -53,12 +53,13 @@ namespace RestaurantApp.Web.Helpers
 
         private const string ProductImages = "/Content/images/products/";
 
-        // Satırlar silinmeden önce okunur; başka işletmenin de kullandığı görsel listeye girmez
+        // Ürün fotoğrafları ve logo. Satırlar silinmeden önce okunur; başka işletmenin de kullandığı görsel listeye girmez
         public static List<string> ProductImageNames(RestaurantAppDBEntities db, int companyId)
         {
+            var logo = db.Companies.Where(c => c.Id == companyId && c.LogoUrl != null).Select(c => c.LogoUrl).ToList();
             return db.AppProducts.Where(p => p.CompanyId == companyId && p.ImageUrl.StartsWith(ProductImages)
                     && !db.AppProducts.Any(x => x.ImageUrl == p.ImageUrl && x.CompanyId != companyId))
-                .Select(p => p.ImageUrl).Distinct().ToList().Select(Path.GetFileName).ToList();
+                .Select(p => p.ImageUrl).Distinct().ToList().Concat(logo).Select(Path.GetFileName).ToList();
         }
 
         // Veritabanı silindikten sonra çağrılır. Silinemeyen dosya/klasör sayısını döndürür.

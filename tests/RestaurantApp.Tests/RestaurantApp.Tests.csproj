@@ -33,6 +33,7 @@
     <Compile Include="..\..\RestaurantApp.Web\Helpers\PasswordHasher.cs" Link="Web\Helpers\PasswordHasher.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\ProductDescription.cs" Link="Web\Helpers\ProductDescription.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\Allergens.cs" Link="Web\Helpers\Allergens.cs" />
+    <Compile Include="..\..\RestaurantApp.Web\Helpers\IngredientText.cs" Link="Web\Helpers\IngredientText.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\ImageSignature.cs" Link="Web\Helpers\ImageSignature.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\KitchenPrint.cs" Link="Web\Helpers\KitchenPrint.cs" />
     <Compile Include="..\..\RestaurantApp.Web\Helpers\ActivityText.cs" Link="Web\Helpers\ActivityText.cs" />

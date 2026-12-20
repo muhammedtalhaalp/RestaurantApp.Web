@@ -74,7 +74,7 @@ namespace RestaurantApp.Web.Helpers
                             new Card { Title = "Ürün Reçeteleri", Url = "/Kitchen/Recipes", Icon = "fa-book-open",
                                 Description = "Şef reçeteleri, porsiyon gramajları, pişirme süreleri ve hazırlık adımları." },
                             new Card { Title = "QR Menü", Url = "/Admin/QrMenu", Icon = "fa-qrcode",
-                                Description = "Her masanın QR kodunu indirin ve yazdırın; misafir menüyü telefonundan açsın." },
+                                Description = "Menünün QR kodunu yazdırıp masalara koyun, logonuzu yükleyin; misafir menüyü telefonundan açsın." },
                             new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print", Badge = "Yeni",
                                 Description = "Hesap ve mutfak fişinin görünümünü ayarlayın; siparişler mutfak yazıcısından kendiliğinden çıksın." }
                         }

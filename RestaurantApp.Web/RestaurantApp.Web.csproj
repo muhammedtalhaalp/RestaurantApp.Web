@@ -286,6 +286,7 @@
     <Compile Include="Helpers\Notices.cs" />
     <Compile Include="Helpers\SupportBox.cs" />
     <Compile Include="Helpers\Allergens.cs" />
+    <Compile Include="Helpers\IngredientText.cs" />
     <Compile Include="Helpers\ProductDescription.cs" />
     <Compile Include="Helpers\InvariantDecimalModelBinder.cs" />
     <Compile Include="Helpers\OrderAmounts.cs" />
@@ -365,6 +366,7 @@
     <Content Include="Library\scripts\lz-receipt.js" />
     <Content Include="Library\scripts\receipt-settings.js" />
     <Content Include="Library\styles\receipt-settings.css" />
+    <Content Include="Content\images\default-food.png" />
     <Content Include="Library\scripts\allergens.js" />
     <Content Include="Library\scripts\profileSettings.js" />
     <Content Include="Library\scripts\qr-menu.js" />

@@ -29,6 +29,7 @@ namespace RestaurantApp.Web.Data
         public string DayEndMode { get; set; }
         public int DayEndMinutes { get; set; }
         public string PlanKey { get; set; }
+        public string LogoUrl { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<AppUsers> AppUsers { get; set; }

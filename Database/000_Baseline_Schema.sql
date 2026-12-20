@@ -294,6 +294,7 @@ CREATE TABLE [dbo].[AppProducts](
 	[IsAvailable] [bit] NOT NULL,
 	[Description] [nvarchar](max) NULL,
 	[Allergens] [nvarchar](200) NULL,
+	[Ingredients] [nvarchar](1000) NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[ProductId] ASC
@@ -457,6 +458,7 @@ CREATE TABLE [dbo].[Companies](
 	[DayEndMode] [nvarchar](10) NOT NULL,
 	[DayEndMinutes] [int] NOT NULL,
 	[PlanKey] [nvarchar](30) NULL,
+	[LogoUrl] [nvarchar](250) NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC

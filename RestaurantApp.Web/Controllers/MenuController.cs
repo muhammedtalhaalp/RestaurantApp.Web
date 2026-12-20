@@ -27,7 +27,8 @@ namespace RestaurantApp.Web.Controllers
         // QR menünün bütün verisi tek istekte: restoran, masa, kategoriler, ürünler ve en çok tercih edilenler.
         // Müşteri giriş yapmadığı için restoran, QR koddaki masadan (tableId) veya masasız QR'daki companyId'den bulunur.
         // Açıklamalar yalnızca okunabilir metin olarak gider: reçeteli üründe Description reçete JSON'u tutar ve
-        // mutfağın iç bilgisidir (malzemeler, talimat, şef notu), müşteriye gösterilmez.
+        // mutfağın iç bilgisidir (miktarlar, talimat, şef notu), müşteriye gösterilmez. İçindekiler reçeteden değil,
+        // yöneticinin onayladığı miktarsız metinden (AppProducts.Ingredients) gelir.
         [HttpGet]
         public JsonResult GetMenuData(int? tableId, int? companyId)
         {
@@ -47,7 +48,7 @@ namespace RestaurantApp.Web.Controllers
                 }
 
                 int cid = companyId.Value;
-                string restaurantName = db.Companies.Where(c => c.Id == cid).Select(c => c.Name).FirstOrDefault() ?? "Menü";
+                var company = db.Companies.Where(c => c.Id == cid).Select(c => new { c.Name, c.LogoUrl }).FirstOrDefault();
 
                 var categories = db.AppCategories
                     .Where(c => c.CompanyId == cid && c.IsActive)
@@ -69,6 +70,7 @@ namespace RestaurantApp.Web.Controllers
                         description = ProductDescription.Text(p.Description),
                         // null: henüz kontrol edilmedi; boş liste: kontrol edildi, alerjen yok
                         allergens = p.Allergens == null ? null : Allergens.Labels(p.Allergens),
+                        ingredients = IngredientText.ForMenu(p.Ingredients, p.Allergens),
                         imageUrl = string.IsNullOrEmpty(p.ImageUrl) ? DefaultImage : p.ImageUrl,
                         isAvailable = p.IsAvailable
                     })
@@ -79,7 +81,8 @@ namespace RestaurantApp.Web.Controllers
                     success = true,
                     data = new
                     {
-                        restaurantName = restaurantName,
+                        restaurantName = company?.Name ?? "Menü",
+                        logoUrl = company?.LogoUrl,
                         tableName = tableName,
                         categories = categories,
                         products = products,
