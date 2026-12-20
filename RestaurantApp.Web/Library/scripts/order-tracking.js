@@ -75,8 +75,8 @@ function initSignalR() {
 }
 
 function tableTitle(name) {
-    name = name || "";
-    return name.toLocaleLowerCase("tr-TR").indexOf("masa") === 0 ? name : "Masa " + name;
+    name = String(name || "");
+    return /^\d/.test(name) ? "Masa " + name : name;   // yalnız numara yazılmışsa ("5") başına Masa eklenir
 }
 
 function otMoney(v) {
@@ -110,18 +110,13 @@ function renderOrders() {
     var all = OrderTracking.orders;
     var ready = all.filter(function (o) { return o.status === "Hazır"; });
 
-    $("#otCounter").html(all.length
-        ? `<strong>${all.length}</strong> açık sipariş · <strong>${ready.length}</strong> servise hazır`
-        : "Açık sipariş yok");
-    $("#otCounter").toggleClass("has-ready", ready.length > 0);
-
     var chips = [
         ["all", "Tümü", all.length],
         ["ready", "Servise hazır", ready.length],
         ["cooking", "Mutfakta", all.length - ready.length]
     ];
     $("#otChips").html(chips.map(function (c) {
-        return `<button type="button" class="lz-chip ${c[0] === OrderTracking.filter ? "is-active" : ""}" data-filter="${c[0]}" aria-pressed="${c[0] === OrderTracking.filter}">${c[1]}<span>${c[2]}</span></button>`;
+        return `<button type="button" class="lz-chip ${c[0] === OrderTracking.filter ? "is-active" : ""} ${c[0] === "ready" && c[2] ? "has-ready" : ""}" data-filter="${c[0]}" aria-pressed="${c[0] === OrderTracking.filter}">${c[1]}<span>${c[2]}</span></button>`;
     }).join(""));
 
     var q = OrderTracking.query.trim().toLocaleLowerCase("tr-TR");
@@ -150,13 +145,14 @@ function renderOrders() {
             <div class="ot-card ${isReady ? "is-ready" : ""}" role="button" tabindex="0" data-order="${o.orderId}" aria-label="${escapeHtml(tableTitle(o.tableName))} siparişinin ayrıntıları">
                 <div class="ot-card-head">
                     <span class="ot-table"><i class="fa-solid fa-chair"></i>${escapeHtml(tableTitle(o.tableName))}</span>
-                    <span class="ot-time"><i class="fa-regular fa-clock"></i>${escapeHtml(o.orderDate)}</span>
+                    <span class="ot-time" title="Sipariş saati ${escapeHtml(o.orderDate)}"><i class="fa-regular fa-clock"></i>${waitText(o.waitMinutes)}</span>
                 </div>
                 <div class="ot-state">
                     ${isReady
                         ? `<i class="fa-solid fa-bell-concierge"></i>Hazır ürün var, servise çıkın`
                         : `<i class="fa-solid fa-fire-burner"></i>Mutfakta hazırlanıyor`}
                 </div>
+                ${itemsHtml(o.items || [])}
                 <div class="ot-card-foot">
                     <span class="ot-amount"><small>Kalan hesap</small>${otMoney(o.totalAmount)}</span>
                     ${isReady
@@ -165,6 +161,19 @@ function renderOrders() {
                 </div>
             </div>`;
     }).join(""));
+}
+
+function waitText(minutes) {
+    if (minutes < 1) return "Yeni";
+    return minutes < 60 ? minutes + " dk" : Math.floor(minutes / 60) + " sa " + (minutes % 60) + " dk";
+}
+
+// Karttaki ürünler: servis bekleyenler, hazır olanlar önce ve işaretli. Uzun siparişin kalanı ayrıntıda.
+function itemsHtml(items) {
+    var max = items.length > 5 ? 4 : 5;
+    return `<ul class="ot-items">` + items.slice(0, max).map(function (i) {
+        return `<li class="${i.isReady ? "is-ready" : ""}"><b>${i.quantity}×</b><span>${escapeHtml(i.name)}</span>${i.isReady ? '<i class="fa-solid fa-check" title="Hazır"></i>' : ""}</li>`;
+    }).join("") + (items.length > max ? `<li class="ot-more">ve ${items.length - max} ürün daha</li>` : "") + `</ul>`;
 }
 
 function openOrderDetails(orderId) {

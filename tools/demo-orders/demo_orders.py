@@ -53,6 +53,10 @@ DEFAULTS = {
     # Öğleden sonra (14:30-18:30) ek siparişler; bu günden önceki günlerin planı değişmez
     "afternoon_from": "2026-12-09",
     "afternoon_orders": [4, 6],
+    # 2026-12-20'de salon 16, bahçe 8 masa oldu. Masa listesi günün planını değiştirdiği için bu güne kadar olan
+    # günler eski masalarla üretilir; yoksa yazılmış (ve kapatılmış) günlere fazladan sipariş eklenirdi.
+    # Masa eklenip çıkarılırsa buraya bir satır eklenir: (son gün, o güne kadarki masalar).
+    "tables_until": [["2026-12-20", [7, 9, 10, 11, 12, 13, 15, 16]]],
 }
 
 CHANNELS = [("Telefon", 0.25), ("GelAl", 0.15), ("Yemeksepeti", 0.25), ("Getir", 0.2), ("Trendyol", 0.15)]
@@ -168,7 +172,17 @@ def prep_minutes(rng, t):
     return max(4.0, min(40.0, rng.lognormvariate(math.log(7 * busy), 0.3)))
 
 
+def tables_on(cfg, company, day):
+    """O gün kullanılan masalar (bkz. tables_until); liste yalnız demo şirket içindir."""
+    if company["id"] == DEFAULTS["company_id"]:
+        for last_day, tables in sorted(cfg.get("tables_until") or []):
+            if day <= dt.date.fromisoformat(last_day):
+                return tables
+    return company["tables"]
+
+
 def build_day(cfg, company, weights, day):
+    company = dict(company, tables=tables_on(cfg, company, day))
     rng = random.Random(f"demo-{company['id']}-{day.isoformat()}")
     lo, hi = cfg["orders_per_day"]
     n = rng.randint(lo, hi)

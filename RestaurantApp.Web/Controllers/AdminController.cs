@@ -666,9 +666,7 @@ namespace RestaurantApp.Web.Controllers
             {
                 int companyId = CurrentCompanyId;
 
-                var tables = db.AppTables
-                    .Where(t => t.IsActive && t.CompanyId == companyId)
-                    .ToList()
+                var tables = TableOrder.Sort(db, companyId, db.AppTables.Where(t => t.IsActive && t.CompanyId == companyId))
                     .Select(t =>
                     {
                         var activeOrders = db.AppOrders
@@ -868,13 +866,18 @@ namespace RestaurantApp.Web.Controllers
                     .ToList()
                     .Select(o =>
                     {
-                        bool hasReadyItems = o.AppOrderDetails.Any(d => !d.IsReturned && d.ReturnReason == "Hazır");
+                        var waiting = o.AppOrderDetails.Where(d => !d.IsReturned && d.ReturnReason != "Servis Edildi").ToList();
+                        bool hasReadyItems = waiting.Any(d => d.ReturnReason == "Hazır");
 
                         return new
                         {
                             orderId = o.OrderId,
                             orderType = o.OrderType,
                             status = hasReadyItems ? "Hazır" : "Hazırlanıyor",
+                            // Henüz servis edilmemiş ürünler (hazır olanlar önce) ve en eskisinin bekleme süresi
+                            waitMinutes = Math.Max(0, (int)(DateTime.Now - waiting.Min(d => d.CreatedDate)).TotalMinutes),
+                            items = waiting.OrderByDescending(d => d.ReturnReason == "Hazır").ThenBy(d => d.OrderDetailId)
+                                .Select(d => new { name = d.AppProducts != null ? d.AppProducts.ProductName : "Bilinmeyen Ürün", quantity = d.Quantity, isReady = d.ReturnReason == "Hazır" }).ToList(),
                             tableName = o.OrderType == "Masa" && o.AppTables != null ? o.AppTables.TableNumber : "Paket Servis",
                             deliveryAddress = o.DeliveryAddress,
                             orderDate = o.CreatedDate.ToString("HH:mm"),

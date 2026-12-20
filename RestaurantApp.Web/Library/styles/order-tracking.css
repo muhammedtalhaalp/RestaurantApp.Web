@@ -2,51 +2,57 @@
 
 .ot-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-.ot-counter {
-    padding: 8px 14px; border-radius: 999px; font-size: .86rem;
-    background: var(--lz-brand-soft); color: var(--lz-muted); border: 1px solid var(--lz-border);
-}
-    .ot-counter strong { color: var(--lz-brand); }
-    .ot-counter.has-ready { background: #e6f6f3; border-color: #b8e4dc; }
-        .ot-counter.has-ready strong { color: #0f766e; }
+/* Süzgeçler solda, kısa arama kutusu sağda; kartlar doğrudan lila zeminde durur (beyaz kutu yok) */
+.ot-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .ot-bar .lz-chips { padding: 0; }
+    .ot-bar .lz-search { flex: 0 1 260px; }
+    .ot-bar .lz-chip.has-ready:not(.is-active) { border-color: #8fd3c7; color: #0f766e; }
+    .ot-bar .lz-chip.has-ready span { background: #0f766e; color: #fff; }
 
-.ot-grid {
-    display: grid; gap: 14px; padding: 0 18px 18px;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-}
+.ot-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
 
 .ot-card {
-    display: flex; flex-direction: column; gap: 10px; padding: 16px;
-    background: var(--lz-surface); border: 1px solid var(--lz-border); border-radius: var(--lz-radius-sm);
-    box-shadow: var(--lz-shadow-sm); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--lz-surface); border: 1px solid #dccbe2; border-radius: var(--lz-radius);
+    box-shadow: var(--lz-shadow); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
 }
-    .ot-card:hover { transform: translateY(-2px); box-shadow: var(--lz-shadow); border-color: #dccbe2; }
-    .ot-card:focus-visible { outline: 3px solid var(--lz-brand-ring); outline-offset: 2px; }
+    .ot-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(74, 21, 75, .18); }
+    .ot-card:focus-visible { outline: 3px solid var(--lz-brand-400); outline-offset: 2px; }
+    .ot-card.is-ready { border-color: #0f766e; }
 
-    /* Servise hazır: kroki ve mutfaktaki "hazır" rengi (teal) */
-    .ot-card.is-ready { border-color: #8fd3c7; box-shadow: 0 0 0 3px rgba(15, 118, 110, .10), var(--lz-shadow-sm); }
+/* Başlık şeridi: mutfakta mor, servise hazır teal (kroki ve mutfaktaki "hazır" rengi) */
+.ot-card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 13px 16px; background: var(--lz-brand-gradient); color: #fff;
+}
+    .ot-card.is-ready .ot-card-head { background: linear-gradient(135deg, #0f766e, #0b5a54); }
+.ot-table { font-weight: 700; font-size: 1.08rem; }
+    .ot-table i { margin-right: 9px; opacity: .85; }
+.ot-time { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .ot-time i { margin-right: 5px; }
 
-.ot-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.ot-table { font-weight: 700; color: var(--lz-text); font-size: 1rem; }
-    .ot-table i { color: var(--lz-brand-400); margin-right: 8px; }
-.ot-time { font-size: .8rem; color: var(--lz-muted); white-space: nowrap; }
-    .ot-time i { margin-right: 4px; }
+.ot-state { padding: 12px 16px 0; font-size: .84rem; font-weight: 600; color: var(--lz-brand-400); }
+    .ot-state i { margin-right: 7px; }
+.ot-card.is-ready .ot-state { color: #0f766e; }
 
-.ot-state { font-size: .86rem; color: var(--lz-muted); }
-    .ot-state i { width: 18px; color: var(--lz-accent); }
-.ot-card.is-ready .ot-state { color: #0f766e; font-weight: 600; }
-    .ot-card.is-ready .ot-state i { color: #0f766e; }
+.ot-items { list-style: none; margin: 0; padding: 8px 16px 14px; }
+    .ot-items li { display: flex; align-items: baseline; gap: 9px; padding: 5px 0; font-size: .92rem; color: var(--lz-text); }
+    .ot-items b { min-width: 24px; color: var(--lz-brand); }
+    .ot-items span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .ot-items .is-ready, .ot-items .is-ready b, .ot-items .is-ready i { color: #0f766e; font-weight: 700; }
+    .ot-items .ot-more { color: var(--lz-muted); font-size: .84rem; }
 
 .ot-card-foot {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--lz-border);
+    margin-top: auto; padding: 11px 16px; background: #f8f2fa; border-top: 1px solid #ecdff0;
 }
+    .ot-card.is-ready .ot-card-foot { background: #eef9f7; border-top-color: #cdeae5; }
 .ot-amount { font-weight: 700; color: var(--lz-brand); }
     .ot-amount small { display: block; font-size: .7rem; font-weight: 600; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; }
 .ot-detail-link { font-size: .84rem; font-weight: 600; color: var(--lz-brand-400); }
     .ot-detail-link i { margin-left: 6px; font-size: .7rem; }
 
-.ot-empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--lz-muted); }
+.ot-empty { grid-column: 1 / -1; text-align: center; padding: 56px 16px; color: var(--lz-muted); background: rgba(255, 255, 255, .55); border: 1px dashed #cdb6d5; border-radius: var(--lz-radius); }
     .ot-empty i { font-size: 2rem; color: var(--lz-accent); opacity: .7; margin-bottom: 10px; }
     .ot-empty p { margin: 0; font-weight: 600; color: var(--lz-text); }
     .ot-empty span { font-size: .86rem; }
@@ -83,7 +89,8 @@
 @keyframes otToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 @media (max-width: 575.98px) {
-    .ot-grid { grid-template-columns: 1fr; padding: 0 12px 12px; }
+    .ot-grid { grid-template-columns: 1fr; }
+    .ot-bar .lz-search { flex: 1 1 100%; }
     #otToastContainer { left: 10px; right: 10px; bottom: 10px; width: auto; }
 }
 

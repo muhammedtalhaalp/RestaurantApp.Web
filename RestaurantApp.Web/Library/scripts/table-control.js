@@ -66,7 +66,7 @@ function loadOccupiedTables() {
 
                 $.each(res.data, function (i, table) {
                     var rawName = table.tableName || '';
-                    var tableNameFormatted = rawName.toLowerCase().startsWith('masa') ? rawName : `Masa ${rawName}`;
+                    var tableNameFormatted = /^\d/.test(rawName) ? `Masa ${rawName}` : rawName;
                     var totalAmountFormatted = parseFloat(table.totalAmount || 0).toFixed(2);
                     var isPaid = table.isPaid || false;
 
@@ -587,7 +587,7 @@ function renderTargetGrid(tablesList, sourceTableId) {
         if (t.tableId === sourceTableId) return;
 
         var rawName = t.tableName || t.tableNameFormatted || `Masa ${t.tableId}`;
-        var tableNameFormatted = rawName.toLowerCase().startsWith('masa') ? rawName : `Masa ${rawName}`;
+        var tableNameFormatted = /^\d/.test(rawName) ? `Masa ${rawName}` : rawName;
         var subText = t.totalAmount ? `${parseFloat(t.totalAmount).toFixed(2)} ₺` : 'Boş Masa';
 
         var cardHtml = `

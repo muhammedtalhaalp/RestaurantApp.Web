@@ -16,7 +16,6 @@
             <p class="text-muted small mb-0">Masaların mutfaktaki siparişleri. Hazır ürünü olan masa öne çıkar; servis edince "Teslim aldım"a basın.</p>
         </div>
         <div class="ot-head-actions">
-            <span class="ot-counter" id="otCounter" aria-live="polite">Yükleniyor…</span>
             <div class="dropdown">
                 <button class="btn btn-outline-purple dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ürün hazır olunca çalan ses">
                     <i class="fa-solid fa-volume-high me-2"></i><span id="otSoundLabel">Zil</span>
@@ -26,18 +25,16 @@
         </div>
     </div>
 
-    <div class="card lz-list-card">
-        <div class="lz-toolbar">
-            <div class="lz-search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" id="otSearch" class="form-control" placeholder="Masa ara..." aria-label="Masa ara">
-            </div>
-        </div>
+    <div class="ot-bar">
         <div class="lz-chips" id="otChips"></div>
-        <div class="ot-grid" id="otGrid">
-            <div class="ot-empty">
-                <div class="lz-loader" role="status"><span class="lz-loader-mark"><i><span class="lz-logo"></span></i></span><span class="lz-loader-text">Siparişler yükleniyor…</span></div>
-            </div>
+        <div class="lz-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="otSearch" class="form-control" placeholder="Masa ara..." aria-label="Masa ara">
+        </div>
+    </div>
+    <div class="ot-grid" id="otGrid">
+        <div class="ot-empty">
+            <div class="lz-loader" role="status"><span class="lz-loader-mark"><i><span class="lz-logo"></span></i></span><span class="lz-loader-text">Siparişler yükleniyor…</span></div>
         </div>
     </div>
 </div>

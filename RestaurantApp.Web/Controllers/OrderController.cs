@@ -46,9 +46,7 @@ namespace RestaurantApp.Web.Controllers
             {
                 int companyId = CurrentCompanyId;
 
-                var tables = db.AppTables
-                    .Where(t => t.IsActive && t.CompanyId == companyId)
-                    .ToList()
+                var tables = TableOrder.Sort(db, companyId, db.AppTables.Where(t => t.IsActive && t.CompanyId == companyId))
                     .Select(t =>
                     {
                         var activeOrders = db.AppOrders

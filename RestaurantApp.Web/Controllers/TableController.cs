@@ -27,9 +27,7 @@ namespace RestaurantApp.Web.Controllers
         {
             try
             {
-                var occupiedTables = db.AppTables
-                    .Where(t => t.IsActive && t.CompanyId == CurrentCompanyId && t.Status == "Dolu")
-                    .ToList()
+                var occupiedTables = TableOrder.Sort(db, CurrentCompanyId, db.AppTables.Where(t => t.IsActive && t.CompanyId == CurrentCompanyId && t.Status == "Dolu"))
                     .Select(t =>
                     {
                         var activeOrders = GetActiveOrders(t.TableId);
@@ -559,7 +557,8 @@ namespace RestaurantApp.Web.Controllers
         {
             try
             {
-                var emptyTables = db.AppTables.Where(t => t.IsActive && t.CompanyId == CurrentCompanyId && t.Status == "Bos").Select(t => new { tableId = t.TableId, tableName = t.TableNumber }).ToList();
+                var emptyTables = TableOrder.Sort(db, CurrentCompanyId, db.AppTables.Where(t => t.IsActive && t.CompanyId == CurrentCompanyId && t.Status == "Bos"))
+                    .Select(t => new { tableId = t.TableId, tableName = t.TableNumber }).ToList();
                 return Json(new { success = true, data = emptyTables }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
