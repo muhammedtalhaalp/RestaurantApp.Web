@@ -52,9 +52,13 @@ class ChannelBadge extends StatelessWidget {
           else
             icon,
           const SizedBox(width: 6),
-          Text(
-            hasExternalNo ? '${info.label} · $externalOrderNo' : info.label,
-            style: TextStyle(color: info.color, fontSize: 12, fontWeight: FontWeight.w600),
+          Flexible(
+            child: Text(
+              hasExternalNo ? '${info.label} · $externalOrderNo' : info.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: info.color, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),

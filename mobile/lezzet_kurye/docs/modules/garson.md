@@ -8,8 +8,8 @@ TBL-01, TBL-02, ORD-01…03, NTF-02.
 
 | # | Ekran | Dosya | İçerik |
 |---|---|---|---|
-| 8 | Garson ana ekranı | `screens/waiter/waiter_home_screen.dart` | İki sekme (Masalar, Hazır), profil düğmesi; 30 sn'de bir ve bildirim gelince yenilenir |
-| 9 | Masalar | `screens/waiter/tables_tab.dart` | Bölüm çipleri, masa kartları (boş/dolu, tutar) |
+| 8 | Garson ana ekranı | `screens/waiter/waiter_home_screen.dart` | İki sekme (Masalar, Hazır), bildirim zili, profil düğmesi; 30 sn'de bir ve bildirim gelince yenilenir. "Hazır" sekmesinde geri tuşu Masalar'a döner |
+| 9 | Masalar | `screens/waiter/tables_tab.dart` | Dolu / Boş sayıları (dokununca yalnız o masalar; tekrar dokununca hepsi; sayılar seçili bölümün), bölüm çipleri, masa kartları (boş/dolu, tutar) |
 | 10 | Masa detayı | `screens/waiter/table_detail_screen.dart` | Kalemler ve mutfak durumu (hazırlanıyor / hazır / servis edildi), "Servis ettim", "Sipariş ekle" |
 | 11 | Menü ve sepet | `screens/waiter/menu_screen.dart` | Kategoriler, ürünler, adet, sipariş notu, "Mutfağa gönder" |
 | 12 | Hazır siparişler | `screens/waiter/ready_orders_tab.dart` | Mutfaktan çıkmış, servis bekleyen kalemler |

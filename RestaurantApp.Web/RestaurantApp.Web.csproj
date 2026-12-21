@@ -164,6 +164,7 @@
     <Compile Include="Controllers\DeliveryController.cs" />
     <Compile Include="Controllers\CourierController.cs" />
     <Compile Include="Controllers\DeviceController.cs" />
+    <Compile Include="Controllers\NotificationController.cs" />
     <Compile Include="Controllers\FloorPlanController.cs" />
     <Compile Include="Controllers\TableCameraController.cs" />
     <Compile Include="Helpers\TableCameraStatus.cs" />
@@ -226,6 +227,9 @@
     <Compile Include="Helpers\ReceiptService.cs" />
     <Compile Include="Helpers\PrinterNames.cs" />
     <Compile Include="Data\CompanyPayments.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\Notifications.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Data\CompanyNotes.cs">

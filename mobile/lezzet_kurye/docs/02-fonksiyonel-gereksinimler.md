@@ -114,8 +114,10 @@ Not: STF-05 sunucuda sağlanır: personel action'ları Admin hesaplarını bulma
 |---|---|---|---|
 | NTF-01 | Kuryeye atama, sipariş hazır ve iptal bildirimi gelir. | Ku | ✅ |
 | NTF-02 | Garsona masasının siparişi hazır olduğunda bildirim gelir. | G | ✅ |
-| NTF-03 | Gönderilen bildirimler sunucuda saklanır; Bildirimler ekranında okunmuş/okunmamış olarak listelenir. | A G Ku | 🔜 |
-| NTF-04 | Bildirime dokununca ilgili ekran açılır; tümü okundu işaretlenebilir, bildirim silinebilir. | A G Ku | 🔜 |
+
+Admin'e bildirim gönderilmez; bu yüzden Bildirimler ekranı yalnız garson ve kuryede vardır (2026-12-21).
+| NTF-03 | Gönderilen bildirimler sunucuda saklanır; Bildirimler ekranında okunmuş/okunmamış olarak listelenir. | G Ku | ✅ |
+| NTF-04 | Bildirime dokununca ilgili ekran açılır; tümü okundu işaretlenebilir, bildirim silinebilir. | G Ku | ✅ |
 
 ## 11. Fonksiyonel olmayan gereksinimler (NFR)
 
@@ -143,7 +145,7 @@ Not: STF-05 sunucuda sağlanır: personel action'ları Admin hesaplarını bulma
 | 4 | Şifremi unuttum | H | AUTH-08 | ✅ |
 | 5 | Profil | A G Ku | PROF-01, 02, AUTH-05 | ✅ |
 | 6 | Ayarlar | A G Ku | PROF-03 | 🔜 |
-| 7 | Bildirimler | A G Ku | NTF-03, 04 | 🔜 |
+| 7 | Bildirimler | G Ku | NTF-03, 04 | ✅ |
 | 8 | Garson ana ekranı (sekmeler) | G | AUTH-10 | ✅ |
 | 9 | Masalar | G | TBL-01 | ✅ |
 | 10 | Masa detayı | G | TBL-02, ORD-01 | ✅ |

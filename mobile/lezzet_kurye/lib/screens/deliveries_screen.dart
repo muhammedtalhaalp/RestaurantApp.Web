@@ -14,6 +14,7 @@ import '../widgets/channel_badge.dart';
 import '../widgets/complete_delivery_sheet.dart';
 import '../widgets/feedback.dart';
 import '../widgets/order_card.dart';
+import 'notifications/notification_bell.dart';
 import 'profile_screen.dart';
 
 /// Ana ekran: kuryeye atanmış teslimatlar. Web karşılığı: Views/Courier/Index.cshtml.
@@ -148,7 +149,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
           ],
         ),
         actions: [
-          IconButton(tooltip: 'Yenile', onPressed: _load, icon: const Icon(Icons.refresh)),
+          NotificationBell(onClosed: () => _load(silent: true)),
           ProfileButton(onPressed: _openProfile),
         ],
       ),

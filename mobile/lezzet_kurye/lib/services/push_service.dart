@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/api_client.dart';
 import '../core/session.dart';
+import 'notification_service.dart';
 
 /// Firebase bildirimleri.
 ///
@@ -45,6 +46,9 @@ class PushService {
   /// Bu telefonun son bilinen FID'si (çıkışta sunucudan silmek için).
   String? _fid;
 
+  /// Uygulamayı açan bildirimin numarası; oturum hazır olunca okundu yapılır.
+  int? _pendingReadId;
+
   /// Uygulama açıkken gelen ya da dokunularak açılan bildirimler (liste yenilensin diye).
   Stream<RemoteMessage> get messages => _events.stream;
 
@@ -61,7 +65,13 @@ class PushService {
       }
 
       FirebaseMessaging.onMessage.listen(_showWhileOpen);
-      FirebaseMessaging.onMessageOpenedApp.listen(_events.add);
+      FirebaseMessaging.onMessageOpenedApp.listen((message) {
+        _markOpened(message);
+        _events.add(message);
+      });
+      // Uygulama kapalıyken bildirime dokunularak açıldıysa o bildirim de okundu sayılır (giriş yüklenince)
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      if (initial != null) _pendingReadId = _notificationId(initial);
 
       // FID her kayıtta / yenilendiğinde gelir; giriş yapılmışsa sunucuya iletilir
       FirebaseMessaging.instance.onRegistered.listen((fid) {
@@ -77,6 +87,11 @@ class PushService {
   /// Bildirim izni ister (Android 13+) ve telefonu giriş yapan kullanıcı adına sunucuya kaydeder.
   Future<void> registerDevice() async {
     if (!_ready) return;
+    final pending = _pendingReadId;
+    if (pending != null) {
+      _pendingReadId = null;
+      _markRead(pending);
+    }
     try {
       final settings = await FirebaseMessaging.instance.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
@@ -118,6 +133,27 @@ class PushService {
       });
     } on ApiException catch (e) {
       debugPrint('Bildirim kimliği kaydedilemedi: ${e.message}');
+    }
+  }
+
+  /// Sunucu (PushNotifier) her bildirime Notifications tablosundaki numarasını ekler.
+  int? _notificationId(RemoteMessage message) => int.tryParse(message.data['notificationId']?.toString() ?? '');
+
+  void _markOpened(RemoteMessage message) {
+    final id = _notificationId(message);
+    if (id == null) return;
+    if (AppSession.instance.isLoggedIn) {
+      _markRead(id);
+    } else {
+      _pendingReadId = id;
+    }
+  }
+
+  Future<void> _markRead(int id) async {
+    try {
+      await NotificationService().markRead(id);
+    } on ApiException catch (e) {
+      debugPrint('Bildirim okundu yapılamadı: ${e.message}');
     }
   }
 

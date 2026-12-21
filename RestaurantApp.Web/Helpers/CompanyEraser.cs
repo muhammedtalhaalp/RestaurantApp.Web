@@ -40,6 +40,7 @@ namespace RestaurantApp.Web.Helpers
             "DELETE FROM dbo.CompanyNotes WHERE CompanyId = @p0",
             "DELETE FROM dbo.Announcements WHERE CompanyId = @p0",
             "DELETE FROM dbo.ActivityLogs WHERE CompanyId = @p0",
+            "DELETE FROM dbo.Notifications WHERE CompanyId = @p0",
             "DELETE FROM dbo.AppUsers WHERE CompanyId = @p0",
             "DELETE FROM dbo.Companies WHERE Id = @p0"
         };

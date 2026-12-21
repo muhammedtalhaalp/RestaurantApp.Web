@@ -55,6 +55,14 @@ class _OrderCardState extends State<OrderCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(),
+                if (order.externalOrderNo?.isNotEmpty == true) ...[
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('Platform no: ${order.externalOrderNo}',
+                        style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Text(order.customerName ?? 'Müşteri', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                 if (order.customerPhone?.isNotEmpty == true)
@@ -83,7 +91,9 @@ class _OrderCardState extends State<OrderCard> {
         if (order.isPriority) const Icon(Icons.local_fire_department, color: AppColors.danger, size: 20),
         Text('#${order.orderId}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: AppColors.text)),
         const Spacer(),
-        Flexible(child: ChannelBadge(channel: order.channel, externalOrderNo: order.externalOrderNo)),
+        const SizedBox(width: 8),
+        // Platformun sipariş numarası rozete sığmıyordu (büyük yazıda taşıyordu); altında ayrı satırda
+        Flexible(child: ChannelBadge(channel: order.channel)),
       ],
     );
   }

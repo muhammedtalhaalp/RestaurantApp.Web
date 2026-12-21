@@ -878,6 +878,50 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Notifications]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[Notifications](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyId] [int] NOT NULL,
+	[UserId] [int] NOT NULL,
+	[Type] [nvarchar](30) NOT NULL,
+	[Title] [nvarchar](100) NOT NULL,
+	[Body] [nvarchar](300) NOT NULL,
+	[OrderId] [int] NULL,
+	[IsRead] [bit] NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+	[ReadDate] [datetime] NULL,
+ CONSTRAINT [PK_Notifications] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)
+)
+END
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_Notifications_IsRead]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[Notifications] ADD  CONSTRAINT [DF_Notifications_IsRead]  DEFAULT ((0)) FOR [IsRead]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_Notifications_CreatedDate]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[Notifications] ADD  CONSTRAINT [DF_Notifications_CreatedDate]  DEFAULT (getdate()) FOR [CreatedDate]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[Notifications]') AND name = N'IX_Notifications_UserId')
+CREATE NONCLUSTERED INDEX [IX_Notifications_UserId] ON [dbo].[Notifications]
+(
+	[UserId] ASC,
+	[IsRead] ASC,
+	[CreatedDate] DESC
+)
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[OrderActionLogs]') AND type in (N'U'))
 BEGIN
 CREATE TABLE [dbo].[OrderActionLogs](
@@ -1408,6 +1452,21 @@ REFERENCES [dbo].[Companies] ([Id])
 GO
 IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_HygieneViolations_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[HygieneViolations]'))
 ALTER TABLE [dbo].[HygieneViolations] CHECK CONSTRAINT [FK_HygieneViolations_Companies]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_Notifications_AppUsers]') AND parent_object_id = OBJECT_ID(N'[dbo].[Notifications]'))
+ALTER TABLE [dbo].[Notifications]  WITH CHECK ADD  CONSTRAINT [FK_Notifications_AppUsers] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AppUsers] ([UserId])
+ON DELETE CASCADE
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_Notifications_AppUsers]') AND parent_object_id = OBJECT_ID(N'[dbo].[Notifications]'))
+ALTER TABLE [dbo].[Notifications] CHECK CONSTRAINT [FK_Notifications_AppUsers]
+GO
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_Notifications_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[Notifications]'))
+ALTER TABLE [dbo].[Notifications]  WITH CHECK ADD  CONSTRAINT [FK_Notifications_Companies] FOREIGN KEY([CompanyId])
+REFERENCES [dbo].[Companies] ([Id])
+GO
+IF  EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_Notifications_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[Notifications]'))
+ALTER TABLE [dbo].[Notifications] CHECK CONSTRAINT [FK_Notifications_Companies]
 GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE object_id = OBJECT_ID(N'[dbo].[FK_OrderActionLogs_Companies]') AND parent_object_id = OBJECT_ID(N'[dbo].[OrderActionLogs]'))
 ALTER TABLE [dbo].[OrderActionLogs]  WITH CHECK ADD  CONSTRAINT [FK_OrderActionLogs_Companies] FOREIGN KEY([CompanyId])

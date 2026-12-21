@@ -48,11 +48,11 @@ tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ek
 | 19 | `CostSettings` | KDV, kâr oranı, ambalaj maliyeti | 6 | W |
 | 20 | `ForecastRuns` | Satış tahmini çalışmaları | 8 | S (satış tahmini) |
 | 21 | `SalesForecasts` | Ürün başına tahmin değerleri | 5 | S (satış tahmini) |
-| 22 | `Notifications` | Bildirim geçmişi | — | **P – eklenecek** (bölüm 8) |
+| 22 | `Notifications` | Bildirim geçmişi | 10 | D (Bildirimler, ana ekrandaki zil) |
 
-Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 21 tablonun 17'sini doğrudan ya da sunucu
-üzerinden kullanır (yalnız web'de kalanlar: hijyen, kroki öğeleri, aylık giderler, maliyet ayarları);
-bildirim geçmişi için `Notifications` tablosu eklenecektir.
+Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 22 tablonun 18'ini doğrudan ya da sunucu
+üzerinden kullanır (yalnız web'de kalanlar: hijyen, kroki öğeleri, aylık giderler, maliyet ayarları).
+Bildirim geçmişi için `Notifications` tablosu bu proje için eklenmiştir (`Database/033_Notifications.sql`).
 
 ## 3. ER diyagramı (mobil kapsamındaki tablolar)
 
@@ -75,7 +75,7 @@ erDiagram
     AppTables |o..o{ AppOrders : "masa (TableId, FK yok)"
     AppUsers ||--o{ UserDevices : "cihazları"
     AppUsers |o..o{ DailyClosings : "kapatan (FK yok)"
-    AppUsers ||--o{ Notifications : "alıcı (planlı)"
+    AppUsers ||--o{ Notifications : "alıcı"
 
     Companies {
         int Id PK
@@ -387,31 +387,31 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | ✅ |
 | Mutfak performansı, Mutfak raporu | AppOrders R, AppOrderDetails R, AppProducts R, AppCategories R, AppTables R | ✅ |
 | Personel listesi / formu | AppUsers C/R/U/D(pasif), AppOrders R, ActivityLogs C | ✅ |
-| Bildirimler | Notifications R/U/D | 🔜 |
+| Bildirimler | Notifications C (sunucu bildirim gönderirken) / R / U / D | ✅ |
 | Ayarlar | Telefonda saklanır, veritabanı kullanılmaz | 🔜 |
 
-## 8. Planlanan tablo: `Notifications` (NTF-03, NTF-04)
+## 8. Eklenen tablo: `Notifications` (NTF-03, NTF-04)
 
-Bugün bildirimler yalnızca telefona gönderilir, geçmişi tutulmaz. Bildirimler ekranı için sunucu, gönderdiği
-her bildirimi aşağıdaki tabloya da yazacaktır.
+Sunucu (`Helpers/PushNotifier`) telefona gönderdiği her bildirimi bu tabloya da yazar. Betik:
+`Database/033_Notifications.sql` (2026-12-21).
 
 | Alan | Tip | Z | Açıklama |
 |---|---|---|---|
 | Id | int | ✔ | Birincil anahtar |
 | CompanyId | int | ✔ | → `Companies.Id` |
 | UserId | int | ✔ | → `AppUsers.UserId` (alıcı); CASCADE |
-| Type | nvarchar(30) | ✔ | `kurye_atandi`, `kurye_hazir`, `kurye_iptal`, `masa_hazir` … |
+| Type | nvarchar(30) | ✔ | Kurye: `assigned`, `unassigned`, `ready`, `notReady`, `cancelled`; garson: `itemsReady`, `notReady` |
 | Title | nvarchar(100) | ✔ | Bildirim başlığı |
 | Body | nvarchar(300) | ✔ | Bildirim metni |
-| OrderId | int | | İlgili sipariş (dokununca açılacak ekran için) → `AppOrders.OrderId` |
+| OrderId | int | | İlgili sipariş (dokununca açılacak ekran için). FK yoktur: demo siparişleri silinebilsin; sipariş yoksa ekran sade bir mesaj verir |
 | IsRead | bit | ✔ | Varsayılan 0 |
 | CreatedDate | datetime | ✔ | Varsayılan GETDATE() |
 | ReadDate | datetime | | |
 
 - İndeks: (UserId, IsRead, CreatedDate DESC) – okunmamış sayısı ve liste için.
-- 90 günden eski kayıtlar silinir (tablo sınırsız büyümez).
+- 30 günden eski kayıtlar, kullanıcıya yeni bildirim yazılırken silinir (tablo sınırsız büyümez).
 - Kullanıcı yalnızca kendi bildirimlerini görür; sorgu `UserId = token'daki kullanıcı` ve `CompanyId` ile süzülür.
-- Betik numarası, yazıldığı gün `Database/` klasöründeki sıradaki numara olacaktır.
+- İşletme silinirken (`Helpers/CompanyEraser`) bu tablo da silinir.
 
 ## 9. Şema değişikliği süreci
 

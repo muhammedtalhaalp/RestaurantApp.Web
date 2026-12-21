@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../models/waiter_models.dart';
 import '../../services/push_service.dart';
 import '../../services/waiter_service.dart';
+import '../notifications/notification_bell.dart';
 import '../profile_screen.dart';
 import 'ready_orders_tab.dart';
 import 'table_detail_screen.dart';
@@ -94,60 +95,70 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
-    return AppBackground(
-      avoidSystemBar: false,
-      child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_tab == 0 ? 'Masalar' : 'Hazır Siparişler',
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
-            if (_session.fullName.isNotEmpty)
-              Text(_session.fullName, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-          ],
+    // Sekme ayrı sayfa değildir: "Hazır Siparişler"deyken geri tuşu önce Masalar'a döner; Masalar'da çıkış onayı (ExitGuard)
+    return ExitGuard(
+      onBack: () {
+        if (_tab == 0) return false;
+        setState(() => _tab = 0);
+        return true;
+      },
+      child: AppBackground(
+        avoidSystemBar: false,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            titleSpacing: 16,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _tab == 0 ? 'Masalar' : 'Hazır Siparişler',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
+                ),
+                if (_session.fullName.isNotEmpty)
+                  Text(_session.fullName, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              ],
+            ),
+            actions: [
+              NotificationBell(onClosed: _load),
+              ProfileButton(onPressed: _openProfile),
+            ],
+          ),
+          body: IndexedStack(
+            index: _tab,
+            children: [
+              TablesTab(tables: _tables, error: _error, onRefresh: _load, onOpenTable: _openTable),
+              ReadyOrdersTab(orders: _pending, error: _error, onRefresh: _load),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _tab,
+            onDestinationSelected: (i) => setState(() => _tab = i),
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.table_restaurant_outlined),
+                selectedIcon: Icon(Icons.table_restaurant, color: AppColors.accent),
+                label: 'Masalar',
+              ),
+              NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: _readyCount > 0,
+                  label: Text('$_readyCount'),
+                  backgroundColor: AppColors.ready,
+                  child: const Icon(Icons.room_service_outlined),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: _readyCount > 0,
+                  label: Text('$_readyCount'),
+                  backgroundColor: AppColors.ready,
+                  child: const Icon(Icons.room_service, color: AppColors.accent),
+                ),
+                label: 'Hazır Siparişler',
+              ),
+            ],
+          ),
         ),
-        actions: [
-          IconButton(tooltip: 'Yenile', onPressed: _load, icon: const Icon(Icons.refresh)),
-          ProfileButton(onPressed: _openProfile),
-        ],
       ),
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          TablesTab(tables: _tables, error: _error, onRefresh: _load, onOpenTable: _openTable),
-          ReadyOrdersTab(orders: _pending, error: _error, onRefresh: _load),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.table_restaurant_outlined),
-            selectedIcon: Icon(Icons.table_restaurant, color: AppColors.accent),
-            label: 'Masalar',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _readyCount > 0,
-              label: Text('$_readyCount'),
-              backgroundColor: AppColors.ready,
-              child: const Icon(Icons.room_service_outlined),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: _readyCount > 0,
-              label: Text('$_readyCount'),
-              backgroundColor: AppColors.ready,
-              child: const Icon(Icons.room_service, color: AppColors.accent),
-            ),
-            label: 'Hazır Siparişler',
-          ),
-        ],
-      ),
-    ),
     );
   }
 }

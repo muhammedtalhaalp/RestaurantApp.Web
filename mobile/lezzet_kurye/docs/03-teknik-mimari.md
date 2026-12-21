@@ -219,8 +219,9 @@ sequenceDiagram
 - Uygulama açıkken bildirimi Android göstermez; `PushService` yerel bildirim olarak gösterir ve açık ekrana
   haber verir (liste kendini yeniler).
 - Sunucunun Firebase servis hesabı anahtarı gizlidir; depoda bulunmaz.
-- Planlı (NTF-03): gönderilen her bildirim sunucuda `Notifications` tablosuna da yazılacak, böylece
-  Bildirimler ekranında geçmiş listelenebilecek.
+- Gönderilen her bildirim sunucuda `Notifications` tablosuna da yazılır (NTF-03); Firebase anahtarı yokken ya da
+  telefon kapalıyken de kayıt düşer. Telefona giden veriye kaydın numarası (`notificationId`) eklenir; bildirime
+  dokunarak açılan uygulama o kaydı okundu yapar. Ana ekrandaki zil okunmamış sayısını gösterir.
 
 ## 7. Ortamlar
 

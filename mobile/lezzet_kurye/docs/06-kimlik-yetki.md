@@ -102,6 +102,7 @@ sayılmaz (NFR-02).
 | Profil görme / güncelleme | `/Auth/GetUserProfile`, `UpdateUserProfile` | ✅ | ✅ | ✅ | `[JwtAuthorize]` (her rol) |
 | Şifre değiştirme | `/Auth/SendPasswordResetCode`, `VerifyOtpCode`, `ConfirmNewPassword` | ✅ | ✅ | ✅ | `[JwtAuthorize]` |
 | Bildirim cihazı kaydı | `/Device/RegisterToken`, `UnregisterToken` | ✅ | ✅ | ✅ | `[JwtAuthorize]` + `[AllowPasswordChange]` |
+| Bildirim geçmişi | `/Notification/GetMine`, `GetUnreadCount`, `MarkRead`, `MarkAllRead`, `Delete` | ✗ | ✅ | ✅ | `NotificationController`: Garson, Kurye; yalnız kendi bildirimi, başkasınınki "bulunamadı" |
 
 ### 5.2 Garson işlemleri
 

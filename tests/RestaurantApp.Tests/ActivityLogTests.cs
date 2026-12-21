@@ -60,7 +60,9 @@ namespace RestaurantApp.Tests
             "Admin.UploadProductImage", "Device.RegisterToken",
             "AiVision.ReportHygieneViolation", "Forecast.ReportForecasts", "TableCamera.ReportStatus", "PrintAgent.Poll",
             "FloorPlan.SaveElement", "FloorPlan.DeleteElement", "FloorPlan.SaveTable",
-            "Receipt.Sample", "Receipt.TestPrint", "Receipt.NewPairingCode"
+            "Receipt.Sample", "Receipt.TestPrint", "Receipt.NewPairingCode",
+            // Bildirimi okundu yapmak / silmek yalnız kişinin kendi listesini değiştirir, işletme verisi değildir
+            "Notification.MarkRead", "Notification.MarkAllRead", "Notification.Delete"
         };
 
         private static string ControllersFolder([CallerFilePath] string file = null)

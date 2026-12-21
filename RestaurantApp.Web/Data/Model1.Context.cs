@@ -51,6 +51,7 @@ namespace RestaurantApp.Web.Data
         public virtual DbSet<PanelAdmins> PanelAdmins { get; set; }
         public virtual DbSet<CompanyPayments> CompanyPayments { get; set; }
         public virtual DbSet<CompanyNotes> CompanyNotes { get; set; }
+        public virtual DbSet<Notifications> Notifications { get; set; }
         public virtual DbSet<Announcements> Announcements { get; set; }
         public virtual DbSet<SupportTickets> SupportTickets { get; set; }
         public virtual DbSet<SupportMessages> SupportMessages { get; set; }

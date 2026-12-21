@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/format.dart';
 import '../core/session.dart';
@@ -15,6 +16,52 @@ Future<void> goToLogin(BuildContext context, String? message) async {
     MaterialPageRoute(builder: (_) => LoginScreen(message: message)),
     (_) => false,
   );
+}
+
+/// Ana ekranlarda geri tuşu: ilk basışta "Çıkmak için tekrar geri tuşuna basın." yazar, 2 saniye içinde ikinci
+/// basışta uygulama kapanır. [onBack] true dönerse geri tuşunu ekran kendisi kullanmıştır (ör. ilk sekmeye dönmek).
+class ExitGuard extends StatefulWidget {
+  const ExitGuard({super.key, required this.child, this.onBack});
+
+  final Widget child;
+  final bool Function()? onBack;
+
+  @override
+  State<ExitGuard> createState() => _ExitGuardState();
+}
+
+class _ExitGuardState extends State<ExitGuard> {
+  static const _window = Duration(seconds: 2);
+  DateTime? _lastPress;
+
+  void _handleBack() {
+    if (widget.onBack?.call() == true) return;
+    final now = DateTime.now();
+    if (_lastPress != null && now.difference(_lastPress!) < _window) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      SystemNavigator.pop();
+      return;
+    }
+    _lastPress = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text('Çıkmak için tekrar geri tuşuna basın.'),
+        backgroundColor: AppColors.surfaceHigh,
+        duration: _window,
+      ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack();
+      },
+      child: widget.child,
+    );
+  }
 }
 
 /// İşlem sonucu şeridi: başarı yeşil, hata kırmızı.

@@ -55,18 +55,70 @@ namespace RestaurantApp.Web.Helpers
 
         public static bool IsConfigured => LoadAccount() != null;
 
-        // Kullanıcının kayıtlı bütün telefonlarına bildirim gönderir (istek beklemez)
+        // Bildirim geçmişi bu kadar gün tutulur (mobil Bildirimler ekranı)
+        public const int KeepDays = 30;
+
+        // Kullanıcının kayıtlı bütün telefonlarına bildirim gönderir (istek beklemez). Bildirim önce Notifications
+        // tablosuna yazılır; Firebase anahtarı yokken ya da telefon kapalıyken de mobil Bildirimler ekranında görünür.
         public static void NotifyUser(int userId, string title, string body, IDictionary<string, string> data = null,
             string channelId = DeliveryChannelId)
         {
-            if (!IsConfigured) return;
-
             var payloadData = data != null ? new Dictionary<string, string>(data) : new Dictionary<string, string>();
             HostingEnvironment.QueueBackgroundWorkItem(ct => SendToUserAsync(userId, title, body, payloadData, channelId));
         }
 
+        // Bildirimi kaydeder, kullanıcının eski bildirimlerini siler; telefona giden veriye kaydın numarası eklenir
+        // (bildirime dokunarak açılınca uygulama onu okundu yapar).
+        private static void Store(int userId, string title, string body, Dictionary<string, string> data)
+        {
+            using (var db = new RestaurantAppDBEntities())
+            {
+                var companyId = db.AppUsers.Where(u => u.UserId == userId).Select(u => (int?)u.CompanyId).FirstOrDefault();
+                if (companyId == null) return;
+
+                string type, orderText;
+                data.TryGetValue("type", out type);
+                data.TryGetValue("orderId", out orderText);
+                int orderId;
+
+                var row = new Notifications
+                {
+                    CompanyId = companyId.Value,
+                    UserId = userId,
+                    Type = Cut(string.IsNullOrEmpty(type) ? "genel" : type, 30),
+                    Title = Cut(title ?? "", 100),
+                    Body = Cut(body ?? "", 300),
+                    OrderId = int.TryParse(orderText, out orderId) ? orderId : (int?)null,
+                    IsRead = false,
+                    CreatedDate = DateTime.Now
+                };
+                db.Notifications.Add(row);
+
+                var oldest = DateTime.Now.AddDays(-KeepDays);
+                db.Notifications.RemoveRange(db.Notifications.Where(n => n.UserId == userId && n.CreatedDate < oldest));
+                db.SaveChanges();
+                data["notificationId"] = row.Id.ToString();
+            }
+        }
+
+        private static string Cut(string text, int max)
+        {
+            return text.Length > max ? text.Substring(0, max - 1) + "…" : text;
+        }
+
         private static async Task SendToUserAsync(int userId, string title, string body, Dictionary<string, string> data, string channelId)
         {
+            try
+            {
+                Store(userId, title, body, data);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError("Bildirim kaydedilemedi: " + ex.Message);
+            }
+
+            if (!IsConfigured) return;
+
             try
             {
                 List<string> tokens;
