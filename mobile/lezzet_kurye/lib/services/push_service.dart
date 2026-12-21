@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/api_client.dart';
 import '../core/session.dart';
@@ -49,12 +50,23 @@ class PushService {
   /// Uygulamayı açan bildirimin numarası; oturum hazır olunca okundu yapılır.
   int? _pendingReadId;
 
+  static const _enabledKey = 'push_enabled';
+  final _storage = const FlutterSecureStorage();
+
+  /// Ayarlar → "Telefona bildirim gelsin". Kapalıyken telefon sunucuya kaydolmaz; bildirimler sunucuda yine
+  /// saklanır ve Bildirimler ekranında görünür. Seçim bu telefonda saklanır (giriş yapan herkes için geçerli).
+  bool enabled = true;
+
+  /// Bildirim altyapısı çalışıyor mu (Firebase başlatılamadıysa ayar gösterilmez).
+  bool get isAvailable => _ready;
+
   /// Uygulama açıkken gelen ya da dokunularak açılan bildirimler (liste yenilensin diye).
   Stream<RemoteMessage> get messages => _events.stream;
 
   /// Bildirimler başlatılamazsa (ör. Firebase ayarı yok) uygulama bildirimsiz çalışmaya devam eder.
   Future<void> init() async {
     try {
+      enabled = await _storage.read(key: _enabledKey) != 'false';
       await Firebase.initializeApp();
       await _local.initialize(
         settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
@@ -76,7 +88,7 @@ class PushService {
       // FID her kayıtta / yenilendiğinde gelir; giriş yapılmışsa sunucuya iletilir
       FirebaseMessaging.instance.onRegistered.listen((fid) {
         _fid = fid;
-        _sendFid(fid);
+        if (enabled) _sendFid(fid);
       });
       _ready = true;
     } catch (e) {
@@ -86,7 +98,7 @@ class PushService {
 
   /// Bildirim izni ister (Android 13+) ve telefonu giriş yapan kullanıcı adına sunucuya kaydeder.
   Future<void> registerDevice() async {
-    if (!_ready) return;
+    if (!_ready || !enabled) return;
     final pending = _pendingReadId;
     if (pending != null) {
       _pendingReadId = null;
@@ -115,6 +127,26 @@ class PushService {
     } catch (e) {
       debugPrint('Bildirim kaydı silinemedi: $e');
     }
+    await _forgetFid();
+  }
+
+  /// Ayarlar'dan bildirimleri açar / kapatır. Kapatırken sunucudaki kayıt silinir (oturum açık kalır, sistem
+  /// kayıtlarına çıkış yazılmaz); sunucuya ulaşılamazsa ayar değişmez ve hata fırlatılır.
+  Future<void> setEnabled(bool value) async {
+    if (value == enabled) return;
+    if (!value && _ready && AppSession.instance.isLoggedIn) {
+      final fid = _fid;
+      if (fid != null) {
+        await AppSession.instance.api.post('/Device/UnregisterToken', {'token': fid, 'logout': 'false'});
+      }
+      await _forgetFid();
+    }
+    enabled = value;
+    await _storage.write(key: _enabledKey, value: value ? 'true' : 'false');
+    if (value) await registerDevice();
+  }
+
+  Future<void> _forgetFid() async {
     try {
       _fid = null;
       await FirebaseMessaging.instance.unregister();

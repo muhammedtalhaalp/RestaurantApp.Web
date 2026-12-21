@@ -14,6 +14,7 @@ import '../widgets/channel_badge.dart';
 import '../widgets/complete_delivery_sheet.dart';
 import '../widgets/feedback.dart';
 import '../widgets/order_card.dart';
+import 'delivery_history_screen.dart';
 import 'notifications/notification_bell.dart';
 import 'profile_screen.dart';
 
@@ -128,6 +129,11 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
     await _runAction(order.orderId, () => _service.completeDelivery(order.orderId, result.paymentMethod));
   }
 
+  Future<void> _openHistory() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DeliveryHistoryScreen()));
+    if (mounted) _load(silent: true);
+  }
+
   Future<void> _openProfile() async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
     if (mounted) setState(() {}); // ad değişmiş olabilir
@@ -194,7 +200,14 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> with WidgetsBinding
               const SizedBox(height: 12),
             ],
           const SizedBox(height: 12),
-          const _SectionTitle(icon: Icons.history, title: 'Bugün Teslim Ettiklerim'),
+          Row(children: [
+            const Expanded(child: _SectionTitle(icon: Icons.history, title: 'Bugün Teslim Ettiklerim')),
+            TextButton.icon(
+              onPressed: _openHistory,
+              icon: const Icon(Icons.calendar_month_outlined, size: 18),
+              label: const Text('Geçmiş'),
+            ),
+          ]),
           const SizedBox(height: 10),
           _RecentList(orders: data.recent),
           const SizedBox(height: 24),
@@ -278,7 +291,12 @@ class _SectionTitle extends StatelessWidget {
       children: [
         Icon(icon, color: AppColors.accent, size: 20),
         const SizedBox(width: 8),
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.text)),
+        Flexible(
+          child: Text(title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.text)),
+        ),
         if (count != null && count! > 0) ...[
           const SizedBox(width: 8),
           Container(

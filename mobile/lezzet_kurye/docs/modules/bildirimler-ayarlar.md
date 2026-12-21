@@ -10,7 +10,7 @@ NTF-01…04, PROF-03.
 |---|---|---|---|
 | — | Anlık bildirim | Kurye: atama, hazır, iptal (kanal `deliveries`). Garson: masa siparişi hazır (kanal `tables`). Uygulama açıkken yerel bildirim gösterilir ve açık liste yenilenir. | ✅ |
 | 7 | Bildirimler | Ana ekrandaki zilden açılır (garson ve kurye; Admin'e bildirim gitmez). En yeni üstte, "Bugün", "Dün", tarih başlıkları, saat; okunmamış kalın, kenarı renkli ve noktalı. Dokununca okundu olur ve ilgili ekran açılır: garsonda masa ekranı, kuryede Teslimatlarım. Sipariş kapanmış / iptal / başka kuryeye geçmişse sade mesaj. "Tümünü okundu yap (n)" listenin üstünde; sola kaydırınca silinir, 4 sn "Geri al". Boş, yükleniyor, hata ve eski veri durumları var. | ✅ |
-| 6 | Ayarlar | Sunucu adresi, bildirimleri aç/kapat, uygulama sürümü | 🔜 |
+| 6 | Ayarlar | Profil → "Uygulama Ayarları" (profil yüklenemese de açılır). "Telefona bildirim gelsin" anahtarı (garson ve kurye; Admin'de yok), sunucu adresi ve "Değiştir" (sorulur, oturum kapanır), uygulama adı ve sürümü (`package_info_plus`). | ✅ |
 
 ## 3. Uç noktalar
 - Var: `/Device/RegisterToken` (form: `token` = FID, `platform`, `appName`), `/Device/UnregisterToken`.
@@ -24,8 +24,10 @@ NTF-01…04, PROF-03.
   - `Helpers/PushNotifier.NotifyUser` her bildirimi önce bu tabloya yazar, sonra (anahtar varsa) telefona gönderir;
     telefona giden veriye `notificationId` eklenir. Bildirime dokunarak açılan uygulama onu okundu yapar
     (uygulama kapalıyken açıldıysa oturum yüklenince).
-- Ayarlar sunucu çağırmaz; değerler `flutter_secure_storage`'da tutulur. "Bildirimleri kapat" cihazı
-  `UnregisterToken` ile sunucudan siler, açınca yeniden kaydeder.
+- Ayarlar değerleri `flutter_secure_storage`'da tutulur (`push_enabled`, sunucu adresi). Yalnız "bildirimleri kapat"
+  sunucuya gider: cihazı `/Device/UnregisterToken` (`logout=false`) ile siler; bu çağrı Sistem Kayıtları'na çıkış
+  yazmaz (çıkıştaki çağrı yazar). Açınca cihaz yeniden kaydolur. Kapalıyken bildirimler tabloya yine düşer ve
+  zildeki listede görünür; yalnız telefona gelmez. Sunucuya ulaşılamazsa ayar değişmez.
 
 ## 4. İş kuralları
 - Bildirim metinleri sunucuda (`Helpers/CourierNotifications`, `Helpers/WaiterNotifications`); mobil metin
@@ -37,7 +39,7 @@ NTF-01…04, PROF-03.
 ## 5. Dosyalar
 Var: `services/push_service.dart`, `services/notification_service.dart`, `models/notification_models.dart`,
 `screens/notifications/notifications_screen.dart`, `screens/notifications/notification_bell.dart`.
-Planlı: `screens/settings_screen.dart`.
+`screens/settings_screen.dart`, `widgets/server_address_dialog.dart` (giriş ekranıyla ortak).
 
 ## 6. Test senaryoları
 
@@ -52,5 +54,5 @@ Planlı: `screens/settings_screen.dart`.
 | BA-09 | Kaydırarak silip "Geri al" | Bildirim geri gelir; geri alınmazsa şerit kapanınca sunucudan silinir | ✅ |
 | BA-10 | Kayıtlı telefonu olmayan garsona mutfak "hazır" | Bildirim yine tabloya düşer, zil rozeti artar | ✅ |
 | BA-11 | Admin `GetMine` çağırır | 403 | ✅ |
-| BA-06 | Ayarlarda bildirimleri kapatma | Sunucudaki cihaz kaydı silinir, bildirim gelmez | 🔜 |
-| BA-07 | Ayarlarda sunucu adresini değiştirme | Uygulama yeniden açılınca da aynı adres | 🔜 |
+| BA-06 | Ayarlarda bildirimleri kapatma | Sunucudaki cihaz kaydı silinir (bildirim gönderilecek telefon kalmaz), çıkış kaydı yazılmaz; uygulama yeniden açılınca kapalı kalır ve kaydolmaz; açınca yeniden kaydolur | ✅ |
+| BA-07 | Ayarlarda sunucu adresini değiştirme | Önce sorulur; hatalı adres (http/https yok) reddedilir; aynı adres sormaz; onaylanınca çıkış yapılır ve giriş ekranına dönülür; uygulama yeniden açılınca aynı adres | ✅ |

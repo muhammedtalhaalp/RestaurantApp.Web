@@ -11,6 +11,14 @@ class CourierService {
     return CourierDashboard.fromJson(res['data'] as Map<String, dynamic>);
   }
 
+  /// [day] null ise sunucu bugünü seçer.
+  Future<DeliveryHistory> fetchHistory(DateTime? day) async {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final query = day == null ? '' : '?date=${day.year}-${two(day.month)}-${two(day.day)}';
+    final res = await _api.get('/Courier/GetMyHistory$query');
+    return DeliveryHistory.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
   Future<String> markOutForDelivery(int orderId) async {
     final res = await _api.post('/Courier/MarkOutForDelivery', {'orderId': '$orderId'});
     return res['message'] as String? ?? 'Yola çıktınız.';

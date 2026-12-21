@@ -124,6 +124,8 @@ ekranları yoktur (kapsam kararı, `02` bölüm 13).
 | İşlem | Uç nokta | A | G | Ku | Sunucu |
 |---|---|---|---|---|---|
 | Teslimatlarım | `/Courier/GetMyOrders` | ✗ | ✗ | ✅ | `CourierController`: yalnız Kurye; sorgu `CourierId == kendisi` |
+| Teslimat geçmişi | `/Courier/GetMyHistory?date=` | ✗ | ✗ | ✅ | Aynı süzgeç; ileri tarih reddedilir |
+| Bildirimleri kapatma (Ayarlar) | `/Device/UnregisterToken` (`logout=false`) | ✗ | ✅ | ✅ | Yalnız kendi cihaz kaydı silinir; Sistem Kayıtları'na çıkış yazılmaz |
 | Yola çıktı | `/Courier/MarkOutForDelivery` | ✗ | ✗ | ✅ | aynı; başka kuryenin siparişi "bulunamadı" |
 | Teslim et + tahsilat | `/Courier/CompleteDelivery` | ✗ | ✗ | ✅ | aynı; kurallar `DeliveryWorkflow`'da (web ile ortak) |
 

@@ -381,14 +381,14 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Teslimatlarım | AppOrders R/U, AppOrderDetails U | ✅ |
 | Kayıt | Companies C, AppUsers C | 🔜 |
 | Şifremi unuttum | AppUsers U | 🔜 |
-| Teslimat geçmişi | AppOrders R | 🔜 |
+| Teslimat geçmişi | AppOrders R | ✅ |
 | Admin ana ekranı, Ciro | AppOrders R, AppOrderDetails R, ChannelSettings R | ✅ |
 | Gün sonu | AppOrders R, AppOrderDetails R, DailyClosings R, OrderActionLogs R, Companies R | ✅ |
 | Satış tahmini | ForecastRuns R, SalesForecasts R, AppProducts R, CostRecipes / CostRecipeItems / CostIngredients R | ✅ |
 | Mutfak performansı, Mutfak raporu | AppOrders R, AppOrderDetails R, AppProducts R, AppCategories R, AppTables R | ✅ |
 | Personel listesi / formu | AppUsers C/R/U/D(pasif), AppOrders R, ActivityLogs C | ✅ |
 | Bildirimler | Notifications C (sunucu bildirim gönderirken) / R / U / D | ✅ |
-| Ayarlar | Telefonda saklanır, veritabanı kullanılmaz | 🔜 |
+| Ayarlar | Telefonda saklanır; bildirimi kapatmak UserDevices D | ✅ |
 
 ## 8. Eklenen tablo: `Notifications` (NTF-03, NTF-04)
 

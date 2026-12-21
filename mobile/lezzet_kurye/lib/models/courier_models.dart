@@ -161,3 +161,99 @@ class CourierDashboard {
   final double cashOnHand;
   final double cardToday;
 }
+
+/// Teslimat geçmişinin bir satırı (`/Courier/GetMyHistory`).
+class HistoryOrder {
+  HistoryOrder({
+    required this.orderId,
+    required this.channel,
+    required this.externalOrderNo,
+    required this.customerName,
+    required this.address,
+    required this.completedTime,
+    required this.paymentLabel,
+    required this.orderValue,
+    required this.cash,
+    required this.settled,
+    required this.settledTime,
+  });
+
+  factory HistoryOrder.fromJson(Map<String, dynamic> json) => HistoryOrder(
+        orderId: (json['orderId'] as num).toInt(),
+        channel: json['channel'] as String?,
+        externalOrderNo: json['externalOrderNo'] as String?,
+        customerName: json['customerName'] as String?,
+        address: json['address'] as String?,
+        completedTime: json['completedTime'] as String? ?? '',
+        paymentLabel: json['paymentLabel'] as String? ?? '',
+        orderValue: _toDouble(json['orderValue']) ?? 0,
+        cash: _toDouble(json['cash']) ?? 0,
+        settled: json['settled'] == true,
+        settledTime: json['settledTime'] as String?,
+      );
+
+  final int orderId;
+  final String? channel;
+  final String? externalOrderNo;
+  final String? customerName;
+  final String? address;
+  final String completedTime;
+
+  /// Nakit, Kart ya da Online.
+  final String paymentLabel;
+  final double orderValue;
+
+  /// Kuryenin kapıda aldığı nakit (kasaya teslim edilecek tutar).
+  final double cash;
+
+  /// Nakit kasaya teslim edildi mi (kasiyer "Kurye Kasası"nı kapattı mı).
+  final bool settled;
+  final String? settledTime;
+}
+
+/// Kuryenin seçilen gündeki teslimatları; bütün toplamlar sunucudan gelir.
+class DeliveryHistory {
+  DeliveryHistory({
+    required this.date,
+    required this.today,
+    required this.count,
+    required this.cash,
+    required this.card,
+    required this.online,
+    required this.total,
+    required this.unsettledCash,
+    required this.cashOnHand,
+    required this.orders,
+  });
+
+  factory DeliveryHistory.fromJson(Map<String, dynamic> json) {
+    final s = json['summary'] as Map<String, dynamic>;
+    return DeliveryHistory(
+      date: DateTime.parse(json['date'] as String),
+      today: DateTime.parse(json['today'] as String),
+      count: (s['count'] as num).toInt(),
+      cash: _toDouble(s['cash']) ?? 0,
+      card: _toDouble(s['card']) ?? 0,
+      online: _toDouble(s['online']) ?? 0,
+      total: _toDouble(s['total']) ?? 0,
+      unsettledCash: _toDouble(s['unsettledCash']) ?? 0,
+      cashOnHand: _toDouble(s['cashOnHand']) ?? 0,
+      orders: (json['orders'] as List<dynamic>).map((e) => HistoryOrder.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+  }
+
+  final DateTime date;
+  final DateTime today;
+  final int count;
+  final double cash;
+  final double card;
+  final double online;
+  final double total;
+
+  /// Bu günün nakdinden kasaya henüz teslim edilmeyen.
+  final double unsettledCash;
+
+  /// Bütün günlerden kuryenin elinde kalan nakit.
+  final double cashOnHand;
+  final List<HistoryOrder> orders;
+}

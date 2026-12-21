@@ -53,6 +53,7 @@ BEKLENEN = {
     "/Receipt/GetPrinters":                      {A, K, MS, M},
     "/Forecast/GetLatest":                       {A},
     "/Courier/GetMyOrders":                      {KU},
+    "/Courier/GetMyHistory":                     {KU},
     "/Notification/GetMine":                     {G, KU},
     "/Notification/GetUnreadCount":              {G, KU},
     "/Support/GetTickets":                       set(ROLLER),

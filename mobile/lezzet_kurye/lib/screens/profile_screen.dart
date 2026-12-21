@@ -6,6 +6,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/feedback.dart';
 import '../widgets/hero_card.dart';
+import 'settings_screen.dart';
 
 /// Profil: ad / e-posta güncelleme, e-posta kodu ile şifre değiştirme ve çıkış.
 /// Web karşılığı: Views/Auth/ProfileSettings.cshtml (aynı sunucu uç noktaları).
@@ -137,6 +138,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirmed == true && mounted) goToLogin(context, null);
   }
 
+  void _openSettings() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+
   @override
   Widget build(BuildContext context) {
     return AppBackground(
@@ -155,6 +158,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           OutlinedButton(onPressed: _loadProfile, child: const Text('Tekrar Dene')),
                           // Profil yüklenemese de (ör. deneme süresi dolmuş) hesaptan çıkılabilmeli
                           TextButton(onPressed: _confirmLogout, child: const Text('Güvenli Çıkış')),
+                          // Sunucu adresi yanlışsa profil hiç yüklenmez; ayarlardan düzeltilebilsin
+                          TextButton(onPressed: _openSettings, child: const Text('Uygulama Ayarları')),
                         ]),
                       ),
               )
@@ -166,6 +171,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _infoCard(),
                   const SizedBox(height: 16),
                   _passwordCard(),
+                  const SizedBox(height: 16),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: const Icon(Icons.tune, color: AppColors.accent),
+                      title: const Text('Uygulama Ayarları', style: TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: const Text('Bildirimler, sunucu adresi, sürüm', style: TextStyle(fontSize: 13)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openSettings,
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
                     onPressed: _confirmLogout,

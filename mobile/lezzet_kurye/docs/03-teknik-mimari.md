@@ -92,6 +92,8 @@ flowchart TD
 | Personel | `staff_service.dart` | `screens/admin/staff/` |
 | Kurye teslimat geçmişi | `courier_service.dart` (mevcut) | `screens/` |
 | Bildirimler | `notification_service.dart` | `screens/notifications/` |
+| Teslimat geçmişi | `courier_service.dart` (`fetchHistory`) | `screens/delivery_history_screen.dart` |
+| Ayarlar | `push_service.dart` (`setEnabled`), `core/session.dart` | `screens/settings_screen.dart`, `widgets/server_address_dialog.dart` |
 | Ayarlar | telefonda saklanır (`flutter_secure_storage`) | `screens/` |
 
 ### 3.1 Durum yönetimi

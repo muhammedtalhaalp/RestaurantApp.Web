@@ -7,6 +7,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/auth_form.dart';
 import '../widgets/gradient_button.dart';
+import '../widgets/server_address_dialog.dart';
 import 'forgot_password_screen.dart';
 import 'home_for_role.dart';
 import 'register_screen.dart';
@@ -67,39 +68,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void _open(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
   Future<void> _editServerAddress() async {
-    final controller = TextEditingController(text: _session.api.baseUrl);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Sunucu Adresi'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'LezzetPOS sunucusunun adresi. Telefon USB ile bilgisayara bağlıysa varsayılan adres kullanılır.',
-              style: TextStyle(fontSize: 13, color: AppColors.muted),
-            ),
-            const SizedBox(height: 12),
-            TextField(controller: controller, keyboardType: TextInputType.url, autocorrect: false),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, AppSession.defaultBaseUrl),
-            child: const Text('Varsayılan'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(90, 44)),
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Kaydet'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-
-    if (result != null && result.trim().isNotEmpty) {
+    final result = await showServerAddressDialog(context, _session.api.baseUrl);
+    if (result != null) {
       await _session.setBaseUrl(result);
       setState(() {});
     }

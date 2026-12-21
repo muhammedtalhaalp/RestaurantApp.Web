@@ -54,13 +54,13 @@ namespace RestaurantApp.Web.Controllers
         }
 
         [HttpPost]
-        public JsonResult UnregisterToken(string token)
+        // logout=false: mobil Ayarlar'da "Bildirimler" kapatıldı; oturum açık kalır, çıkış kaydı yazılmaz
+        public JsonResult UnregisterToken(string token, bool logout = true)
         {
             token = token?.Trim();
             int userId = CurrentUserId;
             db.UserDevices.RemoveRange(db.UserDevices.Where(d => d.Token == token && d.UserId == userId));
-            // Mobil uygulama bunu yalnız çıkışta çağırır
-            Log(db, ActivityLog.Login, ActivityLog.SignedOut);
+            if (logout) Log(db, ActivityLog.Login, ActivityLog.SignedOut);
             db.SaveChanges();
             return Json(new { success = true });
         }

@@ -4,6 +4,7 @@ using RestaurantApp.Web.Filters;
 using RestaurantApp.Web.Helpers;
 using RestaurantApp.Web.Hubs;
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Web.Mvc;
 
@@ -110,6 +111,74 @@ namespace RestaurantApp.Web.Controllers
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Teslimatlar yüklenirken hata: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Teslimat geçmişi (mobil, DLV-05): seçilen takvim gününde kuryenin tamamladığı teslimatlar ve tutarları.
+        // Gün, teslim saatine (CompletedDate) göredir. Kasaya teslim (SettleCourier) kasiyerdedir; burada yalnız okunur.
+        [HttpGet]
+        public JsonResult GetMyHistory(string date)
+        {
+            try
+            {
+                DateTime today = DateTime.Today;
+                DateTime day = today;
+                if (!string.IsNullOrEmpty(date) &&
+                    !DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day))
+                    return Json(new { success = false, message = "Tarih okunamadı." }, JsonRequestBehavior.AllowGet);
+                if (day > today)
+                    return Json(new { success = false, message = "İleri bir tarih seçilemez." }, JsonRequestBehavior.AllowGet);
+
+                DateTime next = day.AddDays(1);
+                var orders = MyOrders()
+                    .Where(o => o.Status == "Tamamlandı" && o.CompletedDate >= day && o.CompletedDate < next)
+                    .OrderByDescending(o => o.CompletedDate)
+                    .ToList();
+                decimal cashOnHand = MyOrders()
+                    .Where(o => o.Status == "Tamamlandı" && o.CourierSettledDate == null)
+                    .Sum(o => o.CashAmount) ?? 0;
+
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        date = day.ToString("yyyy-MM-dd"),
+                        today = today.ToString("yyyy-MM-dd"),
+                        summary = new
+                        {
+                            count = orders.Count,
+                            cash = orders.Sum(o => o.CashAmount ?? 0),
+                            card = orders.Sum(o => o.CreditCardAmount ?? 0),
+                            online = orders.Sum(o => o.OnlineAmount ?? 0),
+                            total = orders.Sum(o => OrderAmounts.Value(o)),
+                            // O günün nakdinden kasaya henüz teslim edilmeyen
+                            unsettledCash = orders.Where(o => o.CourierSettledDate == null).Sum(o => o.CashAmount ?? 0),
+                            // Bütün günlerden kuryenin elinde kalan (Teslimatlarım'daki "Elimdeki Nakit")
+                            cashOnHand = cashOnHand
+                        },
+                        orders = orders.Select(o => new
+                        {
+                            orderId = o.OrderId,
+                            channel = o.OrderChannel,
+                            externalOrderNo = o.ExternalOrderNo,
+                            customerName = o.CustomerName,
+                            address = o.DeliveryAddress,
+                            completedTime = o.CompletedDate.Value.ToString("HH:mm"),
+                            paymentLabel = (o.OnlineAmount ?? 0) > 0 ? "Online"
+                                         : (o.CashAmount ?? 0) > 0 ? "Nakit"
+                                         : (o.CreditCardAmount ?? 0) > 0 ? "Kart" : (o.PaymentType ?? ""),
+                            orderValue = OrderAmounts.Value(o),
+                            cash = o.CashAmount ?? 0,
+                            settled = o.CourierSettledDate != null,
+                            settledTime = o.CourierSettledDate.HasValue ? o.CourierSettledDate.Value.ToString("dd.MM.yyyy HH:mm") : null
+                        }).ToList()
+                    }
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Teslimat geçmişi yüklenemedi: " + ErrorLog.Hide(ex) }, JsonRequestBehavior.AllowGet);
             }
         }
 

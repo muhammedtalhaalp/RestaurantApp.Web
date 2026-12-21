@@ -34,7 +34,7 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 |---|---|---|---|
 | PROF-01 | Kullanıcı adını ve e-postasını görür ve günceller. | A G Ku | ✅ |
 | PROF-02 | Şifre değişikliği e-postaya gelen kodla onaylanır. | A G Ku | ✅ |
-| PROF-03 | Ayarlar ekranı: sunucu adresi, bildirimleri açma/kapama, uygulama sürümü. Ayarlar telefonda saklanır. | A G Ku | 🔜 |
+| PROF-03 | Ayarlar ekranı: sunucu adresi, bildirimleri açma/kapama, uygulama sürümü. Ayarlar telefonda saklanır. | A G Ku | ✅ |
 
 ## 3. Admin ana ekranı ve ciro (FIN)
 
@@ -106,7 +106,7 @@ Not: STF-05 sunucuda sağlanır: personel action'ları Admin hesaplarını bulma
 | DLV-02 | Adres haritada açılabilir, müşteri tek dokunuşla aranabilir. | Ku | ✅ |
 | DLV-03 | Kurye siparişi "yola çıktı" olarak işaretler. | Ku | ✅ |
 | DLV-04 | Kapıda ödemeli siparişte nakit/kart seçilerek teslimat tamamlanır; online ödenmişse tahsilat istenmez. | Ku | ✅ |
-| DLV-05 | Teslimat geçmişi: kurye seçtiği gündeki tamamlanmış teslimatlarını, topladığı nakdi ve henüz kasaya teslim etmediği tutarı görür. | Ku | 🔜 |
+| DLV-05 | Teslimat geçmişi: kurye seçtiği gündeki tamamlanmış teslimatlarını, topladığı nakdi ve henüz kasaya teslim etmediği tutarı görür. | Ku | ✅ |
 
 ## 10. Bildirimler (NTF)
 
@@ -144,7 +144,7 @@ Admin'e bildirim gönderilmez; bu yüzden Bildirimler ekranı yalnız garson ve 
 | 3 | Kayıt + e-posta kodu | H | AUTH-07 | ✅ |
 | 4 | Şifremi unuttum | H | AUTH-08 | ✅ |
 | 5 | Profil | A G Ku | PROF-01, 02, AUTH-05 | ✅ |
-| 6 | Ayarlar | A G Ku | PROF-03 | 🔜 |
+| 6 | Ayarlar | A G Ku | PROF-03 | ✅ |
 | 7 | Bildirimler | G Ku | NTF-03, 04 | ✅ |
 | 8 | Garson ana ekranı (sekmeler) | G | AUTH-10 | ✅ |
 | 9 | Masalar | G | TBL-01 | ✅ |
@@ -152,7 +152,7 @@ Admin'e bildirim gönderilmez; bu yüzden Bildirimler ekranı yalnız garson ve 
 | 11 | Menü ve sepet | G | ORD-02 | ✅ |
 | 12 | Hazır siparişler | G | ORD-03 | ✅ |
 | 13 | Teslimatlarım | Ku | DLV-01…04 | ✅ |
-| 14 | Teslimat geçmişi | Ku | DLV-05 | 🔜 |
+| 14 | Teslimat geçmişi | Ku | DLV-05 | ✅ |
 | 15 | Admin ana ekranı | A | FIN-01, AUTH-10 | ✅ |
 | 16 | Ciro | A | FIN-02…07 | ✅ |
 | 17 | Gün sonu | A | EOD-01…04 | ✅ |

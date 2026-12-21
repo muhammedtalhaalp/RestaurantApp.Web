@@ -11,7 +11,7 @@ yapar (bkz. `../README.md`, PDD çalışma akışı). Yetki ayrıntısı her zam
 | Kurye | [kurye.md](kurye.md) | Ku | 13–14 | Kısmen hazır (geçmiş planlı) |
 | Admin raporları | [admin-raporlar.md](admin-raporlar.md) | A | 15–20 | Hazır |
 | Personel | [personel.md](personel.md) | A | 21–22 | Hazır |
-| Bildirimler ve ayarlar | [bildirimler-ayarlar.md](bildirimler-ayarlar.md) | A G Ku | 6–7 | Bildirimler hazır, ayarlar planlı |
+| Bildirimler ve ayarlar | [bildirimler-ayarlar.md](bildirimler-ayarlar.md) | A G Ku | 6–7 | Hazır |
 
 ## Modül dosyası şablonu
 1. **Amaç ve gereksinimler** – kapsadığı gereksinim numaraları.
