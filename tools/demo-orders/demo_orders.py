@@ -57,6 +57,11 @@ DEFAULTS = {
     # günler eski masalarla üretilir; yoksa yazılmış (ve kapatılmış) günlere fazladan sipariş eklenirdi.
     # Masa eklenip çıkarılırsa buraya bir satır eklenir: (son gün, o güne kadarki masalar).
     "tables_until": [["2026-12-20", [7, 9, 10, 11, 12, 13, 15, 16]]],
+    # Günlük ciro tabanı (kullanıcı isteği, 2026-12-23): bu günden itibaren günün cirosu hedefin altında kalırsa
+    # hedefe ulaşana kadar ek sipariş eklenir. Hedef her gün bu aralıktan seçilir (hafta sonu weekend_factor ile).
+    "revenue_from": "2026-12-24",
+    "revenue_target": [20000, 25000],
+    "revenue_max_extra": 40,
 }
 
 CHANNELS = [("Telefon", 0.25), ("GelAl", 0.15), ("Yemeksepeti", 0.25), ("Getir", 0.2), ("Trendyol", 0.15)]
@@ -207,7 +212,42 @@ def build_day(cfg, company, weights, day):
                     delivery = True
         orders.append(make_delivery(rng, cfg, company, weights, t0) if delivery else make_table(rng, company, weights, t0.replace(microsecond=0), table, table_free))
     orders += afternoon_orders(cfg, company, weights, day, orders)
+    orders += revenue_orders(cfg, company, weights, day, orders)
     return orders
+
+
+def order_value(o):
+    """Siparişin ciroya giren tutarı (iptaller ve iade edilen ürünler hariç)."""
+    if o["status"] == "İptal":
+        return 0.0
+    return sum(l["qty"] * l["price"] for l in o["lines"] if not l["returned"])
+
+
+def revenue_orders(cfg, company, weights, day, orders):
+    """Günün cirosu hedefin altındaysa hedefe ulaşana kadar sipariş ekler (bkz. revenue_from). afternoon_orders gibi
+    planın sonuna eklenir ve ayrı tohum kullanır; önceden yazılmış siparişlerin sırası değişmez."""
+    since = cfg.get("revenue_from")
+    if not since or day < dt.date.fromisoformat(since):
+        return []
+    rng = random.Random(f"demo-ciro-{company['id']}-{day.isoformat()}")
+    lo, hi = cfg.get("revenue_target", [20000, 25000])
+    target = rng.uniform(lo, hi) * (cfg["weekend_factor"] if day.weekday() >= 5 else 1.0)
+    total = sum(order_value(o) for o in orders)
+    busy = [(o["table"], o["created"], o["completed"] + dt.timedelta(minutes=8)) for o in orders if o["type"] == "Masa"]
+    out = []
+    while total < target and len(out) < cfg.get("revenue_max_extra", 40):
+        t0 = order_times(rng, day, 1, cfg)[0]
+        until = t0 + dt.timedelta(hours=2)
+        free = [tb for tb in company["tables"] if not any(b[0] == tb and b[1] < until and b[2] > t0 for b in busy)]
+        if free and rng.random() >= cfg["delivery_share"]:
+            table = rng.choice(free)
+            o = make_table(rng, company, weights, t0, table, {})
+            busy.append((table, o["created"], o["completed"] + dt.timedelta(minutes=8)))
+        else:
+            o = make_delivery(rng, cfg, company, weights, t0)
+        out.append(o)
+        total += order_value(o)
+    return out
 
 
 def afternoon_orders(cfg, company, weights, day, orders):
