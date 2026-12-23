@@ -18,10 +18,18 @@ Kaldırma: Windows Ayarlar → Uygulamalar → LezzetPOS Yazıcı.
 - `Installer.cs`, `PairingName.cs`, `Settings.cs`, `MainForm.cs`: kurulum, dosya adındaki bağlantı, kayıt (anahtar DPAPI ile şifreli), durum penceresi.
 - Günlük: `%LOCALAPPDATA%\LezzetYazici\gunluk.txt`
 
+## Güncelleme
+Sunucudaki programın sürümü her `/PrintAgent/Poll` cevabında (`latest`) gelir. Kurulu program daha yeni sürüm görürse, fiş basmadığı bir anda
+`/PrintAgent/Update`'ten (kendi anahtarıyla) indirir, dosyanın gerçekten `LezzetYazici` ve beklenen sürüm olduğunu kontrol eder, çalışan exe'nin
+adını `LezzetYazici.eski.exe` yapıp yenisini yerine koyar ve `--guncellendi` ile yeni sürümü başlatır; yeni sürüm eskisinin kapanmasını bekler,
+eski dosyayı siler. Başarısız olursa eski dosya geri konur, bir saat sonra yeniden dener. 1.0.0 sürümü bunu bilmez; bir kez elle yeniden indirilmeli.
+
 ## Geliştirme
-Çözüm derlenince exe `RestaurantApp.Web/App_Data/print-agent/` altına kopyalanır. Değişiklikte `LezzetYazici.csproj` içindeki `Version` artırılır.
+Çözüm derlenince exe `RestaurantApp.Web/App_Data/print-agent/` altına kopyalanır. Değişiklikte `LezzetYazici.csproj` içindeki `Version` artırılır;
+kurulu programlar birkaç dakika içinde kendini günceller.
 
 Yazıcısız deneme: `LEZZET_YAZICI_KLASOR` (program kurulmadan bu klasörle çalışır) ve `LEZZET_YAZICI_PDF` (Microsoft Print to PDF fiş yazıcısı sayılır,
-fişler bu klasöre yazılır) ortam değişkenleri verilip indirilen exe çalıştırılır. Bu PDF sürücüsü özel kâğıt boyunu kabul etmez, sayfa A4 çıkar.
+fişler bu klasöre yazılır) ortam değişkenleri verilip indirilen exe çalıştırılır. Deneme kopyası kurulu programla karışmaz (ayrı adlar);
+güncellemeyi denemek için eski sürümlü bir exe o klasöre `LezzetYazici.exe` adıyla konup oradan çalıştırılır. Bu PDF sürücüsü özel kâğıt boyunu kabul etmez, sayfa A4 çıkar.
 
 Gerçek fiş yazıcısında henüz denenmedi; bakılacaklar: kâğıt fişin boyunda duruyor ve kesiliyor mu, kenar boşluğu, kapalı yazıcının algılanması.

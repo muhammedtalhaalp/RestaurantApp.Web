@@ -300,6 +300,7 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = "Açık paket siparişi bulunamadı." });
 
                 reason = reason.Trim();
+                KitchenCancel(db, order, order.AppOrderDetails.Select(d => Tuple.Create(d, d.KitchenPrintedQuantity)).ToList(), reason, true);
                 order.Status = "İptal";
                 order.CancelReason = reason.Length > 250 ? reason.Substring(0, 250) : reason;
                 order.CompletedDate = DateTime.Now;

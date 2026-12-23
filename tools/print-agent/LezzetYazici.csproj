@@ -11,7 +11,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>LezzetYazici</AssemblyName>
     <RootNamespace>LezzetYazici</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>LezzetPOS Yazıcı</Product>
     <AssemblyTitle>LezzetPOS Yazıcı</AssemblyTitle>
     <Company>LezzetPOS</Company>

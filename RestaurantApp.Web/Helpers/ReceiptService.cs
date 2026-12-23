@@ -299,6 +299,30 @@ namespace RestaurantApp.Web.Helpers
             return job;
         }
 
+        // Mutfak fişi basılmış ama mutfakta hâlâ bekleyen ürün silinince ya da iade edilince mutfağa iptal fişi gider.
+        // items: (satır, iptal edilen basılmış adet). Fişi sıraya koyar ama kaydetmez: çağıran kendi SaveChanges'iyle kaydeder.
+        // Hazırlanmış (ReturnReason dolu) ürünler için fiş gitmez; yemek zaten yapılmıştır.
+        public void EnqueueKitchenCancel(AppOrders order, IEnumerable<Tuple<AppOrderDetails, int>> items, string by, string reason, bool wholeOrder)
+        {
+            var lines = items.Where(i => i.Item2 > 0 && i.Item1.ReturnReason == null && !i.Item1.IsReturned).ToList();
+            if (!lines.Any() || !ReceiptKinds.For(companyId).kitchen) return;
+            var printers = PrintersFor(KitchenKind);
+            if (!printers.Any()) return;
+
+            var ticket = ReceiptLayout.KitchenCancelled(new KitchenCancel
+            {
+                OrderId = order.OrderId,
+                Place = Place(order),
+                By = by,
+                Reason = reason,
+                WholeOrder = wholeOrder,
+                Items = lines.GroupBy(i => i.Item1.ProductId)
+                    .Select(g => new ReceiptItem { Name = g.First().Item1.AppProducts != null ? g.First().Item1.AppProducts.ProductName : "Ürün", Quantity = g.Sum(i => i.Item2) })
+                    .ToList()
+            }, DateTime.Now);
+            foreach (var printer in printers) Enqueue(KitchenKind, ticket, printer);
+        }
+
         // Yazıcı programı her sorduğunda: yeni mutfak ürünlerini mutfak yazıcılarının sırasına koyar.
         // Ürünü "basıldı" saymak ile fişi sıraya yazmak aynı işlemdedir; arada hata olursa fiş kaybolmaz.
         public void EnqueueNewKitchen()

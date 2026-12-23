@@ -983,9 +983,13 @@ namespace RestaurantApp.Web.Controllers
                 ActionLog.Add(db, order, CurrentCompanyId, CurrentUserId, ActionLog.ItemDeleted, detail.UnitPrice, reason, detail, 1);
                 order.TotalAmount -= detail.UnitPrice;
 
+                // Önce basılmamış adet düşülür; basılmış bir adet gidiyorsa mutfağa iptal fişi çıkar
+                int printedLeft = detail.Quantity > 1 ? KitchenPrint.AfterRemoval(detail.KitchenPrintedQuantity, detail.Quantity, 1) : 0;
+                KitchenCancel(db, order, new[] { Tuple.Create(detail, detail.KitchenPrintedQuantity - printedLeft) }, reason, false);
+
                 if (detail.Quantity > 1)
                 {
-                    detail.KitchenPrintedQuantity = KitchenPrint.AfterRemoval(detail.KitchenPrintedQuantity, detail.Quantity, 1);
+                    detail.KitchenPrintedQuantity = printedLeft;
                     detail.Quantity -= 1;
                 }
                 else

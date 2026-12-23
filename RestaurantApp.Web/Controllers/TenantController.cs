@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 using System.Web.Mvc;
 using RestaurantApp.Web.Data;
@@ -49,6 +50,12 @@ namespace RestaurantApp.Web.Controllers
                 Log(db, ActivityLog.Payment, "Teslim etti, ödeme aldı", $"{order.PaymentType} {due:N2} ₺", order, amount: due);
             else
                 Log(db, ActivityLog.Order, "Teslim etti", "Önceden ödenmiş", order);
+        }
+
+        // Mutfakta bekleyen, fişi basılmış ürünler için mutfak yazıcısına iptal fişi (Helpers/ReceiptService). SaveChanges'tan önce çağrılır.
+        protected void KitchenCancel(RestaurantAppDBEntities db, AppOrders order, IEnumerable<Tuple<AppOrderDetails, int>> items, string reason, bool wholeOrder)
+        {
+            new ReceiptService(db, CurrentCompanyId).EnqueueKitchenCancel(order, items, db.AppUsers.Find(CurrentUserId)?.FullName, reason?.Trim(), wholeOrder);
         }
 
         // İşlem geçmişine kayıt (Helpers/ActivityLog). İşlemin SaveChanges'ından önce çağrılır.

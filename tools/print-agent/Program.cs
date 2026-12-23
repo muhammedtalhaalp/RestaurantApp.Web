@@ -10,8 +10,10 @@ namespace LezzetYazici
 {
     internal static class Program
     {
-        // Aynı Windows oturumunda tek kopya çalışır; ikinci açılış çalışanın penceresini gösterir
-        private const string MutexName = @"Local\LezzetYazici", ShowName = @"Local\LezzetYaziciGoster", ExitName = @"Local\LezzetYaziciKapat";
+        // Aynı Windows oturumunda tek kopya çalışır; ikinci açılış çalışanın penceresini gösterir.
+        // Deneme klasörüyle çalışan kopya (LEZZET_YAZICI_KLASOR) kurulu programla karışmasın diye ayrı adlar kullanır.
+        private static readonly string Suffix = Settings.TestFolder != null ? "Deneme" : "";
+        private static readonly string MutexName = @"Local\LezzetYazici" + Suffix, ShowName = @"Local\LezzetYaziciGoster" + Suffix, ExitName = @"Local\LezzetYaziciKapat" + Suffix;
 
         [STAThread]
         private static void Main(string[] args)
@@ -62,11 +64,18 @@ namespace LezzetYazici
             using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowName))
             using (var exit = new EventWaitHandle(false, EventResetMode.AutoReset, ExitName))
             {
+                // Güncellemeyle başlatılan yeni sürüm, eski kopyanın kapanmasını bekler
+                if (!created && args.Contains("--guncellendi"))
+                {
+                    try { created = mutex.WaitOne(TimeSpan.FromSeconds(30)); }
+                    catch (AbandonedMutexException) { created = true; }
+                }
                 if (!created)
                 {
                     show.Set();
                     return;
                 }
+                if (args.Contains("--guncellendi")) Installer.AfterUpdate();
                 exit.Reset();   // kapanmış bir kopyadan kalan işaret
                 var settings = Settings.Load();
                 var worker = new Worker(settings);
@@ -81,6 +90,7 @@ namespace LezzetYazici
                             if (which == 1) return;
                         }
                     }) { IsBackground = true };
+                    worker.Restart += () => form.BeginInvoke((Action)form.ExitProgram);
                     var handle = form.Handle;   // pencere görünmese de olayları alabilsin
                     signals.Start();
                     worker.Start();

@@ -20,6 +20,7 @@ namespace LezzetYazici
             public string code { get; set; }
             public string message { get; set; }
             public string company { get; set; }
+            public string latest { get; set; }   // sunucudaki programın sürümü
             public List<UsedPrinter> used { get; set; }
             public List<Job> jobs { get; set; }
         }
@@ -51,6 +52,10 @@ namespace LezzetYazici
         private DateTime? lastPrinted;
 
         public event Action<State> Changed;
+        public event Action Restart;   // yeni sürüm kuruldu: bu kopya kapanmalı
+
+        private static readonly TimeSpan UpdateRetry = TimeSpan.FromHours(1);
+        private DateTime lastUpdateTry = DateTime.MinValue;
 
         public Worker(Settings settings)
         {
@@ -186,7 +191,41 @@ namespace LezzetYazici
                 done.Add(new Done { Id = job.id, Error = error });
             }
             Notify(true, true, null);
+            if ((answer.jobs == null || answer.jobs.Count == 0) && !done.Any()) TryUpdate(answer.latest, token);
             return done.Any(d => d.Error == null);
+        }
+
+        // Sunucuda daha yeni sürüm varsa boşta iken indirip kurar ve yeni sürümü başlatır. Yalnız kurulu kopya güncellenir.
+        private void TryUpdate(string latest, string token)
+        {
+            Version current = new Version(Version), target;
+            if (string.IsNullOrEmpty(latest) || !System.Version.TryParse(latest, out target) || target <= current) return;
+            if (DateTime.Now - lastUpdateTry < UpdateRetry) return;
+            string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+            if (!Installer.IsInstalledCopy(exe)) return;
+            lastUpdateTry = DateTime.Now;
+
+            try
+            {
+                byte[] content;
+                using (var request = new HttpRequestMessage(HttpMethod.Get, settings.Server + "/PrintAgent/Update"))
+                {
+                    request.Headers.Add("X-Client-App", "lezzet-yazici");
+                    request.Headers.Add("X-Print-Agent", token);
+                    using (var response = http.SendAsync(request).GetAwaiter().GetResult())
+                    {
+                        if (!response.IsSuccessStatusCode) throw new HttpRequestException("Sunucu " + (int)response.StatusCode + " cevabı verdi.");
+                        content = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
+                    }
+                }
+                Installer.Replace(content, target);
+                Settings.Log("Güncellendi: " + current + " → " + target);
+                Restart?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Settings.Log("Güncellenemedi (" + target + "): " + ex.Message);
+            }
         }
 
         private void Notify(bool paired, bool connected, string message)

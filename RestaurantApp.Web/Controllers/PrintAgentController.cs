@@ -34,6 +34,16 @@ namespace RestaurantApp.Web.Controllers
         }
     }
 
+    // Sunucudaki yazıcı programı (App_Data/print-agent, çözüm derlenince kopyalanır). Kurulu programlar sürümü
+    // Poll cevabında görür, yeniyse /PrintAgent/Update'ten indirip kendini günceller.
+    public static class AgentRelease
+    {
+        public static string Path => System.Web.Hosting.HostingEnvironment.MapPath("~/App_Data/print-agent/LezzetYazici.exe");
+
+        // null = sunucuda program yok
+        public static string Version => System.IO.File.Exists(Path) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(Path).FileVersion : null;
+    }
+
     // Yazıcı programının (tools/print-agent) konuştuğu uçlar. Kullanıcı girişi yoktur; program, eşleştirmede verilen
     // anahtarı X-Print-Agent başlığıyla gönderir. Anahtar yalnız fiş almaya yarar ve veritabanında özeti durur.
     [AllowAnonymous]
@@ -146,6 +156,8 @@ namespace RestaurantApp.Web.Controllers
 
                 if ((now - agent.LastSeenDate).TotalMinutes >= 1 || agent.Version != version)
                 {
+                    if (!string.IsNullOrEmpty(agent.Version) && !string.IsNullOrEmpty(version) && agent.Version != version)
+                        ActivityLog.Add(db, agent.CompanyId, null, ActivityLog.Settings, "Yazıcı programı güncellendi", agent.ComputerName + ": " + agent.Version + " → " + Cut(version, 20), userName: "Yazıcı programı");
                     agent.LastSeenDate = now;
                     agent.Version = Cut(version, 20);
                     db.SaveChanges();
@@ -164,6 +176,7 @@ namespace RestaurantApp.Web.Controllers
                 {
                     success = true,
                     company = service.Header().Title,
+                    latest = AgentRelease.Version,
                     used = known.Where(p => p.PrintBill || p.PrintDelivery || p.PrintKitchen).Select(p => new { name = p.SystemName, label = p.Label }),
                     jobs = jobs.Select(j => new { id = j.JobId, printer = ready[j.PrinterId].SystemName, paper = ready[j.PrinterId].Paper, lines = j.Content })
                 });
@@ -172,6 +185,16 @@ namespace RestaurantApp.Web.Controllers
             {
                 return Json(new { success = false, message = "Sunucu hatası: " + ErrorLog.Hide(ex) });
             }
+        }
+
+        // Programın yeni sürümü; yalnız eşleşmiş bir bilgisayarın anahtarıyla indirilir
+        [HttpGet]
+        public ActionResult Update()
+        {
+            if (FindAgent() == null) return new HttpStatusCodeResult(403);
+            if (AgentRelease.Version == null) return HttpNotFound();
+            Response.Cache.SetNoStore();
+            return File(AgentRelease.Path, "application/octet-stream", "LezzetYazici.exe");
         }
 
         private static bool IsUsed(ReceiptPrinters p) { return p.PrintBill || p.PrintDelivery || p.PrintKitchen; }

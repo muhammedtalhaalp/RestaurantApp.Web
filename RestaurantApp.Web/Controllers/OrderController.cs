@@ -480,6 +480,8 @@ namespace RestaurantApp.Web.Controllers
                     return Json(new { success = false, message = $"Bu ürünün tutarı ({lineAmount:N2} ₺) masanın kalan borcundan ({order.TotalAmount:N2} ₺) fazla. Ödeme alınmış ya da indirim yapılmış hesapta bu iade yapılamaz." });
                 }
 
+                // Mutfakta hâlâ hazırlanıyorsa (fişi basıldıysa) mutfağa iptal fişi gider
+                KitchenCancel(db, order, new[] { Tuple.Create(detail, detail.KitchenPrintedQuantity) }, reason, false);
                 detail.IsReturned = true;
                 detail.ReturnReason = reason.Trim();
                 order.TotalAmount -= lineAmount;

@@ -72,6 +72,17 @@ namespace RestaurantApp.Web.Helpers
         public List<ReceiptItem> Items { get; set; }
     }
 
+    // Fişi mutfağa basılmış ama henüz hazırlanmamış ürün silinince ya da sipariş iptal edilince mutfağa giden fiş
+    public class KitchenCancel
+    {
+        public int OrderId { get; set; }
+        public string Place { get; set; }
+        public string By { get; set; }
+        public string Reason { get; set; }
+        public bool WholeOrder { get; set; }
+        public List<ReceiptItem> Items { get; set; }
+    }
+
     public static class ReceiptLayout
     {
         private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
@@ -179,6 +190,20 @@ namespace RestaurantApp.Web.Helpers
             r.Add("hr");
             foreach (var i in d.Items) r.Add("kitem", i.Quantity.ToString(CultureInfo.InvariantCulture), i.Name);
             r.AddIf("box", d.Note, "Not: ");
+            return r.Lines;
+        }
+
+        public static List<ReceiptLine> KitchenCancelled(KitchenCancel d, DateTime now)
+        {
+            var r = new Builder();
+            r.Add("place", d.Place);
+            r.Add("flag", d.WholeOrder ? "SİPARİŞ İPTAL" : "İPTAL");
+            r.Add("strong", "Aşağıdakileri hazırlamayın");
+            r.Add("row", Date(now), "Sipariş #" + d.OrderId);
+            r.AddIf("text", d.By, "İptal eden: ");
+            r.Add("hr");
+            foreach (var i in d.Items) r.Add("kitem", i.Quantity.ToString(CultureInfo.InvariantCulture), i.Name);
+            r.AddIf("box", d.Reason, "Sebep: ");
             return r.Lines;
         }
 

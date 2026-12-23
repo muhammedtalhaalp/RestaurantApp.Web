@@ -70,7 +70,7 @@
         return '<section class="rc-agent" data-id="' + a.id + '"><div class="rc-agent-head"><i class="fa-solid fa-desktop"></i><b>' + escapeHtml(a.computer) + "</b>" +
             '<span class="rc-badge ' + (a.online ? "is-ok" : "is-bad") + '">' + (a.online ? "Bağlı" : "Bağlı değil · son görülme " + escapeHtml(a.lastSeen)) + "</span>" +
             (canManage ? '<button type="button" class="btn btn-link p-0 rc-link ms-auto rc-remove">Kaldır</button>' : "") + "</div>" +
-            (a.outdated && canManage ? '<p class="rc-hint mb-2">Programın yeni sürümü var. O bilgisayarda yeniden indirip açın, ayarlar korunur.</p>' : "") +
+            (a.outdated && canManage ? '<p class="rc-hint mb-2">Programın yeni sürümü var. Program birkaç dakika içinde kendini günceller; güncellenmezse o bilgisayarda yeniden indirip açın, ayarlar korunur.</p>' : "") +
             (a.printers.length ? a.printers.map(printerHtml).join("")
                 : '<p class="rc-hint mb-0">Bu bilgisayarda yazıcı bulunamadı. Yazıcıyı takıp Windows\'un tanımasını bekleyin, burada kendiliğinden görünür.</p>') + "</section>";
     }

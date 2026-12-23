@@ -77,6 +77,23 @@ namespace RestaurantApp.Tests
         }
 
         [TestMethod]
+        public void MutfakIptalFisiNeyinHazirlanmayacaginiYazar()
+        {
+            var lines = ReceiptLayout.KitchenCancelled(new KitchenCancel
+            {
+                OrderId = 7, Place = "Masa 4", By = "Ayşe", Reason = "Müşteri vazgeçti",
+                Items = new List<ReceiptItem> { new ReceiptItem { Name = "Adana Kebap", Quantity = 2 } }
+            }, Now);
+            Assert.IsTrue(lines.Any(l => l.t == "flag" && l.a == "İPTAL"));
+            Assert.IsTrue(lines.Any(l => l.t == "kitem" && l.a == "2" && l.b == "Adana Kebap"));
+            Assert.IsTrue(lines.Any(l => l.t == "box" && l.a == "Sebep: Müşteri vazgeçti"));
+            Assert.IsFalse(lines.Any(l => (l.a + l.b).Contains("₺")));
+
+            var whole = ReceiptLayout.KitchenCancelled(new KitchenCancel { OrderId = 7, Place = "Telefon", WholeOrder = true, Items = new List<ReceiptItem>() }, Now);
+            Assert.IsTrue(whole.Any(l => l.t == "flag" && l.a == "SİPARİŞ İPTAL"));
+        }
+
+        [TestMethod]
         public void BaskaGiriseTakilanYaziciAyniSayilir()
         {
             Assert.IsTrue(PrinterNames.SamePrinter("POS-80", "POS-80 (Kopya 1)"));

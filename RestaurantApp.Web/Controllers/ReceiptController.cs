@@ -345,12 +345,9 @@ namespace RestaurantApp.Web.Controllers
 
         // ---------------------------------------------------------------- program indirme ve eşleştirme kodu
 
-        private string AgentPath => Server.MapPath("~/App_Data/print-agent/LezzetYazici.exe");
+        private string AgentPath => AgentRelease.Path;
 
-        private string AgentVersion()
-        {
-            return System.IO.File.Exists(AgentPath) ? FileVersionInfo.GetVersionInfo(AgentPath).FileVersion : null;
-        }
+        private string AgentVersion() => AgentRelease.Version;
 
         // Sunucu adresi ve tek kullanımlık kod dosyanın adındadır; program ilk açılışta buradan okur ve kendisi bağlanır,
         // kullanıcı bir şey yazmaz. Biçimi değiştirirseniz tools/print-agent/PairingName.cs de değişmeli.
