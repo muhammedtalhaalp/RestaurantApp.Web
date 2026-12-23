@@ -87,6 +87,7 @@ namespace RestaurantApp.Web.Controllers
                         fullName = u.FullName,
                         email = u.Email,
                         role = u.Role,
+                        avatar = u.AvatarKey,
                         isActive = u.IsActive
                     }).ToList();
 

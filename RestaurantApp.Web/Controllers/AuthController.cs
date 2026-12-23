@@ -264,6 +264,7 @@ namespace RestaurantApp.Web.Controllers
                 fullName = user.FullName,
                 role = user.Role,
                 mustChangePassword = user.MustChangePassword,
+                avatar = user.AvatarKey,
                 redirectUrl = redirectUrl
             });
         }
@@ -531,6 +532,7 @@ namespace RestaurantApp.Web.Controllers
                         companyName = user.CompanyName,
                         email = user.Email,
                         role = user.Role,
+                        avatar = user.AvatarKey,
                         memberSince = user.CreatedDate.ToString("yyyy-MM-dd")
                     }
                 }, JsonRequestBehavior.AllowGet);
@@ -633,6 +635,50 @@ namespace RestaurantApp.Web.Controllers
             Session[OtpSessionKey] = null;
 
             return Json(new { success = true, message = "Şifreniz güncellendi." });
+        }
+
+        // Mobil uygulamadaki hazır avatarlar: a01 … a30 (resimler uygulamanın içindedir). Boş = baş harfler.
+        public const int AvatarCount = 30;
+
+        public static bool IsValidAvatar(string key)
+        {
+            int n;
+            return key != null && key.Length == 3 && key[0] == 'a' && int.TryParse(key.Substring(1), out n)
+                && n >= 1 && n <= AvatarCount && key.Substring(1) == n.ToString("00");
+        }
+
+        [HttpPost]
+        [JwtAuthorize]
+        public JsonResult SetAvatar(string avatar)
+        {
+            try
+            {
+                avatar = string.IsNullOrWhiteSpace(avatar) ? null : avatar.Trim();
+                if (avatar != null && !IsValidAvatar(avatar))
+                {
+                    return Json(new { success = false, message = "Geçersiz avatar." });
+                }
+
+                var user = GetCurrentUser();
+                if (user == null)
+                {
+                    return Json(new { success = false, message = "Kullanıcı bulunamadı." });
+                }
+
+                if (user.AvatarKey != avatar)
+                {
+                    ActivityLog.Add(db, user.CompanyId, user, ActivityLog.Login,
+                        avatar == null ? "Avatarını kaldırdı" : "Avatarını değiştirdi", avatar);
+                    user.AvatarKey = avatar;
+                    db.SaveChanges();
+                }
+
+                return Json(new { success = true, avatar = user.AvatarKey });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Avatar kaydedilemedi: " + ErrorLog.Hide(ex) });
+            }
         }
 
         [HttpPost]

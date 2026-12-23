@@ -45,3 +45,7 @@ DLV-01…05, NTF-01.
 | KU-06 | Geçmişte dünü seçme | Dünün teslimatları ve tutarları; başka kuryenin siparişi yok | ✅ |
 | KU-07 | Kasiyer kurye kasasını kapatır | Geçmişte "kasaya teslim edilmemiş" 0 ₺ | ✅ |
 | KU-08 | Geçmişte ileri tarih ya da garson/Admin hesabıyla çağrı | "İleri bir tarih seçilemez." / 403 | ✅ |
+
+Gerçek telefonda 23 Aralık tam testinde denenenler: KU-01, KU-02 (düğme "Mutfağın hazırlamasını bekleyin"), KU-03,
+KU-07; geçmişte o günün toplamları web'deki tutarlarla aynı. Aynı testte üstteki "Elimdeki Nakit" kutusunun adı telefonun
+yazı boyutunda kesiliyordu; artık iki satıra iniyor ve üç kutu aynı boyda kalıyor.

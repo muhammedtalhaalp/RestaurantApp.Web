@@ -90,3 +90,6 @@ Hazır: `services/report_service.dart`, `models/report_models.dart`, `widgets/re
 | AR-11 | Satış tahmini | Porsiyon, adet, ciro ve güvenilirlik webdeki Satış Tahmini ile aynı |
 | AR-12 | Verisi az olan ya da tahmini eski kalmış restoran | Nedeni yazar; eski tahmin uyarıyla gösterilir |
 | AR-13 | Garson ve kurye token\'ıyla `/Forecast/GetLatest` | 403 |
+
+Gerçek telefonda 23 Aralık tam testinde denenenler: AR-01, AR-02, AR-03, AR-04, AR-05 (yeni kayıt olan boş
+restoranda), AR-10 (bugün), AR-12 (eski tahmin uyarısı). Rakamlar aynı anda sunucudan okunanlarla aynıydı.

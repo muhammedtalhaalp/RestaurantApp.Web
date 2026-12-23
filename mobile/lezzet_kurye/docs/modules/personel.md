@@ -54,3 +54,7 @@ STF-01…05.
 | PE-05 | `UpdateStaff` ile Admin hesabının numarasını gönderme | "bulunamadı" |
 | PE-06 | Başka restoranın personel numarasıyla `DeleteStaff` | "bulunamadı" |
 | PE-07 | Garson token'ıyla `/Admin/AddStaff` | 403 |
+
+Gerçek telefonda 23 Aralık tam testinde denenenler: PE-01 (geçici şifre deneme sunucusunda dosyaya yazıldı, ilk
+girişte şifre belirleme ekranı), düzenleme, PE-03 (açık oturum hemen giriş ekranına düştü), "İşten ayrılanlar"dan
+hesabı yeniden açma ve eski şifreyle giriş.

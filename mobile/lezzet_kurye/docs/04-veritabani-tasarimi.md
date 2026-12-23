@@ -20,22 +20,22 @@ anahtarlar, benzersiz indeksler). Şema değiştikçe güncellenir (bölüm 9).
 
 ## 2. Tablolar
 
-Toplam **21 uygulama tablosu** vardır (geliştirme aracı olan `DemoOrderMarks` sayılmamıştır). Mobil sütunu,
+Toplam **22 uygulama tablosu** vardır (geliştirme aracı olan `DemoOrderMarks` sayılmamıştır). Mobil sütunu,
 tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ekranlar doğrudan okur/yazar,
-**P** = planlı ekranlarda kullanılacak, **S** = sunucu kendi içinde kullanır (mobilin isteği sırasında),
+**S** = sunucu kendi içinde kullanır (mobilin isteği sırasında),
 **W** = yalnızca web modüllerinde.
 
 | # | Tablo | Amaç | Sütun | Mobil |
 |---|---|---|---|---|
 | 1 | `Companies` | Restoran (kiracı), deneme süresi, gün sonu ayarı | 6 | S |
-| 2 | `AppUsers` | Personel ve yöneticiler, rol, şifre özeti | 11 | D (profil) · P (personel) |
+| 2 | `AppUsers` | Personel ve yöneticiler, rol, şifre özeti, avatar | 12 | D (profil, personel) |
 | 3 | `AppCategories` | Menü kategorileri ve sırası | 5 | D (menü) |
-| 4 | `AppProducts` | Ürünler, fiyat, satışta mı | 9 | D (menü) · P (raporlarda ürün adları) |
+| 4 | `AppProducts` | Ürünler, fiyat, satışta mı | 9 | D (menü, raporlarda ürün adları) |
 | 5 | `AppTables` | Masalar, bölüm, doluluk | 13 | D (masalar) |
-| 6 | `AppOrders` | Siparişler (masa ve paket), ödemeler, kurye | 33 | D (garson, kurye) · P (ciro, gün sonu, mutfak raporları, kurye geçmişi) |
-| 7 | `AppOrderDetails` | Sipariş kalemleri, mutfak durumu, iade | 9 | D · P |
+| 6 | `AppOrders` | Siparişler (masa ve paket), ödemeler, kurye | 33 | D (garson, kurye, ciro, gün sonu, mutfak raporları, kurye geçmişi) |
+| 7 | `AppOrderDetails` | Sipariş kalemleri, mutfak durumu, iade | 9 | D |
 | 8 | `UserDevices` | Bildirim alacak cihazlar (FID) | 6 | D (giriş / çıkış) |
-| 9 | `DailyClosings` | Gün sonu kasa kapanışları | 20 | P (gün sonu) |
+| 9 | `DailyClosings` | Gün sonu kasa kapanışları | 20 | D (gün sonu) |
 | 10 | `ChannelSettings` | Paket platformlarının komisyon oranları | 5 | S (ciroda kanal komisyonu) |
 | 11 | `ProductStockEvents` | "Tükendi / satışa açıldı" geçmişi | 5 | S (satış tahmini stoksuz günleri ayıklar) |
 | 12 | `HygieneViolations` | Hijyen kamerasının bulduğu ihlaller | 6 | W |
@@ -93,6 +93,7 @@ erDiagram
         nvarchar Role
         bit IsActive
         bit MustChangePassword
+        nvarchar AvatarKey
     }
     AppCategories {
         int CategoryId PK
@@ -205,6 +206,7 @@ Tip kısaltmaları: `nvarchar(n)`, `decimal(p,s)`. **Z** = zorunlu (NOT NULL).
 | CreatedDate | datetime | ✔ | |
 | MustChangePassword | bit | ✔ | 1 = geçici şifre; kullanıcı kendi şifresini belirlemeden ilerleyemez |
 | CompanyName | nvarchar(150) | ✔ | Eski sürümden kalan kopya alan; doğru kaynak `Companies.Name` |
+| AvatarKey | nvarchar(10) | | Seçilen hazır avatar (`a01` … `a30`, resimler uygulamada); NULL = baş harfler (`Database/034`) |
 
 ### 4.3 `AppCategories`
 | Alan | Tip | Z | Açıklama |
@@ -379,8 +381,8 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Menü ve sepet | AppCategories R, AppProducts R, AppOrders C/U, AppOrderDetails C, AppTables U | ✅ |
 | Hazır siparişler | AppOrders R/U, AppOrderDetails R/U | ✅ |
 | Teslimatlarım | AppOrders R/U, AppOrderDetails U | ✅ |
-| Kayıt | Companies C, AppUsers C | 🔜 |
-| Şifremi unuttum | AppUsers U | 🔜 |
+| Kayıt | Companies C, AppUsers C | ✅ |
+| Şifremi unuttum | AppUsers U | ✅ |
 | Teslimat geçmişi | AppOrders R | ✅ |
 | Admin ana ekranı, Ciro | AppOrders R, AppOrderDetails R, ChannelSettings R | ✅ |
 | Gün sonu | AppOrders R, AppOrderDetails R, DailyClosings R, OrderActionLogs R, Companies R | ✅ |

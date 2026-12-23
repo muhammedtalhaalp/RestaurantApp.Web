@@ -6,6 +6,7 @@ class StaffMember {
     required this.email,
     required this.role,
     required this.isActive,
+    this.avatar,
   });
 
   final int id;
@@ -16,12 +17,16 @@ class StaffMember {
   /// false: işten ayrıldı, giriş yapamaz; adı geçmiş siparişlerde kalır.
   final bool isActive;
 
+  /// Kişinin kendi seçtiği avatar (`a01` … `a30`); null = baş harfler.
+  final String? avatar;
+
   factory StaffMember.fromJson(Map<String, dynamic> json) => StaffMember(
         id: json['id'] as int,
         fullName: json['fullName'] as String? ?? '',
         email: json['email'] as String? ?? '',
         role: json['role'] as String? ?? '',
         isActive: json['isActive'] as bool? ?? true,
+        avatar: json['avatar'] as String?,
       );
 }
 

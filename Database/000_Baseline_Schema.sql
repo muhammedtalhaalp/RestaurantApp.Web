@@ -377,6 +377,7 @@ CREATE TABLE [dbo].[AppUsers](
 	[CreatedDate] [datetime] NOT NULL,
 	[CompanyId] [int] NOT NULL,
 	[MustChangePassword] [bit] NOT NULL,
+	[AvatarKey] [nvarchar](10) NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[UserId] ASC

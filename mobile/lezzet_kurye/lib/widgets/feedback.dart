@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../screens/login_screen.dart';
+import 'user_avatar.dart';
 
 /// Bütün rollerin ekranlarında ortak geri bildirim parçaları (docs/05-arayuz-kurallari.md, bölüm 4 ve 5).
 
@@ -131,7 +131,8 @@ class ConnectionWarning extends StatelessWidget {
   }
 }
 
-/// Sağ üstteki profil düğmesi: baş harfler, "Profil" yazısı ve ayar simgesi; ayarların açıldığı bakınca anlaşılır.
+/// Sağ üstteki profil düğmesi: yalnız kullanıcının avatarı (seçilmemişse baş harfleri). Dokunma alanı 48 px;
+/// ekran okuyucu "Profil ayarları" der.
 class ProfileButton extends StatelessWidget {
   const ProfileButton({super.key, required this.onPressed});
 
@@ -140,35 +141,27 @@ class ProfileButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, right: 16),
+      padding: const EdgeInsets.only(left: 2, right: 10),
       child: Center(
         child: Tooltip(
           message: 'Profil ayarları',
-          child: Material(
-            color: AppColors.surfaceHigh,
-            shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
-            clipBehavior: Clip.antiAlias,
+          child: Semantics(
+            button: true,
+            label: 'Profil ayarları',
             child: InkWell(
               onTap: onPressed,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 7, right: 14),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    CircleAvatar(
-                      radius: 17,
-                      backgroundColor: AppColors.brandBright,
-                      child: Text(
-                        initials(AppSession.instance.fullName),
-                        textScaler: TextScaler.noScaling,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    const Text('Profil', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    const SizedBox(width: 7),
-                    const Icon(Icons.settings_outlined, size: 18, color: AppColors.accent),
-                  ]),
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.tint(AppColors.accent, 0.55), width: 1.5),
+                  ),
+                  child: const ExcludeSemantics(child: MyAvatar(radius: 18)),
                 ),
               ),
             ),

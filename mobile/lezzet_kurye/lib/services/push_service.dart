@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -42,6 +43,10 @@ class PushService {
 
   final _local = FlutterLocalNotificationsPlugin();
   final _events = StreamController<RemoteMessage>.broadcast();
+  final _opened = StreamController<Map<String, dynamic>>.broadcast();
+
+  /// Uygulamayı kapalıyken açan bildirimin verisi; ana ekran yüklenince [takeLaunchData] ile alınır.
+  Map<String, dynamic>? _launchData;
   bool _ready = false;
 
   /// Bu telefonun son bilinen FID'si (çıkışta sunucudan silmek için).
@@ -63,6 +68,17 @@ class PushService {
   /// Uygulama açıkken gelen ya da dokunularak açılan bildirimler (liste yenilensin diye).
   Stream<RemoteMessage> get messages => _events.stream;
 
+  /// Kullanıcı bildirime dokunduğunda (bildirim çubuğundan) bildirimin verisi: `type`, `orderId`, garsonda
+  /// `tableId`. Ana ekran ilgili ekranı açar (Bildirimler listesine dokunmakla aynı yer).
+  Stream<Map<String, dynamic>> get opened => _opened.stream;
+
+  /// Uygulama bir bildirime dokunularak açıldıysa o bildirimin verisi (bir kez verilir).
+  Map<String, dynamic>? takeLaunchData() {
+    final data = _launchData;
+    _launchData = null;
+    return data;
+  }
+
   /// Bildirimler başlatılamazsa (ör. Firebase ayarı yok) uygulama bildirimsiz çalışmaya devam eder.
   Future<void> init() async {
     try {
@@ -70,6 +86,14 @@ class PushService {
       await Firebase.initializeApp();
       await _local.initialize(
         settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+        // Uygulama açıkken gösterilen bildirime dokunulunca
+        onDidReceiveNotificationResponse: (response) {
+          final data = _decode(response.payload);
+          if (data == null) return;
+          final id = int.tryParse(data['notificationId']?.toString() ?? '');
+          if (id != null && AppSession.instance.isLoggedIn) _markRead(id);
+          _opened.add(data);
+        },
       );
       final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       for (final channel in _channels) {
@@ -80,10 +104,14 @@ class PushService {
       FirebaseMessaging.onMessageOpenedApp.listen((message) {
         _markOpened(message);
         _events.add(message);
+        _opened.add(message.data);
       });
       // Uygulama kapalıyken bildirime dokunularak açıldıysa o bildirim de okundu sayılır (giriş yüklenince)
       final initial = await FirebaseMessaging.instance.getInitialMessage();
-      if (initial != null) _pendingReadId = _notificationId(initial);
+      if (initial != null) {
+        _pendingReadId = _notificationId(initial);
+        _launchData = initial.data;
+      }
 
       // FID her kayıtta / yenilendiğinde gelir; giriş yapılmışsa sunucuya iletilir
       FirebaseMessaging.instance.onRegistered.listen((fid) {
@@ -189,6 +217,16 @@ class PushService {
     }
   }
 
+  Map<String, dynamic>? _decode(String? payload) {
+    if (payload == null || payload.isEmpty) return null;
+    try {
+      final value = jsonDecode(payload);
+      return value is Map<String, dynamic> ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   void _showWhileOpen(RemoteMessage message) {
     final notification = message.notification;
     if (notification != null) {
@@ -210,6 +248,7 @@ class PushService {
             icon: '@mipmap/ic_launcher',
           ),
         ),
+        payload: jsonEncode(message.data),
       );
     }
     _events.add(message);

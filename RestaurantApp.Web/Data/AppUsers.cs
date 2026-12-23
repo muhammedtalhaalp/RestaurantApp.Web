@@ -31,6 +31,7 @@ namespace RestaurantApp.Web.Data
         public string Email { get; set; }
         public int CompanyId { get; set; }
         public bool MustChangePassword { get; set; }
+        public string AvatarKey { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<AppOrders> AppOrders { get; set; }

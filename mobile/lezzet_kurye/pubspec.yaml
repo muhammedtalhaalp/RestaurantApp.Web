@@ -69,6 +69,8 @@ flutter:
   assets:
     - assets/channels/
     - assets/brand/
+    # Profil avatarları: 30 yemek karakteri (a01 … a30), tools/avatars/yemek-avatarlari.mjs ile çizildi
+    - assets/avatars/
 
   # Web panelinin yazı tipi (SIL Open Font License, assets/fonts/OFL.txt)
   fonts:

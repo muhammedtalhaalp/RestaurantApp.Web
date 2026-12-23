@@ -34,6 +34,7 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 |---|---|---|---|
 | PROF-01 | Kullanıcı adını ve e-postasını görür ve günceller. | A G Ku | ✅ |
 | PROF-02 | Şifre değişikliği e-postaya gelen kodla onaylanır. | A G Ku | ✅ |
+| PROF-03 | Kullanıcı 30 hazır avatardan birini seçer (ya da baş harflerine döner); avatar profil düğmesinde ve personel listesinde görünür. | A G Ku | ✅ |
 | PROF-03 | Ayarlar ekranı: sunucu adresi, bildirimleri açma/kapama, uygulama sürümü. Ayarlar telefonda saklanır. | A G Ku | ✅ |
 
 ## 3. Admin ana ekranı ve ciro (FIN)
@@ -143,7 +144,7 @@ Admin'e bildirim gönderilmez; bu yüzden Bildirimler ekranı yalnız garson ve 
 | 2 | İlk şifre belirleme | H | AUTH-04 | ✅ |
 | 3 | Kayıt + e-posta kodu | H | AUTH-07 | ✅ |
 | 4 | Şifremi unuttum | H | AUTH-08 | ✅ |
-| 5 | Profil | A G Ku | PROF-01, 02, AUTH-05 | ✅ |
+| 5 | Profil | A G Ku | PROF-01, 02, 03, AUTH-05 | ✅ |
 | 6 | Ayarlar | A G Ku | PROF-03 | ✅ |
 | 7 | Bildirimler | G Ku | NTF-03, 04 | ✅ |
 | 8 | Garson ana ekranı (sekmeler) | G | AUTH-10 | ✅ |
@@ -162,7 +163,7 @@ Admin'e bildirim gönderilmez; bu yüzden Bildirimler ekranı yalnız garson ve 
 | 21 | Personel listesi | A | STF-01, 04, 05 | ✅ |
 | 22 | Personel ekle / düzenle | A | STF-02, 03, 05 | ✅ |
 
-Durum: 18 ekran hazır, 4 ekran planlı.
+Durum: 22 ekranın hepsi hazır; hepsi 23 Aralık'ta gerçek telefonda denendi.
 
 ## 13. Kapsam değişiklikleri
 

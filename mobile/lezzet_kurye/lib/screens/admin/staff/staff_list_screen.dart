@@ -7,6 +7,7 @@ import '../../../models/staff_models.dart';
 import '../../../services/staff_service.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/gradient_button.dart';
+import '../../../widgets/user_avatar.dart';
 import 'staff_form_screen.dart';
 
 /// Personel listesi: ada göre arama, rol çipleri, işten ayrılanlar. Kişiye dokununca düzenleme formu açılır.
@@ -203,19 +204,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          leading: CircleAvatar(
-            radius: 22,
-            backgroundColor: member.isActive ? AppColors.brandBright : AppColors.surfaceHigh,
-            child: Text(
-              initials(member.fullName),
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                color: member.isActive ? Colors.white : AppColors.muted,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-              ),
-            ),
-          ),
+          leading: UserAvatar(name: member.fullName, avatar: member.avatar, radius: 22, dimmed: !member.isActive),
           title: Text(member.fullName, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(member.email,

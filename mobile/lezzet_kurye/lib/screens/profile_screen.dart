@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
-import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/feedback.dart';
 import '../widgets/hero_card.dart';
+import '../widgets/user_avatar.dart';
 import 'settings_screen.dart';
 
 /// Profil: ad / e-posta güncelleme, e-posta kodu ile şifre değiştirme ve çıkış.
@@ -64,6 +64,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) goToLogin(context, e.message);
     } on ApiException catch (e) {
       if (mounted) setState(() => _loadError = e.message);
+    }
+  }
+
+  Future<void> _chooseAvatar() async {
+    final profile = _profile;
+    if (profile == null) return;
+    final key = await showAvatarPicker(context, current: _session.avatar.value, name: profile.fullName);
+    if (key == null || key == (_session.avatar.value ?? '')) return;
+    try {
+      await _session.setAvatar(key);
+      if (mounted) showMessage(context, key.isEmpty ? 'Baş harfleriniz gösterilecek.' : 'Avatarınız değişti.', success: true);
+    } on UnauthorizedException catch (e) {
+      if (mounted) goToLogin(context, e.message);
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message);
     }
   }
 
@@ -204,11 +219,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return HeroCard(
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: AppColors.brandBright,
-            child: Text(initials(profile.fullName),
-                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
+          Semantics(
+            button: true,
+            label: 'Avatarı değiştir',
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: _chooseAvatar,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const ExcludeSemantics(child: MyAvatar(radius: 30)),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.surface, width: 2),
+                      ),
+                      child: const Icon(Icons.edit, size: 12, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

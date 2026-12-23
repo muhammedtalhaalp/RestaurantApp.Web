@@ -3,13 +3,13 @@
 Bu doküman, mobil uygulamada kimin giriş yapabildiğini, oturumun nasıl tutulduğunu ve hangi rolün hangi
 işlemi yapabildiğini anlatır. Bilgiler sunucu kodundan (`AuthController`, `Filters/JwtAuthorizeAttribute`,
 controller'lardaki `[JwtAuthorize(Roles = …)]` satırları) ve mobil koddan (`core/session.dart`,
-`core/api_client.dart`) okunmuştur. Planlı ekranlar "🔜" ile işaretlidir.
+`core/api_client.dart`) okunmuştur. Bütün ekranlar hazırdır.
 
 ## 1. Roller
 
 | Rol | Mobilde | Ana ekran | Not |
 |---|---|---|---|
-| Admin | ✅ (kalan raporlar 🔜) | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
+| Admin | ✅ | Admin ana ekranı | Restoranı kaydeden kişi. Mobilde rapor okur, personel yönetir. |
 | Garson | ✅ | Masalar / Hazır siparişler | |
 | Kurye | ✅ | Teslimatlarım | Yalnızca kendisine atanmış siparişleri görür. |
 | Kasiyer, Mutfak Şefi, Mutfak | ✗ | — | Web panelini kullanır; mobil girişte reddedilir. |

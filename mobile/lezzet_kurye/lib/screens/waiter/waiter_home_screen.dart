@@ -38,6 +38,7 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
   String? _error;
   Timer? _timer;
   StreamSubscription<Object>? _pushSubscription;
+  StreamSubscription<Map<String, dynamic>>? _openedSubscription;
 
   int get _readyCount => _pending?.where((o) => o.hasReadyItems).length ?? 0;
 
@@ -51,6 +52,10 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
       HapticFeedback.heavyImpact();
       _load();
     });
+    // Bildirim çubuğundaki "Masa-1: sipariş hazır"a dokununca o masa açılır
+    _openedSubscription = PushService.instance.opened.listen(_openFromNotification);
+    final launch = PushService.instance.takeLaunchData();
+    if (launch != null) _openFromNotification(launch);
     PushService.instance.registerDevice();
   }
 
@@ -59,6 +64,7 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _pushSubscription?.cancel();
+    _openedSubscription?.cancel();
     super.dispose();
   }
 
@@ -86,6 +92,23 @@ class _WaiterHomeScreenState extends State<WaiterHomeScreen> with WidgetsBinding
   Future<void> _openTable(TableInfo table) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TableDetailScreen(table: table)));
     _load();
+  }
+
+  /// Bildirimler ekranındaki dokunmayla aynı: masa hâlâ doluysa masa ekranı, kapanmışsa kısa mesaj.
+  Future<void> _openFromNotification(Map<String, dynamic> data) async {
+    final tableId = int.tryParse(data['tableId']?.toString() ?? '');
+    if (tableId == null) return;
+    await _load();
+    if (!mounted) return;
+    TableInfo? table;
+    for (final t in _tables ?? const <TableInfo>[]) {
+      if (t.tableId == tableId) table = t;
+    }
+    if (table == null || !table.isOccupied) {
+      showMessage(context, 'Bu siparişin masası kapanmış.');
+      return;
+    }
+    await _openTable(table);
   }
 
   Future<void> _openProfile() async {

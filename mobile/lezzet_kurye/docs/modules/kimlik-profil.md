@@ -2,7 +2,7 @@
 
 ## 1. Amaç ve gereksinimler
 Girişten çıkışa kadar oturumun yönetimi ve kullanıcının kendi hesabı.
-AUTH-01…10, PROF-01, PROF-02. Akışların ve sunucu denetimlerinin ayrıntısı: `../06-kimlik-yetki.md`.
+AUTH-01…10, PROF-01…03. Akışların ve sunucu denetimlerinin ayrıntısı: `../06-kimlik-yetki.md`.
 
 ## 2. Ekranlar
 
@@ -12,16 +12,17 @@ AUTH-01…10, PROF-01, PROF-02. Akışların ve sunucu denetimlerinin ayrıntıs
 | 2 | İlk şifre belirleme | `screens/set_password_screen.dart` | Geçici şifre, yeni şifre, tekrar | ✅ |
 | 3 | Kayıt + e-posta kodu | `screens/register_screen.dart` | Restoran adı, ad soyad, e-posta, şifre ve tekrarı → 6 haneli kod, tekrar gönder → otomatik giriş | ✅ |
 | 4 | Şifremi unuttum | `screens/forgot_password_screen.dart` | E-posta → kod + yeni şifre → giriş ekranı | ✅ |
-| 5 | Profil | `screens/profile_screen.dart` | Ad, e-posta, restoran; ad/e-posta güncelleme; kodla şifre değiştirme; çıkış | ✅ |
+| 5 | Profil | `screens/profile_screen.dart` | Avatar (dokununca 30 hazır avatardan seçim), ad, e-posta, restoran; ad/e-posta güncelleme; kodla şifre değiştirme; çıkış | ✅ |
 
 ## 3. Uç noktalar
 
 | Uç nokta | Yöntem | Gönderilen | Kullanılan cevap |
 |---|---|---|---|
-| `/Auth/ApiLogin` | POST form | `Username`, `Password` | `token`, `fullName`, `role`, `mustChangePassword` |
+| `/Auth/ApiLogin` | POST form | `Username`, `Password` | `token`, `fullName`, `role`, `mustChangePassword`, `avatar` |
 | `/Auth/SetInitialPassword` | POST form | `currentPassword`, `newPassword` | `success`, `message` |
-| `/Auth/GetUserProfile` | GET | — | `data.fullName`, `email`, `role`, `companyName` |
+| `/Auth/GetUserProfile` | GET | — | `data.fullName`, `email`, `role`, `companyName`, `avatar` |
 | `/Auth/UpdateUserProfile` | POST form | `FullName`, `Email` | `fullName`, `message` |
+| `/Auth/SetAvatar` | POST form | `avatar` (`a01` … `a30`; boş = baş harfler) | `avatar` |
 | `/Auth/SendPasswordResetCode` → `VerifyOtpCode` → `ConfirmNewPassword` | POST form | `code`, `newPassword` | `message` |
 | `/Auth/ApiRegister` | POST form | `CompanyName`, `FullName`, `Username` (= e-posta), `Email`, `Password` | `message` |
 | `/Auth/RegisterVerify`, `RegisterResendCode` | POST form | `code` (yalnız `RegisterVerify`) | `success`, `message` |
@@ -38,16 +39,23 @@ uyulacak.
 - **Mobilde:** desteklenmeyen rolün oturumu saklanmaz; geçici şifreli oturum yalnız bellekte tutulur;
   401'de giriş ekranına dönülür; şifre alanları gizlidir (giriş, ilk şifre, kayıt ve
   şifremi unuttum ekranlarında "göster" düğmesi var); profil yüklenemese de çıkış yapılabilir.
+- **Avatar (PROF-03):** 30 yemek karakteri (hamburger, pizza, simit, çay, baklava, mantı, ayran, pide…)
+  uygulamanın içindedir (`assets/avatars/a01.png` … `a30.png`). Bu proje için çizildi
+  (`tools/avatars/yemek-avatarlari.mjs`); lisans ya da atıf gerekmez. Sunucuda yalnız seçilen
+  anahtar tutulur (`AppUsers.AvatarKey`, `Database/034_UserAvatar.sql`), böylece başka telefonda ve Admin'in
+  personel listesinde de aynı avatar görünür. Sunucu bu 30 anahtardan başkasını kabul etmez. Seçilmemişse ad
+  soyadın baş harfleri gösterilir. Seçim telefonda da saklanır, profil düğmesi uygulama açılırken beklemez.
 - Kayıt olan kişi Admin'dir; kod doğrulanınca aynı bilgilerle giriş yapılır ve Admin ana ekranı açılır. Bu giriş
   başarısız olursa kayıt geçerli kalır, giriş ekranı bilgi mesajıyla açılır.
 
 ## 5. Dosyalar
 `core/session.dart` (`AppSession`: login, setInitialPassword, logout, fetchProfile, updateProfile,
-sendPasswordCode, changePassword, register, resendRegistrationCode, verifyRegistration, sendResetCode,
+sendPasswordCode, changePassword, setAvatar, register, resendRegistrationCode, verifyRegistration, sendResetCode,
 resetPassword),
 `core/api_client.dart`, `screens/login_screen.dart`, `screens/set_password_screen.dart`,
 `screens/register_screen.dart`, `screens/forgot_password_screen.dart`, `screens/profile_screen.dart`,
-`screens/home_for_role.dart`, `widgets/auth_form.dart`.
+`screens/home_for_role.dart`, `widgets/auth_form.dart`, `widgets/user_avatar.dart` (`UserAvatar`, `MyAvatar`,
+`showAvatarPicker`).
 
 ## 6. Test senaryoları
 
@@ -65,3 +73,10 @@ resetPassword),
 | KP-10 | Şifremi unuttum, kayıtsız e-posta | Kayıtlı e-postayla aynı mesaj | ✅ |
 | KP-11 | Şifremi unuttum, yeni şifreyle giriş | Eski şifre çalışmaz, yeni şifre çalışır | ✅ |
 | KP-12 | Deneme süresi dolmuş hesapta profil | Sunucunun mesajı görünür, çıkış yapılabilir | ✅ |
+| KP-13 | Personeli web'den işten çıkarılırken telefonda oturumu açık | Sonraki istekte giriş ekranı, "Hesabınız artık etkin değil."; tekrar girişte "E-posta veya şifre hatalı!" | ✅ |
+| KP-14 | Profilde avatara dokunup bir avatar seçme | "Avatarınız değişti."; profil düğmesinde hemen görünür; uygulama kapatılıp açılınca durur; Admin'in personel listesinde görünür | ✅ |
+| KP-15 | Sunucuya listede olmayan avatar gönderme (`a31`, `../x`) | "Geçersiz avatar."; kayıt değişmez | ✅ |
+| KP-16 | Avatar penceresinde "Baş harflerim" | Baş harfler geri gelir | ✅ |
+
+Gerçek telefonda 23 Aralık tam testinde denenenler: KP-01, KP-02, KP-04, KP-07, KP-08 (yanlış kodda kalan hak
+yazıyor), KP-11, KP-13; profilde kodla şifre değiştirme baştan sona (kod deneme sunucusunda dosyaya yazıldı).

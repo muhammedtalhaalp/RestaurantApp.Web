@@ -8,7 +8,7 @@ yapar (bkz. `../README.md`, PDD çalışma akışı). Yetki ayrıntısı her zam
 |---|---|---|---|---|
 | Kimlik ve profil | [kimlik-profil.md](kimlik-profil.md) | H, A G Ku | 1–5 | Hazır |
 | Garson | [garson.md](garson.md) | G | 8–12 | Hazır |
-| Kurye | [kurye.md](kurye.md) | Ku | 13–14 | Kısmen hazır (geçmiş planlı) |
+| Kurye | [kurye.md](kurye.md) | Ku | 13–14 | Hazır |
 | Admin raporları | [admin-raporlar.md](admin-raporlar.md) | A | 15–20 | Hazır |
 | Personel | [personel.md](personel.md) | A | 21–22 | Hazır |
 | Bildirimler ve ayarlar | [bildirimler-ayarlar.md](bildirimler-ayarlar.md) | A G Ku | 6–7 | Hazır |

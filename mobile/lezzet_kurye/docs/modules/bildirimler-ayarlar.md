@@ -24,6 +24,9 @@ NTF-01…04, PROF-03.
   - `Helpers/PushNotifier.NotifyUser` her bildirimi önce bu tabloya yazar, sonra (anahtar varsa) telefona gönderir;
     telefona giden veriye `notificationId` eklenir. Bildirime dokunarak açılan uygulama onu okundu yapar
     (uygulama kapalıyken açıldıysa oturum yüklenince).
+  - Garsonda bildirim çubuğundaki "Masa-1: sipariş hazır"a dokununca, listedeki dokunmayla aynı yer açılır: masa
+    hâlâ doluysa o masanın ekranı, kapanmışsa "Bu siparişin masası kapanmış." (`PushService.opened`,
+    `takeLaunchData`; telefona giden veride `tableId` vardır). Kuryede uygulama zaten Teslimatlarım'la açılır.
 - Ayarlar değerleri `flutter_secure_storage`'da tutulur (`push_enabled`, sunucu adresi). Yalnız "bildirimleri kapat"
   sunucuya gider: cihazı `/Device/UnregisterToken` (`logout=false`) ile siler; bu çağrı Sistem Kayıtları'na çıkış
   yazmaz (çıkıştaki çağrı yazar). Açınca cihaz yeniden kaydolur. Kapalıyken bildirimler tabloya yine düşer ve
@@ -56,3 +59,7 @@ Var: `services/push_service.dart`, `services/notification_service.dart`, `models
 | BA-11 | Admin `GetMine` çağırır | 403 | ✅ |
 | BA-06 | Ayarlarda bildirimleri kapatma | Sunucudaki cihaz kaydı silinir (bildirim gönderilecek telefon kalmaz), çıkış kaydı yazılmaz; uygulama yeniden açılınca kapalı kalır ve kaydolmaz; açınca yeniden kaydolur | ✅ |
 | BA-07 | Ayarlarda sunucu adresini değiştirme | Önce sorulur; hatalı adres (http/https yok) reddedilir; aynı adres sormaz; onaylanınca çıkış yapılır ve giriş ekranına dönülür; uygulama yeniden açılınca aynı adres | ✅ |
+| BA-12 | Garson, bildirim çubuğundaki "sipariş hazır" bildirimine dokunur | Uygulama o masanın ekranıyla açılır; masa kapanmışsa sade mesaj; bildirim okunmuş olur | Okundu olması ✅; masanın açılması kodda var, telefonda bildirim çubuğundan henüz denenmedi |
+
+Gerçek telefonda 23 Aralık tam testinde (restoran 1 hesaplarıyla) yeniden denenenler: BA-02, BA-03, BA-04, BA-06,
+BA-09 (bkz. `prompts/2026-12-23-01-telefonda-tam-test.md`).

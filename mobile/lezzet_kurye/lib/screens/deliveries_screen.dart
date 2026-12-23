@@ -224,20 +224,24 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _KpiTile(icon: Icons.inventory_2, color: AppColors.accent, label: 'Aktif', value: '${data.active.length}')),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _KpiTile(
-              icon: Icons.check_circle, color: AppColors.ready, label: 'Bugün Teslim', value: '${data.deliveredTodayCount}'),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _KpiTile(
-              icon: Icons.account_balance_wallet, color: AppColors.cash, label: 'Elimdeki Nakit', value: formatMoney(data.cashOnHand)),
-        ),
-      ],
+    // Büyük yazı boyutunda etiket iki satıra iner; üç kutu yine aynı boyda kalır
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: _KpiTile(icon: Icons.inventory_2, color: AppColors.accent, label: 'Aktif', value: '${data.active.length}')),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _KpiTile(
+                icon: Icons.check_circle, color: AppColors.ready, label: 'Bugün Teslim', value: '${data.deliveredTodayCount}'),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _KpiTile(
+                icon: Icons.account_balance_wallet, color: AppColors.cash, label: 'Elimdeki Nakit', value: formatMoney(data.cashOnHand)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -265,7 +269,8 @@ class _KpiTile extends StatelessWidget {
               child: Icon(icon, color: color, size: 18),
             ),
             const SizedBox(height: 8),
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
+            const Spacer(),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,

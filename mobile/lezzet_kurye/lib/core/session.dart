@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../services/push_service.dart';
@@ -5,19 +6,23 @@ import 'api_client.dart';
 
 /// Giriş yapan kullanıcının profil bilgileri (`/Auth/GetUserProfile`).
 class UserProfile {
-  UserProfile({required this.fullName, required this.email, required this.role, this.companyName});
+  UserProfile({required this.fullName, required this.email, required this.role, this.companyName, this.avatar});
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
         fullName: json['fullName'] as String? ?? '',
         email: json['email'] as String? ?? '',
         role: json['role'] as String? ?? '',
         companyName: json['companyName'] as String?,
+        avatar: json['avatar'] as String?,
       );
 
   final String fullName;
   final String email;
   final String role;
   final String? companyName;
+
+  /// Seçilen hazır avatar (`a01` … `a30`); null = baş harfler.
+  final String? avatar;
 }
 
 /// Uygulama genelindeki oturum: sunucu adresi, token ve giriş yapan kullanıcı (Admin, garson ya da kurye).
@@ -40,6 +45,7 @@ class AppSession {
   static const _tokenKey = 'jwt_token';
   static const _nameKey = 'full_name';
   static const _roleKey = 'role';
+  static const _avatarKey = 'avatar';
   static const _baseUrlKey = 'base_url';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
@@ -47,6 +53,9 @@ class AppSession {
 
   String fullName = '';
   String? role;
+
+  /// Kullanıcının avatarı; değişince profil düğmeleri kendiliğinden yenilenir (bkz. `MyAvatar`).
+  final ValueNotifier<String?> avatar = ValueNotifier(null);
 
   /// Yöneticinin verdiği geçici şifreyle girildi: kullanıcı kendi şifresini belirleyene kadar oturum
   /// telefona kaydedilmez ve ana ekrana geçilmez (sunucu da diğer istekleri 403 ile reddeder).
@@ -61,6 +70,7 @@ class AppSession {
     api.token = await _storage.read(key: _tokenKey);
     fullName = await _storage.read(key: _nameKey) ?? '';
     role = await _storage.read(key: _roleKey);
+    avatar.value = await _storage.read(key: _avatarKey);
     // Eski sürümde (yalnızca kurye) rol saklanmıyordu: kayıtlı oturum kurye oturumudur
     if (api.token != null && role == null) {
       role = courierRole;
@@ -85,6 +95,7 @@ class AppSession {
     api.token = res['token'] as String;
     fullName = res['fullName'] as String? ?? '';
     role = res['role'] as String;
+    avatar.value = res['avatar'] as String?;
     mustChangePassword = res['mustChangePassword'] == true;
     if (mustChangePassword) return;
     await _persist();
@@ -142,6 +153,7 @@ class AppSession {
     await _storage.write(key: _tokenKey, value: api.token);
     await _storage.write(key: _nameKey, value: fullName);
     await _storage.write(key: _roleKey, value: role);
+    await _storage.write(key: _avatarKey, value: avatar.value);
   }
 
   Future<void> logout() async {
@@ -150,16 +162,19 @@ class AppSession {
     api.clearSession();
     fullName = '';
     role = null;
+    avatar.value = null;
     mustChangePassword = false;
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _nameKey);
     await _storage.delete(key: _roleKey);
+    await _storage.delete(key: _avatarKey);
   }
 
   Future<UserProfile> fetchProfile() async {
     final res = await api.get('/Auth/GetUserProfile');
     final profile = UserProfile.fromJson(res['data'] as Map<String, dynamic>);
     await _rememberName(profile.fullName);
+    await _rememberAvatar(profile.avatar);
     return profile;
   }
 
@@ -179,6 +194,17 @@ class AppSession {
     await api.post('/Auth/VerifyOtpCode', {'code': code.trim()});
     final res = await api.post('/Auth/ConfirmNewPassword', {'newPassword': newPassword});
     return res['message'] as String? ?? 'Şifreniz güncellendi.';
+  }
+
+  /// Hazır avatarlardan birini seçer; boş metin baş harflere döner (`/Auth/SetAvatar`).
+  Future<void> setAvatar(String key) async {
+    final res = await api.post('/Auth/SetAvatar', {'avatar': key});
+    await _rememberAvatar(res['avatar'] as String?);
+  }
+
+  Future<void> _rememberAvatar(String? key) async {
+    avatar.value = key;
+    await _storage.write(key: _avatarKey, value: key);
   }
 
   Future<void> _rememberName(String name) async {

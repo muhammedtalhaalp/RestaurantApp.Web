@@ -42,3 +42,7 @@ adetler), `/Admin/GetPendingDeliveryOrders`, `/Admin/GetOrderDetails?orderId=`, 
 | GA-05 | "Servis ettim" | Kalem "servis edildi" olur, Hazır listesinden düşer |
 | GA-06 | Web'de satışa kapatılmış ürünü sepette gönderme | Sunucunun mesajı gösterilir, sipariş oluşmaz |
 | GA-07 | İnternet kesikken yenileme | Eski liste yerinde, üstünde bağlantı uyarısı |
+
+Gerçek telefonda 23 Aralık tam testinde denenenler: GA-02, GA-03, GA-04, GA-05; ayrıca Dolu / Boş süzgeci, menüde
+Türkçe harfsiz arama ("kofte") ve satışa kapalı üründe "Tükendi". Sipariş web'in mutfak ekranına (`GetActiveOrders`)
+düştü, mutfak "hazır" deyince telefona bildirim geldi.
