@@ -10,9 +10,7 @@
 ## Komut
 
 ```
-hoca flutter ile pdd için örnek bir proje attı (indirilenler'de flutter_pdp). onu incele, bizim mobil projeyle karşılaştır, eksik kalan yerleri bizimkine de uygula. sırayla şöyle:
-
-1. hocanın projesinde prompts klasörüne, prompt şablonuna (amaç, bağlam, promptlar, kabul kriterleri, kapsam dışı, çıktılar), izlenebilirlik tablosuna, kod dosyalarının başındaki // P-x.y notlarına ve AC kodlu testlere bak. bizde hangisi var hangisi yok çıkar.
+1. hocanın flutter pdd örneğinde (flutter_pdp) prompts klasörüne, prompt şablonuna (amaç, bağlam, promptlar, kabul kriterleri, kapsam dışı, çıktılar), izlenebilirlik tablosuna, kod dosyalarının başındaki // P-x.y notlarına ve AC kodlu testlere bak. bizde hangisi var hangisi yok çıkar, eksikleri bizimkine de uygula.
 2. mobilde hiç test klasörü yok. test/ açıp otomatik testler yaz, telefon ve sunucu olmadan çalışsın:
    - para, tarih, arama gibi biçimler (format.dart)
    - sunucu iletişimi: başlıklar, token, form/json gövde, 401/403/500 ve bağlantı yok mesajları, oturum çerezi

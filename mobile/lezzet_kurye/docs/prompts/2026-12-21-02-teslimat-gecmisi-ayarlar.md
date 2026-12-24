@@ -9,7 +9,7 @@
 ## Komut
 
 ```
-22 aralığın işini bugün yapalım: kuryenin teslimat geçmişi ve ayarlar ekranı. modules/kurye.md'deki 14 numaralı ekrana ve DLV-05'e, modules/bildirimler-ayarlar.md'deki 6 numaralı ekrana ve PROF-03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yapalım. modules/kurye.md'deki 14 numaralı ekrana ve DLV-05'e, modules/bildirimler-ayarlar.md'deki 6 numaralı ekrana ve PROF-03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucuda kuryenin şu an ne aldığına bak (Courier/GetMyOrders). o yalnız bugünü veriyor, geçmiş için tarih alan bir okuma işlemi ekle. kurye yalnız kendi teslimatlarını görsün, başka kuryenin siparişi asla gelmesin. tutar hesabı sunucuda olsun, mobilde toplama yapma.
 2. geçmiş ekranında üstte gün seçilsin, önceki gün sonraki gün okları ve takvim olsun, admin ekranlarındaki gün seçiciyi kullan. bugünü telefon değil sunucu söylesin, ileri bir gün seçilemesin.

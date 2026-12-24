@@ -1,4 +1,4 @@
-// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
+// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
 // Değiştiren kayıtlar: 2026-12-09-02, 2026-12-16-01, 2026-12-17-01, 2026-12-17-03, 2026-12-19-01, 2026-12-20-01
 /// Türkçe para biçimi: 1234.5 -> "1.234,50 ₺"
 String formatMoney(num value) {

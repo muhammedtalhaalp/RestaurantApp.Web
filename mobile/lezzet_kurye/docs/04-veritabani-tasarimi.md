@@ -20,7 +20,7 @@ anahtarlar, benzersiz indeksler). Şema değiştikçe güncellenir (bölüm 9).
 
 ## 2. Tablolar
 
-Toplam **22 uygulama tablosu** vardır (geliştirme aracı olan `DemoOrderMarks` sayılmamıştır). Mobil sütunu,
+Toplam **34 uygulama tablosu** vardır (geliştirme aracı olan `DemoOrderMarks` sayılmamıştır). Mobil sütunu,
 tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ekranlar doğrudan okur/yazar,
 **S** = sunucu kendi içinde kullanır (mobilin isteği sırasında),
 **W** = yalnızca web modüllerinde.
@@ -49,9 +49,23 @@ tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ek
 | 20 | `ForecastRuns` | Satış tahmini çalışmaları | 8 | S (satış tahmini) |
 | 21 | `SalesForecasts` | Ürün başına tahmin değerleri | 5 | S (satış tahmini) |
 | 22 | `Notifications` | Bildirim geçmişi | 10 | D (Bildirimler, ana ekrandaki zil) |
+| 23 | `ReceiptSettings` | Hangi fişlerin basılacağı (adisyon, paket, mutfak), kâğıt genişliği | 9 | S (garsonun siparişi mutfak fişine gider mi) |
+| 24 | `ReceiptPrinters` | Fiş yazıcıları ve her birinin bastığı fişler | 10 | S (mutfak fişinin gideceği yazıcılar) |
+| 25 | `PrintJobs` | Basılmayı bekleyen fişler | 11 | S (garsonun siparişinin mutfak fişi) |
+| 26 | `PrintAgents` | Yazıcı programının kurulu olduğu bilgisayarlar | 7 | W |
+| 27 | `OrderActionLogs` | Hesabı düşüren işlemlerin kaydı (ikram, indirim, iade, iptal) | 15 | W |
+| 28 | `ActivityLogs` | Sistem kayıtları: kim, ne zaman, ne yaptı | 15 | S (mobildeki giriş, sipariş, teslimat, personel işlemleri de yazılır) |
+| 29 | `PanelAdmins` | LezzetPOS yönetim paneline girebilenler | 5 | W |
+| 30 | `CompanyPayments` | Restoranların LezzetPOS'a ödemeleri | 10 | W |
+| 31 | `CompanyNotes` | Yönetim panelinde restoranlar hakkında notlar | 5 | W |
+| 32 | `Announcements` | Restoranlara duyurular | 6 | W |
+| 33 | `SupportTickets` | Destek talepleri | 10 | W |
+| 34 | `SupportMessages` | Destek talebi mesajları | 6 | W |
 
-Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 22 tablonun 18'ini doğrudan ya da sunucu
-üzerinden kullanır (yalnız web'de kalanlar: hijyen, kroki öğeleri, aylık giderler, maliyet ayarları).
+Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 34 tablonun 22'sini doğrudan ya da sunucu
+üzerinden kullanır. Yalnız web'de kalanlar: hijyen, kroki öğeleri, aylık giderler, maliyet ayarları, yazıcı
+programları, hesap işlem kaydı, LezzetPOS yönetim paneli ve destek tabloları. 23–34 numaralı tablolar bu doküman
+ilk yazıldıktan sonra web için eklendi (`Database/026`–`030`); 2026-12-24 teslim kontrolünde listeye işlendi.
 Bildirim geçmişi için `Notifications` tablosu bu proje için eklenmiştir (`Database/033_Notifications.sql`).
 
 ## 3. ER diyagramı (mobil kapsamındaki tablolar)
@@ -378,7 +392,7 @@ C = oluşturma, R = okuma, U = güncelleme, D = silme / pasif yapma. Tüm işlem
 | Giriş, İlk şifre | AppUsers R/U, UserDevices C | ✅ |
 | Profil | AppUsers R/U | ✅ |
 | Masalar, Masa detayı | AppTables R, AppOrders R, AppOrderDetails R | ✅ |
-| Menü ve sepet | AppCategories R, AppProducts R, AppOrders C/U, AppOrderDetails C, AppTables U | ✅ |
+| Menü ve sepet | AppCategories R, AppProducts R, AppOrders C/U, AppOrderDetails C, AppTables U, ReceiptSettings / ReceiptPrinters R, PrintJobs C (mutfak fişi açıksa), ActivityLogs C | ✅ |
 | Hazır siparişler | AppOrders R/U, AppOrderDetails R/U | ✅ |
 | Teslimatlarım | AppOrders R/U, AppOrderDetails U | ✅ |
 | Kayıt | Companies C, AppUsers C | ✅ |

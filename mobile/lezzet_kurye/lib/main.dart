@@ -1,4 +1,5 @@
-// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
+// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
+// Değiştiren kayıtlar: geriye-donuk-2026-10-31-01
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 

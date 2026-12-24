@@ -37,9 +37,19 @@ komutla hangi kodun üretildiğini ve nasıl doğrulandığını takip edebilmek
 ```
 
 ## Geriye dönük kayıtlar
-PDD sürecinden önce geliştirilen ekranlar (kurye, garson, giriş, profil) için komut metinleri düzenli
-tutulmamıştır. Bu ekranlar `geriye-donuk-` önekli kayıtlarda git geçmişinden derlenerek anlatılacaktır;
-bu kayıtlar o tarihte verilmiş komutların birebir kopyası **değildir** ve bu açıkça belirtilir.
+PDD sürecinden önce geliştirilen ekranlar (kurye, garson, giriş, profil, tasarım, ilk şifre) için o günlerde komut
+kaydı tutulmamıştı. Bunlar 2026-12-24'te `geriye-donuk-` önekli beş kayıtta git geçmişinden derlendi:
+
+| Kayıt | Kaynak commit | Komut metni |
+|---|---|---|
+| [geriye-donuk-2026-10-28-01](geriye-donuk-2026-10-28-01-kurye-uygulamasi.md) Kurye uygulaması | `8d6bb97` | Yok; commit'ten özet |
+| [geriye-donuk-2026-10-31-01](geriye-donuk-2026-10-31-01-garson-ekranlari.md) Garson ekranları | `74d4b99` | Yok; commit'ten özet |
+| [geriye-donuk-2026-10-31-02](geriye-donuk-2026-10-31-02-koyu-tasarim-ve-simge.md) Koyu tasarım ve simge | `73a6223`, `1bd6afc` | Yok; commit'ten özet |
+| [geriye-donuk-2026-11-17-01](geriye-donuk-2026-11-17-01-ortak-logo.md) Ortak logo | `75bec22` | Konuşma kaydından, olduğu gibi |
+| [geriye-donuk-2026-12-03-01](geriye-donuk-2026-12-03-01-ilk-giris-sifre.md) İlk girişte şifre | `b868c28` | Konuşma kaydından, olduğu gibi |
+
+Ekim kayıtlarının konuşması saklanmadığı için komut metni yoktur; o kayıtlardaki özet verilen komutun birebir
+kopyası **değildir** ve bu her kayıtta yazar.
 
 ## İzlenebilirlik: komut → kod → test
 
@@ -51,14 +61,20 @@ ikinci satırdadır:
 // Değiştiren kayıtlar: 2026-12-23-01
 ```
 
-PDD sürecinden önce yazılan dosyalarda `// PDD kaydı: yok, PDD sürecinden önce yazıldı (tarih)` yazar. Notlar git
-geçmişinden çıkarıldı: dosyayı ilk ekleyen commit ve sonra değiştiren commit'ler, o günün komut kaydıyla
-eşleştirildi. Yeni bir komutla dosya değişince o günün kaydı ikinci satıra eklenir.
+PDD sürecinden önce yazılan dosyalarda ilk satır ilgili geriye dönük kaydı gösterir
+(`// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)`). Notlar git geçmişinden çıkarıldı:
+dosyayı ilk ekleyen commit ve sonra değiştiren commit'ler, o günün komut kaydıyla eşleştirildi. Yeni bir komutla
+dosya değişince o günün kaydı ikinci satıra eklenir.
 
 Senaryo kodları `../modules/*.md` (telefonda denenen), OT kodları `../07-test-ve-kalite.md` (otomatik) içindedir.
 
 | Kayıt | Gereksinimler | Oluşturulan dosyalar (`lib/`) | Değiştirilen başlıca dosyalar | Doğrulama |
 |---|---|---|---|---|
+| geriye-donuk-2026-10-28-01 | AUTH-01, 02, 05, PROF-01, 02, DLV-01…04 | `core/*`, `main`, `courier_models`, `courier_service`, `push_service`, `login_screen`, `deliveries_screen`, `profile_screen`, `order_card`, `channel_badge`, `complete_delivery_sheet` | — | KP-01…KP-07, KU-01…KU-05; OT-06…OT-17, OT-25 |
+| geriye-donuk-2026-10-31-01 | AUTH-10, TBL, ORD, NTF-02 | `waiter_models`, `waiter_service`, `home_for_role`, `waiter/*` | `session`, `api_client`, `push_service` | GA-01…GA-07; OT-18…OT-24, OT-31 |
+| geriye-donuk-2026-10-31-02 | NFR (arayüz) | `widgets/gradient_button` | `theme`, giriş, kurye ve garson ekranları | Telefonda bakış |
+| geriye-donuk-2026-11-17-01 | NFR (arayüz) | — (logo dosyaları) | `login_screen` | Telefonda bakış |
+| geriye-donuk-2026-12-03-01 | AUTH-04 | `set_password_screen` | `session`, `login_screen` | KP-04; OT-15 |
 | 2026-12-06-01 | tümü (ilk tanım) | — (doküman: 01, 02) | — | Doküman incelemesi |
 | 2026-12-08-01 | NFR, NTF-03 | — (doküman: 03, 04) | — | Canlı veritabanı şemasıyla karşılaştırma |
 | 2026-12-08-02 | AUTH, FIN, EOD, FCST, KIT, STF, DLV, NTF | — (01, 02 güncellendi) | — | Doküman incelemesi |
@@ -76,4 +92,4 @@ Senaryo kodları `../modules/*.md` (telefonda denenen), OT kodları `../07-test-
 | 2026-12-21-02 | DLV-05, PROF-03 | `delivery_history_screen`, `settings_screen`, `widgets/server_address_dialog` | `courier_models`, `courier_service`, `push_service`, `login_screen` | KU-06…KU-08, BA-06, BA-07; OT-17, OT-25, OT-26 |
 | 2026-12-23-01 | bütün gereksinimler | `widgets/user_avatar` | `push_service`, `waiter_home_screen`, `deliveries_screen`, `profile_screen` | 22 ekran telefonda; KP-13…KP-16, BA-12; OT-34 |
 | 2026-12-24-01 | NFR, kalite kapısı | `test/*` (34 otomatik test), `docs/07-test-ve-kalite.md` | `core/api_client` (test istemcisi), `models/waiter_models` (`Cart`), `waiter/menu_screen`, CI | `flutter test` 34/34, `flutter analyze` 0 sorun |
-| PDD öncesi | — | giriş, profil, kurye ve garson ekranları, `core/*`, `push_service`, `courier_service`, `waiter_service` | — | KP-01…KP-07, GA-01…GA-07, KU-01…KU-05; OT-06…OT-24 |
+| 2026-12-24-02 | teslim şartları | `README`, `docs/08`, `tool/ekran_goruntuleri`, `docs/ekran-goruntuleri/*`, geriye dönük 5 kayıt | `order_card` (yazı tipi), `docs/04` (34 tablo) | `flutter test`, `flutter analyze` |

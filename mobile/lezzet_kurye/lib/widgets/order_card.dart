@@ -1,5 +1,5 @@
-// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
-// Değiştiren kayıtlar: 2026-12-21-01
+// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
+// Değiştiren kayıtlar: geriye-donuk-2026-10-31-02, 2026-12-21-01, 2026-12-24-02
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -243,7 +243,8 @@ class _StageBanner extends StatelessWidget {
     return Container(
       color: color,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      child: DefaultTextStyle(
+      // merge: uygulamanın yazı tipi korunur (tek başına TextStyle telefonun varsayılan yazı tipine düşer)
+      child: DefaultTextStyle.merge(
         style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
         child: Row(
           children: [
