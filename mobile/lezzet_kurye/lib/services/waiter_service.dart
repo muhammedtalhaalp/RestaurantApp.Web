@@ -1,3 +1,4 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-31)
 import '../core/api_client.dart';
 import '../core/session.dart';
 import '../models/waiter_models.dart';

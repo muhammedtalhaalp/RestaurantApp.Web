@@ -1,3 +1,4 @@
+// PDD kaydı: 2026-12-21-01 (docs/prompts)
 /// Bildirimler ekranının verisi: /Notification/GetMine (sunucu: NotificationController).
 class AppNotification {
   AppNotification({

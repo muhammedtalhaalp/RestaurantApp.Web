@@ -1,3 +1,4 @@
+// PDD kaydı: 2026-12-17-03 (docs/prompts)
 import '../core/session.dart';
 import '../models/staff_models.dart';
 

@@ -1,3 +1,5 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-31)
+// Değiştiren kayıtlar: 2026-12-24-01
 // Garson ekranlarının modelleri. Sunucu karşılıkları:
 // Order/GetTables, Category/GetCategories, Order/GetProducts, Admin/GetActiveOrderByTableId,
 // Admin/GetPendingDeliveryOrders, Admin/GetOrderDetails.
@@ -171,4 +173,22 @@ class CartLine {
   int quantity;
 
   double get total => product.price * quantity;
+}
+
+/// Garsonun sepeti: ürün başına bir satır, adet 0'a inince satır silinir. Fiyat yalnız ekranda gösterilir;
+/// sunucu siparişi kendi fiyatıyla kaydeder (`CreateOrder`).
+class Cart {
+  final Map<int, CartLine> _lines = {};
+
+  List<CartLine> get lines => _lines.values.toList();
+  bool get isEmpty => _lines.isEmpty;
+  int get count => _lines.values.fold(0, (s, l) => s + l.quantity);
+  double get total => _lines.values.fold(0, (s, l) => s + l.total);
+  int quantityOf(int productId) => _lines[productId]?.quantity ?? 0;
+
+  void change(MenuProduct product, int delta) {
+    final line = _lines.putIfAbsent(product.productId, () => CartLine(product, 0));
+    line.quantity += delta;
+    if (line.quantity <= 0) _lines.remove(product.productId);
+  }
 }

@@ -62,6 +62,8 @@ lib/
 ├── services/              Bir modülün sunucu uç noktaları (WaiterService, CourierService, ReportService, PushService)
 ├── screens/               Ekranlar; rol bazlı alt klasörler (waiter/, admin/)
 └── widgets/               Birden çok ekranda kullanılan parçalar (kart, rozet, düğme, alt sayfa; feedback.dart: boş/hata kartı, bağlantı uyarısı, mesaj şeridi, oturum kapatma, profil düğmesi)
+
+test/                      Otomatik testler (07-test-ve-kalite.md); fake_server.dart sahte sunucudur
 ```
 
 Bağımlılık yönü tek yönlüdür:
@@ -269,5 +271,7 @@ Bu projede kod üretirken (Claude Code) şu kurallara uyulur; komut kayıtları 
 4. Her veri ekranı yükleniyor / hata / boş durumlarını ele alır.
 5. Yetki her zaman sunucuda denetlenir; mobildeki gizleme ek kolaylıktır.
 6. Kullanıcıya gösterilen metinler Türkçedir; para `format.dart` ile biçimlenir.
-7. Değişiklikten sonra `flutter analyze` temiz olmalı ve kabul ölçütleri cihazda denenmelidir.
+7. Değişiklikten sonra `flutter analyze` temiz olmalı, `flutter test` geçmeli ve kabul ölçütleri cihazda denenmelidir.
+   Yeni iş kuralı ya da sunucu cevabı okuyan kod için `test/` altına OT kodlu test yazılır.
 8. Kod davranışı dokümandan ayrılırsa önce doküman güncellenir, sonra komut kaydına not düşülür.
+9. Her kod dosyasının ilk satırına onu oluşturan komut kaydı yazılır (`// PDD kaydı: …`); değiştiren kayıt ikinci satıra eklenir.

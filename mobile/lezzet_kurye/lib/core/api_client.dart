@@ -1,7 +1,10 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
+// Değiştiren kayıtlar: 2026-12-24-01
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// Sunucunun reddettiği ya da ulaşılamayan istekler. [message] kullanıcıya gösterilebilir.
@@ -34,7 +37,11 @@ class ApiClient {
   String baseUrl;
   String? token;
   String? _sessionCookie;
-  final http.Client _http = http.Client();
+  http.Client _http = http.Client();
+
+  /// Otomatik testler sunucu yerine sahte bir istemci (`MockClient`) verir.
+  @visibleForTesting
+  set httpClient(http.Client client) => _http = client;
 
   void clearSession() {
     token = null;

@@ -1,3 +1,4 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';

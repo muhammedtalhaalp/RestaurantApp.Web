@@ -1,3 +1,5 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
+// Değiştiren kayıtlar: 2026-12-21-02
 // `/Courier/GetMyOrders` cevabının modelleri (sunucu: CourierController.GetMyOrders).
 
 double? _toDouble(Object? value) => value == null ? null : (value as num).toDouble();

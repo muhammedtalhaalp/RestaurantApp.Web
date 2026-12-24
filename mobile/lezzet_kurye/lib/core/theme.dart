@@ -1,3 +1,5 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-28)
+// Değiştiren kayıtlar: 2026-12-09-02, 2026-12-17-02, 2026-12-17-03, 2026-12-19-01
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

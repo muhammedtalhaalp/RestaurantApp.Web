@@ -25,12 +25,6 @@
 12. dokümanları güncelle, komutun kaydını prompts'a ekle.
 ```
 
-## Aynı gün verilen ek komutlar
-
-```
-uygulamayı açtım testleri yap
-```
-
 ## Sonuç
 
 - **Sunucu:** `CourierController.GetMyHistory(date)`: yalnız kuryenin kendi tamamlanan teslimatları, seçilen

@@ -1,3 +1,5 @@
+// PDD kaydı: yok, PDD sürecinden önce yazıldı (2026-10-31)
+// Değiştiren kayıtlar: 2026-12-09-02, 2026-12-17-02, 2026-12-17-03, 2026-12-24-01
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
@@ -23,15 +25,13 @@ class MenuScreen extends StatefulWidget {
 class _MenuScreenState extends State<MenuScreen> {
   final _service = WaiterService();
   final _search = TextEditingController();
-  final Map<int, CartLine> _cart = {};
+  final _cart = Cart();
 
   List<MenuCategory>? _categories;
   List<MenuProduct> _products = [];
   String? _error;
   int? _categoryId;
 
-  int get _cartCount => _cart.values.fold(0, (s, l) => s + l.quantity);
-  double get _cartTotal => _cart.values.fold(0, (s, l) => s + l.total);
 
   @override
   void initState() {
@@ -63,9 +63,7 @@ class _MenuScreenState extends State<MenuScreen> {
 
   void _changeQuantity(MenuProduct product, int delta) {
     setState(() {
-      final line = _cart.putIfAbsent(product.productId, () => CartLine(product, 0));
-      line.quantity += delta;
-      if (line.quantity <= 0) _cart.remove(product.productId);
+      _cart.change(product, delta);
     });
   }
 
@@ -149,7 +147,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 ),
                 Expanded(child: _productList()),
               ]),
-        bottomNavigationBar: _cartCount == 0
+        bottomNavigationBar: _cart.count == 0
             ? null
             : SafeArea(
                 child: Padding(
@@ -161,12 +159,12 @@ class _MenuScreenState extends State<MenuScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(999)),
-                        child: Text('$_cartCount'),
+                        child: Text('${_cart.count}'),
                       ),
                       const SizedBox(width: 12),
                       const Text('Sepeti Gör'),
                       const Spacer(),
-                      Text(formatMoney(_cartTotal)),
+                      Text(formatMoney(_cart.total)),
                     ]),
                   ),
                 ),
@@ -208,7 +206,7 @@ class _MenuScreenState extends State<MenuScreen> {
         final product = products[i];
         return _ProductTile(
           product: product,
-          quantity: _cart[product.productId]?.quantity ?? 0,
+          quantity: _cart.quantityOf(product.productId),
           onAdd: () => _changeQuantity(product, 1),
           onRemove: () => _changeQuantity(product, -1),
         );
@@ -313,7 +311,7 @@ class _CartSheet extends StatefulWidget {
   const _CartSheet({required this.table, required this.cart, required this.service, required this.onChanged});
 
   final TableInfo table;
-  final Map<int, CartLine> cart;
+  final Cart cart;
   final WaiterService service;
   final VoidCallback onChanged;
 
@@ -334,8 +332,7 @@ class _CartSheetState extends State<_CartSheet> {
 
   void _change(CartLine line, int delta) {
     setState(() {
-      line.quantity += delta;
-      if (line.quantity <= 0) widget.cart.remove(line.product.productId);
+      widget.cart.change(line.product, delta);
     });
     widget.onChanged();
     if (widget.cart.isEmpty) Navigator.of(context).pop();
@@ -346,7 +343,7 @@ class _CartSheetState extends State<_CartSheet> {
     try {
       final message = await widget.service.sendOrder(
         tableId: widget.table.tableId,
-        lines: widget.cart.values.toList(),
+        lines: widget.cart.lines,
         note: _note.text,
         isPriority: _priority,
       );
@@ -362,8 +359,8 @@ class _CartSheetState extends State<_CartSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final lines = widget.cart.values.toList();
-    final total = lines.fold<double>(0, (s, l) => s + l.total);
+    final lines = widget.cart.lines;
+    final total = widget.cart.total;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

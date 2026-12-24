@@ -19,14 +19,18 @@ komutla hangi kodun üretildiğini ve nasıl doğrulandığını takip edebilmek
 ## Komut
 <yapay zekâya verilen metnin tamamı>
 
+## Aynı gün verilen ek komutlar
+<aynı gün işe ek olarak istenen değişiklikler, olduğu gibi (varsa). "bugünün işini yapalım" gibi
+ başlatma cümleleri yazılmaz; işin kendisi "Komut" bölümündedir>
+
 ## Sonuç
 - Oluşturulan / değişen dosyalar
 - Yapay zekânın verdiği kararlar ve gerekçeleri
 
-## İnceleme ve test
+## İnceleme
 - Kod incelemesinde bulunan ve düzeltilen sorunlar
-- Denenen kabul ölçütleri ve sonuçları
-- `flutter analyze` sonucu
+- Denenen kabul ölçütleri (modüllerdeki senaryo kodları) ve sonuçları
+- `flutter analyze` ve `flutter test` sonucu (bkz. `../07-test-ve-kalite.md`)
 
 ## Commit
 <commit kısa kodu ve başlığı>
@@ -36,3 +40,40 @@ komutla hangi kodun üretildiğini ve nasıl doğrulandığını takip edebilmek
 PDD sürecinden önce geliştirilen ekranlar (kurye, garson, giriş, profil) için komut metinleri düzenli
 tutulmamıştır. Bu ekranlar `geriye-donuk-` önekli kayıtlarda git geçmişinden derlenerek anlatılacaktır;
 bu kayıtlar o tarihte verilmiş komutların birebir kopyası **değildir** ve bu açıkça belirtilir.
+
+## İzlenebilirlik: komut → kod → test
+
+Her kod dosyasının (`lib/`, `test/`) ilk satırında onu oluşturan komut kaydı yazar; sonradan değiştiren kayıtlar
+ikinci satırdadır:
+
+```dart
+// PDD kaydı: 2026-12-21-01 (docs/prompts)
+// Değiştiren kayıtlar: 2026-12-23-01
+```
+
+PDD sürecinden önce yazılan dosyalarda `// PDD kaydı: yok, PDD sürecinden önce yazıldı (tarih)` yazar. Notlar git
+geçmişinden çıkarıldı: dosyayı ilk ekleyen commit ve sonra değiştiren commit'ler, o günün komut kaydıyla
+eşleştirildi. Yeni bir komutla dosya değişince o günün kaydı ikinci satıra eklenir.
+
+Senaryo kodları `../modules/*.md` (telefonda denenen), OT kodları `../07-test-ve-kalite.md` (otomatik) içindedir.
+
+| Kayıt | Gereksinimler | Oluşturulan dosyalar (`lib/`) | Değiştirilen başlıca dosyalar | Doğrulama |
+|---|---|---|---|---|
+| 2026-12-06-01 | tümü (ilk tanım) | — (doküman: 01, 02) | — | Doküman incelemesi |
+| 2026-12-08-01 | NFR, NTF-03 | — (doküman: 03, 04) | — | Canlı veritabanı şemasıyla karşılaştırma |
+| 2026-12-08-02 | AUTH, FIN, EOD, FCST, KIT, STF, DLV, NTF | — (01, 02 güncellendi) | — | Doküman incelemesi |
+| 2026-12-09-01 | NFR, FIN-06, FIN-07, AUTH-10 | — (doküman: 05) | — | Koddan okunarak yazıldı |
+| 2026-12-09-02 | NFR, AUTH-02, AUTH-10 | `widgets/feedback.dart` | garson ekranları, `deliveries_screen`, `profile_screen`, `format`, `theme` | `flutter analyze`; OT-10, OT-33 |
+| 2026-12-14-01 | AUTH, PROF, STF, NTF, DLV-05 | — (doküman: 06, modules/) | — | Yetki testi (sunucu) |
+| 2026-12-15-01 | AUTH-02, AUTH-07, AUTH-08, AUTH-10 | `register_screen`, `forgot_password_screen`, `admin/admin_home_screen`, `widgets/auth_form` | `core/session`, `login_screen`, `home_for_role` | KP-08…KP-12; OT-12…OT-15, OT-28…OT-30 |
+| 2026-12-16-01 | FIN-01…07 | `models/report_models`, `services/report_service`, `admin/revenue_screen`, `widgets/report_widgets` | `admin_home_screen`, `format` | AR-01, AR-02, AR-07; OT-01, OT-04 |
+| 2026-12-17-01 | EOD-01…04, FIN-06 | `admin/day_end_screen`, `admin/month_days_sheet` | `report_models`, `report_service` | AR-03, AR-04 |
+| 2026-12-17-02 | NFR (arayüz) | `widgets/hero_card` | admin ve garson ekranları, `theme`, `feedback` | `flutter analyze`, telefonda bakış |
+| 2026-12-17-03 | STF-01…05 | `models/staff_models`, `services/staff_service`, `admin/staff/staff_list_screen`, `staff_form_screen` | `admin_home_screen` | PE-01…PE-07; OT-05 |
+| 2026-12-19-01 | KIT-01…03 | `admin/kitchen_performance_screen`, `kitchen_report_screen`, `kitchen_order_sheet` | `report_models`, `report_service` | AR-08…AR-10; OT-04 |
+| 2026-12-20-01 | FCST-01…05 | `admin/forecast_screen` | `report_models`, `report_service`, `format` | AR-05, AR-06, AR-11…AR-13; OT-04 |
+| 2026-12-21-01 | NTF-03, NTF-04 | `models/notification_models`, `services/notification_service`, `notifications/notifications_screen`, `notification_bell` | `push_service`, garson ve kurye ana ekranları | BA-01…BA-11; OT-27 |
+| 2026-12-21-02 | DLV-05, PROF-03 | `delivery_history_screen`, `settings_screen`, `widgets/server_address_dialog` | `courier_models`, `courier_service`, `push_service`, `login_screen` | KU-06…KU-08, BA-06, BA-07; OT-17, OT-25, OT-26 |
+| 2026-12-23-01 | bütün gereksinimler | `widgets/user_avatar` | `push_service`, `waiter_home_screen`, `deliveries_screen`, `profile_screen` | 22 ekran telefonda; KP-13…KP-16, BA-12; OT-34 |
+| 2026-12-24-01 | NFR, kalite kapısı | `test/*` (34 otomatik test), `docs/07-test-ve-kalite.md` | `core/api_client` (test istemcisi), `models/waiter_models` (`Cart`), `waiter/menu_screen`, CI | `flutter test` 34/34, `flutter analyze` 0 sorun |
+| PDD öncesi | — | giriş, profil, kurye ve garson ekranları, `core/*`, `push_service`, `courier_service`, `waiter_service` | — | KP-01…KP-07, GA-01…GA-07, KU-01…KU-05; OT-06…OT-24 |

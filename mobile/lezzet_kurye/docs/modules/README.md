@@ -19,4 +19,5 @@ yapar (bkz. `../README.md`, PDD çalışma akışı). Yetki ayrıntısı her zam
 3. **Uç noktalar** – yöntem, parametreler, kullanılan cevap alanları; yoksa eklenecek ortak action.
 4. **İş kuralları** – sunucuda olan kurallar (mobil kopyalamaz) ve yalnız gösterim kuralları.
 5. **Dosyalar** – service, model, ekran dosyaları.
-6. **Test senaryoları** – kabul ölçütleri; numaralı, komut kayıtlarında atıf yapılır.
+6. **Test senaryoları** – kabul ölçütleri; numaralı, komut kayıtlarında atıf yapılır. Otomatik testle de
+   doğrulananlar `../07-test-ve-kalite.md` tablosunda OT koduyla eşleşir (test adında senaryo kodu parantez içinde yazar).

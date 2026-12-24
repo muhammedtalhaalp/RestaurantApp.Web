@@ -1,3 +1,4 @@
+// PDD kaydı: 2026-12-23-01 (docs/prompts)
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';

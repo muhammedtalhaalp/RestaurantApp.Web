@@ -1,6 +1,6 @@
 # Her push'ta ve pull request'te çalışan denetim (GitHub Actions).
 # Web: çözüm derlenir, birim testleri ve JS testleri çalışır, bütün sayfa betiklerinin sözdizimi denetlenir.
-# Mobil: flutter analyze.
+# Mobil: flutter analyze + flutter test.
 # Veritabanı ve sunucu gerektiren yetki testleri (tests/api) burada çalışmaz; geliştirme bilgisayarında çalıştırılır.
 name: Denetim
 
@@ -52,7 +52,7 @@ jobs:
         run: node --test "tests/js/*.test.mjs"
 
   mobil:
-    name: Mobil (flutter analyze)
+    name: Mobil (flutter analyze ve testler)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -67,3 +67,4 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
+      - run: flutter test

@@ -1,3 +1,4 @@
+// PDD kaydı: 2026-12-21-01 (docs/prompts)
 import 'dart:async';
 
 import 'package:flutter/material.dart';

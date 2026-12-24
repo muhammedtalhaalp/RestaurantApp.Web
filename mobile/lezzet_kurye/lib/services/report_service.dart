@@ -1,3 +1,5 @@
+// PDD kaydı: 2026-12-16-01 (docs/prompts)
+// Değiştiren kayıtlar: 2026-12-17-01, 2026-12-19-01, 2026-12-20-01
 import '../core/session.dart';
 import '../models/report_models.dart';
 
