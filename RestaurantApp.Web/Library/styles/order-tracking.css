@@ -48,7 +48,7 @@
 }
     .ot-card.is-ready .ot-card-foot { background: #eef9f7; border-top-color: #cdeae5; }
 .ot-amount { font-weight: 700; color: var(--lz-brand); }
-    .ot-amount small { display: block; font-size: .7rem; font-weight: 600; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; }
+    .ot-amount small { display: block; font-size: .7rem; font-weight: 600; color: var(--lz-muted); }
 .ot-detail-link { font-size: .84rem; font-weight: 600; color: var(--lz-brand-400); }
     .ot-detail-link i { margin-left: 6px; font-size: .7rem; }
 

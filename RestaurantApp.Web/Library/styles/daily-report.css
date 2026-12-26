@@ -6,7 +6,7 @@
 .dr-card { border-radius: var(--lz-radius); }
 .dr-title { display: flex; align-items: center; font-weight: 700; font-size: 1rem; color: var(--lz-text); margin-bottom: 12px; }
     .dr-title i { color: var(--lz-brand-400); }
-.dr-subtitle { font-size: .8rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; margin: 6px 0 4px; }
+.dr-subtitle { font-size: .8rem; font-weight: 700; color: var(--lz-muted); margin: 6px 0 4px; }
 .dr-empty-icon { color: var(--lz-brand-400); opacity: .6; }
 
 /* Durum şeridi */
@@ -31,7 +31,7 @@
     height: 100%; padding: 14px 16px; border-radius: var(--lz-radius);
     background: var(--lz-surface); border: 1px solid var(--lz-border); box-shadow: var(--lz-shadow-sm);
 }
-    .dr-tile span { display: block; font-size: .76rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; }
+    .dr-tile span { display: block; font-size: .76rem; font-weight: 700; color: var(--lz-muted); }
     .dr-tile b { display: block; font-size: 1.35rem; color: var(--lz-text); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
     .dr-tile small { color: var(--lz-muted); font-size: .76rem; }
     .dr-tile.is-warn { border-color: #f6dfb3; background: #fffaf0; }
@@ -75,7 +75,7 @@
     .dr-table tfoot td { white-space: nowrap; }
     .dr-table td, .dr-table th { padding-left: 4px; padding-right: 4px; }
 }
-.dr-table th { font-size: .76rem; color: var(--lz-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.dr-table th { font-size: .76rem; color: var(--lz-muted); font-weight: 700; white-space: nowrap; }
 .dr-table td { font-size: .86rem; }
 .dr-amount { white-space: nowrap; }
 .dr-pay-inline { display: none; font-weight: 400; font-size: .74rem; color: var(--lz-muted); white-space: normal; }

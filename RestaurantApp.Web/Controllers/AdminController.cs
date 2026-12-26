@@ -355,7 +355,7 @@ namespace RestaurantApp.Web.Controllers
                     .OrderByDescending(x => x.TotalQty)
                     .FirstOrDefault();
 
-                string topSellingProductName = topProductToday != null ? topProductToday.ProductName : "Henüz Yok";
+                string topSellingProductName = topProductToday != null ? topProductToday.ProductName : "Henüz yok";
 
                 // Karşılaştırma: dünün aynı saatine kadar (gün henüz bitmediği için dünün tamamıyla karşılaştırılmaz)
                 DateTime yesterdayStart = startOfToday.AddDays(-1);

@@ -154,8 +154,6 @@
     display: block;
     font-size: .72rem;
     font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
     color: var(--lz-brand-400, #7b2d7e);
 }
 .recipe-modal-head .modal-title {

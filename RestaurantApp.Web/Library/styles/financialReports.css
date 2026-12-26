@@ -139,8 +139,6 @@
 
 .channel-report-table thead th {
     font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     color: #64748b;
     background: #f8fafc;
 }

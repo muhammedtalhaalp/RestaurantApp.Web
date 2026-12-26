@@ -303,19 +303,19 @@
             var badgeHtml = "";
             if (isOccupied) {
                 badgeHtml = isPaid
-                    ? '<span class="table-card-badge badge-payment-completed"><i class="fa-solid fa-circle-check me-1"></i>ÖDEME ALINDI / DOLU</span>'
-                    : '<span class="table-card-badge badge-paid">AÇIK HESAP / DOLU</span>';
+                    ? '<span class="table-card-badge badge-payment-completed"><i class="fa-solid fa-circle-check me-1"></i>Ödendi</span>'
+                    : '<span class="table-card-badge badge-paid">Açık hesap</span>';
             } else {
-                badgeHtml = '<span class="table-card-badge badge-empty">BOŞ MASA</span>';
+                badgeHtml = '<span class="table-card-badge badge-empty">Boş</span>';
             }
 
             var statusText = isOccupied
-                ? (isPaid ? "Adisyon Ödendi / Müşteri Masada" : "Adisyon Açık / Ödeme Bekliyor")
-                : "Boş Masa";
+                ? (isPaid ? "Müşteri masada" : "Ödeme bekliyor")
+                : "Sipariş yok";
 
             var priceHtml = isOccupied
                 ? `<div class="table-card-price fw-bold fs-5 mt-1">${tmMoney(amountVal)}</div>`
-                : `<div class="table-card-price fw-bold fs-5 mt-1 opacity-50">${tmMoney(0)}</div>`;
+                : "";
 
             var timeDetailHtml = "";
             if (isOccupied) {

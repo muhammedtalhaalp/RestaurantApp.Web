@@ -19,7 +19,7 @@
     border-radius: var(--lz-radius);
     background: var(--lz-surface); border: 1px solid var(--lz-border); box-shadow: var(--lz-shadow-sm);
 }
-.fc-hero-label { font-size: .8rem; font-weight: 700; color: var(--lz-brand-400); text-transform: uppercase; letter-spacing: .04em; }
+.fc-hero-label { font-size: .8rem; font-weight: 700; color: var(--lz-brand-400); }
 .fc-hero-title { font-size: 1.45rem; font-weight: 700; color: var(--lz-text); margin: 4px 0; }
     .fc-hero-title b { color: var(--lz-brand-400); }
 .fc-hero-sub { margin: 0; font-size: .84rem; color: var(--lz-muted); max-width: 560px; }

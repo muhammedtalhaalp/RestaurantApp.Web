@@ -74,18 +74,19 @@
                 flex: 1;
                 min-height: 0;
                 display: flex;
+                flex-direction: column;
             }
 
             /* Aşağıda (ya da yukarıda) görünmeyen seçenek varsa menünün o ucu solar */
-            .sidebar-scroll.has-more .sidebar-menu { -webkit-mask-image: linear-gradient(#000 calc(100% - 84px), transparent calc(100% - 26px)); mask-image: linear-gradient(#000 calc(100% - 84px), transparent calc(100% - 26px)); }
+            .sidebar-scroll.has-more .sidebar-menu { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
             .sidebar-scroll.has-less .sidebar-menu { -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
-            .sidebar-scroll.has-more.has-less .sidebar-menu { -webkit-mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 84px), transparent calc(100% - 26px)); mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 84px), transparent calc(100% - 26px)); }
+            .sidebar-scroll.has-more.has-less .sidebar-menu { -webkit-mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 40px), transparent); }
 
+            /* Menünün altında kendi satırında durur, son seçeneğin üstüne binmez */
             .sidebar-more {
-                position: absolute;
-                left: 50%;
-                bottom: 6px;
-                transform: translateX(-50%);
+                flex: none;
+                align-self: center;
+                margin: 6px 0 2px;
                 display: none;
                 align-items: center;
                 gap: 8px;
@@ -97,19 +98,11 @@
                 font-size: 0.82rem;
                 font-weight: 600;
                 white-space: nowrap;
-                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
             }
 
                 .sidebar-more:hover { background: #8f3a92; }
-                .sidebar-more i { animation: sidebarMore 1.6s ease-in-out infinite; }
 
             .has-more .sidebar-more { display: inline-flex; }
-
-            @@keyframes sidebarMore { 50% { transform: translateY(3px); } }
-
-            @@media (prefers-reduced-motion: reduce) {
-                .sidebar-more i { animation: none; }
-            }
 
             #sidebar.collapsed {
                 width: var(--sidebar-collapsed-width);

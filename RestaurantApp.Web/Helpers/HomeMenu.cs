@@ -63,7 +63,7 @@ namespace RestaurantApp.Web.Helpers
                         {
                             new Card { Title = "Kontrol Paneli", Url = "/Admin/Dashboard", Icon = "fa-sliders",
                                 Description = "Menüdeki kategori ve ürünleri yönetin; fiyat, görsel ve stok durumunu tek ekrandan güncelleyin." },
-                            new Card { Title = "Maliyet Hesaplama", Url = "/Cost/Index", Icon = "fa-calculator", Badge = "Yeni",
+                            new Card { Title = "Maliyet Hesaplama", Url = "/Cost/Index", Icon = "fa-calculator",
                                 Description = "Gramaj ve aylık giderlerden ürünlerin gerçek maliyetini çıkarın, satış fiyatınızı buna göre belirleyin." },
                             new Card { Title = "Personel Yönetimi", Url = "/Admin/StaffManagement", Icon = "fa-users-gear",
                                 Description = "Garson, kasiyer, mutfak ve kurye hesaplarını ekleyin; rollerini ve aktiflik durumlarını yönetin." },
@@ -75,7 +75,7 @@ namespace RestaurantApp.Web.Helpers
                                 Description = "Şef reçeteleri, porsiyon gramajları, pişirme süreleri ve hazırlık adımları." },
                             new Card { Title = "QR Menü", Url = "/Admin/QrMenu", Icon = "fa-qrcode",
                                 Description = "Menünün QR kodunu yazdırıp masalara koyun, logonuzu yükleyin; misafir menüyü telefonundan açsın." },
-                            new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print", Badge = "Yeni",
+                            new Card { Title = "Fiş Yazıcı", Url = "/Receipt/Index", Icon = "fa-print",
                                 Description = "Hesap ve mutfak fişinin görünümünü ayarlayın; siparişler mutfak yazıcısından kendiliğinden çıksın." }
                         }
                     },
@@ -97,9 +97,9 @@ namespace RestaurantApp.Web.Helpers
                         {
                             new Card { Title = "Ciro ve Grafikler", Url = "/Admin/FinancialReports", Icon = "fa-chart-line",
                                 Description = "Günlük, haftalık ve aylık ciro, ödeme türleri, en çok satanlar ve kanal bazında net kazanç." },
-                            new Card { Title = "Gün Sonu", Url = "/DailyReport/Index", Icon = "fa-cash-register", Badge = "Yeni",
+                            new Card { Title = "Gün Sonu", Url = "/DailyReport/Index", Icon = "fa-cash-register",
                                 Description = "Günün satışları, nakit / kart / online tahsilat, iade ve iptaller; kasayı sayıp günü kapatın, geçmiş günlere bakın." },
-                            new Card { Title = "Satış Tahmini", Url = "/Forecast/Index", Icon = "fa-arrow-trend-up", Badge = "Yeni",
+                            new Card { Title = "Satış Tahmini", Url = "/Forecast/Index", Icon = "fa-arrow-trend-up",
                                 Description = "Geçmiş satışlara göre ertesi gün hangi üründen kaç porsiyon satılabileceğini ve gereken malzemeyi görün." },
                             new Card { Title = "Mutfak Raporu", Url = "/Admin/KitchenReport", Icon = "fa-receipt",
                                 Description = "Günlük mutfak siparişleri, ürün detayları ve saatlik akış." },

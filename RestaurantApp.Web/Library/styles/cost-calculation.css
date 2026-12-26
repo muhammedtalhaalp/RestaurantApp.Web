@@ -45,7 +45,7 @@
     .cost-tabs .nav-link.active .count-pill { background: rgba(255,255,255,.22); color: #fff; }
 
 /* Tablolar */
-.cost-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; color: var(--lz-muted); font-weight: 700; white-space: nowrap; }
+.cost-table th { font-size: .74rem; color: var(--lz-muted); font-weight: 700; white-space: nowrap; }
 .cost-table td { font-size: .9rem; }
 .cost-table .suggest { font-weight: 700; color: var(--lz-brand-400); }
 
@@ -141,7 +141,7 @@
     border: 1px solid var(--lz-border);
 }
 
-.result-head { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--lz-muted); margin-bottom: 8px; }
+.result-head { font-size: .74rem; font-weight: 700; color: var(--lz-muted); margin-bottom: 8px; }
 .result-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: .88rem; border-bottom: 1px dashed var(--lz-border); }
     .result-row small { display: block; font-size: .72rem; color: var(--lz-muted); }
     .result-row b { white-space: nowrap; }
@@ -217,7 +217,7 @@
     .import-badge.is-known { background: #e8f6ee; color: #1f7a45; }
 .import-raw { font-size: .78rem; color: var(--lz-muted); padding-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .import-row.is-known .import-raw { padding-left: 0; }
-.import-field label { display: block; font-size: .7rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 3px; }
+.import-field label { display: block; font-size: .7rem; font-weight: 700; color: var(--lz-muted); margin-bottom: 3px; }
 .import-match { display: flex; align-items: center; gap: 8px; font-size: .76rem; color: var(--lz-muted); }
     .import-match select { max-width: 320px; font-size: .78rem; color: var(--lz-muted); background-color: transparent; }
 .import-price .js-imp-unit { max-width: 74px; }
@@ -276,7 +276,7 @@
     flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
     background: var(--kpi-soft, var(--lz-brand-soft)); color: var(--kpi-color, var(--lz-brand));
 }
-.profit-kpi-label { display: block; font-size: .74rem; font-weight: 700; color: var(--lz-muted); text-transform: uppercase; letter-spacing: .03em; }
+.profit-kpi-label { display: block; font-size: .74rem; font-weight: 700; color: var(--lz-muted); }
 .profit-kpi-value { display: block; font-size: 1.35rem; line-height: 1.25; color: var(--lz-text); }
 .profit-kpi-note { display: block; font-size: .75rem; line-height: 1.35; color: var(--lz-muted); margin-top: 2px; }
 
@@ -334,7 +334,7 @@
     .impact-head.is-down { background: #e8f6ee; color: #1f6b3e; }
 .impact-change { display: inline-block; padding: 0 8px; border-radius: 999px; background: rgba(255,255,255,.7); font-weight: 700; font-size: .8rem; }
 .impact-table { font-size: .84rem; }
-    .impact-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--lz-muted); white-space: nowrap; }
+    .impact-table th { font-size: .72rem; color: var(--lz-muted); white-space: nowrap; }
     .impact-table td { white-space: nowrap; }
     .impact-table .is-good { color: #1f7a45; }
     .impact-table .is-bad { color: #b42332; }

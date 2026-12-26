@@ -131,8 +131,9 @@ function initEmptyCharts() {
                 }
             },
             scales: {
-                y: { beginAtZero: true, grace: "12%", ticks: { callback: function (v) { return LzCharts.moneyAxis(v, this.max); }, maxTicksLimit: 6 } },
-                x: { grid: { display: false } }
+                // suggestedMax: satış yokken eksen 0-2 ₺ olup "1 ₺" iki kez yazılmasın; satış varsa etkisi yok
+                y: { beginAtZero: true, grace: "12%", suggestedMax: 1000, ticks: { precision: 0, callback: function (v) { return LzCharts.moneyAxis(v, this.max); }, maxTicksLimit: 6 } },
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 8 } }
             }
         }
     });
@@ -180,7 +181,7 @@ function initEmptyCharts() {
             },
             scales: {
                 y: { beginAtZero: true, grace: "15%", ticks: { precision: 0, maxTicksLimit: 5 } },
-                x: { grid: { display: false } }
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 8 } }
             }
         }
     });
