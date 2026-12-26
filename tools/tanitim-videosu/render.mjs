@@ -21,7 +21,7 @@ const chrome = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Applic
 const browser = await chromium.launch({ executablePath: chrome });
 const page = await browser.newPage({ viewport: size });
 await page.goto(pathToFileURL(resolve(here, "sahne.html")).href + (vertical ? "?render&dikey" : "?render"));
-await page.evaluate(() => document.fonts.ready);
+await page.evaluate(() => Promise.all([document.fonts.ready, window.READY]));
 const duration = await page.evaluate(() => window.DURATION);
 mkdirSync(dirname(out), { recursive: true });
 
