@@ -272,6 +272,12 @@
             gap: 10px;
             font-weight: 600;
             color: #1d1525;
+            /* düğme: klavyeyle de açılır; tarayıcının düğme görünümü sıfırlanır */
+            background: none;
+            border: 0;
+            padding: 0;
+            font-family: inherit;
+            font-size: inherit;
         }
 
         .user-avatar {
@@ -397,7 +403,7 @@
     <div class="wrapper">
         <nav id="sidebar">
             <div class="sidebar-main">
-                <a href="javascript:void(0);" class="brand-logo">
+                <a href="javascript:void(0);" class="brand-logo" aria-label="LezzetPOS">
                     <i class="brand-tile"><span class="lz-logo"></span></i>
                     <span class="brand-text">LezzetPOS</span>
                 </a>
@@ -483,7 +489,7 @@
                 @if (userRole != "Kurye")
                 {
                 <div class="dropdown me-2" id="notificationDropdownContainer">
-                    <a class="position-relative text-muted text-decoration-none dropdown-toggle cursor-pointer" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.25rem;">
+                    <a class="position-relative text-muted text-decoration-none dropdown-toggle cursor-pointer" id="notificationDropdown" href="#" role="button" aria-label="Hazır siparişler" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.25rem;">
                         <i class="fa-regular fa-bell"></i>
                         <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; display: none;">0</span>
                     </a>
@@ -500,14 +506,14 @@
                 }
 
                 <div class="dropdown" id="profileDropdownContainer">
-                    <div class="user-profile dropdown-toggle" id="userProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-                        <div class="user-avatar">
+                    <button type="button" class="user-profile dropdown-toggle" id="userProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                        <span class="user-avatar">
                             <i class="fa-solid fa-user"></i>
                             <span class="lz-unread" title="Destek talebinize cevap geldi" hidden></span>
-                        </div>
+                        </span>
                         <span id="lblFullName">@(Session["FullName"] as string ?? "Kullanıcı")</span>
                         <i class="fa-solid fa-chevron-down ms-1 text-muted" id="profileArrowIcon" style="font-size: 0.75rem; transition: transform 0.2s;"></i>
-                    </div>
+                    </button>
 
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="userProfileDropdown" style="border-radius: 12px; min-width: 180px;">
                         <li>
@@ -555,6 +561,8 @@
             <script src="~/Library/scripts/lz-notices.js?v=@DateTime.Now.Ticks"></script>
 
             <main class="p-4">
+                @* Ekran okuyucular için sayfa başlığı; görünen başlık sayfanın kendi h4'üdür *@
+                <h1 class="visually-hidden">@ViewBag.Title</h1>
                 @RenderBody()
             </main>
         </div>

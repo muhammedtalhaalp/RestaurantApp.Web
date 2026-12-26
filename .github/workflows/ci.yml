@@ -12,16 +12,17 @@ on:
 permissions:
   contents: read
 
+# Eylemler etiket yerine sabit commit ile çağrılır (etiket sonradan başka koda taşınabilir); yorumdaki sürüm bilgi içindir.
 jobs:
   web:
     name: Web (derleme ve testler)
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: microsoft/setup-msbuild@v2
-      - uses: NuGet/setup-nuget@v2
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2.0.0
+      - uses: NuGet/setup-nuget@d105a947828025cd7a980103c35ba2bfae586d0f # v2.0.2
 
       - name: Paketleri indir
         run: nuget restore RestaurantApp.Web.sln
@@ -32,7 +33,7 @@ jobs:
       - name: Birim testleri (C#)
         run: dotnet test tests/RestaurantApp.Tests --no-build -c Release --logger "console;verbosity=normal"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -59,8 +60,8 @@ jobs:
       run:
         working-directory: mobile/lezzet_kurye
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: 3.47.8
           channel: stable

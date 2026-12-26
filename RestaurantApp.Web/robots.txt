@@ -1,0 +1,3 @@
+# Tanitim sitesi aranabilir; uygulama sayfalari giris ister.
+User-agent: *
+Allow: /

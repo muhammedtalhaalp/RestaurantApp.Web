@@ -31,7 +31,7 @@
             --color-border: rgba(255, 255, 255, 0.10);
             --color-text: #f6f1f8;
             --color-muted: #a99db0;
-            --color-subtle: #6e6375;
+            --color-subtle: #9a8fa1;
             --brand-gradient: linear-gradient(135deg, #8e3a92 0%, #4a154b 60%, #2a0b2c 100%);
         }
 
@@ -545,6 +545,7 @@
         @@media (prefers-reduced-motion: reduce) {
             .card { animation: none; }
         }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     </style>
 </head>
 <body>
@@ -552,7 +553,8 @@
     <div class="glow glow-2"></div>
     <a href="/" class="home-link"><i class="fa-solid fa-arrow-left"></i>Ana sayfa</a>
 
-    <div class="card">
+    <div class="card" role="main">
+        <h1 class="sr-only">LezzetPOS giriş ve kayıt</h1>
         <!-- DÜZELTME: .active-bar div'i ul etiketinin dışına çıkarıldı -->
         <ul class="card-nav">
             <li>
@@ -601,17 +603,17 @@
 
                     <form id="formSignIn">
                         <div class="input-group-custom">
-                            <label>E-Posta Adresi</label>
+                            <label for="loginEmail">E-Posta Adresi</label>
                             <div class="input-wrapper">
-                                <input type="email" id="loginEmail" placeholder="ornek@lezzetpos.com" required />
+                                <input type="email" id="loginEmail" autocomplete="username" placeholder="ornek@lezzetpos.com" required />
                                 <i class="fa-regular fa-envelope"></i>
                             </div>
                         </div>
 
                         <div class="input-group-custom">
-                            <label>Şifre</label>
+                            <label for="loginPassword">Şifre</label>
                             <div class="input-wrapper">
-                                <input type="password" id="loginPassword" placeholder="••••••••" required />
+                                <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" required />
                                 <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Şifreyi göster" title="Şifreyi göster"><i class="fa-regular fa-eye"></i></button>
                             </div>
                             <a href="#" class="forgot-link" id="lnkForgotPassword">Şifremi unuttum</a>
@@ -629,33 +631,33 @@
 
                     <form id="formSignUp">
                         <div class="input-group-custom">
-                            <label>Ad Soyad</label>
+                            <label for="regFullName">Ad Soyad</label>
                             <div class="input-wrapper">
-                                <input type="text" id="regFullName" placeholder="Ahmet Yılmaz" required />
+                                <input type="text" id="regFullName" autocomplete="name" placeholder="Ahmet Yılmaz" required />
                                 <i class="fa-solid fa-user"></i>
                             </div>
                         </div>
 
                         <div class="input-group-custom">
-                            <label>Restoran / Şirket Adı</label>
+                            <label for="regCompanyName">Restoran / Şirket Adı</label>
                             <div class="input-wrapper">
-                                <input type="text" id="regCompanyName" placeholder="Lezzet Restoran" required />
+                                <input type="text" id="regCompanyName" autocomplete="organization" placeholder="Lezzet Restoran" required />
                                 <i class="fa-solid fa-building"></i>
                             </div>
                         </div>
 
                         <div class="input-group-custom">
-                            <label>E-Posta Adresi</label>
+                            <label for="regEmail">E-Posta Adresi</label>
                             <div class="input-wrapper">
-                                <input type="email" id="regEmail" placeholder="ornek@lezzetpos.com" required />
+                                <input type="email" id="regEmail" autocomplete="email" placeholder="ornek@lezzetpos.com" required />
                                 <i class="fa-regular fa-envelope"></i>
                             </div>
                         </div>
 
                         <div class="input-group-custom">
-                            <label>Şifre</label>
+                            <label for="regPassword">Şifre</label>
                             <div class="input-wrapper">
-                                <input type="password" id="regPassword" placeholder="••••••••" required />
+                                <input type="password" id="regPassword" autocomplete="new-password" placeholder="••••••••" required />
                                 <button type="button" class="pw-toggle" data-target="regPassword" aria-label="Şifreyi göster" title="Şifreyi göster"><i class="fa-regular fa-eye"></i></button>
                             </div>
                         </div>

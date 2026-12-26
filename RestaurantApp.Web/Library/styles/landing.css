@@ -403,7 +403,7 @@ main, .lp-nav, .lp-footer { position: relative; z-index: 1; }
     .lp-footer-grid a:not(.lp-brand) { display: flex; align-items: center; gap: 8px; color: var(--lp-muted); font-size: .9rem; padding: 4px 0; }
         .lp-footer-grid a:not(.lp-brand):hover { color: var(--lp-text); }
 .lp-footer-text { color: var(--lp-muted); font-size: .9rem; max-width: 320px; }
-.lp-copy { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--lp-line); font-size: .82rem; color: var(--lp-subtle); }
+.lp-copy { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--lp-line); font-size: .82rem; color: var(--lp-muted); }   /* alt satır da 4.5:1 kontrastta */
 
 .lp-wa { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; color: #fff; background: #22c55e; box-shadow: 0 12px 30px rgba(34, 197, 94, 0.4); }
 
@@ -798,8 +798,9 @@ html:not(.lp-motion) .lp-js-notes .is-pick { background: rgba(176, 106, 179, 0.2
 /* Hareketli hâl: bölüm ekrana sabitlenir, kaydırdıkça ekranlar 3D dönerek değişir */
 .lp-motion .lp-journey-track { position: relative; height: 460vh; }
 .lp-motion .lp-journey-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding-top: 56px; }
-.lp-motion .lp-journey-steps li { opacity: .42; }
-    .lp-motion .lp-journey-steps li.is-done { opacity: .7; }
+.lp-motion .lp-journey-steps li { opacity: .8; }   /* sıradaki adımlar soluk ama okunur (WCAG 4.5:1) */
+    .lp-motion .lp-journey-steps li.is-done { opacity: .9; }
+    .lp-motion .lp-journey-steps li:not(.is-active) small { color: #c9bfce; }   /* soluk adımda açıklama da okunur kalsın */
     .lp-motion .lp-journey-steps li.is-active { opacity: 1; background: var(--lp-surface); border-color: var(--lp-line); }
     .lp-motion .lp-journey-steps li .n { background: #24182a; color: var(--lp-muted); box-shadow: none; }
     .lp-motion .lp-journey-steps li.is-done .n, .lp-motion .lp-journey-steps li.is-active .n { background: var(--lp-grad); color: #fff; box-shadow: 0 8px 20px rgba(123, 45, 126, 0.4); }

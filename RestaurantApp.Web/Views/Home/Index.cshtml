@@ -3,6 +3,8 @@
     Layout = null;
     string appUrl = ViewBag.AppUrl as string;
     int trialDays = TrialStatus.TrialDays;
+    string site = Request.Url.GetLeftPart(UriPartial.Authority);
+    string pageDesc = "LezzetPOS ile siparişten mutfağa, paket servisten ürün maliyetine kadar restoranınızı tek ekrandan yönetin. " + trialDays + " gün ücretsiz deneyin.";
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -11,7 +13,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/Content/images/brand/lezzet-mark.svg" />
     <title>LezzetPOS – Restoran adisyon ve yönetim sistemi</title>
-    <meta name="description" content="LezzetPOS ile siparişten mutfağa, paket servisten ürün maliyetine kadar restoranınızı tek ekrandan yönetin. @trialDays gün ücretsiz deneyin." />
+    <meta name="description" content="@pageDesc" />
+    <link rel="canonical" href="@(site)/" />
+    @* Paylaşım önizlemesi (WhatsApp, Instagram, LinkedIn, X) *@
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LezzetPOS" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content="LezzetPOS – Restoran adisyon ve yönetim sistemi" />
+    <meta property="og:description" content="@pageDesc" />
+    <meta property="og:url" content="@(site)/" />
+    <meta property="og:image" content="@(site)/Content/images/brand/og-lezzetpos.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LezzetPOS logosu ve “Restoranınızın tamamı, tek ekranda.” yazısı" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "SoftwareApplication",
+        "name": "LezzetPOS",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, Android",
+        "inLanguage": "tr",
+        "url": "@(site)/",
+        "image": "@(site)/Content/images/brand/og-lezzetpos.jpg",
+        "description": "@pageDesc"
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous" />
@@ -100,7 +128,7 @@
                     </h1>
                     <p class="lp-lead">
                         Masadan mutfağa, paket servisten gün sonu raporuna kadar her adımı LezzetPOS ile
-                        hızlı ve düzenli yönetin. Garson ve kuryeniz cebinden, mutfağınız ekrandan, siz
+                        yönetin. Garson ve kuryeniz cebinden, mutfağınız ekrandan, siz
                         her yerden takip edin.
                     </p>
                     <div class="lp-cta-row">
@@ -168,7 +196,7 @@
                 <div class="lp-head lp-reveal">
                     <span class="lp-kicker">Özellikler</span>
                     <h2>Restoranın her köşesi için bir araç</h2>
-                    <p>Salon, mutfak, paket servis ve yönetim aynı sistemde; bilgi elden ele değil, anında akar.</p>
+                    <p>Salon, mutfak, paket servis ve yönetim aynı sistemde; bir ekranda girilen sipariş öbür ekranlarda anında görünür.</p>
                 </div>
                 <div class="lp-features">
                     <article class="lp-feature lp-reveal"><span class="ic"><i class="fa-solid fa-cash-register"></i></span><h3>Hızlı POS ve adisyon</h3><p>Birkaç dokunuşla sipariş, ürün bazında ya da bölerek ödeme, nakit ve kart takibi.</p></article>
@@ -491,7 +519,7 @@
             <div class="lp-container">
                 <div class="lp-final lp-reveal">
                     <h2>Bugün başlayın, @trialDays gün sonra karar verin.</h2>
-                    <p>Kurulum yok, kart yok, taahhüt yok.</p>
+                    <p>Tarayıcıdan çalışır; deneme için kredi kartı istemiyoruz.</p>
                     <a href="@(appUrl ?? "/Auth/Login?kayit=1")" class="lp-btn lp-btn-light lp-btn-lg">
                         @(appUrl != null ? "Uygulamaya git" : "Ücretsiz denemeye başla") <i class="fa-solid fa-arrow-right"></i>
                     </a>
