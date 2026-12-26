@@ -340,6 +340,9 @@ The real project lives in `RestaurantApp.Web/`.
 - `Helpers/WaiterNotifications.ItemsReady` runs when the kitchen marks items of a dine-in (`Masa`) order ready. It notifies **every active `Garson` of the company** with "<masa>: sipariş hazır", like the web bell.
 - Android channel ids are `deliveries` (courier) and `tables` (waiter), passed as `NotifyUser(..., channelId)`. Test a send without a phone through FCM HTTP v1 with `validate_only: true`: a fake FID returns 404 UNREGISTERED, which means the server credentials are fine.
 
+### Promo video (`tools/tanitim-videosu/`)
+- A 30 s LezzetPOS promo, landscape 1920×1080 and Instagram vertical 1080×1920 (`--dikey`), made the way the user's reference video showed (2026-12-26): `sahne.html` draws every frame as a pure function of time (`renderAt(t)`), and `render.mjs` (playwright-core + system Chrome) screenshots each frame into ffmpeg. App screens are rebuilt in code with the brand colours, logo and Plus Jakarta Sans from the mobile assets, with made-up data only; never use real screenshots (staff names, restaurant data). Every feature shown must exist in the app. Output goes to `cikti/` (gitignored).
+
 ### Shared tool module (`tools/lezzet_common/`)
 - The Python tools share one package (see its README): `server.LezzetPosClient` (ApiLogin, Bearer + `X-Client-App`, one re-login on 401, 403/AccessDenied → the tool's own message), `camera.FrameSource` (camera number, http/rtsp stream, real-time looping video file), `detection.YoloDetector` (local Ultralytics `detect`/`track` → `Detection(name, confidence, box, track_id)`), `drawing` (`ascii_name`, `draw_text`, `draw_status`, `draw_box`) and `config`. Each tool puts `tools/` on `sys.path`; no install step. Fix shared behaviour there, keep tool-specific rules (violation counting, table states, forecast methods) in the tools. `table_camera.py` re-exports `FrameSource`, `source_of`, `load_config`, `draw_text`, `ascii_name` for its helper scripts.
 

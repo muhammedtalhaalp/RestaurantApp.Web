@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>LezzetPOS tanıtım</title>
+<!--
+  LezzetPOS tanıtım videosu, 30 sn, 1920x1080.
+  Her kare zamanın saf bir fonksiyonudur: renderAt(t) sahnenin t saniyedeki hâlini çizer.
+  render.mjs bu sayfayı kare kare açıp görüntüyü ffmpeg'e verir. Tarayıcıda açınca kendiliğinden oynar.
+  Bütün veriler kurgusaldır (ürünler, tutarlar, masa adları).
+-->
+<style>
+@font-face { font-family: "PJS"; font-weight: 400; src: url("../../mobile/lezzet_kurye/assets/fonts/PlusJakartaSans-Regular.ttf"); }
+@font-face { font-family: "PJS"; font-weight: 500; src: url("../../mobile/lezzet_kurye/assets/fonts/PlusJakartaSans-Medium.ttf"); }
+@font-face { font-family: "PJS"; font-weight: 600; src: url("../../mobile/lezzet_kurye/assets/fonts/PlusJakartaSans-SemiBold.ttf"); }
+@font-face { font-family: "PJS"; font-weight: 700; src: url("../../mobile/lezzet_kurye/assets/fonts/PlusJakartaSans-Bold.ttf"); }
+
+:root {
+  --brand: #4a154b; --accent: #7b2d7e; --soft: #f3e8f4; --teal: #1f9d8b; --teal-soft: #e3f5f2;
+  --ink: #1d1525; --muted: #6f6478; --line: rgba(29, 21, 37, .08); --bg1: #160a17; --bg2: #25102a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg1); }
+body { font-family: "PJS", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+#stage { position: absolute; inset: 0; background: linear-gradient(160deg, var(--bg2), var(--bg1) 70%); overflow: hidden; }
+.layer { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+.abs { position: absolute; }
+
+/* Logo */
+.tile { width: 220px; height: 220px; border-radius: 56px; background: linear-gradient(135deg, var(--accent), var(--brand));
+        box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.tile svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.word { font-weight: 700; font-size: 96px; letter-spacing: -.02em; }
+.glow { width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(243,217,245,.55), rgba(243,217,245,0) 65%); }
+
+/* Kinetik yazı */
+.big { font-weight: 700; font-size: 132px; letter-spacing: -.03em; line-height: 1; }
+.big.dim { color: #e6c9e9; }
+.sub { font-weight: 500; font-size: 54px; color: #e6c9e9; }
+
+/* Altyazı */
+.cap { left: 120px; bottom: 74px; }
+.cap .k { font-size: 26px; font-weight: 600; color: #d9a6dd; margin-bottom: 10px; }
+.cap .t { font-size: 46px; font-weight: 600; letter-spacing: -.01em; }
+
+/* Uygulama penceresi */
+.win { left: 260px; top: 70px; width: 1400px; height: 800px; border-radius: 26px; background: #f7f2f8; overflow: hidden;
+       box-shadow: 0 40px 100px rgba(0,0,0,.5); color: var(--ink); }
+.side { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; background: linear-gradient(180deg, #3a0f3c, #250a27); }
+.side .lt { position: absolute; left: 18px; top: 22px; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--brand)); }
+.side .lt svg { width: 100%; height: 100%; }
+.side i { position: absolute; left: 30px; width: 24px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.top { position: absolute; left: 84px; right: 0; top: 0; height: 84px; display: flex; align-items: center; padding: 0 36px; border-bottom: 1px solid var(--line); background: #fff; }
+.top b { font-size: 26px; font-weight: 700; }
+.top span { margin-left: 14px; font-size: 20px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 17px; font-weight: 600; }
+
+/* POS */
+.grid { position: absolute; left: 120px; top: 120px; width: 820px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.prod { position: relative; height: 150px; border-radius: 18px; background: #fff; border: 1px solid var(--line); padding: 20px; }
+.prod .c { font-size: 15px; color: var(--muted); font-weight: 500; }
+.prod .n { margin-top: 8px; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.prod .p { position: absolute; left: 20px; bottom: 18px; font-size: 22px; font-weight: 700; color: var(--accent); }
+.prod .q { position: absolute; right: 16px; top: 16px; min-width: 32px; height: 32px; border-radius: 16px; background: var(--accent); color: #fff;
+           font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.ring { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 4px solid var(--accent); opacity: 0; }
+.cart { position: absolute; right: 36px; top: 120px; width: 380px; bottom: 36px; border-radius: 20px; background: #fff; border: 1px solid var(--line); padding: 26px; }
+.cart h4 { font-size: 22px; font-weight: 700; }
+.cart h4 small { font-size: 17px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+.row { position: absolute; left: 26px; right: 26px; height: 64px; display: flex; align-items: center; border-bottom: 1px solid var(--line); font-size: 20px; opacity: 0; }
+.row .x { width: 44px; font-weight: 700; color: var(--accent); }
+.row .nm { flex: 1; font-weight: 500; }
+.row .am { font-weight: 600; }
+.tot { position: absolute; left: 26px; right: 26px; bottom: 112px; display: flex; justify-content: space-between; font-size: 24px; font-weight: 700; }
+.send { position: absolute; left: 26px; right: 26px; bottom: 26px; height: 68px; border-radius: 16px; background: linear-gradient(135deg, var(--accent), var(--brand));
+        color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.toast { left: 50%; top: 104px; height: 60px; padding: 0 28px; border-radius: 30px; background: var(--ink); color: #fff; font-size: 21px; font-weight: 600;
+         display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateX(-50%); }
+.dot { width: 12px; height: 12px; border-radius: 6px; background: #5ad1bd; }
+
+/* Mutfak */
+.kcard { position: absolute; left: 150px; top: 130px; width: 520px; border-radius: 22px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.khead { height: 84px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; color: #fff; font-size: 26px; font-weight: 700; }
+.khead span { font-size: 20px; font-weight: 600; opacity: .9; }
+.kitem { height: 78px; display: flex; align-items: center; padding: 0 26px; border-bottom: 1px solid var(--line); font-size: 22px; font-weight: 500; }
+.kitem .ck { width: 34px; height: 34px; border-radius: 17px; border: 3px solid #d8cddb; margin-right: 18px; position: relative; }
+.kitem .ck b { position: absolute; inset: -3px; border-radius: 17px; background: var(--teal); opacity: 0; }
+.kitem .ck b::after { content: ""; position: absolute; left: 11px; top: 6px; width: 9px; height: 16px; border: solid #fff; border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.kitem .qq { width: 52px; font-weight: 700; color: var(--accent); }
+.kghost { position: absolute; top: 130px; width: 300px; height: 330px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+.kghost i { position: absolute; left: 0; right: 0; top: 0; height: 84px; border-radius: 22px 22px 0 0; background: #e9dcec; }
+.kghost u { position: absolute; left: 26px; height: 14px; border-radius: 7px; background: #efe7f1; }
+.phone { left: 1250px; top: 140px; width: 330px; height: 660px; border-radius: 48px; background: #1a121c; border: 10px solid #2c222f; overflow: hidden; }
+.phone .scr { position: absolute; inset: 0; background: linear-gradient(170deg, #3b1840, #1c0d1f); }
+.phone .clock { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font-size: 72px; font-weight: 600; color: #fff; }
+.notif { position: absolute; left: 14px; right: 14px; top: 250px; border-radius: 22px; background: rgba(255,255,255,.94); padding: 16px; display: flex; gap: 14px; color: var(--ink); }
+.notif .ic { flex: none; width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--brand)); }
+.notif .ic svg { width: 100%; height: 100%; }
+.notif .a { font-size: 15px; color: var(--muted); font-weight: 600; }
+.notif .b { font-size: 19px; font-weight: 700; margin-top: 2px; }
+
+/* Ödeme */
+.bill { position: absolute; left: 150px; top: 130px; width: 520px; border-radius: 22px; background: #fff; border: 1px solid var(--line); padding: 28px; }
+.bill h4 { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+.bl { display: flex; justify-content: space-between; height: 58px; align-items: center; border-bottom: 1px solid var(--line); font-size: 21px; }
+.bl.t { border: 0; font-weight: 700; font-size: 26px; margin-top: 6px; }
+.pay { position: absolute; left: 720px; top: 130px; width: 600px; border-radius: 22px; background: #fff; border: 1px solid var(--line); padding: 30px; }
+.pay h4 { font-size: 24px; font-weight: 700; }
+.lbl { font-size: 18px; color: var(--muted); font-weight: 500; margin-top: 24px; }
+.field { margin-top: 8px; height: 72px; border-radius: 16px; border: 2px solid #e4d8e6; display: flex; align-items: center; padding: 0 22px; font-size: 32px; font-weight: 700; }
+.chips { display: flex; gap: 12px; margin-top: 14px; }
+.chip { height: 52px; padding: 0 22px; border-radius: 14px; border: 1px solid #e4d8e6; display: flex; align-items: center; font-size: 20px; font-weight: 600; color: var(--accent); background: #fff; }
+.change { margin-top: 26px; height: 96px; border-radius: 18px; background: var(--teal-soft); display: flex; align-items: center; justify-content: space-between; padding: 0 26px; }
+.change span { font-size: 22px; font-weight: 600; color: #146b5f; }
+.change b { font-size: 40px; font-weight: 700; color: #146b5f; }
+.paid { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 68px; border-radius: 16px; background: var(--teal); color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.ttile { position: absolute; left: 150px; top: 640px; width: 520px; height: 110px; border-radius: 20px; border: 1px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+.ttile b { font-size: 26px; font-weight: 700; }
+
+/* Raporlar */
+.stat { position: absolute; top: 130px; width: 380px; height: 170px; border-radius: 20px; background: #fff; border: 1px solid var(--line); padding: 26px; }
+.stat .l { font-size: 19px; color: var(--muted); font-weight: 500; }
+.stat .v { font-size: 48px; font-weight: 700; margin-top: 10px; letter-spacing: -.01em; }
+.stat .d { font-size: 17px; color: #1f7a45; font-weight: 600; margin-top: 6px; }
+.chart { position: absolute; left: 150px; top: 330px; width: 1180px; height: 420px; border-radius: 20px; background: #fff; border: 1px solid var(--line); padding: 28px 36px; }
+.chart h4 { font-size: 22px; font-weight: 700; }
+.bar { position: absolute; bottom: 64px; width: 96px; border-radius: 12px 12px 4px 4px; background: #d7bfda; }
+.bar.on { background: var(--accent); }
+.bx { position: absolute; bottom: 24px; width: 96px; text-align: center; font-size: 18px; color: var(--muted); font-weight: 500; }
+.bv { position: absolute; width: 200px; text-align: center; font-size: 22px; font-weight: 700; color: var(--accent); }
+
+/* Dikey sürüm (Instagram, 1080x1920): sahne.html?dikey. Altyazı üstte, Instagram'ın alt yazı ve düğme alanından uzak. */
+.v html, .v body, html.v, html.v body { width: 1080px; height: 1920px; }
+html.v .cap { left: 70px; right: 70px; top: 300px; bottom: auto; }
+html.v .cap .k { font-size: 34px; }
+html.v .cap .t { font-size: 60px; line-height: 1.15; }
+html.v .big { font-size: 170px; }
+html.v .sub { font-size: 52px; padding: 0 60px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. Logo -->
+  <div class="layer" id="sLogo">
+    <div class="abs glow" id="lGlow" style="left:750px; top:230px;"></div>
+    <div class="abs tile" id="lTile" style="left:850px; top:300px;">
+      <svg viewBox="0 0 64 64">
+        <g id="lLid"><path d="M14 42a18 18 0 0 1 36 0Z" fill="#fff"/></g>
+        <rect x="11" y="44" width="42" height="5" rx="2.5" fill="#fff"/>
+        <g id="lLeaf">
+          <path d="M32 23C32 16 37 12 43 12C43 18 39 23 32 23Z" fill="#f3d9f5"/>
+          <path d="M32 24C30 20 27 18 23 18C24 22 27 24 32 24Z" fill="#f3d9f5" opacity=".75"/>
+        </g>
+      </svg>
+    </div>
+    <div class="abs word" id="lWord" style="left:0; right:0; top:580px; text-align:center;">LezzetPOS</div>
+  </div>
+
+  <!-- 2. Kinetik yazı -->
+  <div class="layer" id="sWords">
+    <div class="abs" style="left:0; right:0; top:300px; display:flex; justify-content:center; gap:72px;">
+      <div class="big" id="w1">Sipariş.</div><div class="big" id="w2">Mutfak.</div><div class="big" id="w3">Kasa.</div>
+    </div>
+    <div class="abs sub" id="w4" style="left:0; right:0; top:520px; text-align:center;">Restoranınızın bütün işi tek sistemde</div>
+  </div>
+
+  <!-- 3. POS -->
+  <div class="layer" id="sPos">
+    <div class="abs win">
+      <div class="side"><div class="lt"></div><i style="top:120px"></i><i style="top:170px"></i><i style="top:220px"></i><i style="top:270px"></i></div>
+      <div class="top"><b>Masa 4</b><span>Salon · yeni sipariş</span></div>
+      <div class="grid" id="grid"></div>
+      <div class="cart">
+        <h4>Sepet<small id="cartCount">0 ürün</small></h4>
+        <div id="rows"></div>
+        <div class="tot"><span>Toplam</span><span id="cartTot">0,00 ₺</span></div>
+        <div class="send" id="send">Mutfağa gönder</div>
+      </div>
+      <div class="ring" id="ring"></div>
+      <div class="abs toast" id="toast"><span class="dot"></span>Mutfağa gönderildi</div>
+    </div>
+  </div>
+
+  <!-- 4. Mutfak + telefon -->
+  <div class="layer" id="sKitchen">
+    <div class="abs win" style="left:120px; width:1080px;">
+      <div class="side"><div class="lt"></div><i style="top:120px"></i><i style="top:170px"></i><i style="top:220px"></i></div>
+      <div class="top"><b>Mutfak</b><span>3 sipariş bekliyor</span></div>
+      <div class="kcard" id="kcard">
+        <div class="khead" id="khead"><b id="kTitle">Masa 4</b><span id="kTime">2 dk</span></div>
+        <div class="kitem"><div class="ck"><b id="ck0"></b></div><span class="qq">1×</span>Adana Kebap</div>
+        <div class="kitem"><div class="ck"><b id="ck1"></b></div><span class="qq">2×</span>Ayran</div>
+        <div class="kitem" style="border:0"><div class="ck"><b id="ck2"></b></div><span class="qq">1×</span>Künefe</div>
+      </div>
+      <div class="kghost" style="left:700px"><i></i><u style="top:120px; width:200px"></u><u style="top:170px; width:150px"></u><u style="top:220px; width:220px"></u></div>
+    </div>
+    <div class="abs phone" id="phone">
+      <div class="scr"></div>
+      <div class="clock">19:42</div>
+      <div class="notif" id="notif">
+        <div class="ic"></div>
+        <div><div class="a">LezzetPOS · şimdi</div><div class="b">Masa 4: sipariş hazır</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Ödeme -->
+  <div class="layer" id="sPay">
+    <div class="abs win">
+      <div class="side"><div class="lt"></div><i style="top:120px"></i><i style="top:170px"></i><i style="top:220px"></i></div>
+      <div class="top"><b>Masa 4</b><span>Hesap</span></div>
+      <div class="bill">
+        <h4>Adisyon</h4>
+        <div class="bl"><span>1× Adana Kebap</span><span>420,00 ₺</span></div>
+        <div class="bl"><span>2× Ayran</span><span>80,00 ₺</span></div>
+        <div class="bl"><span>1× Künefe</span><span>180,00 ₺</span></div>
+        <div class="bl t"><span>Toplam</span><span>680,00 ₺</span></div>
+      </div>
+      <div class="ttile" id="ttile"><b>Masa 4</b><span class="pill" id="tState">Dolu</span></div>
+      <div class="pay" style="height:560px">
+        <h4>Nakit ödeme</h4>
+        <div class="lbl">Müşterinin verdiği</div>
+        <div class="field" id="given">0,00 ₺</div>
+        <div class="chips"><div class="chip" id="c700">700 ₺</div><div class="chip">750 ₺</div><div class="chip">1.000 ₺</div></div>
+        <div class="change"><span>Para üstü</span><b id="chg">0,00 ₺</b></div>
+        <div class="paid" id="paid">Ödeme alındı</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Raporlar -->
+  <div class="layer" id="sReport">
+    <div class="abs win">
+      <div class="side"><div class="lt"></div><i style="top:120px"></i><i style="top:170px"></i><i style="top:220px"></i></div>
+      <div class="top"><b>Gün sonu</b><span>Bugün</span></div>
+      <div class="stat" style="left:150px"><div class="l">Bugünün cirosu</div><div class="v" id="v1">0 ₺</div><div class="d">+6% dünün aynı saatine göre</div></div>
+      <div class="stat" style="left:550px"><div class="l">Sipariş</div><div class="v" id="v2">0</div><div class="d">+4 dünün aynı saatine göre</div></div>
+      <div class="stat" style="left:950px"><div class="l">Ortalama adisyon</div><div class="v" id="v3">0,00 ₺</div><div class="d" style="color:var(--muted)">sipariş başına</div></div>
+      <div class="chart"><h4>Son 7 gün ciro</h4><div id="bars"></div></div>
+    </div>
+  </div>
+
+  <!-- 7. Kapanış -->
+  <div class="layer" id="sEnd">
+    <div class="abs tile" id="eTile" style="left:850px; top:230px;"></div>
+    <div class="abs word" id="eWord" style="left:0; right:0; top:500px; text-align:center;">LezzetPOS</div>
+    <div class="abs sub" id="eSub" style="left:0; right:0; top:640px; text-align:center;">Restoranınız servise hazır</div>
+    <div class="abs" id="eCta" style="left:0; right:0; top:760px; text-align:center;">
+      <span class="pill" style="height:64px; padding:0 34px; border-radius:32px; font-size:26px; background:#fff; color:var(--brand);">14 gün ücretsiz deneyin</span>
+    </div>
+  </div>
+
+  <!-- Altyazı (sahne 3-6) -->
+  <div class="abs cap" id="cap" style="opacity:0"><div class="k" id="capK"></div><div class="t" id="capT"></div></div>
+</div>
+
+<script>
+// ---------- yardımcılar ----------
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const mix = (a, b, x) => a + (b - a) * x;
+const fmt2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const money = v => fmt2.format(v) + " ₺";
+const css = (el, o, y = 0, s = 1, x = 0) => { el.style.opacity = o; el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; };
+// Sahne görünürlüğü: a'da girer, b'de çıkar. Sınırlar art arda olduğu için iki sahne üst üste binmez.
+const vis = (t, a, b, f = .45) => Math.min(eOut(prog(t, a, a + f)), b === Infinity ? 1 : 1 - eInOut(prog(t, b - .3, b)));
+const scene = (el, t, a, b) => { const v = vis(t, a, b); css(el, v, (1 - v) * 24); return v > 0; };
+
+const GLYPH = '<svg viewBox="0 0 64 64"><path d="M14 42a18 18 0 0 1 36 0Z" fill="#fff"/><rect x="11" y="44" width="42" height="5" rx="2.5" fill="#fff"/><path d="M32 23C32 16 37 12 43 12C43 18 39 23 32 23Z" fill="#f3d9f5"/><path d="M32 24C30 20 27 18 23 18C24 22 27 24 32 24Z" fill="#f3d9f5" opacity=".75"/></svg>';
+document.querySelectorAll(".side .lt, .notif .ic, #eTile").forEach(e => e.innerHTML = GLYPH);
+
+// ---------- POS verisi ----------
+const PRODUCTS = [
+  ["Çorbalar", "Mercimek Çorbası", 150], ["Ana yemek", "Adana Kebap", 420], ["Ana yemek", "Lahmacun", 120], ["İçecek", "Ayran", 40],
+  ["Tatlı", "Künefe", 180], ["Ana yemek", "İskender", 450], ["Pide", "Kıymalı Pide", 260], ["İçecek", "Çay", 25]
+];
+const grid = $("grid");
+PRODUCTS.forEach(p => grid.insertAdjacentHTML("beforeend", `<div class="prod"><div class="c">${p[0]}</div><div class="n">${p[1]}</div><div class="p">${fmt0.format(p[2])} ₺</div><div class="q">1</div></div>`));
+// dokunuşlar: [zaman, ürün sırası]
+const TAPS = [[8.0, 1], [8.6, 3], [9.05, 3], [9.55, 4]];
+const LINES = [[1, 8.0], [3, 8.6], [4, 9.55]]; // sepet satırları ve girdiği an
+const rows = $("rows");
+LINES.forEach((l, i) => rows.insertAdjacentHTML("beforeend", `<div class="row" style="top:${78 + i * 64}px"><span class="x">1×</span><span class="nm">${PRODUCTS[l[0]][1]}</span><span class="am"></span></div>`));
+
+// ---------- rapor verisi ----------
+const DAYS = ["Cum", "Cmt", "Paz", "Pzt", "Sal", "Çar", "Bugün"];
+const VALS = [21.6, 22.0, 23.2, 19.7, 17.6, 21.1, 23.48];
+const bars = $("bars");
+DAYS.forEach((d, i) => {
+  const x = 60 + i * 150;
+  bars.insertAdjacentHTML("beforeend", `<div class="bar${i === 6 ? " on" : ""}" style="left:${x}px"></div><div class="bx" style="left:${x}px">${d}</div>`);
+});
+bars.insertAdjacentHTML("beforeend", `<div class="bv" id="bv" style="left:${60 + 6 * 150 - 52}px">23.480 ₺</div>`);
+
+const CAPS = [
+  [7.0, 12.5, "Sipariş", "Garson siparişi saniyeler içinde alır"],
+  [12.5, 17.5, "Mutfak", "Mutfak hazırlar, garsonun telefonu haber verir"],
+  [17.5, 22.5, "Kasa", "Hesap, para üstü ve masa durumu tek ekranda"],
+  [22.5, 26.5, "Gün sonu", "Günün cirosu ve raporlar kendiliğinden hazır"]
+];
+
+// ---------- dikey yerleşim ----------
+const VERTICAL = location.search.includes("dikey");
+if (VERTICAL) {
+  document.documentElement.classList.add("v");
+  const place = (id, left, top) => { const e = $(id); e.style.left = left + "px"; e.style.top = top + "px"; };
+  place("lGlow", 330, 590); place("lTile", 430, 660); $("lWord").style.top = "940px";
+  const words = $("w1").parentElement; words.style.top = "560px"; words.style.flexDirection = "column"; words.style.alignItems = "center"; words.style.gap = "36px";
+  $("w4").style.top = "1300px";
+  place("eTile", 430, 640); $("eWord").style.top = "910px"; $("eSub").style.top = "1050px"; $("eCta").style.top = "1170px";
+  // uygulama pencereleri %75 küçülür ve ortalanır
+  document.querySelectorAll(".win").forEach(w => {
+    const width = parseFloat(w.style.width) || 1400;
+    w.style.transformOrigin = "0 0"; w.style.transform = "scale(.75)";
+    w.style.left = Math.round((1080 - width * .75) / 2) + "px";
+    w.style.top = w.closest("#sKitchen") ? "560px" : "700px";   // mutfakta altına telefon gelir
+  });
+  const ph = $("phone"); ph.style.transformOrigin = "50% 0"; ph.style.left = "375px"; ph.style.top = "1060px";
+  ph.style.scale = ".75";
+}
+
+// ---------- kare çizimi ----------
+function renderAt(t) {
+  // 1. Logo (0 - 3.5)
+  if (scene($("sLogo"), t, 0, 3.5)) {
+    const a = eOut(prog(t, 0.1, 0.8));
+    css($("lTile"), a, (1 - a) * 40, mix(.8, 1, a));
+    const lift = eInOut(prog(t, 1.0, 1.7)) - eInOut(prog(t, 2.1, 2.7));   // kapak kalkar ve iner
+    $("lLid").setAttribute("transform", `translate(0 ${-7 * lift}) rotate(${-8 * lift} 14 42)`);
+    const g = Math.max(0, lift);
+    css($("lGlow"), g * .9, 0, mix(.6, 1.1, g));
+    const leaf = eOut(prog(t, 1.4, 2.0));
+    $("lLeaf").setAttribute("transform", `translate(32 23) scale(${mix(.2, 1, leaf)}) translate(-32 -23)`);
+    $("lLeaf").style.opacity = leaf;
+    const w = eOut(prog(t, 1.8, 2.5));
+    css($("lWord"), w, (1 - w) * 30);
+  }
+
+  // 2. Kinetik yazı (3.5 - 7.0)
+  if (scene($("sWords"), t, 3.5, 7.0)) {
+    [["w1", 3.7], ["w2", 4.2], ["w3", 4.7]].forEach(([id, s]) => {
+      const v = eOut(prog(t, s, s + .5)); css($(id), v, (1 - v) * 60);
+    });
+    const v = eOut(prog(t, 5.4, 6.0)); css($("w4"), v, (1 - v) * 30);
+  }
+
+  // 3. POS (7.0 - 12.5)
+  if (scene($("sPos"), t, 7.0, 12.5)) {
+    const cards = grid.children;
+    // kart üzerindeki adet rozetleri
+    const qty = [0, 0, 0, 0, 0, 0, 0, 0];
+    TAPS.forEach(([s, i]) => { if (t >= s) qty[i]++; });
+    for (let i = 0; i < cards.length; i++) {
+      const q = cards[i].querySelector(".q");
+      const first = TAPS.find(x => x[1] === i);
+      q.style.opacity = qty[i] ? 1 : 0;
+      q.textContent = qty[i];
+      let press = 0;
+      TAPS.forEach(([s, j]) => { if (j === i) press = Math.max(press, 1 - Math.abs(t - s - .08) / .12); });
+      cards[i].style.transform = `scale(${1 - .04 * clamp(press)})`;
+      cards[i].style.borderColor = qty[i] ? "rgba(123,45,126,.45)" : "";
+      if (first && t >= first[0]) q.style.transform = `scale(${mix(1.4, 1, eOut(prog(t, first[0], first[0] + .25)))})`;
+    }
+    // dokunuş halkası (pencere içi koordinat)
+    const ring = $("ring"); ring.style.opacity = 0;
+    TAPS.forEach(([s, i]) => {
+      const p = prog(t, s, s + .45);
+      if (p > 0 && p < 1) {
+        const col = i % 4, row = Math.floor(i / 4);
+        ring.style.left = (120 + col * 209.5 + 96) + "px"; ring.style.top = (120 + row * 168 + 75) + "px";
+        ring.style.opacity = 1 - p; ring.style.transform = `scale(${mix(.4, 1.4, eOut(p))})`;
+      }
+    });
+    // sepet
+    let total = 0, count = 0;
+    LINES.forEach((l, k) => {
+      const row = rows.children[k], v = eOut(prog(t, l[1], l[1] + .35));
+      css(row, v, 0, 1, (1 - v) * 30);
+      const q = qty[l[0]];
+      row.querySelector(".x").textContent = Math.max(q, 1) + "×";
+      row.querySelector(".am").textContent = money(Math.max(q, 1) * PRODUCTS[l[0]][2]);
+    });
+    TAPS.forEach(([s, i]) => { if (t >= s) { total += PRODUCTS[i][2]; count++; } });
+    $("cartCount").textContent = count + " ürün";
+    $("cartTot").textContent = money(total);
+    const press = clamp(1 - Math.abs(t - 10.75) / .15);
+    $("send").style.transform = `scale(${1 - .04 * press})`;
+    const to = vis(t, 10.9, 12.4, .3); css($("toast"), to, (1 - to) * -14, 1, 0); $("toast").style.transform += " translateX(-50%)";
+  }
+
+  // 4. Mutfak (12.5 - 17.5)
+  if (scene($("sKitchen"), t, 12.5, 17.5)) {
+    const ticks = [13.5, 14.0, 14.5];
+    ticks.forEach((s, i) => { const v = eOut(prog(t, s, s + .22)); css($("ck" + i), v, 0, mix(.5, 1, v)); });
+    const r = eInOut(prog(t, 15.0, 15.4));
+    // mor → turkuaz
+    const c1 = [123, 45, 126], c2 = [31, 157, 139];
+    const c = c1.map((v, i) => Math.round(mix(v, c2[i], r)));
+    $("khead").style.background = `rgb(${c.join(",")})`;
+    $("kTitle").textContent = r > .5 ? "Masa 4 · Hazır" : "Masa 4";
+    $("kTime").textContent = t < 14.8 ? "2 dk" : "3 dk";
+    const ph = eOut(prog(t, 12.9, 13.6)); css($("phone"), ph, (1 - ph) * 80);
+    const n = eOut(prog(t, 15.5, 15.95)); css($("notif"), n, (1 - n) * -40, mix(.94, 1, n));
+  }
+
+  // 5. Ödeme (17.5 - 22.5)
+  if (scene($("sPay"), t, 17.5, 22.5)) {
+    const press = clamp(1 - Math.abs(t - 18.9) / .15);
+    $("c700").style.transform = `scale(${1 - .06 * press})`;
+    const on = t >= 18.9;
+    $("c700").style.background = on ? "var(--soft)" : "#fff";
+    $("c700").style.borderColor = on ? "var(--accent)" : "";
+    $("given").textContent = on ? "700,00 ₺" : "0,00 ₺";
+    $("given").style.borderColor = on ? "var(--accent)" : "";
+    const ch = eOut(prog(t, 19.2, 19.9));
+    $("chg").textContent = money(on ? 20 * ch : 0);
+    const pd = eOut(prog(t, 20.5, 20.85)); css($("paid"), pd, (1 - pd) * 12);
+    const free = t >= 21.3;
+    $("tState").textContent = free ? "Boş" : "Dolu";
+    $("tState").style.background = free ? "#ece7ee" : "var(--accent)";
+    $("tState").style.color = free ? "var(--muted)" : "#fff";
+    const bump = clamp(1 - Math.abs(t - 21.3) / .2);
+    $("ttile").style.transform = `scale(${1 + .02 * bump})`;
+  }
+
+  // 6. Raporlar (22.5 - 26.5)
+  if (scene($("sReport"), t, 22.5, 26.5)) {
+    const k = eOut(prog(t, 22.9, 24.2));
+    $("v1").textContent = fmt0.format(Math.round(23480 * k)) + " ₺";
+    $("v2").textContent = Math.round(64 * k);
+    $("v3").textContent = money(366.88 * k);
+    const barEls = bars.querySelectorAll(".bar");
+    barEls.forEach((b, i) => {
+      const g = eOut(prog(t, 23.1 + i * .12, 23.8 + i * .12));
+      b.style.height = (VALS[i] / 24 * 260 * g) + "px";
+    });
+    const bv = eOut(prog(t, 24.6, 25.0));
+    const bvEl = $("bv"); bvEl.style.bottom = (64 + VALS[6] / 24 * 260 + 14) + "px"; css(bvEl, bv, (1 - bv) * 10);
+  }
+
+  // 7. Kapanış (26.5 - son)
+  if (scene($("sEnd"), t, 26.5, Infinity)) {
+    const a = eOut(prog(t, 26.6, 27.2)); css($("eTile"), a, (1 - a) * 30, mix(.85, 1, a));
+    const w = eOut(prog(t, 27.0, 27.6)); css($("eWord"), w, (1 - w) * 24);
+    const s = eOut(prog(t, 27.5, 28.1)); css($("eSub"), s, (1 - s) * 20);
+    const c = eOut(prog(t, 28.1, 28.7)); css($("eCta"), c, (1 - c) * 16);
+  }
+
+  // Altyazı
+  const cap = CAPS.find(c => t >= c[0] - .2 && t < c[1]);
+  if (cap) {
+    const v = vis(t, cap[0], cap[1], .4);
+    $("capK").textContent = cap[2]; $("capT").textContent = cap[3];
+    css($("cap"), v, (1 - v) * 16);
+  } else $("cap").style.opacity = 0;
+}
+
+window.DURATION = 30;
+window.renderAt = renderAt;
+// Tarayıcıda açılınca kendiliğinden oynasın (render.mjs ?render ile açar)
+if (!location.search.includes("render")) {
+  const start = performance.now();
+  const loop = () => { renderAt(((performance.now() - start) / 1000) % window.DURATION); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+} else renderAt(0);
+</script>
+</body>
+</html>
