@@ -254,7 +254,8 @@ yapılır. Eğitim betiği ve değerlendirmedeki sınıflandırıcı yöntemi et
 | Anahtar | Açıklama |
 |---|---|
 | `camera_source` | Görüntü kaynağı: kamera numarası, `http://`/`rtsp://` adresi ya da video dosyası (yukarıya bak). Eski `camera_index` de okunur |
-| `model` | `yolov8n.pt` hızlı; daha isabetli ama yavaş: `yolov8s.pt` |
+| `model` | `yolov8n.pt` hızlı; daha isabetli ama yavaş: `yolov8s.pt`. Kendi eğittiğimiz model: `modeller/masa-senus.pt` (aşağıda) |
+| `class_map` | Modelin sınıf adlarını programın adlarına çevirir. Hazır modelde gerekmez. SENUS modelinde: `{"Customer": "person", "Staff": "staff", "dirty_table_no_people": "kirli_masa", "dirty_table_with_people": "kirli_masa"}` ve `item_classes`'a `"kirli_masa"` eklenir. `staff` (garson) görünür ama masayı dolu yapmaz |
 | `confidence` | Tespit eşiği (0–1). Yanlış tespit çoksa artır |
 | `seat_margin` | Krokiyle eşlemede masa alanının sandalye payı (kroki birimi; masa 75 birim civarındadır) |
 | `person_overlap` | İnsan kutusunun masa alanıyla kesişme oranı; bu oranın altındaki insan o masada sayılmaz (kesişim yöntemi) |
@@ -267,6 +268,12 @@ yapılır. Eğitim betiği ve değerlendirmedeki sınıflandırıcı yöntemi et
 | `stale_after_seconds` | Bu kadar saniye kare gelmezse kamera kesik sayılır; yeni karar üretilmez |
 | `heartbeat_seconds` | Değişmeyen durumların yeniden gönderilme aralığı |
 | `decision_log_dir` | Karar kaydı klasörü (varsayılan `logs`); boş bırakılırsa kayıt tutulmaz |
+
+## Kendi modelimiz: SENUS ile eğitim (`egitim/`)
+
+Hazır COCO modeli garsonu müşteriden ayıramaz ve kirli masayı tanımaz. Açık **SENUS** veri setiyle
+(kafe tavan kameraları, 2.520 görüntü, CC BY 4.0; sınıflar müşteri, garson, kirli masa kişili/kişisiz)
+YOLOv8n'i ince ayarladık. Ayrıntılar ve sonuçlar: [egitim/README.md](egitim/README.md).
 
 ## Sınırlar ve sonraki adımlar
 

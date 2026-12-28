@@ -412,3 +412,8 @@ tools/db-backup/logs/
 
 # Yazıcı programı: tools/print-agent derlenince buraya kopyalanır
 RestaurantApp.Web/App_Data/print-agent/
+
+# Masa kamerası hazır veri setleri (insan görüntüleri içerir)
+tools/table-camera/veri/
+tools/table-camera/calismalar/
+tools/table-camera/gosterim/

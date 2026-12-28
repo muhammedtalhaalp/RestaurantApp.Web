@@ -70,11 +70,19 @@ class TableCameraClient(LezzetPosClient):
         return self.post("/TableCamera/ReportStatus", json=body)
 
 
-class Detector:
-    """YOLO ile insanları ve masadaki nesneleri bulur. Model ilk çalıştırmada otomatik indirilir."""
+STAFF = "staff"   # kendi modelimizin "garson" sınıfı: görünür ama masayı dolu yapmaz
 
-    def __init__(self, model_name, confidence, item_classes):
+
+class Detector:
+    """YOLO ile insanları ve masadaki nesneleri bulur. Hazır model ilk çalıştırmada otomatik indirilir.
+
+    class_map: modelin sınıf adlarını programın adlarına çevirir. Hazır COCO modelinde boştur. Kendi
+    eğittiğimiz SENUS modelinde (egitim/README.md) müşteri -> "person", garson -> "staff",
+    kirli masa -> "kirli_masa" olur; "kirli_masa" item_classes'ta olduğu için masayı Toplanacak yapar."""
+
+    def __init__(self, model_name, confidence, item_classes, class_map=None):
         self.yolo = YoloDetector(model_name, confidence, base_dir=Path(__file__).resolve().parent)
+        self.class_map = dict(class_map or {})
         self.names = self.yolo.names
         self.item_classes = set(item_classes)
 
@@ -90,8 +98,9 @@ class Detector:
     def _keep(self, found):
         detections, ids = [], []
         for d in found:
-            if d.name == "person" or d.name == "dining table" or d.name in self.item_classes:
-                detections.append((d.name, d.confidence, d.box))
+            name = self.class_map.get(d.name, d.name)
+            if name in ("person", "dining table", STAFF) or name in self.item_classes:
+                detections.append((name, d.confidence, d.box))
                 ids.append(d.track_id)
         return detections, ids
 
@@ -148,7 +157,7 @@ class TableRegion:
 
 
 def has_items(region, detections):
-    return any(name not in ("person", "dining table") and region.contains_center(box) for name, _, box in detections)
+    return any(name not in ("person", "dining table", STAFF) and region.contains_center(box) for name, _, box in detections)
 
 
 def classify(region, detections, person_overlap):
@@ -474,7 +483,7 @@ def draw_detections(frame, detections):
     for name, conf, (x1, y1, x2, y2) in detections:
         if name == "dining table":
             continue
-        color = (215, 120, 70) if name == "person" else (40, 200, 230)
+        color = (215, 120, 70) if name == "person" else (150, 150, 150) if name == STAFF else (40, 200, 230)
         cv2.rectangle(frame, (x1, y1), (x2, y2), color, 1)
         cv2.putText(frame, f"{name} {conf:.0%}", (x1, max(12, y1 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1, cv2.LINE_AA)
 
@@ -487,7 +496,8 @@ def build_regions(config):
 
 
 def make_detector(config):
-    return Detector(config.get("model", "yolov8n.pt"), config.get("confidence", 0.35), config.get("item_classes", []))
+    return Detector(config.get("model", "yolov8n.pt"), config.get("confidence", 0.35), config.get("item_classes", []),
+                    config.get("class_map"))
 
 
 # ---------------- Kroki ile otomatik eşleme (homografi) ----------------
