@@ -7,6 +7,8 @@
 - **Komut metni:** O gün verilen komut kaydedilmedi. Konuşma kaydı da yok. Aşağıdaki özet commit mesajlarından
   2026-12-24'te derlendi. **Verilen komutun birebir kopyası değildir.**
 - **Bugünkü karşılığı:** `05-arayuz-kurallari.md` (bölüm 1–4), NFR (kullanılabilirlik)
+- **Amaç:** Uygulamayı koyu temaya geçirmek ve LezzetPOS simgesini eklemek.
+- **Kabul kriterleri:** 05'teki arayüz kontrol listesi; telefonda bakış.
 
 ## İstenen işin özeti (commit'lerden)
 

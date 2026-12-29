@@ -6,6 +6,8 @@
 - **Referans verilen kaynaklar:** `01-proje-tanimi.md`, `02-fonksiyonel-gereksinimler.md`, mevcut `lib/` kodu
   (`core/api_client.dart`, `core/session.dart`, `main.dart`, `services/`), sunucudaki `JwtHelper` ve
   `JwtAuthorizeAttribute`, canlı veritabanı şeması (SQL Server sistem tabloları)
+- **Amaç:** Mobilin katmanlarını, sunucuyla iletişimini ve veritabanını gerçek koddan ve şemadan okuyarak belgelemek.
+- **Kabul kriterleri:** Doküman canlı şemayla aynı (21 tablo, 28 yabancı anahtar); mimari ve iletişim kuralları koddakiyle aynı.
 
 ## Komut
 Öğrencinin verdiği komut:
@@ -46,22 +48,11 @@ Verilen kararlar:
 - `Notifications` tablosunun alanları ve kuralları tanımlandı; tablo, bildirim modülü yazılırken oluşturulacak.
 - Geliştirme aracı olan `DemoOrderMarks` tablo sayısına katılmadı.
 
-## İnceleme ve test
-Şema incelenirken veritabanında 5 eksik bulundu ve `04` dokümanına **VT-01…VT-05** olarak yazıldı
-(`AppOrders.TableId` ve `DailyClosings.ClosedByUserId` için yabancı anahtar yok, `AppUsers.Email` benzersiz
-değil, iki tabloda `CompanyId` boş olabiliyor, `AppUsers.CompanyName` kopya alan). Web'i de etkiledikleri
-için bu adımda düzeltilmediler; ayrı bir komutla ele alınacaklar.
-
-Dokümandaki iddialar kodla karşılaştırıldı: debug manifestinde düz HTTP izni (release'de yok), 401'de
-`pushAndRemoveUntil` ile girişe dönüş, hata durumunda "Tekrar Dene" düğmesi, `formatMoney` biçimi.
-İlk taslakta yabancı anahtar sayısı 29 yazılmıştı; biri demo aracının tablosuna ait olduğu için 28 olarak düzeltildi.
-
-Komuta göre kontrol: mimari dokümanında 4, veritabanı dokümanında 2 mermaid diyagramı var; katmanlar, iletişim
-kuralları, rol bazlı gezinme, bildirim akışı ve güvenlik bölümleri mevcut. Veritabanı yeniden sorgulandı:
-21 uygulama tablosu ve 28 yabancı anahtar, dokümanla aynı. Bildirimler için `Notifications` tablosu planlandı,
-bulunan eksikler (VT-01…05) yalnızca not edildi.
-
-Bu adımda uygulama kodu değişmedi; `flutter analyze` gerekmedi.
+## İnceleme
+- Veritabanı yeniden sorgulandı; tablo ve yabancı anahtar sayıları dokümanla aynı (ilk taslaktaki 29 → 28 düzeltildi).
+- Şemada 5 eksik bulundu (VT-01…05); web'i de etkilediği için yalnız not edildi.
+- Mimari iddialar (debug'da düz HTTP, 401'de girişe dönüş, hata düğmesi, para biçimi) koddan doğrulandı.
+- Kod değişmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil PDD: teknik mimari ve veritabanı tasarımı"

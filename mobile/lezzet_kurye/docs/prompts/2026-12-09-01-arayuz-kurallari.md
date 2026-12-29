@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** NFR (kullanılabilirlik, Türkçe arayüz), FIN-06, FIN-07, AUTH-10
 - **Referans verilen dokümanlar:** 02-fonksiyonel-gereksinimler.md, 03-teknik-mimari.md; `lib/core/theme.dart`,
   `lib/core/format.dart`, `lib/widgets/`, `lib/screens/`
+- **Amaç:** Mobilin arayüz kurallarını mevcut koddan okuyarak yazmak.
+- **Kabul kriterleri:** Her ölçü, renk ve metin kodla aynı; kodla dokümanın farkları ayrı listelenir.
 
 ## Komut
 Öğrencinin verdiği komut:
@@ -38,22 +40,10 @@ Verilen kararlar:
 - Yemekler porsiyon, içecekler adet olarak yazılacak; web'deki "Adetle satılır" kategori kuralına uyuldu.
 - Rapor ekranları kendiliğinden yenilenmeyecek; canlı ekranlar (garson 30 sn, kurye 45 sn) yenilenmeye devam edecek.
 
-## İnceleme ve test
-- Dokümandaki her ölçü ve renk `theme.dart`'tan, yenileme süreleri ve hata metinleri ekran ve `api_client.dart`
-  kodundan kontrol edildi.
-- İlk taslakta iki yanlış bulunup düzeltildi:
-  - 403 `password_change_required` cevabının uygulamada şifre ekranını açtığı yazılmıştı. Kodda bu ekran yalnız
-    girişten sonra (`mustChangePassword`) açılıyor; doküman buna göre düzeltildi.
-  - Profil düğmesi "simge" diye anlatılmıştı. Kodda bu düğme baş harfli bir yuvarlak.
-- Kodla doküman arasında 9 fark bulundu (UI-01…09). Örnekler:
-  - ortak fonksiyonların kopyaları,
-  - garson ekranlarında eski veri varken hata gösterilmemesi,
-  - masa detayında aşağı çekerek yenilemenin olmaması,
-  - ekranda elle yazılmış renkler,
-  - açıklaması olmayan profil düğmesi.
-  
-  Hepsi düzeltme önerisi olarak dokümana yazıldı; komut gereği bu adımda kod değiştirilmedi.
-- Bu adımda uygulama kodu değişmediği için `flutter analyze` çalıştırılmadı.
+## İnceleme
+- Ölçü ve renkler `theme.dart`'tan, süreler ve hata metinleri ekran kodundan kontrol edildi.
+- İlk taslaktaki iki yanlış (403'te şifre ekranı, profil düğmesi) düzeltildi.
+- Kodla doküman arasında 9 fark bulundu (UI-01…09); düzeltme önerisi olarak yazıldı. Kod değişmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil PDD: arayüz kuralları dokümanı"

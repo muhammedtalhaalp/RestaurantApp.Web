@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** FIN-01…07, AUTH-10 (A)
 - **Referans verilen dokümanlar:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda `AdminController`
   (`GetFinancialData`, `GetChannelReport`)
+- **Amaç:** Admin ana ekranını ve Ciro raporunu yapmak.
+- **Kabul kriterleri:** AR-01, AR-02, AR-06, AR-07; OT-01, OT-04.
 
 ## Komut
 
@@ -44,16 +46,10 @@ bugün mobilde adminin ana ekranını ve ciro sayfasını yapalım. modules/admi
 - Son 30 gün seçiliyken grafik, web'deki gibi son 6 ayı gösterir; başlığında yazar.
 - Düne göre değişim yüzdesi web'de olduğu gibi sunucunun verdiği iki değerden ekranda bulunur.
 
-## İnceleme ve test
-- Gerçek ekranlar geçici bir Flutter testiyle test sunucusuna bağlanarak denendi. Üç dönemin cirosu, sipariş sayısı
-  ve ödeme türleri doğrudan veritabanından alınan toplamlarla birebir aynı (AR-01, AR-02).
-- AR-06: son 30 günün en çok satan ürünü içecek olduğu hâlde listede yalnız yemekler var.
-- AR-07: `yetki_testi.py` 147 denemede geçti; iki action'a da Admin dışındaki roller 403 alıyor.
-- Çubuğa dokunma, hızlı dönem değiştirme, eski veri varken ve yokken bağlantı hatası, oturum düşmesi, 320 px ekranda
-  1,5 kat yazı boyutu denendi.
-- Bulunan sorun: kanal satırında "₺" tek başına alt satıra düşüyordu, düzeltildi.
-- Gerçek telefonda denenmedi.
-- `flutter analyze`: sorun yok.
+## İnceleme
+- Üç dönemin ciro, sipariş ve ödeme türleri veritabanından alınan toplamlarla aynı (AR-01, AR-02); içecekler en çok satanlarda yok (AR-06).
+- AR-07: yetki testinde Admin dışındaki roller 403 aldı.
+- Kanal satırında "₺" işaretinin alt satıra düşmesi düzeltildi. `flutter analyze` temiz; telefonda denenmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil: Admin ana ekranı ve Ciro"

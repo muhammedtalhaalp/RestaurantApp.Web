@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** ders proje duyurusunun bütün şartları; AUTH-04 (geriye dönük); NFR (arayüz)
 - **Referans verilen dokümanlar:** proje duyurusu (`mobil proje açıklması.txt`), README.md, 02 (bölüm 12),
   03 (bölüm 7), 04, 05, 06, 07, modules/*.md, prompts/README.md, git geçmişi
+- **Amaç:** README'yi, teslim kontrolünü ve PDD öncesi ekranların geriye dönük kayıtlarını yazmak.
+- **Kabul kriterleri:** Duyurudaki her şart 08'de karşılanmış; 8 ekran görüntüsü kurgusal veriyle gerçek ekranlardan çizilir.
 
 ## Komut
 
@@ -56,16 +58,9 @@
   kayıtlar yazıldı.
 
 ## İnceleme
-
-- Ekran görüntülerinin ilk denemesinde iki sorun vardı:
-  - Avatarlar boş çıktı: `CircleAvatar` resmi önceden çözülmemişti, araç düzeltildi.
-  - Giriş ekranında sunucu adresi "http://test" yazıyordu: varsayılan adres verildi.
-- Sekiz görüntünün hepsine tek tek bakıldı.
+- Ekran görüntülerindeki boş avatar ve yanlış sunucu adresi düzeltildi; sekiz görüntüye tek tek bakıldı.
 - `flutter analyze` 0 sorun, `flutter test` 34/34, ekran görüntüsü aracı 8/8.
-- Telefon denemesi bu kayıtta yapılmadı. Sıradaki telefon denemesinde bakılacaklar:
-  - menü ve sepet (GA-02);
-  - bildirim çubuğundan masa açılması (BA-12);
-  - kurye kartının üst şeridi.
+- Telefonda bakılacaklar: menü ve sepet (GA-02), bildirim çubuğundan masa açılması (BA-12), kurye kartının üst şeridi.
 
 ## Commit
 

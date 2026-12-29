@@ -4,6 +4,8 @@
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** tümü (ilk tanım)
 - **Referans verilen kaynaklar:** ders proje duyurusu (Flutter + PDD), mevcut `lib/` kodu, sunucu uç noktaları, git geçmişi
+- **Amaç:** Projenin problemini, rollerini, kapsamını ve numaralı gereksinimlerini yazmak.
+- **Kabul kriterleri:** Her mevcut ekranın gereksinimi koddaki sunucu çağrısıyla eşleşir; planlı ekranlar 🔜 ile ayrılır.
 
 ## Komut
 Öğrencinin verdiği komutlar (sırasıyla):
@@ -27,9 +29,9 @@ Verilen kararlar:
 - Mevcut ekranlar ✅, yeni ekranlar 🔜 ile işaretlendi; böylece ders kapsamında yapılan iş ayrı görünür.
 - Bildirim geçmişi için sunucuda yeni bir tablo gerekecek (NTF-03); ayrıntısı `04-veritabani-tasarimi.md`'de.
 
-## İnceleme ve test
-- Mevcut gereksinimler (✅) koddaki sunucu çağrılarıyla (`lib/services`, `lib/core/session.dart`) tek tek karşılaştırıldı.
-- Bu adımda kod değişmedi; test gerekmedi.
+## İnceleme
+- Mevcut gereksinimler (✅) koddaki sunucu çağrılarıyla tek tek karşılaştırıldı.
+- Kod değişmedi; test gerekmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil PDD: proje tanımı ve fonksiyonel gereksinimler"

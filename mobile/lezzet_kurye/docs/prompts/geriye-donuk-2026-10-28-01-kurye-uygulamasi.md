@@ -5,6 +5,8 @@
 - **Komut metni:** O gün verilen komut kaydedilmedi. Konuşma kaydı da yok. Aşağıdaki özet, commit mesajından ve
   kodun ilk hâlinden 2026-12-24'te derlendi. **Verilen komutun birebir kopyası değildir.**
 - **Bugünkü gereksinim karşılıkları:** AUTH-01, AUTH-02, AUTH-05, PROF-01, PROF-02, DLV-01…DLV-04, NTF-01
+- **Amaç:** Kurye için giriş, teslimat listesi, tahsilat ve bildirimleri yapmak.
+- **Kabul kriterleri:** KP-01…KP-07, KU-01…KU-05; OT-06…OT-17, OT-25.
 
 ## İstenen işin özeti (commit'ten)
 

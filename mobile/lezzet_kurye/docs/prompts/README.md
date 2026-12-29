@@ -15,25 +15,40 @@ komutla hangi kodun üretildiğini ve nasıl doğrulandığını takip edebilmek
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** AUTH-07, …
 - **Referans verilen dokümanlar:** 01-proje-tanimi.md, modules/…
+- **Amaç:** <tek cümle>
+- **Kabul kriterleri:** <modules/ senaryo kodları (KP, GA, KU, AR, PE, BA) ve OT kodları>
 
 ## Komut
 <yapay zekâya verilen metnin tamamı>
 
 ## Aynı gün verilen ek komutlar
-<aynı gün işe ek olarak istenen değişiklikler, olduğu gibi (varsa). "bugünün işini yapalım" gibi
- başlatma cümleleri yazılmaz; işin kendisi "Komut" bölümündedir>
+<aynı gün işe ek olarak istenen değişiklikler, olduğu gibi (varsa); her birinin altında kısa sonuç>
 
 ## Sonuç
 - Oluşturulan / değişen dosyalar
-- Yapay zekânın verdiği kararlar ve gerekçeleri
+- Verilen kararlar (bilerek kapsam dışı bırakılanlar dahil)
 
 ## İnceleme
-- Kod incelemesinde bulunan ve düzeltilen sorunlar
-- Denenen kabul ölçütleri (modüllerdeki senaryo kodları) ve sonuçları
-- `flutter analyze` ve `flutter test` sonucu (bkz. `../07-test-ve-kalite.md`)
+- 3–5 madde: denenen kabul kriterleri ve sonucu, bulunup düzeltilen sorunlar, `flutter analyze` / `flutter test`
 
 ## Commit
-<commit kısa kodu ve başlığı>
+<commit başlığı>
+```
+
+## Genel kurallar (bütün komutlarda geçerli)
+
+Her komut, `../03-teknik-mimari.md` (bölüm 10) ve `../05-arayuz-kurallari.md`'deki şu kurallarla birlikte uygulanır:
+
+```text
+- Flutter / Dart, Android hedefli; arayüz dili Türkçe.
+- Katmanlar: ekran → service → ApiClient. Ekran sunucuya doğrudan istek atmaz.
+- Sunucuda var olan action yeniden yazılmaz; web'in kullandığı action'lar kullanılır, iş kuralı sunucuda kalır.
+- Yetki her zaman sunucuda denetlenir; mobildeki gizleme ek kolaylıktır.
+- Her veri ekranı yükleniyor / hata / boş durumlarını gösterir (widgets/feedback.dart).
+- Renk AppColors'tan, para formatMoney'den, tarih formatDate'ten alınır.
+- Gereksinim numarası olmadan özellik eklenmez; kod dokümandan ayrılırsa önce doküman güncellenir.
+- Değişiklikten sonra flutter analyze temiz, flutter test geçer; yeni iş kuralına OT kodlu test yazılır.
+- Her Dart dosyasının ilk satırında onu oluşturan komut kaydı yazar (// PDD kaydı: …).
 ```
 
 ## Geriye dönük kayıtlar

@@ -5,6 +5,8 @@
 - **Komut metni:** Aşağıdaki komut o günün konuşma kaydından **olduğu gibi** alındı. O gün bir komut kaydı dosyası
   açılmamıştı; bu dosya 2026-12-24'te geriye dönük olarak yazıldı.
 - **Bugünkü karşılığı:** `05-arayuz-kurallari.md` (logo)
+- **Amaç:** Web ve mobil için ortak, özgün bir logo çizmek.
+- **Kabul kriterleri:** Logo web'de ve uygulamada aynı; telefonda bakış.
 
 ## Komut
 

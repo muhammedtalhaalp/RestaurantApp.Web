@@ -7,6 +7,8 @@
   geçici şifrenin ilk girişte değiştirilmemesiydi. O gün bir komut kaydı dosyası açılmamıştı; bu dosya
   2026-12-24'te geriye dönük olarak yazıldı.
 - **Bugünkü gereksinim karşılığı:** AUTH-04
+- **Amaç:** Geçici şifreyle ilk girişte kullanıcının kendi şifresini belirlemesini sağlamak.
+- **Kabul kriterleri:** KP-04; OT-15.
 
 ## Komut
 

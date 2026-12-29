@@ -4,6 +4,8 @@
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NFR (kullanılabilirlik, erişilebilirlik), AUTH-02, AUTH-10
 - **Referans verilen dokümanlar:** 05-arayuz-kurallari.md (bölüm 10'daki UI-01…09 listesi), 02-fonksiyonel-gereksinimler.md
+- **Amaç:** 05'teki arayüz farklarını (UI-01…09) kodda düzeltmek.
+- **Kabul kriterleri:** Ortak parçalar tek yerde (`feedback.dart`); `flutter analyze` temiz, uygulama derlenir. OT-10, OT-33.
 
 ## Komut
 Öğrencinin verdiği komut:
@@ -45,13 +47,10 @@
 - `05-arayuz-kurallari.md`: düzeltme listesi (eski bölüm 10) kaldırıldı. Renk tablosu, bileşenler, ekran durumları, tarih biçimi ve erişilebilirlik bölümleri kodun yeni hâline göre güncellendi.
 - `03-teknik-mimari.md`: `widgets/` klasörünün açıklamasına `feedback.dart` eklendi.
 
-## İnceleme ve test
-- `flutter analyze`: ilk çalıştırmada 13 bulgu çıktı:
-  - 9 tanesi profil ekranında `await` sonrası `context` kullanımıydı (`use_build_context_synchronously`); `if (mounted)` eklendi.
-  - 4 tanesi taşımadan sonra kullanılmayan import'tu; silindi.
-- İkinci çalıştırma: **No issues found**.
-- `flutter build apk --debug`: başarılı.
-- Davranış değişikliği yalnız garson ekranlarında: bağlantı koptuğunda eski verinin üstünde turuncu uyarı şeridi çıkıyor. Diğer değişiklikler görünüşü değiştirmiyor (aynı bileşenler tek yerden kullanılıyor).
+## İnceleme
+- `flutter analyze`: ilk çalıştırmadaki 13 bulgu (`mounted` kontrolü, kullanılmayan import) giderildi, ikinci çalıştırma temiz.
+- `flutter build apk --debug` başarılı.
+- Görünüşteki tek değişiklik: garson ekranlarında bağlantı koptuğunda eski verinin üstünde uyarı şeridi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil: arayüz kurallarına uymayan kod düzeltildi"

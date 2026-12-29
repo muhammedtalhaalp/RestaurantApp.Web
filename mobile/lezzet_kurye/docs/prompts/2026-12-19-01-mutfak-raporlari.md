@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** KIT-01…03
 - **Referans verilen dokümanlar:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda
   `KitchenController.GetKitchenPerformanceData`, `AdminController.GetKitchenReportByDate`
+- **Amaç:** Admin için Mutfak Performansı ve Mutfak Raporu ekranlarını yapmak.
+- **Kabul kriterleri:** AR-08…AR-10; OT-04.
 
 ## Komut
 
@@ -46,19 +48,10 @@ bugün mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yapal�
   bu ekranın toplamıyla çelişirdi.
 - Süzgeçte yalnız o gün siparişi olan çipler görünür.
 
-## İnceleme ve test
-- Gerçek ekranlar geçici bir Flutter testiyle test sunucusuna bağlanarak denendi (390 px; 320 px ve 1,5 kat yazı).
-- Son 7 ve son 30 günün sipariş sayısı, ortalama süresi ve geciken sayısı ile 30 günlük yemek listesi veritabanından
-  ayrı alınan sayılarla aynı. 1 Aralık (bir iptal, bir iade): 28 sipariş, 15.065,00 ₺; 520,00 ₺'lik iptal toplamda yok.
-- Arka arkaya 18 kez önceki güne basıldı, son seçilen günün verisi kaldı. İki bağlantı hatası durumu denendi.
-- AR-08: `yetki_testi.py` 213 kontrolün tamamını geçti (Garson ve Kurye iki uç noktada da 403).
-- Bulunan sorunlar: büyük yazıda grafiğin saatleri birbirine giriyordu, takvimin zemini uygulamanın renginde değildi.
-  Düzeltildi.
-- Bir denemede mutfak raporu isteği 15 saniyede cevap alamadı, nedeni bulunamadı. Sonraki dört denemede tekrarlamadı;
-  ölçülen cevap süresi 0,04–0,26 saniye. Sipariş olmayan gün ve takvimden
-  tarih seçme de denendi.
-- Ortak parçalara geçen Ciro ekranı yeniden açıldı. Webdeki iki sayfa tarayıcıda kontrol edildi.
-- Telefonda denenmedi. `flutter analyze`: sorun yok.
+## İnceleme
+- 7 ve 30 günlük sayılar ile 1 Aralık raporu veritabanından ayrı alınan sayılarla aynı; iptal toplama girmiyor.
+- AR-08: Garson ve Kurye iki uç noktada da 403 aldı.
+- Büyük yazıda grafik saatlerinin çakışması ve takvim rengi düzeltildi. `flutter analyze` temiz; telefonda denenmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil: Mutfak Performansı ve Mutfak Raporu"

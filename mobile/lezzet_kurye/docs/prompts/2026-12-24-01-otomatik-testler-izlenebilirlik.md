@@ -6,6 +6,8 @@
 - **Referans verilen dokümanlar:** hocanın örnek projesi (`flutter_pdp`: prompts/README, 01 ve 11 numaralı prompt
   kümeleri, test/), README.md (PDD çalışma akışı), 03-teknik-mimari.md (bölüm 3, 4, 10), 05-arayuz-kurallari.md,
   modules/*.md (test senaryoları), prompts/README.md
+- **Amaç:** Otomatik testleri yazmak ve komut → kod → test izlenebilirliğini kurmak.
+- **Kabul kriterleri:** `flutter test` 34/34, `flutter analyze` 0 sorun; her kod dosyasının başında PDD kaydı.
 
 ## Komut
 
@@ -66,16 +68,9 @@
 - **CI:** `.github/workflows/ci.yml`'nin Mobil işine `flutter test` eklendi.
 
 ## İnceleme
-
-- İlk çalıştırmada 6 ekran testi düştü:
-  - Sahte sunucu okunmamış bildirim sayısını yanlış biçimde veriyordu. Doğrusu `data.unreadCount`, testteki cevap
-    düzeltildi.
-  - Varsayılan 800×600 test ekranında "Giriş Yap" düğmesi ekranın dışında kalıyordu. Testler telefon boyutunda
-    çalıştırıldı.
-- Uygulama kodunda hata bulunmadı.
-- Son durum: `flutter test` **34/34 geçti**, `flutter analyze` **0 sorun**.
-- Sepet değişikliği testle doğrulandı (OT-18, OT-19). Uygulama telefona yeniden kurulmadı; bir sonraki telefon
-  denemesinde menü ve sepet ekranına bakılacak (GA-02).
+- İlk çalıştırmada düşen 6 ekran testi, sahte sunucunun cevabı ve test ekran boyutu düzeltilerek geçti.
+- Uygulama kodunda hata bulunmadı. Sepet değişikliği OT-18 ve OT-19 ile doğrulandı.
+- Son durum: `flutter test` 34/34, `flutter analyze` 0 sorun.
 
 ## Commit
 

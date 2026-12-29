@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** NTF-03, NTF-04
 - **Referans verilen dokümanlar:** modules/bildirimler-ayarlar.md, 04-veritabani-tasarimi.md (8. bölüm),
   05-arayuz-kurallari.md; sunucuda `Helpers/PushNotifier`, `CourierNotifications`, `WaiterNotifications`
+- **Amaç:** Garson ve kurye için bildirim geçmişi ekranını ve sunucudaki `Notifications` tablosunu yapmak.
+- **Kabul kriterleri:** BA-01…BA-11; OT-27.
 
 ## Komut
 
@@ -52,50 +54,34 @@ bugün mobilde bildirimler ekranını yapalım. modules/bildirimler-ayarlar.md'd
   "Teslimatlarım" yazısı kesildiği için ana ekranlardaki "Yenile" düğmesi kaldırıldı; liste aşağı çekince ve
   kendiliğinden yenileniyor.
 
-## İnceleme ve test
-- Uçtan uca sunucu testi (geçici işletme, sonra silindi): 22 kontrolün tamamı geçti. Mutfak "hazır" yapınca iki
-  garsona birer, kurye atanınca kuryeye kayıt düştü; Admin'e kayıt düşmedi. Kurye garsonun bildirimini görmedi.
-  Başkasının bildirimiyle `MarkRead` ve `Delete` "Bildirim bulunamadı." aldı, kayıt değişmedi. İptal bildirimi
-  geldi, kapanan siparişte `orderOpen` false döndü. 31 günlük kayıt yeni bildirimle silindi. Admin 403 aldı.
-- `yetki_testi.py`: 225 kontrolün tamamı geçti. Birim testleri: 64 testin hepsi geçti.
-- Gerçek ekranlar geçici bir Flutter testiyle test sunucusuna bağlanarak denendi (390 px, 320 px, 1,5 kat yazı).
-  Zil rozeti, "Bugün / Dün / tarih" başlıkları, masaya geçiş, kapanmış masa ve iptal edilen teslimat mesajı,
-  kaydırarak silme ve geri alma, tümünü okundu yapma, kuryenin Teslimatlarım'a dönmesi, boş liste, bağlantı
-  hatası ve "Tekrar Dene" çalıştı.
-- Bulunan ve düzeltilen sorunlar: "Geri al" düğmeli şerit bu Flutter sürümünde kendiliğinden kapanmıyordu, bu
-  yüzden silme sunucuya hiç gitmiyordu (`persist: false` ile düzeldi). Başlıklar dar ekranda kesiliyordu.
-- Bildirimler ekranı telefonda açılıp kapatıldı (boş liste); bildirim gelmesi telefonda denenmedi. `flutter analyze`: sorun yok.
+## İnceleme
+- Uçtan uca sunucu testi 22/22: herkes yalnız kendi bildirimini görür, başkasınınkini silemez, Admin 403 alır.
+- Ekran testi: zil rozeti, gün başlıkları, masaya geçiş, kaydırarak silme ve geri alma çalıştı.
+- "Geri al" şeridinin kapanmaması yüzünden silmenin sunucuya gitmemesi düzeltildi (`persist: false`).
+- `flutter analyze` temiz; bildirimin gelmesi telefonda denenmedi.
 
 ## Aynı gün verilen ek komutlar
-Bildirimler bittikten sonra uygulama telefona kurulup denenirken verilen komutlar (yazıldığı gibi):
+Uygulama telefona kurulup denenirken verilen komutlar (yazıldığı gibi):
 
 ```
 [ekran görüntüsü] ekranın sağ tarafında yemeksepeti yazısı üstüste binmiş gibi sanki bi de değişik bir yazı var bunu bir düzelt
 ```
-Kurye kartında kanal rozeti ile platformun sipariş numarası tek satıra sığmıyordu (telefonun yazı boyutu büyük).
-Rozette yalnız kanal adı kaldı, numara altta "Platform no: …" satırına alındı; rozet yazısı artık taşmaz, kısalır
-(`widgets/order_card.dart`, `widgets/channel_badge.dart`).
+- Kurye kartında kanal rozetinde yalnız kanal adı kaldı, platform numarası alt satıra alındı (`order_card.dart`, `channel_badge.dart`).
 
 ```
 bi de tel de geri duşuna bastığımda bi önceki sayfa neyse ona dönmesi gerekmiyor mu . direkt uygulamadan cıkıyor bu ???
 ```
-Telefonda denendi: iç ekranlarda geri tuşu doğru çalışıyordu; sorun garsonun "Hazır Siparişler" sekmesindeydi.
-Sekmedeyken geri tuşu artık Masalar'a döner.
+- Geri tuşu iç ekranlarda doğruydu; garsonun "Hazır Siparişler" sekmesinde artık Masalar'a döner.
 
 ```
 bi de şunu yapalım mesela şu an ekran d aüstte 2 dolu 22 boş masa diye gösteriyor ya 2 doluya bastığımda sadece 2 dolu masayı göstersin mesela . kontrol etmesi ya da yönetmesi böyle daha kolay olur
 ```
-Masalar ekranındaki Dolu / Boş kutuları süzgeç oldu; tekrar dokununca ya da "Tümünü göster"e basınca hepsi gelir.
-Sayılar seçili bölümün masalarıdır (`screens/waiter/tables_tab.dart`).
+- Masalar ekranındaki Dolu / Boş kutuları süzgeç oldu; tekrar dokununca hepsi gelir (`tables_tab.dart`).
 
 ```
 burda mesela masalar kısmında geri tuuna bastığımda direkt cıkıyo normalde uygulamalarda cıkmadan önce bir bildirim verme z mi cıkmak istiyormusunu zdiye
 ```
-Ana ekranlara (garson, kurye, Admin) `ExitGuard` eklendi: ilk geri basışta "Çıkmak için tekrar geri tuşuna basın."
-yazar, 2 saniye içinde ikinci basışta uygulama kapanır.
-
-Bu dört değişiklik gerçek telefonda (Android, USB ile geliştirme sunucusuna bağlı) ekran görüntüsü alınarak
-denendi. `flutter analyze`: sorun yok.
+- Ana ekranlara `ExitGuard` eklendi: ilk geri basışta uyarı, 2 sn içinde ikincisinde çıkış. Dört değişiklik telefonda denendi; `flutter analyze` temiz.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil: Bildirimler"

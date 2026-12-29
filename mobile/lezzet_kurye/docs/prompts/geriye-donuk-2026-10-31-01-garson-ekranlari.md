@@ -5,6 +5,8 @@
 - **Komut metni:** O gün verilen komut kaydedilmedi. Konuşma kaydı da yok. Aşağıdaki özet, commit mesajından ve
   kodun ilk hâlinden 2026-12-24'te derlendi. **Verilen komutun birebir kopyası değildir.**
 - **Bugünkü gereksinim karşılıkları:** AUTH-10, TBL-01, TBL-02, ORD-01…ORD-03, NTF-02
+- **Amaç:** Garson için masalar, sipariş alma ve hazır bildirimi ekranlarını yapmak.
+- **Kabul kriterleri:** GA-01…GA-07; OT-18…OT-24, OT-31.
 
 ## İstenen işin özeti (commit'ten)
 

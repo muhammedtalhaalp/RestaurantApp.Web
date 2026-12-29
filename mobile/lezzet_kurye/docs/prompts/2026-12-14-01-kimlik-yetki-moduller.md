@@ -6,6 +6,8 @@
 - **Referans verilen dokümanlar:** 02-fonksiyonel-gereksinimler.md, 03-teknik-mimari.md; sunucuda
   `AuthController`, `Filters/JwtAuthorizeAttribute`, controller'lardaki `[JwtAuthorize]` satırları; mobilde
   `core/session.dart`, `core/api_client.dart`
+- **Amaç:** Rol × işlem yetki matrisini ve modül dokümanlarını (ekranlar, senaryolar) yazmak.
+- **Kabul kriterleri:** Matristeki her satır controller'daki `[JwtAuthorize]` ile aynı; her modülün test senaryoları kodlu (KP, GA, KU, AR, PE, BA).
 
 ## Komut
 Öğrencinin verdiği komut:
@@ -57,18 +59,10 @@ bugün 06-kimlik-yetki.md ile modules klasörünü yapalım. kimlik kısmında g
   tutulacak.
 - Kayıt ekranı Admin girişiyle aynı gün açılacak; yoksa kayıt olan restoran sahibi mobilde giriş yapamaz.
 
-## İnceleme ve test
-- Matristeki her satır controller'daki `[JwtAuthorize]` satırıyla karşılaştırıldı. Sınıf ve action
-  filtrelerinin ikisinin de uygulandığı hesaba katıldı.
-- Denetimlerin sırası ve mesajları `JwtAuthorizeAttribute`'tan, token süresi `JwtHelper`'dan, 30 sn önbellek
-  `UserStatus`'tan okundu.
-- İlk taslakta iki yanlış bulunup düzeltildi:
-  - YT-01'de uç noktanın web'de garson tarafından kullanıldığı yazılmıştı. Kodda bu veriyi yalnız Admin'e
-    açık Mutfak Raporu sayfası kullanıyor. Bulgu "fazla açık uç nokta" olarak yeniden yazıldı.
-  - Profil modülünde şifre alanlarının "göster" düğmeli olduğu ve kod kutusuna yapıştırmanın çalıştığı
-    yazılmıştı. Kodda "göster" düğmesi yalnız giriş ekranında var. Cümle düzeltildi.
-- Yetki senaryoları (YS-01…11) bu adımda çalıştırılmadı. Aşama 4'teki testlerin girdisi olarak yazıldı.
-- Uygulama kodu değişmediği için `flutter analyze` çalıştırılmadı.
+## İnceleme
+- Matris controller'lardaki yetki satırlarıyla karşılaştırıldı; sınıf ve action filtrelerinin ikisi de hesaba katıldı.
+- İlk taslaktaki iki yanlış (YT-01'in açıklaması, şifre alanlarında "göster" düğmesi) düzeltildi.
+- Yetki senaryoları (YS-01…11) test aşamasının girdisi olarak yazıldı. Kod değişmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil PDD: kimlik-yetki ve modül dokümanları"

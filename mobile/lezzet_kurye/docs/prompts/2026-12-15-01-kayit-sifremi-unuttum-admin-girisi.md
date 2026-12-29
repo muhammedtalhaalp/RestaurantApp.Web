@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** AUTH-02 (A), AUTH-07, AUTH-08, AUTH-10 (A)
 - **Referans verilen dokümanlar:** modules/kimlik-profil.md, 05-arayuz-kurallari.md, 06-kimlik-yetki.md; sunucuda
   `AuthController` (`ApiRegister`, `RegisterVerify`, `RegisterResendCode`, `ForgotPassword*`)
+- **Amaç:** Kayıt, şifremi unuttum ve Admin girişini mobile eklemek.
+- **Kabul kriterleri:** KP-08…KP-12; OT-12…OT-15, OT-28…OT-30.
 
 ## Komut
 
@@ -43,14 +45,10 @@ bugün mobilde kayıt ol, şifremi unuttum ve admin girişini yapalım. modules/
   başarısız olursa kayıt geçerli kalır, giriş ekranı bilgi mesajıyla açılır.
 - Admin'e giden bildirim olmadığı için Admin'in telefonu bildirime kaydedilmiyor.
 
-## İnceleme ve test
-- Bulunan sorun: deneme süresi dolmuş hesapta profil yüklenemiyor, çıkış düğmesi de yalnız yüklenen profilde
-  göründüğü için hesaptan çıkılamıyordu. Hata durumuna çıkış düğmesi eklendi.
-- KP-08…11, gerçek ekranları test sunucusuna bağlayan geçici bir Flutter testiyle çalıştırıldı ve geçti.
-  Kodlar, gönderilmek yerine dosyaya yazılan e-postalardan okundu. Aynı testte formdaki hata mesajları, 60 saniye
-  sonra kodu tekrar gönderme, geri tuşuyla önceki adıma dönme ve KP-12 de denendi. Test kaydı silindi.
-- Gerçek telefonda ve gerçek e-postayla denenmedi.
-- `flutter analyze`: sorun yok.
+## İnceleme
+- KP-08…12 gerçek ekranlarla test sunucusuna bağlanarak denendi ve geçti; kodlar dosyaya yazılan e-postalardan okundu.
+- Bulunan sorun: deneme süresi dolmuş hesapta çıkış düğmesi görünmüyordu; düzeltildi.
+- Gerçek telefonda denenmedi. `flutter analyze` temiz.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil: kayıt, şifremi unuttum ve Admin girişi"

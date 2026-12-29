@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** DLV-05, PROF-03
 - **Referans verilen dokümanlar:** modules/kurye.md (14 numaralı ekran), modules/bildirimler-ayarlar.md (6 numaralı
   ekran), 05-arayuz-kurallari.md; sunucuda `CourierController`, `DeviceController`
+- **Amaç:** Kurye teslimat geçmişini ve Ayarlar ekranını yapmak.
+- **Kabul kriterleri:** KU-06…KU-08, BA-06, BA-07; OT-17, OT-25, OT-26.
 
 ## Komut
 
@@ -43,31 +45,9 @@ mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yapalım. modules/ku
     `https://` ile başlamayan adres artık kabul edilmiyor.
 
 ## İnceleme
-
-- Sunucu testi (geçici restoran, iki kurye, garson, Admin): 14/14. Bugün 3 teslimat (nakit 300, kart 150,
-  online 150); dün 1 teslimat; ikinci kurye yalnız kendi siparişini görür; ileri tarih ve bozuk tarih
-  reddedildi; garson ve Admin 403; kasiyer kasayı kapatınca "teslim edilmeyen" ve "elde kalan" 0 ₺ ve satırlar
-  "kasaya verildi"; bildirimi kapatmak cihazı siler ama çıkış kaydı yazmaz, normal çıkış yazar. Test kayıtları
-  silindi.
-- Yetki testi 231/231, `dotnet test` 64/64, `flutter analyze` temiz.
-- Ekran testi (gerçek ekranlar, test sunucusu): 390 px, 320 px ve 1,5 kat yazı. İleri gün oku bugün pasif;
-  boş gün mesajı; sunucuya ulaşılamayınca "Tekrar Dene" çalışıyor. Ayarlar'da hatalı adres reddedildi, aynı adres
-  soru sormadı, vazgeçince adres ve oturum değişmedi.
-- Testte görülüp düzeltilenler: Ayarlar'da "Değiştir" düğmesi temadan tam genişlik alıp satırı bozuyordu;
-  geçmiş kartında kanal adı gereksiz kısalıyordu ("Yemeksep…"); büyük yazıda "Kasaya teslim edilmedi" sığmıyordu
-  ("Kasaya verilmedi" yapıldı).
-- Gerçek telefonda (Xiaomi):
-  - Garson hesabıyla bildirimi kapatınca sunucudaki cihaz kaydı silindi, Sistem Kayıtları'na çıkış yazılmadı;
-    uygulama tamamen kapatılıp açılınca anahtar kapalı kaldı ve telefon kaydolmadı; açınca yeniden kaydoldu.
-  - Sunucu adresi `127.0.0.1:50693` yapıldı: önce soruldu, çıkış yapıldı, giriş ekranı yeni adresi gösterdi,
-    uygulama kapatılıp açılınca adres kaldı. (Bu adresle giriş 400 verdi: bilgisayardaki IIS Express yalnız
-    `localhost` adını kabul ediyor, uygulamanın hatası değil.) Giriş ekranından "Varsayılan"a dönüldü.
-  - Geçici restoranın kuryesiyle: Teslimatlarım → "Geçmiş"; bugün 3 teslimat ve tutarlar doğru, oklarla 20 ve 19
-    Aralık, takvimde ileri günler pasif, 20'yi seçmek çalışıyor; kasiyer kasayı kapatınca yenileyince "teslim
-    edilmeyen" ve "elde kalan" 0 ₺ (yeşil), satırlar "Kasaya verildi".
-  - Görülüp düzeltilen: Ayarlar'daki anahtar açıkken kırmızıydı (temadaki renk "Acil sipariş" için); marka moru
-    yapıldı.
-  - Geçici restoran silindi; telefonda kuryeden çıkış yapıldı.
+- Sunucu testi 14/14: kurye yalnız kendi teslimatlarını görür, ileri ve bozuk tarih reddedilir, garson ve Admin 403 alır.
+- Gerçek telefonda: bildirim anahtarı cihaz kaydını siler ve geri ekler, sunucu adresi değişince çıkış yapılır, geçmiş tutarları doğru.
+- Ayarlar'daki taşan düğme, kısalan kanal adı ve kırmızı anahtar rengi düzeltildi. `flutter analyze` temiz.
 
 ## Commit
 

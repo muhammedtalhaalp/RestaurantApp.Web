@@ -5,6 +5,8 @@
 - **İlgili gereksinimler:** FCST-01…05
 - **Referans verilen dokümanlar:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda
   `ForecastController.GetLatest`
+- **Amaç:** Admin için Satış Tahmini ekranını yapmak.
+- **Kabul kriterleri:** AR-05, AR-06, AR-11…AR-13; OT-04.
 
 ## Komut
 
@@ -42,16 +44,10 @@ bugün mobilde adminin satış tahmini ekranını yapalım. modules/admin-raporl
 - Bütün ürünlerin maliyet kartı varsa sayı yerine "Bütün ürünler için" yazar.
 - Webdeki ürün arama, kategori süzgeci, sıralama ve "Teknik ayrıntılar" bölümü mobile alınmadı.
 
-## İnceleme ve test
-- Gerçek ekranlar geçici bir Flutter testiyle test sunucusuna bağlanarak denendi (390 px; 320 px ve 1,5 kat yazı).
-- 20 Aralık tahmini: 74 porsiyon, 23 adet, 17.970,00 ₺; geçen hafta 81 porsiyon. Veritabanından ayrı alınan
-  toplamlarla aynı. Webin önceki JavaScript hesabı aynı veriyle çalıştırıldı: toplamlar, 50 ürünün sayısı ve
-  güvenilirlik birebir aynı.
-- Malzeme ihtiyacının ilk beş satırı veritabanıyla karşılaştırıldı: dördü aynı, birinde yuvarlamadan 1 gram fark var.
-- Üç geçici restoranla denendi (sonra silindi): tahmini olmayan, 3 günlük satışı olan, tahmini 3 gün eski kalan.
-- Bağlantı kesilince eski veri uyarıyla kaldı; ilk açılışta hata ve "Tekrar Dene" çalıştı.
-- AR-13: `yetki_testi.py` 213 kontrolün tamamını geçti (Garson ve Kurye 403). Birim testleri: 63 testin hepsi geçti.
-- Telefonda denenmedi. `flutter analyze`: sorun yok.
+## İnceleme
+- 20 Aralık tahmini veritabanı ve web'in eski hesabıyla aynı (74 porsiyon, 23 adet, 17.970,00 ₺).
+- Tahmini olmayan, az satışlı ve eski tahminli üç geçici restoranla denendi; bağlantı hatasında eski veri uyarıyla kaldı.
+- AR-13: Garson ve Kurye 403 aldı. `flutter analyze` temiz; telefonda denenmedi.
 
 ## Commit
 Bu kaydın eklendiği commit: "Mobil: Satış Tahmini"
