@@ -65,7 +65,7 @@ tablonun mobil uygulamada nasıl kullanıldığını gösterir: **D** = mobil ek
 Ders şartı olan en az 15 tablo karşılanmaktadır. Mobil ekranlar 34 tablonun 22'sini doğrudan ya da sunucu
 üzerinden kullanır. Yalnız web'de kalanlar: hijyen, kroki öğeleri, aylık giderler, maliyet ayarları, yazıcı
 programları, hesap işlem kaydı, LezzetPOS yönetim paneli ve destek tabloları. 23–34 numaralı tablolar bu doküman
-ilk yazıldıktan sonra web için eklendi (`Database/026`–`030`); 2026-12-24 teslim kontrolünde listeye işlendi.
+ilk yazıldıktan sonra web için eklendi (`Database/026`–`030`); 2026-12-24'te listeye işlendi.
 Bildirim geçmişi için `Notifications` tablosu bu proje için eklenmiştir (`Database/033_Notifications.sql`).
 
 ## 3. ER diyagramı (mobil kapsamındaki tablolar)

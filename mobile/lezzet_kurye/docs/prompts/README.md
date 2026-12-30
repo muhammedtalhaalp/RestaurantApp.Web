@@ -107,4 +107,4 @@ Senaryo kodları `../modules/*.md` (telefonda denenen), OT kodları `../07-test-
 | 2026-12-21-02 | DLV-05, PROF-03 | `delivery_history_screen`, `settings_screen`, `widgets/server_address_dialog` | `courier_models`, `courier_service`, `push_service`, `login_screen` | KU-06…KU-08, BA-06, BA-07; OT-17, OT-25, OT-26 |
 | 2026-12-23-01 | bütün gereksinimler | `widgets/user_avatar` | `push_service`, `waiter_home_screen`, `deliveries_screen`, `profile_screen` | 22 ekran telefonda; KP-13…KP-16, BA-12; OT-34 |
 | 2026-12-24-01 | NFR, kalite kapısı | `test/*` (34 otomatik test), `docs/07-test-ve-kalite.md` | `core/api_client` (test istemcisi), `models/waiter_models` (`Cart`), `waiter/menu_screen`, CI | `flutter test` 34/34, `flutter analyze` 0 sorun |
-| 2026-12-24-02 | teslim şartları | `README`, `docs/08`, `tool/ekran_goruntuleri`, `docs/ekran-goruntuleri/*`, geriye dönük 5 kayıt | `order_card` (yazı tipi), `docs/04` (34 tablo) | `flutter test`, `flutter analyze` |
+| 2026-12-24-02 | teslim şartları | `README`, `tool/ekran_goruntuleri`, `docs/ekran-goruntuleri/*`, geriye dönük 5 kayıt | `order_card` (yazı tipi), `docs/04` (34 tablo) | `flutter test`, `flutter analyze` |

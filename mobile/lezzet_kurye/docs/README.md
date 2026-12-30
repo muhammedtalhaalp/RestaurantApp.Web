@@ -15,7 +15,6 @@ dayanılarak yazılır, üretilen kod incelenip test edildikten sonra dokümanla
 | [05-arayuz-kurallari.md](05-arayuz-kurallari.md) | Tasarım dili, renkler, bileşenler, yükleniyor/hata/boş durumları, metin ve erişilebilirlik, rapor ekranları | Hazır |
 | [06-kimlik-yetki.md](06-kimlik-yetki.md) | Roller, giriş ve token, sunucu denetimleri, şifre akışları, rol × işlem yetki matrisi, web–mobil yetki farkları, yetki test senaryoları | Hazır |
 | [07-test-ve-kalite.md](07-test-ve-kalite.md) | Otomatik testler (OT-01…34), telefon senaryoları, kalite kapısı, test edilmeyenler | Hazır |
-| [08-teslim-kontrolu.md](08-teslim-kontrolu.md) | Ders şartları tek tek, karşılandıkları yer, teslim kontrolünde düzeltilenler | Hazır |
 | [modules/](modules/README.md) | Her modül için ayrıntılı tanım: kimlik-profil, garson, kurye, admin raporları, personel, bildirimler-ayarlar | Hazır |
 | [prompts/](prompts/README.md) | Yapay zekâya verilen komutların kaydı ve komut → kod → test izlenebilirlik tablosu | Devam ediyor |
 

@@ -129,7 +129,6 @@ Ekranlar telefon boyutunda (360×780) kurgusal verilerle çizilir ve `docs/ekran
 | [05 Arayüz kuralları](docs/05-arayuz-kurallari.md) | Renkler, bileşenler, yükleniyor/hata/boş durumları |
 | [06 Kimlik ve yetki](docs/06-kimlik-yetki.md) | Roller, giriş, rol × işlem yetki matrisi |
 | [07 Test ve kalite](docs/07-test-ve-kalite.md) | Otomatik testler, telefon senaryoları, kalite kapısı |
-| [08 Teslim kontrolü](docs/08-teslim-kontrolu.md) | Ders şartları tek tek ve karşılandıkları yer |
 | [modules/](docs/modules/README.md) | Modül başına ekranlar, uç noktalar, iş kuralları, test senaryoları |
 | [prompts/](docs/prompts/README.md) | Yapay zekâya verilen komutlar ve komut → kod → test tablosu |
 

@@ -13,7 +13,7 @@
 ```
 1. mobil klasördeki README hâlâ flutter'ın boş şablonu. baştan yaz: uygulama ne, roller ve ekranlar, nasıl çalışıyor (sunucu, jwt, bildirim), kurulum (flutter sürümü, sunucuyu çalıştırma, apk kurma), telefonu sunucuya bağlama (usb ile adb reverse ve aynı wifi), giriş ve hesaplar, testler, doküman haritası, klasör yapısı.
 2. readme'ye ekran görüntüleri koy. dünkü telefon görüntülerinde eski profil düğmesi ve hata mesajları var, gerçek isimler de görünebilir, onları kullanma. uygulamanın gerçek ekranlarını kurgusal verilerle telefon boyutunda çizen bir araç yaz (sahte sunucuyla), uygulamanın yazı tiplerini yükle, görüntüleri docs/ekran-goruntuleri'ne kaydetsin. normal testlerin içine girmesin, ayrı komutla çalışsın. görüntülere tek tek bak, bozuk bir şey varsa düzelt.
-3. hocanın proje duyurusunu baştan sona oku, her şartı tek tek bizim projeyle karşılaştır: tablo sayısı, ekran sayısı, online backend, kimlik doğrulama, yetki (sunucuda da), çoklu rol, platform, pdd dokümanları, prompt kayıtları, testler, günlük commitler. sayıları tahmin etme, veritabanından, koddan ve git geçmişinden say. docs'a 08-teslim-kontrolu.md olarak yaz. dokümanla gerçek arasında fark bulursan dokümanı düzelt ve kontrol belgesine yaz.
+3. hocanın proje duyurusunu baştan sona oku, her şartı tek tek bizim projeyle karşılaştır: tablo sayısı, ekran sayısı, online backend, kimlik doğrulama, yetki (sunucuda da), çoklu rol, platform, pdd dokümanları, prompt kayıtları, testler, günlük commitler. sayıları tahmin etme, veritabanından, koddan ve git geçmişinden say. dokümanla gerçek arasında fark bulursan dokümanı düzelt.
 4. pdd'den önce yazılan ekranlar için (kurye, garson, tasarım, logo, ilk şifre) git geçmişinden geriye dönük kayıtlar yaz. konuşma kaydı duruyorsa o günkü komutu olduğu gibi koy, durmuyorsa commit'ten özet yaz ve komutun birebir kopyası olmadığını açıkça belirt. uydurma komut yazma. dart dosyalarının başındaki "pdd öncesi" notlarını bu kayıtlara bağla, izlenebilirlik tablosunu güncelle.
 5. en sonda flutter analyze ve flutter test temiz olsun, docs/README ve CLAUDE.md'yi güncelle.
 ```
@@ -37,7 +37,7 @@
 - **Görüntülere bakarken bulunan hata:** kurye kartının üst şeridindeki yazı ("Hazır · Restorandan alın", süre)
   uygulamanın yazı tipini kullanmıyordu. `DefaultTextStyle` tek başına verildiği için yazı telefonun varsayılan
   yazı tipine düşüyordu. `DefaultTextStyle.merge` ile düzeltildi (`widgets/order_card.dart`).
-- **Teslim kontrolü (`docs/08-teslim-kontrolu.md`):**
+- **Teslim kontrolü** (`docs/08-teslim-kontrolu.md`; 2026-12-30'da kaldırıldı: proje belgesi değil, kendi kontrol listemizdi. Bulunan farkların düzeltmesi 04'te kaldı):
   - Duyurudaki her şart, projede karşılandığı yer ve kanıtıyla yazıldı. Sayılar veritabanından, koddan ve git
     geçmişinden sayıldı: 34 tablo, 43 yabancı anahtar, 22 ekran, 34 otomatik test, mobil klasörüne commit atılan
     16 gün.
