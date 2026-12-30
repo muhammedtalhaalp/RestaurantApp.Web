@@ -11,7 +11,7 @@
 ## Komut
 
 ```
-bugün mobilde adminin satış tahmini ekranını yapalım. modules/admin-raporlar.md'deki 18 numaralı ekrana ve FCST-01…05'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde adminin satış tahmini ekranını yap. modules/admin-raporlar.md'deki 18 numaralı ekrana ve FCST-01…05'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucuda Forecast/GetLatest ne dönüyor ona bak, webdeki satış tahmini sayfasını da incele. mobil için yeni endpoint açma, tahmini de mobilde hesaplama.
 2. toplam porsiyon, içecek adedi, ciro ve güvenilirlik şu an webde javascript'te hesaplanıyor. mobilde ikinci kez yazma, bu hesabı sunucuya al, web de mobil de aynı cevabı kullansın. hesap ayrı bir yardımcı sınıfta olsun, birim testi yaz.
@@ -25,7 +25,7 @@ bugün mobilde adminin satış tahmini ekranını yapalım. modules/admin-raporl
 10. tahmin hiç yoksa, veri azsa ya da tahmin eski kaldıysa nedenini yaz, boş sayfa kalmasın. yükleniyor, hata ve eski veri durumlarını da unutma.
 11. admin ana ekranına kartını ekle. ekran salt okunur olsun.
 12. sayıları veritabanından ayrıca alınan toplamlarla karşılaştır, webdeki sayfa da eskisiyle aynı sayıları göstersin. tahmini olmayan ve verisi az olan restoranı da dene. garson ve kurye token'ı 403 alsın. flutter analyze temiz olsun.
-13. dokümanları güncelle, komutun kaydını prompts'a ekle.
+13. dokümanları güncelle.
 ```
 
 ## Sonuç

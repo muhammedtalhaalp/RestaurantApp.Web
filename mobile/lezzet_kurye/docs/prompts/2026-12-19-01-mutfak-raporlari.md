@@ -11,7 +11,7 @@
 ## Komut
 
 ```
-bugün mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yapalım. modules/admin-raporlar.md'deki 19 ve 20 numaralı ekranlara ve KIT-01…03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yap. modules/admin-raporlar.md'deki 19 ve 20 numaralı ekranlara ve KIT-01…03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucuda GetKitchenPerformanceData ve GetKitchenReportByDate ne dönüyor ona bak, webdeki iki sayfayı da incele. mobil için yeni endpoint açma, eksik alan varsa ortak action'a ekle.
 2. KIT-02 ürünlere göre hazırlık süresi istiyor ama veritabanında sadece siparişin hazır olma saati var, ürünün yok. uydurma bir sayı gösterme, gereksinimi saatlere göre süre ve en çok çıkan yemekler olarak düzelt, nedenini değişiklik tablosuna yaz.
@@ -25,7 +25,7 @@ bugün mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yapal�
 10. mutfak raporu takvim gününe göre, gün sonu ise restoranın gün bitişine göre. sayılar farklı çıkabilir, ekranda hangi aralık olduğu yazsın.
 11. yükleniyor, hata, eski veri ve sipariş olmayan gün durumlarını unutma, hızlı basınca eski cevap gelmesin.
 12. sayıları veritabanından ayrıca alınan toplamlarla karşılaştır, iptalli ve iadeli bir günü de dene. garson token'ı 403 alsın. flutter analyze temiz olsun.
-13. dokümanları güncelle, komutun kaydını prompts'a ekle.
+13. dokümanları güncelle.
 ```
 
 ## Sonuç

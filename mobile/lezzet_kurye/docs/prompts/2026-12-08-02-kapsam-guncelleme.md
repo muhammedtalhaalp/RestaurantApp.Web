@@ -22,14 +22,13 @@ tarihini sordu. Öğrencinin kararları:
 Öğrencinin verdiği komut:
 
 ```
-Mobil PDD projesinde kapsamı yeniden belirledik; 01-proje-tanimi.md ve 02-fonksiyonel-gereksinimler.md dokümanlarını yeni kapsama göre güncelleyelim.
+01-proje-tanimi.md ve 02-fonksiyonel-gereksinimler.md dokümanlarını yeni kapsama göre güncelle.
 
 - Mobilde Garson, Kurye ve Admin rolleri olacak; Kasiyer ve mutfak rolleri web'de kalacak.
 - Admin mobilde ağırlıklı olarak bilgi alacak: Ciro, Gün sonu, Satış tahmini, Mutfak performansı ve Mutfak raporu salt okunur olacak. Personel yönetimi (listeleme, ekleme, düzenleme, pasif yapma) Admin'in mobilde işlem yapabildiği tek sayfa olacak.
 - Ürün yönetimi ve sipariş listesi kapsamdan çıksın.
 - Tüm roller için Kayıt + e-posta kodu, Şifremi unuttum, Bildirimler ve Ayarlar; kurye için Teslimat geçmişi eklensin.
 - Gereksinim numaralarını, ekran listesini (hedef 22 ekran) ve 03/04 dokümanlarındaki ilgili yerleri buna göre düzenle. Mevcut ekranları ✅, planlıları 🔜 olarak işaretle.
-- Bu komutun kaydını prompts klasörüne ekle.
 ```
 
 ## Sonuç

@@ -11,7 +11,7 @@
 ## Komut
 
 ```
-bugün mobilde yeni ekran yok, uygulamanın tamamını gerçek telefonda baştan sona deneyelim. 02'deki 22 ekranın hepsine ve modules altındaki test senaryolarına göre git. sırayla şöyle:
+uygulamanın tamamını gerçek telefonda baştan sona dene. 02'deki 22 ekranın hepsine ve modules altındaki test senaryolarına göre git. sırayla şöyle:
 
 1. önce sunucunun ve uygulamanın son halini derle, testler (dotnet test, yetki testi, flutter analyze) temiz mi bak, apk'yı telefona kur. kurarken oturum silinmesin.
 2. telefonda restoran 1'in kendi deneme hesaplarını kullan (admin, garson yağız, kurye mehmet). şifreler test-hesaplari.json'da, onları hiçbir yere yazma, ekran görüntüsünde de görünmesin.
@@ -25,7 +25,7 @@ bugün mobilde yeni ekran yok, uygulamanın tamamını gerçek telefonda baştan
 10. telefonda yazı boyutunu büyütüp birkaç ekrana bak, taşan yazı var mı. denemeden sonra yazı boyutunu eski haline getir.
 11. bulduğun hataları düzelt, düzelttikten sonra aynı adımı telefonda yeniden dene.
 12. restoran 1'de test için açtığın sipariş, personel, bildirim gibi kayıtları ve geçici restoranı sil. raporlar yine eskisi gibi olsun. telefonda en son benim bıraktığım hesap açık kalsın.
-13. sonuçları modüllerdeki test senaryolarına işle, dokümanlarda kalan eski "planlı" işaretlerini düzelt, komutun kaydını prompts'a ekle.
+13. sonuçları modüllerdeki test senaryolarına işle, dokümanlarda kalan eski "planlı" işaretlerini düzelt.
 ```
 
 ## Sonuç

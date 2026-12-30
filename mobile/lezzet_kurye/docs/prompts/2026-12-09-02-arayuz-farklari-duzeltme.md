@@ -11,13 +11,13 @@
 Öğrencinin verdiği komut:
 
 ```
-05-arayuz-kurallari.md'deki kod farklarını (UI-01…09) şimdi düzeltelim; doküman kodun gerçek hâlini anlatsın, düzeltme listesi dokümandan kalksın.
+05-arayuz-kurallari.md'deki kod farklarını (UI-01…09) düzelt; doküman kodun gerçek hâlini anlatsın, düzeltme listesi dokümandan kalksın.
 
 - Ortak geri bildirim parçalarını (goToLogin, showMessage, EmptyCard, bağlantı uyarısı) lib/widgets altına taşı; kurye, profil ve garson ekranları aynılarını kullansın.
 - Garson sekmelerinde eski veri varken bağlantı hatası gösterilsin, masa detayı aşağı çekerek yenilensin.
 - Ekranlarda elle yazılmış renkleri temaya taşı; ana düğme büyük yazıda kesilmesin; tarih biçimi için ortak fonksiyon ekle; profil düğmesi 48 px ve açıklamalı olsun.
 - Admin girişi gibi ayrı gün işi olan maddeleri gereksinim dokümanında takip et, 05'ten çıkar.
-- flutter analyze temiz olsun, uygulama derlensin. Bu komutun kaydını prompts klasörüne ekle.
+- flutter analyze temiz olsun, uygulama derlensin.
 ```
 
 ## Sonuç

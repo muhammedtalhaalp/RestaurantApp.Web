@@ -13,13 +13,13 @@
 Öğrencinin verdiği komut:
 
 ```
-bugün 06-kimlik-yetki.md ile modules klasörünü yapalım. kimlik kısmında girişten çıkışa kadar ne oluyorsa (token ne kadar geçerli, nerde saklanıyor, ilk şifre, kodla şifre değiştirme, hesap pasif yapılınca telefonda ne oluyor) koddan bakarak yaz, uydurma.
+06-kimlik-yetki.md ile modules klasörünü yap. kimlik kısmında girişten çıkışa kadar ne oluyorsa (token ne kadar geçerli, nerde saklanıyor, ilk şifre, kodla şifre değiştirme, hesap pasif yapılınca telefonda ne oluyor) koddan bakarak yaz, uydurma.
 
 - bir de rol x işlem tablosu istiyorum: admin, garson, kurye neyi yapabiliyor neyi yapamıyor, hangi endpoint ve sunucu bunu nerde engelliyor. daha yapılmamış admin ekranlarını planlı diye işaretle.
 - modules altında her modül için ayrı dosya aç (giriş/profil, garson, kurye, admin raporları, personel, bildirimler-ayarlar). içinde ekranlar, kullandığı endpointler, iş kuralları ve test senaryoları olsun.
 - planlı modüllerde sunucuda endpoint yoksa ne eklenmesi gerektiğini yaz ama kodu şimdi yazma.
 - web tarafındaki yetkiyle uyuşmayan bi yer görürsen kodu değiştirme, dokümana not düş bana da söyle.
-- readme'deki tabloyu güncelle, bu komutun kaydını prompts'a ekle.
+- readme'deki tabloyu güncelle.
 ```
 
 ## Sonuç

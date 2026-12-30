@@ -11,7 +11,7 @@
 ## Komut
 
 ```
-bugün mobilde adminin ana ekranını ve ciro sayfasını yapalım. modules/admin-raporlar.md'deki 15 ve 16 numaralı ekranlara göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde adminin ana ekranını ve ciro sayfasını yap. modules/admin-raporlar.md'deki 15 ve 16 numaralı ekranlara göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucuda GetFinancialData ve GetChannelReport ne dönüyor ona bak. webin kullandıklarını kullan, aynı hesabı mobilde tekrar yazma.
 2. ödeme türleri (nakit, kart, yemek kartı, online, ödenmemiş) dönem bazında dönmüyor. yeni endpoint açma, GetChannelReport'un cevabına ödeme dağılımını ve ortalama adisyonu ekle, webdeki sayfa bozulmasın.
@@ -23,7 +23,7 @@ bugün mobilde adminin ana ekranını ve ciro sayfasını yapalım. modules/admi
 8. satış kanallarını brüt, komisyon ve net olarak listele. en çok satan yemekleri de koy, içecekler girmesin.
 9. yükleniyor, hata, eski veri ve boş durumlarını unutma. dönem hızlı hızlı değiştirilince eski cevap yeni seçimin üstüne yazılmasın.
 10. AR-01, AR-02, AR-06 ve AR-07 senaryolarını dene, mobildeki sayılar webin gördüğüyle aynı mı karşılaştır. flutter analyze temiz olsun.
-11. dokümanları güncelle, komutun kaydını prompts'a ekle.
+11. dokümanları güncelle.
 ```
 
 ## Sonuç

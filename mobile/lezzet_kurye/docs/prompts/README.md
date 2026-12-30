@@ -61,9 +61,9 @@ kaydı tutulmamıştı. Bunlar 2026-12-24'te `geriye-donuk-` önekli beş kayıt
 | [geriye-donuk-2026-10-31-01](geriye-donuk-2026-10-31-01-garson-ekranlari.md) Garson ekranları | `74d4b99` | Yok; commit'ten özet |
 | [geriye-donuk-2026-10-31-02](geriye-donuk-2026-10-31-02-koyu-tasarim-ve-simge.md) Koyu tasarım ve simge | `73a6223`, `1bd6afc` | Yok; commit'ten özet |
 | [geriye-donuk-2026-11-17-01](geriye-donuk-2026-11-17-01-ortak-logo.md) Ortak logo | `75bec22` | Konuşma kaydından, olduğu gibi |
-| [geriye-donuk-2026-12-03-01](geriye-donuk-2026-12-03-01-ilk-giris-sifre.md) İlk girişte şifre | `b868c28` | Konuşma kaydından, olduğu gibi |
+| [geriye-donuk-2026-12-03-01](geriye-donuk-2026-12-03-01-ilk-giris-sifre.md) İlk girişte şifre | `b868c28` | Yok; o günkü kısa mesaj yalnız atıftı, commit'ten özet |
 
-Ekim kayıtlarının konuşması saklanmadığı için komut metni yoktur; o kayıtlardaki özet verilen komutun birebir
+Ekim kayıtlarının konuşması saklanmadığı, 3 Aralık'ın mesajı da işi anlatmadığı için komut metni yoktur; o kayıtlardaki özet verilen komutun birebir
 kopyası **değildir** ve bu her kayıtta yazar.
 
 ## İzlenebilirlik: komut → kod → test

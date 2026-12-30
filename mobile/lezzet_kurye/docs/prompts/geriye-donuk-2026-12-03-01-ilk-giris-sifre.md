@@ -2,19 +2,19 @@
 
 - **Tarih:** 2026-12-03 (PDD dokümanlarından önce)
 - **Kaynak:** commit `b868c28` "Kayıtta e-posta doğrulama, ilk girişte şifre belirleme, sade hata mesajları"
-- **Komut metni:** Aşağıdaki komut o günün konuşma kaydından **olduğu gibi** alındı. Komut, aynı gün yapılan
-  güvenlik taramasında açık kalan dört maddeye devam edilmesini istiyor. Maddelerden biri, yöneticinin verdiği
-  geçici şifrenin ilk girişte değiştirilmemesiydi. O gün bir komut kaydı dosyası açılmamıştı; bu dosya
-  2026-12-24'te geriye dönük olarak yazıldı.
+- **Komut metni:** O günkü mesaj yalnız "açık kalan 4 işlemden devam" idi; aynı gün yapılan güvenlik taramasında
+  açık kalan maddelere atıf yapıyordu ve işin kendisini anlatmıyordu. Aşağıdaki özet, o maddelerden ve commit'ten
+  2026-12-24'te derlendi. **Verilen komutun birebir kopyası değildir.**
 - **Bugünkü gereksinim karşılığı:** AUTH-04
 - **Amaç:** Geçici şifreyle ilk girişte kullanıcının kendi şifresini belirlemesini sağlamak.
 - **Kabul kriterleri:** KP-04; OT-15.
 
-## Komut
+## İstenen işin özeti
 
-```
-açık kalan 4 işlemden devam
-```
+- Yeni işletme kaydı, e-postaya giden 6 haneli kodla doğrulansın.
+- Yöneticinin verdiği geçici şifreyle ilk girişte kullanıcı kendi şifresini belirlesin; belirleyene kadar başka
+  sayfa açılmasın, mobil uygulama da şifre ekranını göstersin.
+- Hata mesajlarında teknik ayrıntı görünmesin; ayrıntı sunucu günlüğüne yazılsın.
 
 ## Sonuç
 

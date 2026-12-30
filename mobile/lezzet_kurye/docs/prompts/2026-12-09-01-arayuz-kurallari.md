@@ -12,7 +12,7 @@
 Öğrencinin verdiği komut:
 
 ```
-Mobil PDD projesinde 05-arayuz-kurallari.md dokümanını hazırlayalım. Dokümanı uydurma değil, mevcut Flutter kodundan (tema, ortak widget'lar, ekranlar) okuyarak yaz.
+05-arayuz-kurallari.md dokümanını hazırla. Dokümanı uydurma değil, mevcut Flutter kodundan (tema, ortak widget'lar, ekranlar) okuyarak yaz.
 
 - Tasarım dili: renkler, yazı tipleri, boşluklar, köşe yuvarlaklıkları; web paneliyle (LezzetPOS mor teması) uyum.
 - Ortak bileşenler: kart, buton, rozet, alt sayfa (bottom sheet), diyalog; hangi ekranda nasıl kullanıldığı.
@@ -20,7 +20,6 @@ Mobil PDD projesinde 05-arayuz-kurallari.md dokümanını hazırlayalım. Doküm
 - Metin ve dil kuralları (Türkçe, para ve tarih biçimi, durum adları), erişilebilirlik (dokunma alanı, kontrast, yazı büyütme).
 - Planlı Admin ekranları (Ciro, Gün sonu, Satış tahmini, Personel, Mutfak raporları) için grafik ve rapor ekranı kuralları.
 - Kodla doküman arasında tutarsızlık bulursan düzeltme önerisi olarak not düş, kodu bu adımda değiştirme.
-- Bu komutun kaydını prompts klasörüne ekle.
 ```
 
 ## Sonuç

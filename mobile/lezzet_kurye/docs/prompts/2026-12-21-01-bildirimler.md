@@ -11,7 +11,7 @@
 ## Komut
 
 ```
-bugün mobilde bildirimler ekranını yapalım. modules/bildirimler-ayarlar.md'deki 7 numaralı ekrana ve NTF-03, NTF-04'e göre git, tablo için 04-veritabani-tasarimi.md'nin 8. bölümüne bak, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde bildirimler ekranını yap. modules/bildirimler-ayarlar.md'deki 7 numaralı ekrana ve NTF-03, NTF-04'e göre git, tablo için 04-veritabani-tasarimi.md'nin 8. bölümüne bak, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucuda bildirimler nasıl gidiyor ona bak (PushNotifier, CourierNotifications, WaiterNotifications), mobilde push_service'i de incele. bildirim metinlerini mobilde üretme, sunucudakiler aynen kalsın.
 2. veritabanına Notifications tablosunu ekle. betik Database altında sıradaki numarayla, tekrar çalıştırılabilir olsun. edmx'i ve şema dosyasını da güncelle, işletme silinirken bu tablo da silinsin.
@@ -25,7 +25,7 @@ bugün mobilde bildirimler ekranını yapalım. modules/bildirimler-ayarlar.md'd
 10. telefonun bildirim çubuğundaki bildirime dokunarak uygulama açılırsa o bildirim de okundu sayılsın.
 11. bildirim yoksa boş ekran kalmasın, ne zaman bildirim geleceğini yazsın. yükleniyor, hata ve bağlantı yok durumlarını da unutma.
 12. başka kullanıcının bildirimiyle okundu ve sil denensin bulunamadı alsın, kurye garsonun bildirimini görmesin. bildirim gönderildiğinde tabloya düştüğünü dene, test kayıtlarını sonra sil. yetki testine yeni endpointleri ekle, flutter analyze temiz olsun.
-13. dokümanları güncelle, komutun kaydını prompts'a ekle.
+13. dokümanları güncelle.
 ```
 
 ## Sonuç

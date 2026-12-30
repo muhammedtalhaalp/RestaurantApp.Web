@@ -11,17 +11,17 @@
 ## Komut
 
 ```
-bugün mobilde kayıt ol, şifremi unuttum ve admin girişini yapalım. modules/kimlik-profil.md'deki planlı ekranlara göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde kayıt ol, şifremi unuttum ve admin girişini yap. modules/kimlik-profil.md'deki planlı ekranlara göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucudaki kayıt ve şifre sıfırlama endpointlerine bak (ApiRegister, RegisterVerify, RegisterResendCode, ForgotPassword). webin kullandıklarını kullan, sunucuya yeni kod yazma, kuralları mobilde tekrar yazma.
 2. AppSession'a kayıt, kod doğrulama, kodu tekrar gönderme ve şifre sıfırlama metodlarını ekle.
 3. kayıt ekranını yap: restoran adı, ad soyad, e-posta, şifre ve tekrarı. maile gelen 6 haneli kod girilince hesap açılsın, tekrar giriş yaptırmadan içeri alsın. 5 kere yanlış girilirse forma dönebilsin, yazdıkları silinmesin.
 4. kod gelmezse tekrar gönder olsun. sunucu dakikada bir izin veriyor, o yüzden 60 saniye geri sayım göster.
 5. şifremi unuttum ekranını yap: önce e-posta, sonra kod ve yeni şifre. kayıtlı olmayan mail yazılınca belli etme, sunucunun mesajını göster.
-6. admin de telefondan girebilsin, çünkü kayıt olan kişi admin oluyor. ana ekranı şimdilik sade olsun (karşılama, restoran adı, profil), raporları sonraki günlerde yapıcaz.
+6. admin de telefondan girebilsin, çünkü kayıt olan kişi admin oluyor. ana ekranı şimdilik sade olsun (karşılama, restoran adı, profil).
 7. giriş ekranına kayıt ol ve şifremi unuttum bağlantılarını koy. kayıt ve şifre ekranlarında tekrar eden form parçalarını ortak dosyaya al.
 8. KP-08'den KP-11'e kadar olan senaryoları çalıştırıp dene, test kaydını sonra sil. flutter analyze temiz olsun.
-9. 01, 02, 03, 05, 06 ve modül dokümanlarını güncelle, komutun kaydını prompts'a ekle.
+9. 01, 02, 03, 05, 06 ve modül dokümanlarını güncelle.
 ```
 
 ## Sonuç

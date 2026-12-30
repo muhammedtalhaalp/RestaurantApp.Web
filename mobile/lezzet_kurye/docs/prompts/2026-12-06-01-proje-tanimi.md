@@ -8,15 +8,13 @@
 - **Kabul kriterleri:** Her mevcut ekranın gereksinimi koddaki sunucu çağrısıyla eşleşir; planlı ekranlar 🔜 ile ayrılır.
 
 ## Komut
-Öğrencinin verdiği komutlar (sırasıyla):
+Öğrencinin verdiği komut:
 
-1. > "mobil yazılım geliştirme için hocamız bir açıklama yazısı göndermiş … bu dosyayı okuyup bize bir yol haritası çıkar"
-2. > "hoca git linkini de istediğinden tüm işi 3-5 güne yığmayalım. ben dedikçe gün be gün hazırlayalım ona göre commit edelim"
-3. > "bugünün işine başlayalım"
+> "mobil yazılım geliştirme için hocamız bir açıklama yazısı göndermiş … bu dosyayı okuyup bize bir yol haritası çıkar"
 
-Yapay zekâ önce duyurudaki şartları mevcut uygulamayla karşılaştırıp 4 aşamalı bir yol haritası önerdi
+Yapay zekâ duyurudaki şartları mevcut uygulamayla karşılaştırıp 4 aşamalı bir yol haritası önerdi
 (PDD dokümanları → yeni roller ve ekranlar → online erişim → test ve teslim); öğrenci onayladı.
-Bugünün işi: dokümantasyon iskeleti, `01-proje-tanimi.md`, `02-fonksiyonel-gereksinimler.md`.
+İlk adım: dokümantasyon iskeleti, `01-proje-tanimi.md`, `02-fonksiyonel-gereksinimler.md`.
 
 ## Sonuç
 - `docs/README.md` – doküman haritası ve PDD çalışma akışı

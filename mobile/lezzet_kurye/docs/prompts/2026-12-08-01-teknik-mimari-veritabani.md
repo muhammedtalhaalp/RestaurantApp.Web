@@ -13,7 +13,7 @@
 Öğrencinin verdiği komut:
 
 ```
-Mobil PDD projesinde bugün 03-teknik-mimari.md ve 04-veritabani-tasarimi.md dokümanlarını hazırlayalım.
+03-teknik-mimari.md ve 04-veritabani-tasarimi.md dokümanlarını hazırla.
 01 ve 02 numaralı dokümanları, lib/ altındaki mevcut kodu ve sunucudaki veritabanını referans al.
 
 - Mimari dokümanında uygulamanın katmanlarını, sunucuyla iletişim kurallarını, rol bazlı gezinmeyi,
@@ -22,7 +22,7 @@ Mobil PDD projesinde bugün 03-teknik-mimari.md ve 04-veritabani-tasarimi.md dok
   ilişkiler (ER diyagramı), durum değerleri ve hangi ekranın hangi tabloyu kullandığı.
   Bildirimler ekranı için gereken yeni tabloyu da planla.
 - İncelemede eksik bulursan not et ama uygulama kodunu değiştirme.
-- Doküman haritasını güncelle ve bu komutun kaydını prompts klasörüne ekle.
+- Doküman haritasını güncelle.
 ```
 
 Yapay zekâ bilgileri tahminle değil, şu kaynaklardan okudu:

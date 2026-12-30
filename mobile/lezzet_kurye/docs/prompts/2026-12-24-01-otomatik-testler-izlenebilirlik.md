@@ -26,7 +26,7 @@
 6. her dart dosyasının ilk satırına hangi komut kaydından geldiğini yaz, sonradan değiştiren kayıtlar ikinci satırda olsun. bunu git geçmişinden çıkar: dosyayı ilk ekleyen commit ve değiştiren commit'ler hangi günün kaydına denk geliyorsa. pdd'den önce yazılan dosyalara uydurma kayıt yazma, öyle olduğunu yaz.
 7. prompts/README.md'ye komut → oluşturulan dosyalar → değişen dosyalar → test tablosunu ekle, şablonu bizim gerçekten kullandığımız başlıklara göre düzelt.
 8. ci'a flutter test adımını ekle. docs/README, 03 ve modules/README'yi de buna göre güncelle.
-9. en sonda flutter analyze ve flutter test temiz olsun, komutun kaydını prompts'a ekle.
+9. en sonda flutter analyze ve flutter test temiz olsun.
 ```
 
 ## Sonuç

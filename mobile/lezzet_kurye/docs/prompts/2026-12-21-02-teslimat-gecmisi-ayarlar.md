@@ -11,7 +11,7 @@
 ## Komut
 
 ```
-mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yapalım. modules/kurye.md'deki 14 numaralı ekrana ve DLV-05'e, modules/bildirimler-ayarlar.md'deki 6 numaralı ekrana ve PROF-03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
+mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yap. modules/kurye.md'deki 14 numaralı ekrana ve DLV-05'e, modules/bildirimler-ayarlar.md'deki 6 numaralı ekrana ve PROF-03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
 
 1. önce sunucuda kuryenin şu an ne aldığına bak (Courier/GetMyOrders). o yalnız bugünü veriyor, geçmiş için tarih alan bir okuma işlemi ekle. kurye yalnız kendi teslimatlarını görsün, başka kuryenin siparişi asla gelmesin. tutar hesabı sunucuda olsun, mobilde toplama yapma.
 2. geçmiş ekranında üstte gün seçilsin, önceki gün sonraki gün okları ve takvim olsun, admin ekranlarındaki gün seçiciyi kullan. bugünü telefon değil sunucu söylesin, ileri bir gün seçilemesin.
@@ -24,7 +24,7 @@ mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yapalım. modules/ku
 9. bildirimleri kapatınca bu telefonun sunucudaki kaydı silinsin, bildirim gelmesin. açınca yeniden kaydolsun. uygulama kapanıp açılınca da seçim kalsın. bu işlem sistem kayıtlarına çıkış yapıldı diye düşmesin. bildirimler listesi yine dolsun, sadece telefona gelmesin. admine zaten bildirim gitmiyor, adminde bu ayarı gösterme.
 10. sunucu adresi değişince eski oturum geçersiz kalacağı için önce sor, onaylarsa çıkış yapıp giriş ekranına dönsün. yeni adres uygulama yeniden açılınca da kalsın.
 11. başka kuryenin siparişinin gelmediğini, kasaya teslimden sonra sıfır göründüğünü, ileri tarihin reddedildiğini dene. garson ve admin geçmişe 403 alsın. test kayıtlarını sonra sil, yetki testine ekle. gerçek telefonda da dene. flutter analyze temiz olsun.
-12. dokümanları güncelle, komutun kaydını prompts'a ekle.
+12. dokümanları güncelle.
 ```
 
 ## Sonuç
