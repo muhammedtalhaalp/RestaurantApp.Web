@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-24
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** ders proje duyurusunun bütün şartları; AUTH-04 (geriye dönük); NFR (arayüz)
-- **Referans verilen dokümanlar:** proje duyurusu (`mobil proje açıklması.txt`), README.md, 02 (bölüm 12),
+- **Bağlam:** proje duyurusu (`mobil proje açıklması.txt`), README.md, 02 (bölüm 12),
   03 (bölüm 7), 04, 05, 06, 07, modules/*.md, prompts/README.md, git geçmişi
 - **Amaç:** README'yi, teslim kontrolünü ve PDD öncesi ekranların geriye dönük kayıtlarını yazmak.
 - **Kabul kriterleri:** Duyurudaki her şart 08'de karşılanmış; 8 ekran görüntüsü kurgusal veriyle gerçek ekranlardan çizilir.
 
-## Komut
+## Promptlar
 
 ```
 1. mobil klasördeki README hâlâ flutter'ın boş şablonu. baştan yaz: uygulama ne, roller ve ekranlar, nasıl çalışıyor (sunucu, jwt, bildirim), kurulum (flutter sürümü, sunucuyu çalıştırma, apk kurma), telefonu sunucuya bağlama (usb ile adb reverse ve aynı wifi), giriş ve hesaplar, testler, doküman haritası, klasör yapısı.
@@ -18,7 +18,7 @@
 5. en sonda flutter analyze ve flutter test temiz olsun, docs/README ve CLAUDE.md'yi güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 
 - **README (`mobile/lezzet_kurye/README.md`):** Flutter şablonunun yerine yazıldı. İçinde:
   - uygulamanın ne olduğu, roller ve ekranlar;
@@ -28,6 +28,7 @@
 - **Ekran görüntüleri (`docs/ekran-goruntuleri/`, 8 adet):**
   - Ekranlar: giriş, garson masalar, masa detayı, menü ve sepet, kurye teslimatlarım, Admin ana ekranı,
     bildirimler, profil.
+  - (Araç 2026-12-30'da kaldırıldı: uygulamanın parçası değildi; ürettiği görüntüler README'de duruyor.)
   - `tool/ekran_goruntuleri/ekran_goruntuleri_test.dart` uygulamanın gerçek ekranlarını sahte sunucudan gelen
     kurgusal verilerle 360×780 boyutunda çizer. Plus Jakarta Sans ve Material simgelerini yükler, avatar ve logo
     resimlerini önceden çözer, sonra PNG olarak yazar.

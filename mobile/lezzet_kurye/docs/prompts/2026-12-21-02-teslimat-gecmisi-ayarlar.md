@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-21 (planda 22 Aralık'ın işiydi, bir gün önce yapıldı)
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** DLV-05, PROF-03
-- **Referans verilen dokümanlar:** modules/kurye.md (14 numaralı ekran), modules/bildirimler-ayarlar.md (6 numaralı
+- **Bağlam:** modules/kurye.md (14 numaralı ekran), modules/bildirimler-ayarlar.md (6 numaralı
   ekran), 05-arayuz-kurallari.md; sunucuda `CourierController`, `DeviceController`
 - **Amaç:** Kurye teslimat geçmişini ve Ayarlar ekranını yapmak.
 - **Kabul kriterleri:** KU-06…KU-08, BA-06, BA-07; OT-17, OT-25, OT-26.
 
-## Komut
+## Promptlar
 
 ```
 mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yap. modules/kurye.md'deki 14 numaralı ekrana ve DLV-05'e, modules/bildirimler-ayarlar.md'deki 6 numaralı ekrana ve PROF-03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
@@ -27,7 +27,7 @@ mobilde kuryenin teslimat geçmişini ve ayarlar ekranını yap. modules/kurye.m
 12. dokümanları güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 
 - **Sunucu:** `CourierController.GetMyHistory(date)`: yalnız kuryenin kendi tamamlanan teslimatları, seçilen
   takvim günü (`CompletedDate`). Sayı, nakit, kart, online, toplam, o günden kasaya verilmeyen nakit ve elde kalan

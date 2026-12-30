@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-23
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** bütün AUTH, PROF, TBL, ORD, DLV, FIN, EOD, FCST, KIT, STF, NTF gereksinimleri; NFR-01…NFR-11
-- **Referans verilen dokümanlar:** 02-fonksiyonel-gereksinimler.md (bölüm 12, ekran listesi), modules/*.md (test
+- **Bağlam:** 02-fonksiyonel-gereksinimler.md (bölüm 12, ekran listesi), modules/*.md (test
   senaryoları), 05-arayuz-kurallari.md, 06-kimlik-yetki.md
 - **Amaç:** Bütün ekranları üç rolle gerçek telefonda baştan sona denemek.
 - **Kabul kriterleri:** 22 ekran telefonda; KP-13…KP-16, BA-12; OT-34.
 
-## Komut
+## Promptlar
 
 ```
 uygulamanın tamamını gerçek telefonda baştan sona dene. 02'deki 22 ekranın hepsine ve modules altındaki test senaryolarına göre git. sırayla şöyle:
@@ -28,7 +28,7 @@ uygulamanın tamamını gerçek telefonda baştan sona dene. 02'deki 22 ekranın
 13. sonuçları modüllerdeki test senaryolarına işle, dokümanlarda kalan eski "planlı" işaretlerini düzelt.
 ```
 
-## Sonuç
+## Çıktılar
 
 - Uygulamanın 22 ekranı gerçek telefonda (Xiaomi, Android) restoran 1'in deneme hesaplarıyla (Admin, garson,
   kurye) baştan sona denendi. Telefon sunucuya USB üzerinden (`adb reverse`) bağlandı. Kod e-postaları gerçek
@@ -53,7 +53,7 @@ uygulamanın tamamını gerçek telefonda baştan sona dene. 02'deki 22 ekranın
 - Denenemeyen: bildirim çubuğundan masa açılması (BA-12).
 - Test için açılan siparişler, deneme garsonu ve deneme restoranı silindi.
 
-## Aynı gün verilen ek komutlar
+## Ek promptlar
 Tam test bittikten sonra verilen komutlar (yazıldığı gibi):
 
 ```

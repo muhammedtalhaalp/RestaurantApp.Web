@@ -17,7 +17,7 @@
 - Ana eylemler (Sipariş Al, Mutfağa Gönder, Yola Çıktım, Teslim Ettim, Servis Ettim) parlayan geçişli düğme olsun.
 - Android'de uygulama simgesi LezzetPOS logosu olsun. Uyarlanabilir simge ve Android 13 temalı simge desteklensin.
 
-## Sonuç
+## Çıktılar
 
 - **Oluşturulan dosya:** `widgets/gradient_button.dart`.
 - **Değişen dosyalar:** `core/theme.dart`, giriş, kurye ve garson ekranları, `order_card.dart`,

@@ -3,17 +3,17 @@
 - **Tarih:** 2026-12-17
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NFR (arayüz kuralları)
-- **Referans verilen dokümanlar:** 05-arayuz-kurallari.md
+- **Bağlam:** 05-arayuz-kurallari.md
 - **Amaç:** Profil düğmesini, ekran görünümünü ve alt tuş çubuğu payını düzeltmek.
 - **Kabul kriterleri:** 320 px ekranda ve 1,5 kat yazıda taşma yok; `flutter analyze` temiz.
 
-## Komut
+## Promptlar
 
 ```
 profil ayarları düğmesi daha düzgün olsun . oraya dokunduğumda profil ayarlarını açıldığı bence belli değil. ve mabil arayüzü biraz daha şık olabilir bence. bi de benim telin altında mesela geri tuşu falan var . bizim rapor sayfasında en alttaki yazılar bunun altında kalabiliyo.
 ```
 
-## Sonuç
+## Çıktılar
 - **Profil düğmesi** (`ProfileButton`, bütün roller): baş harfler, "Profil" yazısı ve ayar simgesi.
 - **Alt tuşlar:** içerik telefonun geri / ana ekran tuşlarının üstünde biter. Tek yerden, `AppBackground` içinde
   çözüldü; profil, menü ve masa detayı ekranları da bu zemine geçti. Ayın günleri listesi de düzeltildi.

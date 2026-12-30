@@ -3,13 +3,13 @@
 - **Tarih:** 2026-12-14
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** AUTH-01…10, PROF-01…03, NFR-02, NFR-03, NFR-10, STF-01…05, NTF-01…04, DLV-05
-- **Referans verilen dokümanlar:** 02-fonksiyonel-gereksinimler.md, 03-teknik-mimari.md; sunucuda
+- **Bağlam:** 02-fonksiyonel-gereksinimler.md, 03-teknik-mimari.md; sunucuda
   `AuthController`, `Filters/JwtAuthorizeAttribute`, controller'lardaki `[JwtAuthorize]` satırları; mobilde
   `core/session.dart`, `core/api_client.dart`
 - **Amaç:** Rol × işlem yetki matrisini ve modül dokümanlarını (ekranlar, senaryolar) yazmak.
 - **Kabul kriterleri:** Matristeki her satır controller'daki `[JwtAuthorize]` ile aynı; her modülün test senaryoları kodlu (KP, GA, KU, AR, PE, BA).
 
-## Komut
+## Promptlar
 Öğrencinin verdiği komut:
 
 ```
@@ -22,7 +22,7 @@
 - readme'deki tabloyu güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 **Yeni dosyalar**
 - `06-kimlik-yetki.md`:
   - roller ve mobilde kimin giriş yapabildiği;

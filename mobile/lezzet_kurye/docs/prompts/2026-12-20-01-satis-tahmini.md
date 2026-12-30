@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-20
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** FCST-01…05
-- **Referans verilen dokümanlar:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda
+- **Bağlam:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda
   `ForecastController.GetLatest`
 - **Amaç:** Admin için Satış Tahmini ekranını yapmak.
 - **Kabul kriterleri:** AR-05, AR-06, AR-11…AR-13; OT-04.
 
-## Komut
+## Promptlar
 
 ```
 mobilde adminin satış tahmini ekranını yap. modules/admin-raporlar.md'deki 18 numaralı ekrana ve FCST-01…05'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
@@ -28,7 +28,7 @@ mobilde adminin satış tahmini ekranını yap. modules/admin-raporlar.md'deki 1
 13. dokümanları güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 **Yeni dosyalar**
 - `screens/admin/forecast_screen.dart`
 - Sunucu: `Helpers/ForecastSummary.cs` (gösterilen sayı, toplamlar, güvenilirlik) ve `ForecastSummaryTests.cs`
@@ -39,7 +39,7 @@ mobilde adminin satış tahmini ekranını yap. modules/admin-raporlar.md'deki 1
 - `models/report_models.dart`, `services/report_service.dart`, `core/format.dart` (`formatAmount`),
   `screens/admin/admin_home_screen.dart` (kart).
 
-**Kararlar**
+## Kapsam dışı ve kararlar
 - Adetle alınan malzeme (ör. yumurta) yukarı yuvarlanır: 3,2 adet yerine 4 adet yazar.
 - Bütün ürünlerin maliyet kartı varsa sayı yerine "Bütün ürünler için" yazar.
 - Webdeki ürün arama, kategori süzgeci, sıralama ve "Teknik ayrıntılar" bölümü mobile alınmadı.

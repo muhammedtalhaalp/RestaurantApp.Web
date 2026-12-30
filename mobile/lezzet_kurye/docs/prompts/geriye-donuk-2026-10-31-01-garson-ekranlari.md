@@ -20,7 +20,7 @@ panelini kullansın.
 - **Hazır Siparişler** sekmesi rozetli olacak.
 - Masadaki QR kullanılmaz; QR müşteri menüsü olarak kalır.
 
-## Sonuç
+## Çıktılar
 
 - **Mobil (oluşturulan dosyalar):**
   - `models/waiter_models.dart`, `services/waiter_service.dart`

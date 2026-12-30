@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-19
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** KIT-01…03
-- **Referans verilen dokümanlar:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda
+- **Bağlam:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda
   `KitchenController.GetKitchenPerformanceData`, `AdminController.GetKitchenReportByDate`
 - **Amaç:** Admin için Mutfak Performansı ve Mutfak Raporu ekranlarını yapmak.
 - **Kabul kriterleri:** AR-08…AR-10; OT-04.
 
-## Komut
+## Promptlar
 
 ```
 mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yap. modules/admin-raporlar.md'deki 19 ve 20 numaralı ekranlara ve KIT-01…03'e göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
@@ -28,7 +28,7 @@ mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yap. modules/
 13. dokümanları güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 **Yeni dosyalar**
 - `screens/admin/kitchen_performance_screen.dart`, `kitchen_report_screen.dart`, `kitchen_order_sheet.dart`
 
@@ -43,7 +43,7 @@ mobilde adminin mutfak performansı ve mutfak raporu ekranlarını yap. modules/
 - `models/report_models.dart`, `services/report_service.dart`, `core/format.dart` (`formatDecimal`),
   `core/theme.dart` (takvim rengi), `screens/admin/admin_home_screen.dart` (iki kart).
 
-**Kararlar**
+## Kapsam dışı ve kararlar
 - Gün seçimi için Gün Sonu'ndaki ay listesi değil, takvim açılır: o listedeki tutarlar restoranın gün bitişine göredir,
   bu ekranın toplamıyla çelişirdi.
 - Süzgeçte yalnız o gün siparişi olan çipler görünür.

@@ -3,11 +3,11 @@
 - **Tarih:** 2026-12-09
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NFR (kullanılabilirlik, erişilebilirlik), AUTH-02, AUTH-10
-- **Referans verilen dokümanlar:** 05-arayuz-kurallari.md (bölüm 10'daki UI-01…09 listesi), 02-fonksiyonel-gereksinimler.md
+- **Bağlam:** 05-arayuz-kurallari.md (bölüm 10'daki UI-01…09 listesi), 02-fonksiyonel-gereksinimler.md
 - **Amaç:** 05'teki arayüz farklarını (UI-01…09) kodda düzeltmek.
 - **Kabul kriterleri:** Ortak parçalar tek yerde (`feedback.dart`); `flutter analyze` temiz, uygulama derlenir. OT-10, OT-33.
 
-## Komut
+## Promptlar
 Öğrencinin verdiği komut:
 
 ```
@@ -20,7 +20,7 @@
 - flutter analyze temiz olsun, uygulama derlensin.
 ```
 
-## Sonuç
+## Çıktılar
 
 **Yeni dosya: `lib/widgets/feedback.dart`.** Bütün rollerin kullandığı ortak parçalar burada toplandı:
 - `goToLogin`, `showMessage`, `EmptyCard`;

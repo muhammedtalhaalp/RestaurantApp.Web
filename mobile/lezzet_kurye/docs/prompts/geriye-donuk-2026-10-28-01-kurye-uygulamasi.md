@@ -15,7 +15,7 @@ yol tarifi alır, "Yola Çıktım" ve "Teslim Ettim" der, kapıda ödemeyi nakit
 sipariş hazır ve iptal durumlarında uygulama kapalıyken de bildirim gelir. Renkler ve platform logoları web
 panelindekiyle aynı olur. Geliştirmede telefon sunucuya USB ile bağlanır (`adb reverse`).
 
-## Sonuç
+## Çıktılar
 
 - **Mobil (oluşturulan dosyalar):**
   - `core/api_client.dart`, `core/session.dart`, `core/theme.dart`, `core/format.dart`, `main.dart`

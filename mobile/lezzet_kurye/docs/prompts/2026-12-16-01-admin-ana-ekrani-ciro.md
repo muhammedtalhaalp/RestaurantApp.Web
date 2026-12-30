@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-16
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** FIN-01…07, AUTH-10 (A)
-- **Referans verilen dokümanlar:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda `AdminController`
+- **Bağlam:** modules/admin-raporlar.md, 05-arayuz-kurallari.md; sunucuda `AdminController`
   (`GetFinancialData`, `GetChannelReport`)
 - **Amaç:** Admin ana ekranını ve Ciro raporunu yapmak.
 - **Kabul kriterleri:** AR-01, AR-02, AR-06, AR-07; OT-01, OT-04.
 
-## Komut
+## Promptlar
 
 ```
 mobilde adminin ana ekranını ve ciro sayfasını yap. modules/admin-raporlar.md'deki 15 ve 16 numaralı ekranlara göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
@@ -26,7 +26,7 @@ mobilde adminin ana ekranını ve ciro sayfasını yap. modules/admin-raporlar.m
 11. dokümanları güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 **Yeni dosyalar**
 - `models/report_models.dart`, `services/report_service.dart`: iki rapor action'ının cevapları.
 - `widgets/report_widgets.dart`: özet kutusu, düne göre değişim, bölüm kartı, çubuk grafik. Sonraki rapor ekranları
@@ -40,7 +40,7 @@ mobilde adminin ana ekranını ve ciro sayfasını yap. modules/admin-raporlar.m
   değişmedi.
 - `tests/api/yetki_testi.py`: `/Admin/GetChannelReport` satırı.
 
-**Kararlar**
+## Kapsam dışı ve kararlar
 - Dönemler sunucunun gerçekten hesapladığı aralıkla adlandırıldı: "Son 7 gün" ve "Son 30 gün" (dokümanda "bu hafta"
   ve "bu ay" yazıyordu).
 - Son 30 gün seçiliyken grafik, web'deki gibi son 6 ayı gösterir; başlığında yazar.

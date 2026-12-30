@@ -21,7 +21,7 @@ arayüz kuralları ve yapay zekâya verilen komutların kaydı [`docs/`](docs/RE
 | ![Teslimatlarım](docs/ekran-goruntuleri/05-kurye-teslimatlar.png) | ![Admin](docs/ekran-goruntuleri/06-admin-ana-ekran.png) | ![Bildirimler](docs/ekran-goruntuleri/07-bildirimler.png) | ![Profil](docs/ekran-goruntuleri/08-profil.png) |
 
 Görüntüler uygulamanın kendi ekranlarıdır. Restoran, kişi ve sipariş bilgileri kurgusaldır; gerçek müşteri ya da
-personel bilgisi yoktur. Görüntüler `tool/ekran_goruntuleri` ile üretilir (bkz. [Ekran görüntülerini yenilemek](#ekran-görüntülerini-yenilemek)).
+personel bilgisi yoktur.
 
 ## Özellikler
 
@@ -109,14 +109,6 @@ flutter test         # 34 otomatik test, telefon ve sunucu gerekmez
 Testler sahte bir sunucuyla çalışır (`test/fake_server.dart`). Hangi testin hangi gereksinimi ve telefon
 senaryosunu doğruladığı [`docs/07-test-ve-kalite.md`](docs/07-test-ve-kalite.md)'dedir. Her iki komut GitHub
 Actions'ta her gönderimde de çalışır.
-
-### Ekran görüntülerini yenilemek
-
-```bash
-flutter test tool/ekran_goruntuleri
-```
-
-Ekranlar telefon boyutunda (360×780) kurgusal verilerle çizilir ve `docs/ekran-goruntuleri/` klasörüne yazılır.
 
 ## Dokümantasyon (PDD)
 

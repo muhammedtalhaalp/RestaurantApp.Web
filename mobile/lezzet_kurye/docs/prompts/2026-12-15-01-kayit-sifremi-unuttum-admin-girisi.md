@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-15
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** AUTH-02 (A), AUTH-07, AUTH-08, AUTH-10 (A)
-- **Referans verilen dokümanlar:** modules/kimlik-profil.md, 05-arayuz-kurallari.md, 06-kimlik-yetki.md; sunucuda
+- **Bağlam:** modules/kimlik-profil.md, 05-arayuz-kurallari.md, 06-kimlik-yetki.md; sunucuda
   `AuthController` (`ApiRegister`, `RegisterVerify`, `RegisterResendCode`, `ForgotPassword*`)
 - **Amaç:** Kayıt, şifremi unuttum ve Admin girişini mobile eklemek.
 - **Kabul kriterleri:** KP-08…KP-12; OT-12…OT-15, OT-28…OT-30.
 
-## Komut
+## Promptlar
 
 ```
 mobilde kayıt ol, şifremi unuttum ve admin girişini yap. modules/kimlik-profil.md'deki planlı ekranlara göre git, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
@@ -24,7 +24,7 @@ mobilde kayıt ol, şifremi unuttum ve admin girişini yap. modules/kimlik-profi
 9. 01, 02, 03, 05, 06 ve modül dokümanlarını güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 **Yeni dosyalar**
 - `screens/register_screen.dart`: form → 6 haneli kod → otomatik giriş.
 - `screens/forgot_password_screen.dart`: e-posta → kod ve yeni şifre.
@@ -38,7 +38,7 @@ mobilde kayıt ol, şifremi unuttum ve admin girişini yap. modules/kimlik-profi
 - `screens/login_screen.dart`: "Şifremi unuttum" ve "Kayıt olun" bağlantıları, yeşil bilgi mesajı, "Yönetici" rozeti.
 - `screens/profile_screen.dart`: Admin simgesi; profil yüklenemediğinde de çıkış düğmesi.
 
-**Kararlar**
+## Kapsam dışı ve kararlar
 - Sunucuya kod eklenmedi; web'in kullandığı uç noktalar yeterli.
 - Kullanıcı adı ayrıca sorulmuyor. Web formunda olduğu gibi e-posta gönderiliyor (modül dokümanı düzeltildi).
 - `RegisterVerify` token döndürmediği için kod doğrulanınca aynı bilgilerle `ApiLogin` çağrılıyor. Bu giriş

@@ -3,13 +3,13 @@
 - **Tarih:** 2026-12-08
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NFR-01…NFR-11 (mimari), NTF-03 (planlı `Notifications` tablosu), tüm ekranlar (CRUD tablosu)
-- **Referans verilen kaynaklar:** `01-proje-tanimi.md`, `02-fonksiyonel-gereksinimler.md`, mevcut `lib/` kodu
+- **Bağlam:** `01-proje-tanimi.md`, `02-fonksiyonel-gereksinimler.md`, mevcut `lib/` kodu
   (`core/api_client.dart`, `core/session.dart`, `main.dart`, `services/`), sunucudaki `JwtHelper` ve
   `JwtAuthorizeAttribute`, canlı veritabanı şeması (SQL Server sistem tabloları)
 - **Amaç:** Mobilin katmanlarını, sunucuyla iletişimini ve veritabanını gerçek koddan ve şemadan okuyarak belgelemek.
 - **Kabul kriterleri:** Doküman canlı şemayla aynı (21 tablo, 28 yabancı anahtar); mimari ve iletişim kuralları koddakiyle aynı.
 
-## Komut
+## Promptlar
 Öğrencinin verdiği komut:
 
 ```
@@ -34,7 +34,7 @@ Yapay zekâ bilgileri tahminle değil, şu kaynaklardan okudu:
    tablolarından (`sys.tables`, `sys.columns`, `sys.foreign_keys`, `sys.indexes`, `sys.check_constraints`)
    sorgulandı.
 
-## Sonuç
+## Çıktılar
 - `docs/03-teknik-mimari.md` – genel bakış diyagramı, teknoloji yığını, mobil katmanlar ve kuralları, durum
   yönetimi, gezinme akışı, iletişim sözleşmesi (istek / cevap / hata dönüşümü / uç noktalar), sunucu tarafı
   yetki zinciri, bildirim akışı, ortamlar, güvenlik özeti, 6 mimari karar (MK-01…06), yapay zekâ komut kuralları
@@ -43,7 +43,7 @@ Yapay zekâ bilgileri tahminle değil, şu kaynaklardan okudu:
   tablosu, planlı `Notifications` tablosu, şema değişikliği süreci
 - `docs/README.md` doküman haritası, `01-proje-tanimi.md` proje geçmişi güncellendi
 
-Verilen kararlar:
+## Kapsam dışı ve kararlar
 - Planlı modüller için service ve ekran klasörü adları şimdiden belirlendi (03, bölüm 3); kod yazılırken bunlara uyulacak.
 - `Notifications` tablosunun alanları ve kuralları tanımlandı; tablo, bildirim modülü yazılırken oluşturulacak.
 - Geliştirme aracı olan `DemoOrderMarks` tablo sayısına katılmadı.

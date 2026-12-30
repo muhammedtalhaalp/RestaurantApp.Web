@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-21
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NTF-03, NTF-04
-- **Referans verilen dokümanlar:** modules/bildirimler-ayarlar.md, 04-veritabani-tasarimi.md (8. bölüm),
+- **Bağlam:** modules/bildirimler-ayarlar.md, 04-veritabani-tasarimi.md (8. bölüm),
   05-arayuz-kurallari.md; sunucuda `Helpers/PushNotifier`, `CourierNotifications`, `WaiterNotifications`
 - **Amaç:** Garson ve kurye için bildirim geçmişi ekranını ve sunucudaki `Notifications` tablosunu yapmak.
 - **Kabul kriterleri:** BA-01…BA-11; OT-27.
 
-## Komut
+## Promptlar
 
 ```
 mobilde bildirimler ekranını yap. modules/bildirimler-ayarlar.md'deki 7 numaralı ekrana ve NTF-03, NTF-04'e göre git, tablo için 04-veritabani-tasarimi.md'nin 8. bölümüne bak, arayüzde 05-arayuz-kurallari.md'ye uy. sırayla şöyle:
@@ -28,7 +28,7 @@ mobilde bildirimler ekranını yap. modules/bildirimler-ayarlar.md'deki 7 numara
 13. dokümanları güncelle.
 ```
 
-## Sonuç
+## Çıktılar
 **Yeni dosyalar**
 - `models/notification_models.dart`, `services/notification_service.dart`
 - `screens/notifications/notifications_screen.dart`, `screens/notifications/notification_bell.dart`
@@ -43,7 +43,7 @@ mobilde bildirimler ekranını yap. modules/bildirimler-ayarlar.md'deki 7 numara
   oturum yüklenince).
 - `screens/waiter/waiter_home_screen.dart`, `screens/deliveries_screen.dart`: zil eklendi, "Yenile" düğmesi kaldırıldı.
 
-**Kararlar**
+## Kapsam dışı ve kararlar
 - Admin'e hiç bildirim gitmediği için ekran ve uç noktalar yalnız Garson ve Kurye içindir; Admin 403 alır.
 - Bildirim tabloya telefona gönderilmeden önce yazılır; Firebase anahtarı ya da kayıtlı telefon olmasa da listede görünür.
 - `OrderId`'ye yabancı anahtar konmadı: demo siparişleri silinebiliyor. Masa adı ve siparişin açık olup olmadığı
@@ -60,7 +60,7 @@ mobilde bildirimler ekranını yap. modules/bildirimler-ayarlar.md'deki 7 numara
 - "Geri al" şeridinin kapanmaması yüzünden silmenin sunucuya gitmemesi düzeltildi (`persist: false`).
 - `flutter analyze` temiz; bildirimin gelmesi telefonda denenmedi.
 
-## Aynı gün verilen ek komutlar
+## Ek promptlar
 Uygulama telefona kurulup denenirken verilen komutlar (yazıldığı gibi):
 
 ```

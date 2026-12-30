@@ -16,7 +16,7 @@
   sayfa açılmasın, mobil uygulama da şifre ekranını göstersin.
 - Hata mesajlarında teknik ayrıntı görünmesin; ayrıntı sunucu günlüğüne yazılsın.
 
-## Sonuç
+## Çıktılar
 
 - **Sunucu:**
   - `Database/017`: `AppUsers.MustChangePassword`.

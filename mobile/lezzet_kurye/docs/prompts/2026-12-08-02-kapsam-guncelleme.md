@@ -3,7 +3,7 @@
 - **Tarih:** 2026-12-08
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** AUTH-02, AUTH-10, FIN, EOD, FCST, KIT, STF, DLV-05, NTF, ekran listesi
-- **Referans verilen dokümanlar:** 01, 02, 03, 04; web panelindeki Ciro ve Grafikler, Gün Sonu, Satış Tahmini,
+- **Bağlam:** 01, 02, 03, 04; web panelindeki Ciro ve Grafikler, Gün Sonu, Satış Tahmini,
   Personel Yönetimi, Mutfak Performansı ve Mutfak Raporu sayfaları
 - **Amaç:** Mobil kapsamı Garson, Kurye ve Admin'e göre yeniden belirlemek.
 - **Kabul kriterleri:** Dört dokümanda eski kapsamdan ifade kalmaz; ekran listesi 22 ekran (9 hazır, 13 planlı).
@@ -18,7 +18,7 @@ tarihini sordu. Öğrencinin kararları:
 - Garson ve kurye için: Bildirim geçmişi, Ayarlar, Kurye teslimat geçmişi.
 - Teslim tarihi henüz belli değil; önemli işler öne alınacak.
 
-## Komut
+## Promptlar
 Öğrencinin verdiği komut:
 
 ```
@@ -31,7 +31,7 @@ tarihini sordu. Öğrencinin kararları:
 - Gereksinim numaralarını, ekran listesini (hedef 22 ekran) ve 03/04 dokümanlarındaki ilgili yerleri buna göre düzenle. Mevcut ekranları ✅, planlıları 🔜 olarak işaretle.
 ```
 
-## Sonuç
+## Çıktılar
 - `01-proje-tanimi.md`: roller tablosu (3 mobil rol, sistemde 6), eklenecekler ve kapsam dışı listeleri,
   başarı ölçütleri (hedef 22 ekran), proje geçmişi
 - `02-fonksiyonel-gereksinimler.md`: yeniden düzenlendi. Yeni bölümler FIN (ciro), FCST (satış tahmini),
@@ -42,7 +42,7 @@ tarihini sordu. Öğrencinin kararları:
 - `04-veritabani-tasarimi.md`: tabloların mobil kullanımı (satış tahmini ve maliyet tabloları artık raporlarda
   kullanılıyor; 21 tablonun 17'si), ekran × tablo CRUD tablosu
 
-Verilen kararlar:
+## Kapsam dışı ve kararlar
 - Gereksinim numaraları yeniden düzenlendi (eski DASH → FIN, ORD-04…06 → ORD-01…03). Henüz koda ve teste atıf
   yapılmadığı için numaraları sabit tutmak yerine sade bir sıra tercih edildi; değişiklik 02'nin 13. bölümünde kayıtlı.
 - Gün kapatma mobilde yapılmayacak; Admin raporu görür, kapatma web'de kalır.

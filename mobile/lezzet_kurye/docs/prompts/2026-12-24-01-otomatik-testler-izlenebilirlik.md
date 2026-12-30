@@ -3,13 +3,13 @@
 - **Tarih:** 2026-12-24
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NFR-01…NFR-11; testlerle doğrulanan AUTH, PROF, TBL, ORD, DLV, NTF gereksinimleri
-- **Referans verilen dokümanlar:** hocanın örnek projesi (`flutter_pdp`: prompts/README, 01 ve 11 numaralı prompt
+- **Bağlam:** hocanın örnek projesi (`flutter_pdp`: prompts/README, 01 ve 11 numaralı prompt
   kümeleri, test/), README.md (PDD çalışma akışı), 03-teknik-mimari.md (bölüm 3, 4, 10), 05-arayuz-kurallari.md,
   modules/*.md (test senaryoları), prompts/README.md
 - **Amaç:** Otomatik testleri yazmak ve komut → kod → test izlenebilirliğini kurmak.
 - **Kabul kriterleri:** `flutter test` 34/34, `flutter analyze` 0 sorun; her kod dosyasının başında PDD kaydı.
 
-## Komut
+## Promptlar
 
 ```
 1. hocanın flutter pdd örneğinde (flutter_pdp) prompts klasörüne, prompt şablonuna (amaç, bağlam, promptlar, kabul kriterleri, kapsam dışı, çıktılar), izlenebilirlik tablosuna, kod dosyalarının başındaki // P-x.y notlarına ve AC kodlu testlere bak. bizde hangisi var hangisi yok çıkar, eksikleri bizimkine de uygula.
@@ -29,7 +29,7 @@
 9. en sonda flutter analyze ve flutter test temiz olsun.
 ```
 
-## Sonuç
+## Çıktılar
 
 - **Hocanın örneğiyle karşılaştırma:**
   - Bizde zaten olanlar: numaralı gereksinimler, modül dokümanları, günlük komut kayıtları, telefon senaryoları

@@ -14,19 +14,21 @@ komutla hangi kodun üretildiğini ve nasıl doğrulandığını takip edebilmek
 - **Tarih:** YYYY-AA-GG
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** AUTH-07, …
-- **Referans verilen dokümanlar:** 01-proje-tanimi.md, modules/…
+- **Bağlam:** 01-proje-tanimi.md, modules/… (önceki kayıtlar ve sunucudaki ilgili action'lar)
 - **Amaç:** <tek cümle>
 - **Kabul kriterleri:** <modules/ senaryo kodları (KP, GA, KU, AR, PE, BA) ve OT kodları>
 
-## Komut
+## Promptlar
 <yapay zekâya verilen metnin tamamı>
 
-## Aynı gün verilen ek komutlar
+## Ek promptlar
 <aynı gün işe ek olarak istenen değişiklikler, olduğu gibi (varsa); her birinin altında kısa sonuç>
 
-## Sonuç
+## Çıktılar
 - Oluşturulan / değişen dosyalar
-- Verilen kararlar (bilerek kapsam dışı bırakılanlar dahil)
+
+## Kapsam dışı ve kararlar
+- Bilerek yapılmayanlar ve verilen kararlar
 
 ## İnceleme
 - 3–5 madde: denenen kabul kriterleri ve sonucu, bulunup düzeltilen sorunlar, `flutter analyze` / `flutter test`
@@ -34,6 +36,9 @@ komutla hangi kodun üretildiğini ve nasıl doğrulandığını takip edebilmek
 ## Commit
 <commit başlığı>
 ```
+
+Başlıklar hocanın örnek projesindeki şablona (Amaç, Bağlam, Promptlar, Kabul Kriterleri, Kapsam Dışı, Çıktılar)
+uyar; İnceleme ve Commit, kaydın nasıl doğrulandığını ve hangi günün commit'ine girdiğini gösterir.
 
 ## Genel kurallar (bütün komutlarda geçerli)
 
@@ -107,4 +112,4 @@ Senaryo kodları `../modules/*.md` (telefonda denenen), OT kodları `../07-test-
 | 2026-12-21-02 | DLV-05, PROF-03 | `delivery_history_screen`, `settings_screen`, `widgets/server_address_dialog` | `courier_models`, `courier_service`, `push_service`, `login_screen` | KU-06…KU-08, BA-06, BA-07; OT-17, OT-25, OT-26 |
 | 2026-12-23-01 | bütün gereksinimler | `widgets/user_avatar` | `push_service`, `waiter_home_screen`, `deliveries_screen`, `profile_screen` | 22 ekran telefonda; KP-13…KP-16, BA-12; OT-34 |
 | 2026-12-24-01 | NFR, kalite kapısı | `test/*` (34 otomatik test), `docs/07-test-ve-kalite.md` | `core/api_client` (test istemcisi), `models/waiter_models` (`Cart`), `waiter/menu_screen`, CI | `flutter test` 34/34, `flutter analyze` 0 sorun |
-| 2026-12-24-02 | teslim şartları | `README`, `tool/ekran_goruntuleri`, `docs/ekran-goruntuleri/*`, geriye dönük 5 kayıt | `order_card` (yazı tipi), `docs/04` (34 tablo) | `flutter test`, `flutter analyze` |
+| 2026-12-24-02 | teslim şartları | `README`, `docs/ekran-goruntuleri/*`, geriye dönük 5 kayıt | `order_card` (yazı tipi), `docs/04` (34 tablo) | `flutter test`, `flutter analyze` |

@@ -3,12 +3,12 @@
 - **Tarih:** 2026-12-09
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **İlgili gereksinimler:** NFR (kullanılabilirlik, Türkçe arayüz), FIN-06, FIN-07, AUTH-10
-- **Referans verilen dokümanlar:** 02-fonksiyonel-gereksinimler.md, 03-teknik-mimari.md; `lib/core/theme.dart`,
+- **Bağlam:** 02-fonksiyonel-gereksinimler.md, 03-teknik-mimari.md; `lib/core/theme.dart`,
   `lib/core/format.dart`, `lib/widgets/`, `lib/screens/`
 - **Amaç:** Mobilin arayüz kurallarını mevcut koddan okuyarak yazmak.
 - **Kabul kriterleri:** Her ölçü, renk ve metin kodla aynı; kodla dokümanın farkları ayrı listelenir.
 
-## Komut
+## Promptlar
 Öğrencinin verdiği komut:
 
 ```
@@ -22,7 +22,7 @@
 - Kodla doküman arasında tutarsızlık bulursan düzeltme önerisi olarak not düş, kodu bu adımda değiştirme.
 ```
 
-## Sonuç
+## Çıktılar
 - `05-arayuz-kurallari.md` oluşturuldu:
   - tasarım dili ve renk tablosu (`AppColors`),
   - yazı, boşluk ve köşe ölçüleri,
@@ -34,7 +34,7 @@
   - yeni ekran kontrol listesi.
 - `README.md`: doküman haritasında 05 "Hazır" olarak işaretlendi.
 
-Verilen kararlar:
+## Kapsam dışı ve kararlar
 - Mobil tema koyu kalıyor; web açık tema. Ortak olan marka rengi, logo, durum renklerinin anlamı ve Türkçe metinler.
 - Yemekler porsiyon, içecekler adet olarak yazılacak; web'deki "Adetle satılır" kategori kuralına uyuldu.
 - Rapor ekranları kendiliğinden yenilenmeyecek; canlı ekranlar (garson 30 sn, kurye 45 sn) yenilenmeye devam edecek.

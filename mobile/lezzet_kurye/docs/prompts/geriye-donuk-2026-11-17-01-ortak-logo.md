@@ -8,13 +8,13 @@
 - **Amaç:** Web ve mobil için ortak, özgün bir logo çizmek.
 - **Kabul kriterleri:** Logo web'de ve uygulamada aynı; telefonda bakış.
 
-## Komut
+## Promptlar
 
 ```
 bak şimdi ne fark ettim anasatfamızdaki logo ile login ekranındaki logo farklı. mobildeki logoyu hatarlıyamıyorum ama hepsi özgün bir logo olsun ve ortak olsun . bi de logindeki logo diğer kayıt ol ve giriş yap ikonları gibi sanki tıklanacak bir düğmeymiş gibi gözüküyo. onun sadece orda bir logomuz olduğunu belirtelim
 ```
 
-## Sonuç
+## Çıktılar
 
 - Logo: mor geçişli kare içinde servis kapağı ve üstünde yaprak. Web'de `lezzet-glyph.svg` / `lezzet-mark.svg`
   dosyaları.
