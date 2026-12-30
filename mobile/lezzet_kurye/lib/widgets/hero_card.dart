@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-17-02 (docs/prompts)
+// P-3.2 – Düğme ve kart
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';

@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-15-01 (docs/prompts)
+// P-4.4 – Kayıt ve şifre formlarının ortak parçaları
 import 'dart:async';
 
 import 'package:flutter/material.dart';

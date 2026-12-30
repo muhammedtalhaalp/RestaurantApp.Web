@@ -1,4 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-12-03-01 (docs/prompts, geriye dönük)
+// P-4.2 – İlk şifre belirleme
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';

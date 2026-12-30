@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-31-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: geriye-donuk-2026-10-31-02, 2026-12-09-02, 2026-12-17-02, 2026-12-21-01
+// P-5.3 – Masalar
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';

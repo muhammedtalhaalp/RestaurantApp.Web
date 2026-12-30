@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-15-01 (docs/prompts)
+// P-4.3 – Kayıt ve e-posta kodu
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';

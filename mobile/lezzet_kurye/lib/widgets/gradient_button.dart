@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-31-02 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: 2026-12-09-02, 2026-12-17-02
+// P-3.2 – Düğme ve kart
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';

@@ -16,16 +16,16 @@ dayanılarak yazılır, üretilen kod incelenip test edildikten sonra dokümanla
 | [06-kimlik-yetki.md](06-kimlik-yetki.md) | Roller, giriş ve token, sunucu denetimleri, şifre akışları, rol × işlem yetki matrisi, web–mobil yetki farkları, yetki test senaryoları | Hazır |
 | [07-test-ve-kalite.md](07-test-ve-kalite.md) | Otomatik testler (OT-01…34), telefon senaryoları, kalite kapısı, test edilmeyenler | Hazır |
 | [modules/](modules/README.md) | Her modül için ayrıntılı tanım: kimlik-profil, garson, kurye, admin raporları, personel, bildirimler-ayarlar | Hazır |
-| [prompts/](prompts/README.md) | Yapay zekâya verilen komutların kaydı ve komut → kod → test izlenebilirlik tablosu | Devam ediyor |
+| [../prompts/](../prompts/README.md) | Özellik başına teknik prompt kümeleri (P‑x.y), kabul kriterleri ve prompt → kod → test tablosu | Hazır |
 
 ## PDD çalışma akışı
 
 1. **Tanımla** – Özellik ilgili modül dokümanında (`modules/`) gereksinim numaralarıyla yazılır.
-2. **Komut yaz** – `prompts/` altında yeni bir kayıt açılır: hangi dokümanlar referans verildi, komutun tam metni.
-3. **Üret** – Yapay zekâ (Claude Code) kodu bu dokümanlara göre üretir.
+2. **Prompt yaz** – `prompts/` altındaki ilgili kümeye P‑x.y promptu ve AC‑x.y kabul kriteri eklenir (yoksa yeni küme açılır).
+3. **Üret** – Promptlar yapay zekâya (Claude Code) sırayla verilir, kod üretilir.
 4. **İncele ve test et** – Kod okunur; `flutter analyze` 0 sorun, `flutter test` hepsi geçer (`07-test-ve-kalite.md`);
    kabul ölçütleri telefonda denenir.
-5. **Eşitle** – Uygulama dokümandan farklılaştıysa doküman güncellenir; komut kaydına sonuç, inceleme notları ve commit eklenir.
-   Değişen kod dosyalarının ilk satırındaki kayıt notu ve `prompts/README.md`'deki izlenebilirlik tablosu güncellenir.
+5. **Eşitle** – Uygulama dokümandan ya da prompttan farklılaştıysa önce onlar güncellenir.
+   Değişen kod dosyalarının ilk satırındaki P kodu ve `prompts/README.md`'deki izlenebilirlik tablosu güncellenir.
 
 Kural: **önce gereksinim, sonra kod.** Dokümanda olmayan bir davranış koda eklenmez; eklenmesi gerekirse önce doküman güncellenir.

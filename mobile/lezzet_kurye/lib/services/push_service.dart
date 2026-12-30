@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: geriye-donuk-2026-10-31-01, 2026-12-21-01, 2026-12-21-02, 2026-12-23-01
+// P-7.2 – Anlık bildirim servisi
 import 'dart:async';
 import 'dart:convert';
 

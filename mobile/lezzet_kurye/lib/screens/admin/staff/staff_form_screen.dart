@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-17-03 (docs/prompts)
+// P-12.3 – Ekleme ve düzenleme formu
 import 'package:flutter/material.dart';
 
 import '../../../core/api_client.dart';

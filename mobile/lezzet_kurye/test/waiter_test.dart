@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-24-01 (docs/prompts)
+// P-13.2 – AC-2.1…2.3, AC-2.7, AC-5.2, AC-5.5, AC-5.6, AC-5.8
 // Garson modülü (modules/garson.md): sepet, sipariş gönderme ve sunucu cevaplarının okunması.
 import 'dart:convert';
 
@@ -13,7 +13,7 @@ MenuProduct product(int id, double price, {String name = 'Ürün'}) =>
     MenuProduct(productId: id, name: name, price: price, categoryId: 1, imageUrl: null, isAvailable: true);
 
 void main() {
-  test('OT-18 sepet: aynı ürün tek satırda toplanır, adet ve tutar doğru, 0 olunca satır silinir', () {
+  test('AC-2.1 OT-18 sepet: aynı ürün tek satırda toplanır, adet ve tutar doğru, 0 olunca satır silinir', () {
     final cart = Cart();
     final kofte = product(1, 250, name: 'Köfte');
     final ayran = product(2, 40.5, name: 'Ayran');
@@ -35,7 +35,7 @@ void main() {
     expect(cart.total, 0);
   });
 
-  test('OT-19 (GA-02) mutfağa gönder: masa siparişi, ürün ve adetler gider, fiyat gönderilmez', () async {
+  test('AC-5.2 OT-19 (GA-02) mutfağa gönder: masa siparişi, ürün ve adetler gider, fiyat gönderilmez', () async {
     final server = useFakeServer();
     signInAs('Garson');
     server.on('/Order/CreateOrder', {'success': true, 'message': 'Sipariş mutfağa iletildi.'});
@@ -59,7 +59,7 @@ void main() {
     });
   });
 
-  test('OT-20 (GA-06) satışa kapalı ürün: sunucunun mesajı hata olarak gelir', () async {
+  test('AC-5.6 OT-20 (GA-06) satışa kapalı ürün: sunucunun mesajı hata olarak gelir', () async {
     final server = useFakeServer();
     signInAs('Garson');
     server.on('/Order/CreateOrder', {'success': false, 'message': 'Köfte şu an satışta değil.'});
@@ -69,7 +69,7 @@ void main() {
     );
   });
 
-  test('OT-21 boş masa: "Aktif sipariş bulunamadı" hata değil, boş siparişdir', () async {
+  test('AC-2.2 OT-21 boş masa: "Aktif sipariş bulunamadı" hata değil, boş siparişdir', () async {
     final server = useFakeServer();
     signInAs('Garson');
     server.on('/Admin/GetActiveOrderByTableId', {'success': false, 'message': 'Aktif sipariş bulunamadı.'});
@@ -78,7 +78,7 @@ void main() {
     expect(order.remainingTotal, 0);
   });
 
-  test('OT-22 menü: pasif kategori ve pasif kategorinin ürünleri gelmez', () async {
+  test('AC-5.8 OT-22 menü: pasif kategori ve pasif kategorinin ürünleri gelmez', () async {
     final server = useFakeServer();
     signInAs('Garson');
     server.on('/Category/GetCategories', {
@@ -103,7 +103,7 @@ void main() {
     expect(products.last.price, 90.5);
   });
 
-  test('OT-23 mutfak durumu ReturnReason alanından okunur; "Servis ettim" hazır kalemi olan siparişlere gider', () {
+  test('AC-2.3/5.5 OT-23 mutfak durumu ReturnReason alanından okunur; "Servis ettim" hazır kalemi olan siparişlere gider', () {
     expect(ItemStatus.parse(null), ItemStatus.preparing);
     expect(ItemStatus.parse('Hazır'), ItemStatus.ready);
     expect(ItemStatus.parse('Servis Edildi'), ItemStatus.served);
@@ -122,7 +122,7 @@ void main() {
     expect(order.items.first.total, 120);
   });
 
-  test('OT-24 masa listesi: durum "Dolu" dolu sayılır, bölümsüz masa Salon\'dadır', () {
+  test('AC-2.7 OT-24 masa listesi: durum "Dolu" dolu sayılır, bölümsüz masa Salon\'dadır', () {
     final dolu = TableInfo.fromJson({'tableId': 1, 'tableName': 'Masa 1', 'status': 'Dolu', 'currentAmount': 320.5});
     final bos = TableInfo.fromJson({'tableId': 2, 'tableName': 'Masa 2', 'status': 'Bos', 'section': 'Bahçe'});
     expect(dolu.isOccupied, isTrue);

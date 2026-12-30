@@ -1,5 +1,4 @@
-// PDD kaydı: 2026-12-16-01 (docs/prompts)
-// Değiştiren kayıtlar: 2026-12-17-01, 2026-12-17-02, 2026-12-19-01
+// P-8.3 – Rapor parçaları
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';

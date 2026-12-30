@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: geriye-donuk-2026-10-31-01, geriye-donuk-2026-10-31-02, geriye-donuk-2026-11-17-01, geriye-donuk-2026-12-03-01, 2026-12-15-01, 2026-12-21-02
+// P-4.1 – Giriş ekranı
 import 'dart:ui';
 
 import 'package:flutter/material.dart';

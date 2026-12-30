@@ -1,5 +1,4 @@
-// PDD kaydı: 2026-12-17-03 (docs/prompts)
-// Değiştiren kayıtlar: 2026-12-23-01
+// P-2.4 – Personel modeli (P-12.1)
 /// Restoranın personeli (Admin hesapları bu listede yoktur).
 class StaffMember {
   StaffMember({

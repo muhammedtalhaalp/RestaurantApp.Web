@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: 2026-12-21-02
+// P-2.2 – Kurye modelleri
 // `/Courier/GetMyOrders` cevabının modelleri (sunucu: CourierController.GetMyOrders).
 
 double? _toDouble(Object? value) => value == null ? null : (value as num).toDouble();

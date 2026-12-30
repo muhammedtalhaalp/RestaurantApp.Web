@@ -1,5 +1,4 @@
-// PDD kaydı: 2026-12-17-03 (docs/prompts)
-// Değiştiren kayıtlar: 2026-12-23-01
+// P-12.2 – Personel listesi
 import 'package:flutter/material.dart';
 
 import '../../../core/api_client.dart';

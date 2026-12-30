@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-21-02 (docs/prompts)
+// P-6.5 – Teslimat geçmişi
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';

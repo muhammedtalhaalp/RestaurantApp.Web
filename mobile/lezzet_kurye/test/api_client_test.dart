@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-24-01 (docs/prompts)
+// P-13.2 – AC-1.1, AC-1.2, AC-1.3, AC-1.7
 // İletişim sözleşmesi (03-teknik-mimari.md, bölüm 4): başlıklar ve sunucu cevaplarının hataya dönüşmesi.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lezzet_kurye/core/api_client.dart';
@@ -14,7 +14,7 @@ void main() {
     api = ApiClient(baseUrl: 'http://test/')..httpClient = server.client;
   });
 
-  test('OT-06 her istek uygulama başlığını ve token\'ı taşır', () async {
+  test('AC-1.1 OT-06 her istek uygulama başlığını ve token\'ı taşır', () async {
     server.on('/Order/GetTables', {'success': true, 'data': []});
     api.token = 'abc';
     await api.get('/Order/GetTables');
@@ -24,7 +24,7 @@ void main() {
     expect(request.headers['Authorization'], 'Bearer abc');
   });
 
-  test('OT-07 POST gövdesi form, CreateOrder gibi iç içe veri JSON gider', () async {
+  test('AC-1.2 OT-07 POST gövdesi form, CreateOrder gibi iç içe veri JSON gider', () async {
     server.on('/Order/ApproveOrderDelivery', {'success': true});
     server.on('/Order/CreateOrder', {'success': true});
     await api.post('/Order/ApproveOrderDelivery', {'orderId': '7'});
@@ -35,7 +35,7 @@ void main() {
     expect(json.body, '{"TableId":3}');
   });
 
-  test('OT-08 401 oturum düşmesidir: UnauthorizedException ve sunucunun mesajı', () async {
+  test('AC-1.3 OT-08 401 oturum düşmesidir: UnauthorizedException ve sunucunun mesajı', () async {
     server.on('/Auth/GetUserProfile', {'success': false, 'message': 'Hesabınız artık etkin değil.'}, status: 401);
     await expectLater(
       api.get('/Auth/GetUserProfile'),
@@ -43,7 +43,7 @@ void main() {
     );
   });
 
-  test('OT-09 403, success:false ve sunucu hatası kullanıcıya gösterilecek mesaja döner', () async {
+  test('AC-1.3 OT-09 403, success:false ve sunucu hatası kullanıcıya gösterilecek mesaja döner', () async {
     server.on('/Admin/GetFinancialData', {'success': false, 'message': 'Bu işlem için yetkiniz yok.'}, status: 403);
     server.on('/Order/CreateOrder', {'success': false, 'message': 'Köfte şu an satışta değil.'});
     server.on('/Courier/GetMyOrders', {}, status: 500);
@@ -63,7 +63,7 @@ void main() {
     expect(await messageOf(api.get('/Courier/GetMyOrders')), contains('Sunucu hatası (500)'));
   });
 
-  test('OT-10 sunucuya ulaşılamazsa anlaşılır mesaj', () async {
+  test('AC-1.3 OT-10 sunucuya ulaşılamazsa anlaşılır mesaj', () async {
     server.offline = true;
     await expectLater(
       api.get('/Order/GetTables'),
@@ -71,7 +71,7 @@ void main() {
     );
   });
 
-  test('OT-11 sunucu oturum çerezi saklanır, sonraki isteklerde gönderilir, oturum kapanınca silinir', () async {
+  test('AC-1.7 OT-11 sunucu oturum çerezi saklanır, sonraki isteklerde gönderilir, oturum kapanınca silinir', () async {
     server.on('/Auth/SendPasswordResetCode', {'success': true},
         headers: {'set-cookie': 'ASP.NET_SessionId=xyz123; path=/; HttpOnly'});
     server.on('/Auth/VerifyOtpCode', {'success': true});

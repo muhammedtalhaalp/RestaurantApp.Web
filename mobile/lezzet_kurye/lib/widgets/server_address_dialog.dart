@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-21-02 (docs/prompts)
+// P-7.5 – Ayarlar ve sunucu adresi
 import 'package:flutter/material.dart';
 
 import '../core/session.dart';

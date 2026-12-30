@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: 2026-12-21-02
+// P-6.1 – Kurye servisi
 import '../core/session.dart';
 import '../models/courier_models.dart';
 

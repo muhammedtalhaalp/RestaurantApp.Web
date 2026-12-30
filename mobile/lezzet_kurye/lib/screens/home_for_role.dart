@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-31-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: 2026-12-15-01, 2026-12-21-01
+// P-1.5 – Başlangıç ve role göre ana ekran
 import 'package:flutter/widgets.dart';
 
 import '../widgets/feedback.dart';

@@ -62,4 +62,4 @@ Var: `services/push_service.dart`, `services/notification_service.dart`, `models
 | BA-12 | Garson, bildirim çubuğundaki "sipariş hazır" bildirimine dokunur | Uygulama o masanın ekranıyla açılır; masa kapanmışsa sade mesaj; bildirim okunmuş olur | Okundu olması ✅; masanın açılması kodda var, telefonda bildirim çubuğundan henüz denenmedi |
 
 Gerçek telefonda 23 Aralık tam testinde (restoran 1 hesaplarıyla) yeniden denenenler: BA-02, BA-03, BA-04, BA-06,
-BA-09 (bkz. `prompts/2026-12-23-01-telefonda-tam-test.md`).
+BA-09.

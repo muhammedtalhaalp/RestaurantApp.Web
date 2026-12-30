@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-21-01 (docs/prompts)
+// P-7.3 – Bildirimler ekranı
 import 'dart:async';
 
 import 'package:flutter/material.dart';

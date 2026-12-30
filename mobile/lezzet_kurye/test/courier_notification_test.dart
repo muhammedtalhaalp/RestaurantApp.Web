@@ -1,11 +1,11 @@
-// PDD kaydı: 2026-12-24-01 (docs/prompts)
+// P-13.2 – AC-2.4…2.6, AC-6.4, AC-6.6, AC-7.2
 // Kurye ve bildirim modülleri (modules/kurye.md, modules/bildirimler-ayarlar.md): sunucu cevaplarının okunması.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lezzet_kurye/models/courier_models.dart';
 import 'package:lezzet_kurye/models/notification_models.dart';
 
 void main() {
-  test('OT-25 (KU-04) online ödenmiş siparişte tahsilat yok, kapıda ödemede tutar sorulur', () {
+  test('AC-2.4/6.4 OT-25 (KU-04) online ödenmiş siparişte tahsilat yok, kapıda ödemede tutar sorulur', () {
     Map<String, Object?> order(String plan, num due) => {
           'orderId': 41,
           'stage': 'onTheWay',
@@ -27,7 +27,7 @@ void main() {
     expect(DeliveryStage.parse(null), DeliveryStage.kitchen);
   });
 
-  test('OT-26 (KU-06, KU-07) geçmiş: toplamlar ve kasaya teslim edilmemiş nakit sunucudan okunur', () {
+  test('AC-2.5/6.6 OT-26 (KU-06, KU-07) geçmiş: toplamlar ve kasaya teslim edilmemiş nakit sunucudan okunur', () {
     final history = DeliveryHistory.fromJson({
       'date': '2026-12-23',
       'today': '2026-12-24',
@@ -52,7 +52,7 @@ void main() {
     expect(history.orders.last.settled, isFalse);
   });
 
-  test('OT-27 (BA-04, BA-08) bildirim: okunma, açık sipariş ve masa bilgisi okunur', () {
+  test('AC-2.6/7.2 OT-27 (BA-04, BA-08) bildirim: okunma, açık sipariş ve masa bilgisi okunur', () {
     final list = NotificationList.fromJson({
       'today': '2026-12-24T00:00:00',
       'unreadCount': 1,

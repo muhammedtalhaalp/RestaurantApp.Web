@@ -273,5 +273,5 @@ Bu projede kod üretirken (Claude Code) şu kurallara uyulur; komut kayıtları 
 6. Kullanıcıya gösterilen metinler Türkçedir; para `format.dart` ile biçimlenir.
 7. Değişiklikten sonra `flutter analyze` temiz olmalı, `flutter test` geçmeli ve kabul ölçütleri cihazda denenmelidir.
    Yeni iş kuralı ya da sunucu cevabı okuyan kod için `test/` altına OT kodlu test yazılır.
-8. Kod davranışı dokümandan ayrılırsa önce doküman güncellenir, sonra komut kaydına not düşülür.
-9. Her kod dosyasının ilk satırına onu oluşturan komut kaydı yazılır (`// PDD kaydı: …`); değiştiren kayıt ikinci satıra eklenir.
+8. Kod davranışı dokümandan ayrılırsa önce doküman ve ilgili prompt (`prompts/`) güncellenir, sonra kod.
+9. Her kod dosyasının ilk satırına onu üreten prompt kodu yazılır (ör. `// P-5.5 – Menü ve sepet`).

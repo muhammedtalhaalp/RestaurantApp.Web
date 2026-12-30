@@ -1,5 +1,4 @@
-// PDD kaydı: 2026-12-17-01 (docs/prompts)
-// Değiştiren kayıtlar: 2026-12-17-02
+// P-9.3 – Ayın günleri
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';

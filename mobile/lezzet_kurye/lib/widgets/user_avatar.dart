@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-23-01 (docs/prompts)
+// P-4.5 – Profil ve avatar
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';

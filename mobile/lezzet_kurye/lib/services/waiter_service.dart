@@ -1,4 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-31-01 (docs/prompts, geriye dönük)
+// P-5.1 – Garson servisi
 import '../core/api_client.dart';
 import '../core/session.dart';
 import '../models/waiter_models.dart';

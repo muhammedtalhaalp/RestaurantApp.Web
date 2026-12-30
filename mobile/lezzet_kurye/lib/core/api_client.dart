@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: geriye-donuk-2026-10-31-01, 2026-12-24-01
+// P-1.2 – Sunucu istemcisi
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

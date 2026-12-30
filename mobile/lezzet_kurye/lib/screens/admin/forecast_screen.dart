@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-20-01 (docs/prompts)
+// P-11.2 – Satış tahmini ekranı
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';

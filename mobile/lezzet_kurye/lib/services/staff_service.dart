@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-17-03 (docs/prompts)
+// P-12.1 – Personel servisi
 import '../core/session.dart';
 import '../models/staff_models.dart';
 

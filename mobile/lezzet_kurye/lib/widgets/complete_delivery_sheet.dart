@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-28-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: geriye-donuk-2026-10-31-02
+// P-6.4 – Teslimatı tamamlama
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';

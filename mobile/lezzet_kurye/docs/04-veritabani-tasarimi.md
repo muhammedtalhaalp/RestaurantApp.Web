@@ -381,7 +381,7 @@ veri bozulması yoktur, ancak veritabanı düzeyinde güvence de olmalıdır:
 | VT-04 | `AppCategories.CompanyId` ve `AppProducts.CompanyId` boş olabiliyor | Şirketsiz kayıt hiçbir restoranda görünmez | Boş kayıt yoksa NOT NULL yapılmalı |
 | VT-05 | `AppUsers.CompanyName`, `Companies.Name`'in kopyası | Restoran adı değişirse tutarsızlık | Kullanımdan kaldırılmalı |
 
-Bu düzeltmeler web uygulamasını da etkilediği için ayrı bir adımda, kendi komut kaydıyla yapılacaktır.
+Bu düzeltmeler web uygulamasını da etkilediği için ayrı bir adımda, kendi prompt kümesiyle yapılacaktır.
 
 ## 7. Mobil ekran × tablo × işlem (CRUD)
 

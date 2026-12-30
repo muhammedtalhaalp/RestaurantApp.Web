@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-15-01 (docs/prompts)
+// P-4.4 – Şifremi unuttum
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';

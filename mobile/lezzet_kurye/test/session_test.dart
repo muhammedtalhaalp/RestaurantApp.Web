@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-24-01 (docs/prompts)
+// P-13.2 – AC-1.4, AC-1.5, AC-1.8, AC-4.1, AC-4.2, AC-7.7
 // Giriş ve oturum (modules/kimlik-profil.md, 06-kimlik-yetki.md): roller, geçici şifre, saklanan oturum.
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +23,7 @@ void main() {
         'mustChangePassword': mustChange,
       };
 
-  test('OT-12 (KP-01) garson girişi: token, rol ve ad telefona kaydedilir, yeniden açılınca oturum durur', () async {
+  test('AC-1.4 OT-12 (KP-01) garson girişi: token, rol ve ad telefona kaydedilir, yeniden açılınca oturum durur', () async {
     server.on('/Auth/ApiLogin', loginAnswer('Garson'));
     await session.login('  garson@ornek.com ', 'sifre');
 
@@ -42,7 +42,7 @@ void main() {
     expect(session.fullName, 'Yağız Garson');
   });
 
-  test('OT-13 (KP-02) yanlış şifrede sunucunun mesajı gösterilir, oturum açılmaz', () async {
+  test('AC-4.1 OT-13 (KP-02) yanlış şifrede sunucunun mesajı gösterilir, oturum açılmaz', () async {
     server.on('/Auth/ApiLogin', {'success': false, 'message': 'E-posta veya şifre hatalı!'});
     await expectLater(
       session.login('garson@ornek.com', 'yanlis'),
@@ -51,7 +51,7 @@ void main() {
     expect(session.isLoggedIn, isFalse);
   });
 
-  test('OT-14 (KP-03) kasiyer ve mutfak hesapları mobilde reddedilir, oturum saklanmaz', () async {
+  test('AC-1.5 OT-14 (KP-03) kasiyer ve mutfak hesapları mobilde reddedilir, oturum saklanmaz', () async {
     for (final role in ['Kasiyer', 'Mutfak', 'Mutfak Şefi']) {
       server.on('/Auth/ApiLogin', loginAnswer(role));
       await expectLater(
@@ -64,7 +64,7 @@ void main() {
     }
   });
 
-  test('OT-15 (KP-04) geçici şifreyle girişte oturum şifre belirlenene kadar telefona yazılmaz', () async {
+  test('AC-4.2 OT-15 (KP-04) geçici şifreyle girişte oturum şifre belirlenene kadar telefona yazılmaz', () async {
     server.on('/Auth/ApiLogin', loginAnswer('Garson', mustChange: true));
     server.on('/Auth/SetInitialPassword', {'success': true});
 
@@ -77,14 +77,14 @@ void main() {
     expect(await storage.read(key: 'jwt_token'), 'jwt-Garson');
   });
 
-  test('OT-16 eski sürümden kalan rolsüz oturum kurye oturumu sayılır', () async {
+  test('AC-1.8 OT-16 eski sürümden kalan rolsüz oturum kurye oturumu sayılır', () async {
     useFakeServer(storage: {'jwt_token': 'eski-token'});
     await session.init();
     expect(session.role, AppSession.courierRole);
     expect(await storage.read(key: 'role'), 'Kurye');
   });
 
-  test('OT-17 sunucu adresi telefonda saklanır, boşlukları atılır', () async {
+  test('AC-7.7 OT-17 sunucu adresi telefonda saklanır, boşlukları atılır', () async {
     await session.setBaseUrl(' http://192.168.1.20:50693 ');
     session.api.baseUrl = 'baska';
     await session.init();

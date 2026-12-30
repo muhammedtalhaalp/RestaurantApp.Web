@@ -1,5 +1,4 @@
-// PDD kaydı: geriye-donuk-2026-10-31-01 (docs/prompts, geriye dönük)
-// Değiştiren kayıtlar: 2026-12-24-01
+// P-2.1 – Garson modelleri
 // Garson ekranlarının modelleri. Sunucu karşılıkları:
 // Order/GetTables, Category/GetCategories, Order/GetProducts, Admin/GetActiveOrderByTableId,
 // Admin/GetPendingDeliveryOrders, Admin/GetOrderDetails.

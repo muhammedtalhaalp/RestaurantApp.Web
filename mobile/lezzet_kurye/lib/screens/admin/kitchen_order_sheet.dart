@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-19-01 (docs/prompts)
+// P-10.3 – Mutfak raporu (sipariş ayrıntısı)
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';

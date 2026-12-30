@@ -1,4 +1,4 @@
-// PDD kaydı: 2026-12-19-01 (docs/prompts)
+// P-10.2 – Mutfak performansı
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';

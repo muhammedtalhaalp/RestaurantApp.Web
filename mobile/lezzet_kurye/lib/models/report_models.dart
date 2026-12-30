@@ -1,5 +1,4 @@
-// PDD kaydı: 2026-12-16-01 (docs/prompts)
-// Değiştiren kayıtlar: 2026-12-17-01, 2026-12-19-01, 2026-12-20-01
+// P-2.3 – Rapor modelleri (P-9.1, P-10.1, P-11.1)
 // Admin rapor ekranlarının modelleri. Sunucu karşılıkları: Admin/GetFinancialData, Admin/GetChannelReport,
 // DailyReport/GetReport, DailyReport/GetMonth, Kitchen/GetKitchenPerformanceData, Admin/GetKitchenReportByDate,
 // Forecast/GetLatest.

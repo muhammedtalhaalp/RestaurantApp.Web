@@ -1,5 +1,4 @@
-// PDD kaydı: 2026-12-09-02 (docs/prompts)
-// Değiştiren kayıtlar: 2026-12-17-02, 2026-12-17-03, 2026-12-21-01, 2026-12-23-01
+// P-3.1 – Geri bildirim parçaları
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

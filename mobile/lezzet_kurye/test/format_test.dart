@@ -1,10 +1,10 @@
-// PDD kaydı: 2026-12-24-01 (docs/prompts)
+// P-13.2 – AC-1.6, AC-8.5
 // Arayüz kuralları (05-arayuz-kurallari.md, bölüm 6): para, tarih ve arama biçimleri.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lezzet_kurye/core/format.dart';
 
 void main() {
-  test('OT-01 para Türkçe biçimde: binlik nokta, kuruş virgül, ₺', () {
+  test('AC-1.6 OT-01 para Türkçe biçimde: binlik nokta, kuruş virgül, ₺', () {
     expect(formatMoney(1234.5), '1.234,50 ₺');
     expect(formatMoney(0), '0,00 ₺');
     expect(formatMoney(999), '999,00 ₺');
@@ -12,7 +12,7 @@ void main() {
     expect(formatMoney(-75.25), '-75,25 ₺');
   });
 
-  test('OT-02 tarih: bugünse yalnız saat, değilse gün.ay.yıl saat', () {
+  test('AC-1.6 OT-02 tarih: bugünse yalnız saat, değilse gün.ay.yıl saat', () {
     final now = DateTime(2026, 12, 24, 18, 0);
     expect(formatDateTime(DateTime(2026, 12, 24, 9, 5), now: now), '09:05');
     expect(formatDateTime(DateTime(2026, 12, 23, 14, 30), now: now), '23.12.2026 14:30');
@@ -20,13 +20,13 @@ void main() {
     expect(formatWeekday(DateTime(2026, 12, 24)), 'Perşembe');
   });
 
-  test('OT-03 arama Türkçe harfleri ve büyük/küçük harfi ayırmaz', () {
+  test('AC-1.6 OT-03 arama Türkçe harfleri ve büyük/küçük harfi ayırmaz', () {
     expect(searchKey('İçli Köfte'), 'icli kofte');
     expect(searchKey('  ŞİŞ  '), 'sis');
     expect(searchKey('Çiğ Börek').contains(searchKey('cig')), isTrue);
   });
 
-  test('OT-04 süre, yüzde ve miktar biçimleri', () {
+  test('AC-8.5 OT-04 süre, yüzde ve miktar biçimleri', () {
     expect(formatMinutes(45), '45 dk');
     expect(formatMinutes(135), '2 sa 15 dk');
     expect(formatMinutes(3000), '2 gün');
@@ -40,7 +40,7 @@ void main() {
     expect(formatAmount(3.2, 'adet'), '4 adet');
   });
 
-  test('OT-05 baş harfler: ad ve soyadın ilk harfi', () {
+  test('AC-1.6 OT-05 baş harfler: ad ve soyadın ilk harfi', () {
     expect(initials('Ahmet Yılmaz'), 'AY');
     expect(initials('  ayşe  '), 'A');
     expect(initials('Mehmet Ali Kaya'), 'MK');

@@ -7,8 +7,10 @@ LezzetPOS restoran yönetim sisteminin Android uygulaması. Aynı uygulamayı ü
 - **Restoran yöneticisi (Admin):** cironun, gün sonunun, satış tahmininin ve mutfak raporlarının özetini görür,
   personeli yönetir.
 
-Uygulama, **Prompt Driven Development (PDD)** yaklaşımıyla geliştirildi. Gereksinimler, mimari, veritabanı,
-arayüz kuralları ve yapay zekâya verilen komutların kaydı [`docs/`](docs/README.md) klasöründedir.
+Uygulama, **Prompt Driven Development (PDD)** yaklaşımıyla geliştirildi. Her özellik [`prompts/`](prompts/README.md)
+klasöründeki numaralı bir prompt kümesinden türetilmiştir; kod dosyalarının başındaki `// P-x.y` yorumları hangi
+prompttan üretildiklerini gösterir. Gereksinimler, mimari, veritabanı ve arayüz kuralları [`docs/`](docs/README.md)
+klasöründedir.
 
 ## Ekran görüntüleri
 
@@ -34,6 +36,22 @@ personel bilgisi yoktur.
 
 Toplam 22 ekran vardır; listesi [`docs/02-fonksiyonel-gereksinimler.md`](docs/02-fonksiyonel-gereksinimler.md)
 bölüm 12'dedir.
+
+| Özellik | Prompt |
+|---|---|
+| Proje iskeleti, sunucu istemcisi (JWT, `X-Client-App`), oturum, tema ve biçimler, role göre ana ekran | [01](prompts/01_mimari_ve_kurulum.md) |
+| Sunucu cevaplarının Dart modelleri, garson sepeti (`Cart`) | [02](prompts/02_veri_modelleri.md) |
+| Ortak geri bildirim parçaları, ana düğme, yükleniyor/hata/boş durumları | [03](prompts/03_ortak_arayuz.md) |
+| Giriş, ilk şifre, kayıt + e-posta kodu, şifremi unuttum, profil ve avatar | [04](prompts/04_kimlik_ve_profil.md) |
+| Garson: masalar, masa detayı, menü ve sepet, mutfağa gönder, hazır siparişler | [05](prompts/05_garson.md) |
+| Kurye: teslimatlarım, teslimat kartı, teslim ve tahsilat, teslimat geçmişi | [06](prompts/06_kurye.md) |
+| Anlık bildirim (FCM), bildirim geçmişi, zil, ayarlar ve sunucu adresi | [07](prompts/07_bildirimler_ve_ayarlar.md) |
+| Admin ana ekranı, Ciro, rapor parçaları | [08](prompts/08_admin_ana_ekran_ve_ciro.md) |
+| Gün Sonu ve ayın günleri | [09](prompts/09_gun_sonu.md) |
+| Mutfak Performansı ve Mutfak Raporu | [10](prompts/10_mutfak_raporlari.md) |
+| Satış Tahmini | [11](prompts/11_satis_tahmini.md) |
+| Personel: liste, ekleme, düzenleme, işten çıkarma | [12](prompts/12_personel.md) |
+| Sahte sunucu, birim ve ekran testleri (AC kodlarına bağlı), kalite kapısı | [13](prompts/13_test_ve_kalite.md) |
 
 ## Nasıl çalışır
 
@@ -99,14 +117,15 @@ Düz `http://` yalnız debug derlemesinde çalışır; release derlemesi yalnız
   girişte kendi şifresini belirler.
 - Kasiyer ve mutfak hesapları mobilde reddedilir; bu roller web panelini kullanır.
 
-## Testler ve kalite
+## Testler ve kalite (P-13.4)
 
 ```bash
 flutter analyze      # 0 sorun olmalı
 flutter test         # 34 otomatik test, telefon ve sunucu gerekmez
 ```
 
-Testler sahte bir sunucuyla çalışır (`test/fake_server.dart`). Hangi testin hangi gereksinimi ve telefon
+Testler sahte bir sunucuyla çalışır (`test/fake_server.dart`). Test adları doğruladıkları kabul kriteriyle başlar
+(ör. `AC-1.5 OT-14 (KP-03) …`). Hangi testin hangi gereksinimi ve telefon
 senaryosunu doğruladığı [`docs/07-test-ve-kalite.md`](docs/07-test-ve-kalite.md)'dedir. Her iki komut GitHub
 Actions'ta her gönderimde de çalışır.
 
@@ -122,7 +141,7 @@ Actions'ta her gönderimde de çalışır.
 | [06 Kimlik ve yetki](docs/06-kimlik-yetki.md) | Roller, giriş, rol × işlem yetki matrisi |
 | [07 Test ve kalite](docs/07-test-ve-kalite.md) | Otomatik testler, telefon senaryoları, kalite kapısı |
 | [modules/](docs/modules/README.md) | Modül başına ekranlar, uç noktalar, iş kuralları, test senaryoları |
-| [prompts/](docs/prompts/README.md) | Yapay zekâya verilen komutlar ve komut → kod → test tablosu |
+| [prompts/](prompts/README.md) | Özellik başına teknik prompt kümeleri ve prompt → kod → test tablosu |
 
 ## Klasör yapısı
 
@@ -134,6 +153,6 @@ lib/
 ├── screens/     ekranlar (waiter/, admin/, notifications/)
 └── widgets/     ortak parçalar
 test/            otomatik testler
-tool/            ekran görüntüsü üreticisi
+prompts/         PDD prompt kümeleri (P-x.y)
 docs/            PDD dokümanları
 ```
