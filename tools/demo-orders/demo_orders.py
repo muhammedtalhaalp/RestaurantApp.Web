@@ -49,7 +49,7 @@ DEFAULTS = {
     # Gün sonu: her gün sabit saat ayarlı restoranın günü, günün bütün demo siparişleri yazılınca kapatılır
     "auto_close": True,
     "auto_close_from": "2026-12-03",   # bundan önceki günler otomatik kapatılmaz
-    "auto_close_lookback_days": 3,     # bilgisayar kapalı kaldıysa geriye dönük en fazla bu kadar gün
+    "auto_close_lookback_days": 14,    # bilgisayar kapalı kaldıysa geriye dönük en fazla bu kadar gün
     # Öğleden sonra (14:30-18:30) ek siparişler; bu günden önceki günlerin planı değişmez
     "afternoon_from": "2026-12-09",
     "afternoon_orders": [4, 6],

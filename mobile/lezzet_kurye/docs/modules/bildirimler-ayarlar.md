@@ -2,7 +2,7 @@
 
 ## 1. Amaç ve gereksinimler
 Anlık bildirimler, bildirim geçmişi ve telefondaki uygulama ayarları.
-NTF-01…04, PROF-03.
+NTF-01…04, PROF-04.
 
 ## 2. Ekranlar
 
@@ -59,7 +59,7 @@ Var: `services/push_service.dart`, `services/notification_service.dart`, `models
 | BA-11 | Admin `GetMine` çağırır | 403 | ✅ |
 | BA-06 | Ayarlarda bildirimleri kapatma | Sunucudaki cihaz kaydı silinir (bildirim gönderilecek telefon kalmaz), çıkış kaydı yazılmaz; uygulama yeniden açılınca kapalı kalır ve kaydolmaz; açınca yeniden kaydolur | ✅ |
 | BA-07 | Ayarlarda sunucu adresini değiştirme | Önce sorulur; hatalı adres (http/https yok) reddedilir; aynı adres sormaz; onaylanınca çıkış yapılır ve giriş ekranına dönülür; uygulama yeniden açılınca aynı adres | ✅ |
-| BA-12 | Garson, bildirim çubuğundaki "sipariş hazır" bildirimine dokunur | Uygulama o masanın ekranıyla açılır; masa kapanmışsa sade mesaj; bildirim okunmuş olur | Okundu olması ✅; masanın açılması kodda var, telefonda bildirim çubuğundan henüz denenmedi |
+| BA-12 | Garson, bildirim çubuğundaki "sipariş hazır" bildirimine dokunur | Uygulama o masanın ekranıyla açılır; masa kapanmışsa sade mesaj; bildirim okunmuş olur | ✅ 31 Aralık: bildirim çubuğundan dokununca Masa-1 ekranı açıldı, bildirim okundu oldu |
 
 Gerçek telefonda 23 Aralık tam testinde (restoran 1 hesaplarıyla) yeniden denenenler: BA-02, BA-03, BA-04, BA-06,
 BA-09.

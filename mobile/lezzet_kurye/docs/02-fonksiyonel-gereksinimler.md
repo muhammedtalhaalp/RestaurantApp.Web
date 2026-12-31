@@ -35,7 +35,7 @@ Kasiyer ya da mutfak hesabıyla girişte "Bu hesap web panelini kullanır" anlam
 | PROF-01 | Kullanıcı adını ve e-postasını görür ve günceller. | A G Ku | ✅ |
 | PROF-02 | Şifre değişikliği e-postaya gelen kodla onaylanır. | A G Ku | ✅ |
 | PROF-03 | Kullanıcı 30 hazır avatardan birini seçer (ya da baş harflerine döner); avatar profil düğmesinde ve personel listesinde görünür. | A G Ku | ✅ |
-| PROF-03 | Ayarlar ekranı: sunucu adresi, bildirimleri açma/kapama, uygulama sürümü. Ayarlar telefonda saklanır. | A G Ku | ✅ |
+| PROF-04 | Ayarlar ekranı: sunucu adresi, bildirimleri açma/kapama, uygulama sürümü. Ayarlar telefonda saklanır. | A G Ku | ✅ |
 
 ## 3. Admin ana ekranı ve ciro (FIN)
 
@@ -145,7 +145,7 @@ Admin'e bildirim gönderilmez; bu yüzden Bildirimler ekranı yalnız garson ve 
 | 3 | Kayıt + e-posta kodu | H | AUTH-07 | ✅ |
 | 4 | Şifremi unuttum | H | AUTH-08 | ✅ |
 | 5 | Profil | A G Ku | PROF-01, 02, 03, AUTH-05 | ✅ |
-| 6 | Ayarlar | A G Ku | PROF-03 | ✅ |
+| 6 | Ayarlar | A G Ku | PROF-04 | ✅ |
 | 7 | Bildirimler | G Ku | NTF-03, 04 | ✅ |
 | 8 | Garson ana ekranı (sekmeler) | G | AUTH-10 | ✅ |
 | 9 | Masalar | G | TBL-01 | ✅ |

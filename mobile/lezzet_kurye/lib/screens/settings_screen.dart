@@ -10,7 +10,7 @@ import '../widgets/feedback.dart';
 import '../widgets/report_widgets.dart';
 import '../widgets/server_address_dialog.dart';
 
-/// Ayarlar (PROF-03): telefona bildirim gelsin mi, sunucu adresi, uygulama sürümü. Değerler telefonda saklanır;
+/// Ayarlar (PROF-04): telefona bildirim gelsin mi, sunucu adresi, uygulama sürümü. Değerler telefonda saklanır;
 /// yalnız bildirimi kapatmak sunucudaki cihaz kaydını siler (`/Device/UnregisterToken`, logout=false).
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
